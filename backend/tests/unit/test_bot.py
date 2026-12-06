@@ -10,10 +10,14 @@ pytestmark = pytest.mark.django_db
 
 
 def test_mini_app_keyboard_returns_inline_keyboard():
-    keyboard = mini_app_keyboard("EMPLOYEE")
+    from django.test import override_settings
+
+    with override_settings(TELEGRAM_WEBAPP_URL="https://app.example", MINI_APP_URL="https://app.example"):
+        keyboard = mini_app_keyboard("EMPLOYEE")
     assert keyboard.inline_keyboard
     assert keyboard.inline_keyboard[0][0].text == "Mario Pizza WorkTime"
     assert keyboard.inline_keyboard[0][0].web_app is not None
+    assert keyboard.inline_keyboard[0][0].web_app.url == "https://app.example/employee/dashboard"
 
 
 def test_role_aware_menu_manager_has_extra_buttons():

@@ -14,6 +14,9 @@ def mini_app_keyboard(user_role: str = "EMPLOYEE") -> InlineKeyboardMarkup:
     else:
         webapp_url = f"{url}/employee/dashboard"
 
+    if not webapp_url.startswith("https://"):
+        # Telegram rejects non-HTTPS Web App URLs; don't send an invalid keyboard.
+        return InlineKeyboardMarkup(inline_keyboard=[])
     button = InlineKeyboardButton(
         text="Mario Pizza WorkTime",
         web_app=WebAppInfo(url=webapp_url),
@@ -53,6 +56,8 @@ def role_aware_menu(user_role: str) -> InlineKeyboardMarkup:
 
 def _webapp_url(user_role: str) -> str:
     url = settings.TELEGRAM_WEBAPP_URL or settings.MINI_APP_URL
-    if user_role in ("MANAGER", "ADMIN"):
-        return f"{url}/manager"
-    return url
+    if user_role == "OWNER":
+        return f"{url}/owner/dashboard"
+    if user_role == "MANAGER":
+        return f"{url}/manager/dashboard"
+    return f"{url}/employee/dashboard"
