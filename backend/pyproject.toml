@@ -1,0 +1,19 @@
+[project]
+name = "mario-pizza-worktime-backend"
+version = "0.1.0"
+description = "Workforce management REST API for Mario Pizza branches"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.development"
+python_files = ["test_*.py"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = [".venv", "**/migrations/**", "staticfiles", "media"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,106 @@
+/**Employee attendance history table with detail drawer.*/
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
+import { DataTable, type Column } from "@/components/data-display";
+import { AttendanceStatusBadge } from "@/components/ui/badge";
+import { Dialog } from "@/components/ui/dialog";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { attendanceApi } from "@/services/api/attendance";
+import { attendanceKeys, useAttendanceRecords } from "../hooks/useAttendance";
+import { useQueryClient } from "@tanstack/react-query";
+import type { AttendanceRecord } from "@/types/api";
+import { asRows } from "@/hooks";
+import { formatDate } from "@/utils/format";
+
+export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const { data, isLoading, isError, error, refetch } = useAttendanceRecords({ page_size: limit });
+  const rows = asRows(data);
+  const client = useQueryClient();
+  const { data: detail, isLoading: detailLoading } = useQuery({
+    queryKey: attendanceKeys.record(selected ?? "none"),
+    queryFn: () => attendanceApi.record(selected!),
+    enabled: Boolean(selected),
+  });
+
+  const columns: Column<AttendanceRecord>[] = [
+    { key: "date", header: "Sana", cell: (row) => formatDate(row.work_date) },
+    { key: "branch", header: "Filial", cell: (row) => row.branch_name ?? "—" },
+    {
+      key: "status",
+      header: "Holat",
+      cell: (row) => <AttendanceStatusBadge status={row.status} />,
+    },
+    {
+      key: "open",
+      header: "",
+      cell: (row) => (
+        <button
+          className="text-label text-brand-600 hover:underline"
+          onClick={() => setSelected(row.id)}
+        >
+          Batafsil
+        </button>
+      ),
+    },
+  ];
+
+  if (isLoading) return <LoadingState label="Davomat tarixi yuklanmoqda…" />;
+  if (isError) return <ErrorState error={error} onRetry={() => void refetch()} />;
+  if (!rows.length) {
+    return (
+      <EmptyState
+        title="Hali davomat yo‘q"
+        description="Ish boshlaganingizda birinchi yozuv paydo bo‘ladi."
+      />
+    );
+  }
+
+  return (
+    <>
+      <DataTable columns={columns} rows={rows} />
+      <Dialog
+        open={Boolean(selected)}
+        onClose={() => {
+          setSelected(null);
+          void client.invalidateQueries({ queryKey: ["attendance"] });
+        }}
+        title="Davomat tafsiloti"
+      >
+        {detailLoading && <LoadingState />}
+        {detail && (
+          <div className="space-y-3 text-base">
+            <p>
+              <span className="text-ink-600">Sana:</span> {formatDate(detail.work_date)}
+            </p>
+            <p>
+              <span className="text-ink-600">Holat:</span>{" "}
+              <AttendanceStatusBadge status={detail.status} />
+            </p>
+            <ul className="space-y-2">
+              {detail.events.map((event) => (
+                <li
+                  key={event.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-input bg-neutral-100 p-3 text-label"
+                >
+                  <span>{event.event_type === "CHECK_IN" ? "Kelish" : "Ketish"}</span>
+                  <span className="font-mono">
+                    {new Date(event.occurred_at).toLocaleTimeString("uz-UZ")}
+                  </span>
+                  <span className="text-ink-600">
+                    {event.gps_verified ? "Joylashuv tasdiqlangan" : "Joylashuv tasdiqlanmagan"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {detail.breaks.length > 0 && (
+              <p className="text-ink-600">Tanaffuslar: {detail.breaks.length}</p>
+            )}
+          </div>
+        )}
+      </Dialog>
+    </>
+  );
+}

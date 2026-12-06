@@ -1,0 +1,44 @@
+- generic [ref=f124e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f124e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f124e5]:
+    - generic [ref=f124e6]: MP
+    - navigation "Asosiy menyu" [ref=f124e7]:
+      - link [ref=f124e8] [cursor=pointer]:
+        - /url: /owner
+      - link [ref=f124e14] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link [ref=f124e18] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link [ref=f124e22] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link [ref=f124e25] [cursor=pointer]:
+        - /url: /owner/employees
+      - link [ref=f124e31] [cursor=pointer]:
+        - /url: /owner/branches
+      - link [ref=f124e36] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link [ref=f124e40] [cursor=pointer]:
+        - /url: /owner/reports
+      - link [ref=f124e43] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link [ref=f124e47] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link [ref=f124e51] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link [ref=f124e55] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link [ref=f124e59] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link [ref=f124e62] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f124e67]:
+      - generic [ref=f124e68]: OT
+      - button "Chiqish" [ref=f124e69] [cursor=pointer]
+  - generic [ref=f124e73]:
+    - banner [ref=f124e74]:
+      - generic [ref=f124e75]:
+        - generic [ref=f124e76]: Filial yo‘q
+        - generic [ref=f124e78]: 2026-12-06
+    - main [ref=f124e79]:
+      - status [ref=f124e80]: Yuklanmoqda…

@@ -1,0 +1,49 @@
+- generic [ref=f164e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f164e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f164e5]:
+    - banner [ref=f164e6]:
+      - generic [ref=f164e7]:
+        - generic [ref=f164e8]: MARIO PIZZA
+        - generic [ref=f164e10]: Toshkent Markaziy
+    - main [ref=f164e12]:
+      - generic [ref=f164e43]:
+        - generic [ref=f164e45]:
+          - heading "Boshqaruv paneli" [level=1] [ref=f164e46]
+          - paragraph [ref=f164e47]: Filialingizning davomat holati va istisnolari.
+        - generic [ref=f164e48]:
+          - generic [ref=f164e49]:
+            - generic [ref=f164e50]: Ishda
+            - generic [ref=f164e55]: "0"
+          - generic [ref=f164e56]:
+            - generic [ref=f164e57]: Kechikdi
+            - generic [ref=f164e62]: "0"
+          - generic [ref=f164e63]:
+            - generic [ref=f164e64]: Kelmadi
+            - generic [ref=f164e68]: "0"
+          - generic [ref=f164e69]:
+            - generic [ref=f164e70]: Jami ish vaqti
+            - generic [ref=f164e77]: 0 daq
+        - generic [ref=f164e78]:
+          - generic [ref=f164e79]:
+            - heading "Davomat bo‘yicha kunlar" [level=2] [ref=f164e81]
+            - generic [ref=f164e83]:
+              - heading "Davomat ma’lumoti yo‘q" [level=3] [ref=f164e88]
+              - paragraph [ref=f164e89]: Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang.
+          - generic [ref=f164e90]:
+            - heading "Tasdiqlash navbati" [level=2] [ref=f164e92]
+            - generic [ref=f164e93]:
+              - paragraph [ref=f164e94]: "0"
+              - paragraph [ref=f164e95]: kutilayotgan hodisa
+    - navigation "Mobil menyu" [ref=f164e15]:
+      - generic [ref=f164e16]:
+        - link "Bosh" [ref=f164e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f164e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f164e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f164e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f164e38] [cursor=pointer]:
+          - /url: /settings

@@ -1,0 +1,91 @@
+- generic [ref=f84e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f84e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f84e5]:
+    - generic [ref=f84e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f84e7]: WorkTime · manager
+    - navigation "Asosiy menyu" [ref=f84e8]:
+      - link "Bosh sahifa" [ref=f84e9] [cursor=pointer]:
+        - /url: /manager
+      - link "Davomat" [ref=f84e16] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link "Tasdiqlash" [ref=f84e21] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link "Smenalar" [ref=f84e26] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link "Xodimlar" [ref=f84e30] [cursor=pointer]:
+        - /url: /manager/employees
+      - link "Filiallar" [ref=f84e37] [cursor=pointer]:
+        - /url: /manager/branches
+      - link "Unumdorlik" [ref=f84e43] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link "Hisobotlar" [ref=f84e48] [cursor=pointer]:
+        - /url: /manager/reports
+      - link "Bildirishnomalar" [ref=f84e52] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link "Maosh boshqaruv" [ref=f84e57] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link "Vazifalar" [ref=f84e62] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link "Vazifa monitoringi" [ref=f84e67] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link "Analitika" [ref=f84e72] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link "Sozlamalar" [ref=f84e76] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f84e82]:
+      - generic [ref=f84e83]: MT
+      - generic [ref=f84e84]:
+        - paragraph [ref=f84e85]: Menejer Test
+        - paragraph [ref=f84e86]: dev_manager
+      - button "Chiqish" [ref=f84e87] [cursor=pointer]
+  - generic [ref=f84e91]:
+    - banner [ref=f84e92]:
+      - generic [ref=f84e93]:
+        - generic [ref=f84e94]: Toshkent Markaziy
+        - generic [ref=f84e96]: 2026-12-06
+    - main [ref=f84e97]:
+      - generic [ref=f84e99]:
+        - generic [ref=f84e101]:
+          - heading "Analitika" [level=1] [ref=f84e102]
+          - paragraph [ref=f84e103]: Barcha ko‘rsatkichlar mavjud operatsion ma’lumotlardan hisoblangan.
+        - generic [ref=f84e104]:
+          - generic [ref=f84e105]:
+            - generic [ref=f84e106]: Boshlanish
+            - textbox "Boshlanish" [ref=f84e107]: 2026-12-01
+          - generic [ref=f84e108]:
+            - generic [ref=f84e109]: Tugash
+            - textbox "Tugash" [ref=f84e110]: 2026-12-06
+          - generic [ref=f84e111]:
+            - generic [ref=f84e112]: Filial
+            - combobox "Filial" [ref=f84e113]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f84e114]:
+          - generic [ref=f84e115]:
+            - generic [ref=f84e116]: Xodimlar
+            - generic [ref=f84e118]: "5"
+          - generic [ref=f84e119]:
+            - generic [ref=f84e120]: Faol xodimlar
+            - generic [ref=f84e122]: "5"
+          - generic [ref=f84e123]:
+            - generic [ref=f84e124]: Davomat yozuvlari
+            - generic [ref=f84e126]: "0"
+          - generic [ref=f84e127]:
+            - generic [ref=f84e128]: Vazifalar
+            - generic [ref=f84e130]: "1"
+          - generic [ref=f84e131]:
+            - generic [ref=f84e132]: Tasdiqlash foizi
+            - generic [ref=f84e134]: Ma’lumot yo‘q
+          - generic [ref=f84e135]:
+            - generic [ref=f84e136]: Bajarish foizi
+            - generic [ref=f84e138]: Ma’lumot yo‘q
+          - generic [ref=f84e139]:
+            - generic [ref=f84e140]: Muddati o‘tgan vazifa
+            - generic [ref=f84e142]: "0"
+        - generic [ref=f84e143]:
+          - heading "Davomat tendensiyasi" [level=2] [ref=f84e145]
+          - generic [ref=f84e147]:
+            - heading "Tendensiya yo‘q" [level=3] [ref=f84e152]
+            - paragraph [ref=f84e153]: Tanlangan davrda yozuv topilmadi.

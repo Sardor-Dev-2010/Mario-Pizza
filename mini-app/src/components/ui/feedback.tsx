@@ -1,0 +1,86 @@
+/**Loading, empty and error states shared by every feature.*/
+
+import { AlertCircle, Inbox, RefreshCw } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/services/api/client";
+import { cn } from "@/utils/cn";
+
+export function Skeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn("h-4 animate-pulse rounded-input bg-fog", className)} aria-hidden="true" />
+  );
+}
+
+export function LoadingState({ label = "Yuklanmoqda…" }: { label?: string }) {
+  return (
+    <div className="space-y-3" role="status" aria-live="polite">
+      <div className="flex items-center gap-2 text-label text-ink-600">
+        <RefreshCw size={16} className="animate-spin" />
+        <span>{label}</span>
+      </div>
+      <Skeleton className="h-24 w-full" />
+      <Skeleton className="h-12 w-3/4" />
+      <Skeleton className="h-12 w-1/2" />
+    </div>
+  );
+}
+
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+  bare = false,
+}: {
+  title: string;
+  description: string;
+  action?: ReactNode;
+  icon?: ReactNode;
+  bare?: boolean;
+}) {
+  return (
+    <div
+      className={
+        bare
+          ? "flex flex-col items-center px-4 py-8 text-center"
+          : "flex flex-col items-center rounded-card border border-fog bg-card px-6 py-10 text-center"
+      }
+    >
+      <div className="text-ink-600">{icon ?? <Inbox size={32} strokeWidth={1.75} />}</div>
+      <h3 className="mt-3 text-sub text-ink">{title}</h3>
+      <p className="mt-1 max-w-[50ch] text-base text-ink-600">{description}</p>
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  );
+}
+
+export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  return (
+    <div className="rounded-card border border-powder bg-mist p-5" role="alert">
+      <div className="flex items-start gap-2 text-brand-600">
+        <AlertCircle size={20} className="mt-0.5 shrink-0" />
+        <div>
+          <h3 className="font-semibold">Ma’lumot yuklanmadi</h3>
+          <p className="mt-1 text-base">{errorMessage(error)}</p>
+          {onRetry && (
+            <Button variant="secondary" className="mt-3" onClick={onRetry}>
+              <RefreshCw size={16} /> Qaytadan
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function PermissionDeniedState() {
+  return (
+    <EmptyState
+      title="Ruxsat yo‘q"
+      description="Bu bo‘limga kirish huquqingiz yo‘q. Menejer yoki administratorga murojaat qiling."
+      icon={<AlertCircle size={32} strokeWidth={1.75} />}
+    />
+  );
+}

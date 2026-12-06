@@ -1,0 +1,196 @@
+- generic [ref=f139e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f139e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f139e5]:
+    - banner [ref=f139e6]:
+      - generic [ref=f139e7]:
+        - generic [ref=f139e8]: MARIO PIZZA
+        - generic [ref=f139e10]: Toshkent Markaziy
+    - main [ref=f139e12]:
+      - generic [ref=f139e42]:
+        - generic [ref=f139e44]:
+          - heading "Xodimlar" [level=1] [ref=f139e45]
+          - paragraph [ref=f139e46]: Ism, ID, filial, rol va ish holati bo‘yicha qidirish va filtrlash.
+        - generic [ref=f139e47]:
+          - heading "Xodimlar ro‘yxati" [level=2] [ref=f139e49]
+          - generic [ref=f139e50]:
+            - generic [ref=f139e51]:
+              - generic [ref=f139e52]:
+                - generic [ref=f139e53]: Qidirish
+                - textbox "Xodim qidirish" [ref=f139e57]:
+                  - /placeholder: Ism, username yoki xodim ID
+              - generic [ref=f139e58]:
+                - generic [ref=f139e59]: Filial
+                - combobox "Filial" [ref=f139e60]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f139e61]:
+                - generic [ref=f139e62]: Rol
+                - combobox "Rol" [ref=f139e63]:
+                  - option "Barchasi" [selected]
+                  - option "Xodim"
+                  - option "Menejer"
+                  - option "Admin"
+              - generic [ref=f139e64]:
+                - generic [ref=f139e65]: Ish holati
+                - combobox "Ish holati" [ref=f139e66]:
+                  - option "Barchasi" [selected]
+                  - option "Faol"
+                  - option "Faol emas"
+                  - option "To‘xtatilgan"
+                  - option "Ishdan chiqarilgan"
+              - generic [ref=f139e67]:
+                - generic [ref=f139e68]: Tartib
+                - combobox "Tartib" [ref=f139e69]:
+                  - option "Ism A dan Z ga" [selected]
+                  - option "Ism Z dan A ga"
+                  - option "Qo‘shilgan (eski)"
+                  - option "Qo‘shilgan (yangi)"
+            - generic [ref=f139e72]:
+              - generic [ref=f139e73]:
+                - generic [ref=f139e74]:
+                  - generic [ref=f139e75]: Xodim
+                  - generic [ref=f139e77]:
+                    - generic [ref=f139e78]: AT
+                    - generic [ref=f139e79]:
+                      - link "Admin Test" [ref=f139e80] [cursor=pointer]:
+                        - /url: /employees/99a60a44-e2c3-473d-b7cc-0673af583b04
+                      - paragraph [ref=f139e81]: 99a60a44
+                - generic [ref=f139e82]:
+                  - generic [ref=f139e83]: Rol
+                  - generic [ref=f139e84]: Admin
+                - generic [ref=f139e87]:
+                  - generic [ref=f139e88]: Filial
+                  - generic [ref=f139e89]: Toshkent Markaziy
+                - generic [ref=f139e90]:
+                  - generic [ref=f139e91]: Ish holati
+                  - generic [ref=f139e92]: Faol
+                - generic [ref=f139e95]:
+                  - generic [ref=f139e96]: Oxirgi davomat
+                  - generic [ref=f139e97]: —
+                - generic [ref=f139e98]:
+                  - generic [ref=f139e99]: Ish vaqti
+                  - generic [ref=f139e100]: 0 daq
+                - generic [ref=f139e101]:
+                  - generic [ref=f139e102]: Qo‘shilgan
+                  - generic [ref=f139e103]: 2026-12-05
+              - generic [ref=f139e104]:
+                - generic [ref=f139e105]:
+                  - generic [ref=f139e106]: Xodim
+                  - generic [ref=f139e108]:
+                    - generic [ref=f139e109]: MT
+                    - generic [ref=f139e110]:
+                      - link "Menejer Test" [ref=f139e111] [cursor=pointer]:
+                        - /url: /employees/cf87e5b6-a788-4cb0-8860-ca99cb57fe98
+                      - paragraph [ref=f139e112]: cf87e5b6
+                - generic [ref=f139e113]:
+                  - generic [ref=f139e114]: Rol
+                  - generic [ref=f139e115]: Menejer
+                - generic [ref=f139e118]:
+                  - generic [ref=f139e119]: Filial
+                  - generic [ref=f139e120]: Toshkent Markaziy
+                - generic [ref=f139e121]:
+                  - generic [ref=f139e122]: Ish holati
+                  - generic [ref=f139e123]: Faol
+                - generic [ref=f139e126]:
+                  - generic [ref=f139e127]: Oxirgi davomat
+                  - generic [ref=f139e128]: —
+                - generic [ref=f139e129]:
+                  - generic [ref=f139e130]: Ish vaqti
+                  - generic [ref=f139e131]: 0 daq
+                - generic [ref=f139e132]:
+                  - generic [ref=f139e133]: Qo‘shilgan
+                  - generic [ref=f139e134]: 2026-12-05
+              - generic [ref=f139e135]:
+                - generic [ref=f139e136]:
+                  - generic [ref=f139e137]: Xodim
+                  - generic [ref=f139e139]:
+                    - generic [ref=f139e140]: OT
+                    - generic [ref=f139e141]:
+                      - link "Owner Test" [ref=f139e142] [cursor=pointer]:
+                        - /url: /employees/7624b687-b30e-4736-a013-a9136e2c7b8e
+                      - paragraph [ref=f139e143]: 7624b687
+                - generic [ref=f139e144]:
+                  - generic [ref=f139e145]: Rol
+                  - generic [ref=f139e146]: Admin
+                - generic [ref=f139e149]:
+                  - generic [ref=f139e150]: Filial
+                  - generic [ref=f139e151]: Toshkent Markaziy
+                - generic [ref=f139e152]:
+                  - generic [ref=f139e153]: Ish holati
+                  - generic [ref=f139e154]: Faol
+                - generic [ref=f139e157]:
+                  - generic [ref=f139e158]: Oxirgi davomat
+                  - generic [ref=f139e159]: —
+                - generic [ref=f139e160]:
+                  - generic [ref=f139e161]: Ish vaqti
+                  - generic [ref=f139e162]: 0 daq
+                - generic [ref=f139e163]:
+                  - generic [ref=f139e164]: Qo‘shilgan
+                  - generic [ref=f139e165]: 2026-12-06
+              - generic [ref=f139e166]:
+                - generic [ref=f139e167]:
+                  - generic [ref=f139e168]: Xodim
+                  - generic [ref=f139e170]:
+                    - generic [ref=f139e171]: XT
+                    - generic [ref=f139e172]:
+                      - link "Xodim Test" [ref=f139e173] [cursor=pointer]:
+                        - /url: /employees/871e66a2-528a-4813-961d-42ca96258d24
+                      - paragraph [ref=f139e174]: 871e66a2
+                - generic [ref=f139e175]:
+                  - generic [ref=f139e176]: Rol
+                  - generic [ref=f139e177]: Xodim
+                - generic [ref=f139e180]:
+                  - generic [ref=f139e181]: Filial
+                  - generic [ref=f139e182]: Toshkent Markaziy
+                - generic [ref=f139e183]:
+                  - generic [ref=f139e184]: Ish holati
+                  - generic [ref=f139e185]: Faol
+                - generic [ref=f139e188]:
+                  - generic [ref=f139e189]: Oxirgi davomat
+                  - generic [ref=f139e190]: —
+                - generic [ref=f139e191]:
+                  - generic [ref=f139e192]: Ish vaqti
+                  - generic [ref=f139e193]: 0 daq
+                - generic [ref=f139e194]:
+                  - generic [ref=f139e195]: Qo‘shilgan
+                  - generic [ref=f139e196]: 2026-12-05
+              - generic [ref=f139e197]:
+                - generic [ref=f139e198]:
+                  - generic [ref=f139e199]: Xodim
+                  - generic [ref=f139e201]:
+                    - generic [ref=f139e202]: XT
+                    - generic [ref=f139e203]:
+                      - link "Xodim Test 2" [ref=f139e204] [cursor=pointer]:
+                        - /url: /employees/2c8a4ceb-0b9d-4fa9-9a35-57a11eff862b
+                      - paragraph [ref=f139e205]: 2c8a4ceb
+                - generic [ref=f139e206]:
+                  - generic [ref=f139e207]: Rol
+                  - generic [ref=f139e208]: Xodim
+                - generic [ref=f139e211]:
+                  - generic [ref=f139e212]: Filial
+                  - generic [ref=f139e213]: Toshkent Markaziy
+                - generic [ref=f139e214]:
+                  - generic [ref=f139e215]: Ish holati
+                  - generic [ref=f139e216]: Faol
+                - generic [ref=f139e219]:
+                  - generic [ref=f139e220]: Oxirgi davomat
+                  - generic [ref=f139e221]: —
+                - generic [ref=f139e222]:
+                  - generic [ref=f139e223]: Ish vaqti
+                  - generic [ref=f139e224]: 0 daq
+                - generic [ref=f139e225]:
+                  - generic [ref=f139e226]: Qo‘shilgan
+                  - generic [ref=f139e227]: 2026-12-06
+    - navigation "Mobil menyu" [ref=f139e14]:
+      - generic [ref=f139e15]:
+        - link "Bosh" [ref=f139e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f139e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f139e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f139e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f139e37] [cursor=pointer]:
+          - /url: /settings

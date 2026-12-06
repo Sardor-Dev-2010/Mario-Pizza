@@ -1,0 +1,59 @@
+- generic [ref=f49e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f49e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f49e5]:
+    - generic [ref=f49e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f49e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f49e8]:
+      - link "Bosh sahifa" [ref=f49e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomatim" [ref=f49e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Smenalar" [ref=f49e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Filiallar" [ref=f49e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f49e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Bildirishnomalar" [ref=f49e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Mening maoshim" [ref=f49e41] [cursor=pointer]:
+        - /url: /compensation/me
+      - link "Vazifalarim" [ref=f49e46] [cursor=pointer]:
+        - /url: /tasks/my
+      - link "Sozlamalar" [ref=f49e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f49e57]:
+      - generic:
+        - paragraph
+        - paragraph
+      - button "Chiqish" [ref=f49e59] [cursor=pointer]
+  - generic [ref=f49e63]:
+    - banner [ref=f49e64]:
+      - generic [ref=f49e65]:
+        - generic [ref=f49e66]: Filial yo‘q
+        - generic [ref=f49e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f49e69]:
+      - generic [ref=f49e70]:
+        - link "Bosh sahifa" [ref=f49e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomatim" [ref=f49e78] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f49e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Filiallar" [ref=f49e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f49e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Bildirishnomalar" [ref=f49e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Mening maoshim" [ref=f49e103] [cursor=pointer]:
+          - /url: /compensation/me
+        - link "Vazifalarim" [ref=f49e108] [cursor=pointer]:
+          - /url: /tasks/my
+        - link "Sozlamalar" [ref=f49e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f49e118]:
+      - status [ref=f49e119]:
+        - generic [ref=f49e120]: Sessiya tekshirilmoqda…

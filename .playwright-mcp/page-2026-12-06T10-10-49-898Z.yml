@@ -1,0 +1,28 @@
+- generic [ref=f108e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f108e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f108e5]:
+    - banner [ref=f108e6]:
+      - generic [ref=f108e7]:
+        - generic [ref=f108e8]: MARIO PIZZA
+        - generic [ref=f108e10]: Toshkent Markaziy
+    - main [ref=f108e12]:
+      - generic [ref=f108e42]:
+        - generic [ref=f108e44]:
+          - heading "Tasdiqlash navbati" [level=1] [ref=f108e45]
+          - paragraph [ref=f108e46]: Xodimlarning kelish va ketish vaqtlarini ko‘rib chiqing.
+        - generic [ref=f108e47]:
+          - heading "Kutilayotgan ariza yo‘q" [level=3] [ref=f108e52]
+          - paragraph [ref=f108e53]: Yangi kelish/ketish yozuvlari tasdiqlash uchun shu yerda paydo bo‘ladi.
+    - navigation "Mobil menyu" [ref=f108e14]:
+      - generic [ref=f108e15]:
+        - link "Bosh" [ref=f108e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f108e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f108e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f108e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f108e37] [cursor=pointer]:
+          - /url: /settings

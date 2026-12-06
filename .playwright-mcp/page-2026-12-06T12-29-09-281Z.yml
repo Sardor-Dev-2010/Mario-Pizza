@@ -1,0 +1,22 @@
+- generic [ref=f68e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f68e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f68e5]:
+    - banner [ref=f68e6]:
+      - generic [ref=f68e7]:
+        - generic [ref=f68e8]: MARIO PIZZA
+        - generic [ref=f68e10]: Filial yo‘q
+    - main [ref=f68e12]:
+      - status [ref=f68e13]: Yuklanmoqda…
+    - navigation "Mobil menyu" [ref=f68e14]:
+      - generic [ref=f68e15]:
+        - link "Bosh" [ref=f68e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f68e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f68e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f68e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f68e37] [cursor=pointer]:
+          - /url: /settings

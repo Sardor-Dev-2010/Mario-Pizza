@@ -1,0 +1,59 @@
+- generic [ref=f61e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f61e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f61e5]:
+    - banner [ref=f61e6]:
+      - generic [ref=f61e7]:
+        - generic [ref=f61e8]: MARIO PIZZA
+        - generic [ref=f61e10]: Toshkent Markaziy
+        - generic [ref=f61e12]: 2026-12-06
+    - main [ref=f61e13]:
+      - generic [ref=f61e44]:
+        - generic [ref=f61e45]:
+          - generic [ref=f61e46]:
+            - heading "Bildirishnomalar" [level=1] [ref=f61e47]
+            - paragraph [ref=f61e48]: 0 ta o‘qilmagan xabar
+          - button "Barchasini o‘qilgan qilish" [disabled] [ref=f61e50]
+        - generic [ref=f61e54]:
+          - generic [ref=f61e55]:
+            - heading "Xabarlar" [level=2] [ref=f61e57]
+            - generic [ref=f61e58]:
+              - generic [ref=f61e59]:
+                - heading "Xabar yo‘q" [level=3] [ref=f61e66]
+                - paragraph [ref=f61e67]: Yangi bildirishnomalar shu yerda paydo bo‘ladi.
+              - list
+          - generic [ref=f61e68]:
+            - heading "Kanallar" [level=2] [ref=f61e70]
+            - list [ref=f61e75]:
+              - listitem [ref=f61e76]:
+                - generic [ref=f61e77]: IN_APP
+                - generic [ref=f61e78]:
+                  - checkbox "IN_APP bildirishnomalari" [checked] [ref=f61e79]
+                  - generic [ref=f61e80]: Yoqilgan
+              - listitem [ref=f61e81]:
+                - generic [ref=f61e82]: PUSH
+                - generic [ref=f61e83]:
+                  - checkbox "PUSH bildirishnomalari" [checked] [ref=f61e84]
+                  - generic [ref=f61e85]: Yoqilgan
+              - listitem [ref=f61e86]:
+                - generic [ref=f61e87]: EMAIL
+                - generic [ref=f61e88]:
+                  - checkbox "EMAIL bildirishnomalari" [checked] [ref=f61e89]
+                  - generic [ref=f61e90]: Yoqilgan
+              - listitem [ref=f61e91]:
+                - generic [ref=f61e92]: SMS
+                - generic [ref=f61e93]:
+                  - checkbox "SMS bildirishnomalari" [checked] [ref=f61e94]
+                  - generic [ref=f61e95]: Yoqilgan
+    - navigation "Mobil menyu" [ref=f61e16]:
+      - generic [ref=f61e17]:
+        - link "Bosh" [ref=f61e18] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f61e25] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f61e30] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f61e34] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f61e39] [cursor=pointer]:
+          - /url: /settings

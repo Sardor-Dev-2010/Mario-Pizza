@@ -1,0 +1,47 @@
+- generic [ref=f18e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f18e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f18e5]:
+    - banner [ref=f18e6]:
+      - generic [ref=f18e7]:
+        - generic [ref=f18e8]: MARIO PIZZA
+        - generic [ref=f18e10]: Toshkent Markaziy
+    - main [ref=f18e12]:
+      - generic [ref=f18e43]:
+        - generic [ref=f18e45]:
+          - heading "Boshqaruv paneli" [level=1] [ref=f18e46]
+          - paragraph [ref=f18e47]: Filialingizning davomat holati va istisnolari.
+        - generic [ref=f18e48]:
+          - generic [ref=f18e49]:
+            - generic [ref=f18e50]: Ishda
+            - generic [ref=f18e55]: "0"
+          - generic [ref=f18e56]:
+            - generic [ref=f18e57]: Kechikdi
+            - generic [ref=f18e62]: "0"
+          - generic [ref=f18e63]:
+            - generic [ref=f18e64]: Kelmadi
+            - generic [ref=f18e68]: "0"
+          - generic [ref=f18e69]:
+            - generic [ref=f18e70]: Jami ish vaqti
+            - generic [ref=f18e77]: 0 daq
+        - generic [ref=f18e78]:
+          - generic [ref=f18e79]:
+            - heading "Davomat bo‘yicha kunlar" [level=2] [ref=f18e81]
+            - paragraph [ref=f18e83]: Tanlangan davrda ma’lumot yo‘q.
+          - generic [ref=f18e84]:
+            - heading "Tasdiqlash navbati" [level=2] [ref=f18e86]
+            - generic [ref=f18e87]:
+              - paragraph [ref=f18e88]: "0"
+              - paragraph [ref=f18e89]: kutilayotgan hodisa
+    - navigation "Mobil menyu" [ref=f18e15]:
+      - generic [ref=f18e16]:
+        - link "Bosh" [ref=f18e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f18e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f18e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f18e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlamalar" [ref=f18e38] [cursor=pointer]:
+          - /url: /settings

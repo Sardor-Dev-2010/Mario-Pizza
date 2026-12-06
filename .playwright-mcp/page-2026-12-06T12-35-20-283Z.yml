@@ -1,0 +1,76 @@
+- generic [ref=f212e23]:
+  - link "Asosiy mazmunga o‘tish" [ref=f212e24] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f212e25]:
+    - generic [ref=f212e26]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f212e27]: WorkTime · employee
+    - navigation "Asosiy menyu" [ref=f212e28]:
+      - link "Bosh sahifa" [ref=f212e29] [cursor=pointer]:
+        - /url: /employee
+      - link "Davomatim" [ref=f212e36] [cursor=pointer]:
+        - /url: /employee/attendance
+      - link "Smenalar" [ref=f212e41] [cursor=pointer]:
+        - /url: /employee/shifts
+      - link "Filiallar" [ref=f212e45] [cursor=pointer]:
+        - /url: /employee/branches
+      - link "Unumdorlik" [ref=f212e51] [cursor=pointer]:
+        - /url: /employee/productivity
+      - link "Bildirishnomalar" [ref=f212e56] [cursor=pointer]:
+        - /url: /employee/notifications
+      - link "Mening maoshim" [ref=f212e61] [cursor=pointer]:
+        - /url: /employee/compensation/me
+      - link "Vazifalarim" [ref=f212e66] [cursor=pointer]:
+        - /url: /employee/tasks/my
+      - link "Sozlamalar" [ref=f212e71] [cursor=pointer]:
+        - /url: /employee/settings
+    - generic [ref=f212e77]:
+      - generic [ref=f212e78]: XT
+      - generic [ref=f212e79]:
+        - paragraph [ref=f212e80]: Xodim Test 2
+        - paragraph [ref=f212e81]: dev_emp2
+      - button "Chiqish" [ref=f212e82] [cursor=pointer]
+  - generic [ref=f212e86]:
+    - banner [ref=f212e87]:
+      - generic [ref=f212e88]:
+        - generic [ref=f212e89]: Toshkent Markaziy
+        - generic [ref=f212e91]: 2026-12-06
+    - main [ref=f212e92]:
+      - generic [ref=f212e93]:
+        - generic [ref=f212e95]:
+          - heading "Assalomu alaykum, Xodim" [level=1] [ref=f212e96]
+          - paragraph [ref=f212e97]: "Bugun: M12 6 · Filial tanlanmagan"
+        - generic [ref=f212e98]:
+          - generic [ref=f212e99]:
+            - generic [ref=f212e100]: Joriy holat
+            - generic [ref=f212e105]: Yo‘q
+          - generic [ref=f212e111]:
+            - generic [ref=f212e112]: Ishlangan vaqt
+            - generic [ref=f212e114]: 0 daq
+          - generic [ref=f212e115]:
+            - generic [ref=f212e116]: Keyingi smenalar
+            - generic [ref=f212e120]: "0"
+          - generic [ref=f212e121]:
+            - generic [ref=f212e122]: O‘qilmagan
+            - generic [ref=f212e127]: "0"
+        - region "Ish boshlanishi" [ref=f212e128]:
+          - generic [ref=f212e129]:
+            - generic [ref=f212e130]:
+              - heading "Ish boshlanishi" [level=2] [ref=f212e131]
+              - paragraph [ref=f212e132]: 17:35:19
+              - paragraph [ref=f212e133]: Faol filial
+            - generic [ref=f212e134]: Joylashuv talab qilinadi
+          - paragraph [ref=f212e139]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f212e141] [cursor=pointer]
+        - generic [ref=f212e145]:
+          - generic [ref=f212e146]:
+            - heading "Bugungi smena" [level=2] [ref=f212e148]
+            - paragraph [ref=f212e150]: Bugun smena rejalashtirilmagan.
+          - generic [ref=f212e151]:
+            - heading "Unumdorlik" [level=2] [ref=f212e153]
+            - paragraph [ref=f212e155]: Hali unumdorlik ko‘rsatkichlari yo‘q.
+        - generic [ref=f212e156]:
+          - heading "Oxirgi davomat" [level=2] [ref=f212e158]
+          - generic [ref=f212e160]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f212e165]
+            - paragraph [ref=f212e166]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.

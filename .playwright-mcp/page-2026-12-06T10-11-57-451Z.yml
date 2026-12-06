@@ -1,0 +1,48 @@
+- generic [ref=f162e4]:
+  - link "Asosiy mazmunga o‘tish" [ref=f162e5] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f162e6]:
+    - generic [ref=f162e7]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f162e8]: WorkTime
+    - navigation "Asosiy menyu" [ref=f162e9]:
+      - link "Bosh sahifa" [ref=f162e10] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f162e17] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f162e22] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f162e27] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f162e31] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f162e38] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f162e44] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f162e49] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f162e53] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f162e58] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f162e63] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f162e68] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f162e73] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f162e79]:
+      - generic [ref=f162e80]: MT
+      - generic [ref=f162e81]:
+        - paragraph [ref=f162e82]: Menejer Test
+        - paragraph [ref=f162e83]: dev_manager
+      - button "Chiqish" [ref=f162e84] [cursor=pointer]
+  - generic [ref=f162e88]:
+    - banner [ref=f162e89]:
+      - generic [ref=f162e90]:
+        - generic [ref=f162e91]: Toshkent Markaziy
+        - generic [ref=f162e93]: 2026-12-06
+    - main [ref=f162e94]:
+      - status [ref=f162e95]:
+        - generic [ref=f162e96]: Boshqaruv paneli yuklanmoqda…

@@ -1,0 +1,43 @@
+- generic [ref=f172e5]:
+  - link "Asosiy mazmunga o‘tish" [ref=f172e6] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f172e7]:
+    - generic [ref=f172e8]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f172e9]: WorkTime · employee
+    - navigation "Asosiy menyu" [ref=f172e10]:
+      - link "Bosh sahifa" [ref=f172e11] [cursor=pointer]:
+        - /url: /employee
+      - link "Davomatim" [ref=f172e18] [cursor=pointer]:
+        - /url: /employee/attendance
+      - link "Smenalar" [ref=f172e23] [cursor=pointer]:
+        - /url: /employee/shifts
+      - link "Filiallar" [ref=f172e27] [cursor=pointer]:
+        - /url: /employee/branches
+      - link "Unumdorlik" [ref=f172e33] [cursor=pointer]:
+        - /url: /employee/productivity
+      - link "Bildirishnomalar" [ref=f172e38] [cursor=pointer]:
+        - /url: /employee/notifications
+      - link "Mening maoshim" [ref=f172e43] [cursor=pointer]:
+        - /url: /employee/compensation/me
+      - link "Vazifalarim" [ref=f172e48] [cursor=pointer]:
+        - /url: /employee/tasks/my
+      - link "Sozlamalar" [ref=f172e53] [cursor=pointer]:
+        - /url: /employee/settings
+    - generic [ref=f172e59]:
+      - generic [ref=f172e60]: XT
+      - generic [ref=f172e61]:
+        - paragraph [ref=f172e62]: Xodim Test 2
+        - paragraph [ref=f172e63]: dev_emp2
+      - button "Chiqish" [ref=f172e64] [cursor=pointer]
+  - generic [ref=f172e68]:
+    - banner [ref=f172e69]:
+      - generic [ref=f172e70]:
+        - generic [ref=f172e71]: Toshkent Markaziy
+        - generic [ref=f172e73]: 2026-12-06
+    - main [ref=f172e74]:
+      - alert [ref=f172e75]:
+        - generic [ref=f172e79]:
+          - heading "Ma’lumot yuklanmadi" [level=3] [ref=f172e80]
+          - paragraph [ref=f172e81]: Not Found
+          - button "Qaytadan" [ref=f172e82] [cursor=pointer]

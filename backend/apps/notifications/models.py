@@ -1,0 +1,92 @@
+"""In-app and channel notifications with per-user delivery preferences."""
+
+from django.db import models
+from django.db.models import Q
+
+from common.models.base import BaseModel
+
+
+class NotificationType(models.TextChoices):
+    SHIFT_REMINDER = "SHIFT_REMINDER", "Shift reminder"
+    ATTENDANCE_APPROVED = "ATTENDANCE_APPROVED", "Attendance approved"
+    ATTENDANCE_REJECTED = "ATTENDANCE_REJECTED", "Attendance rejected"
+    TASK_ASSIGNED = "TASK_ASSIGNED", "Task assigned"
+    TASK_SUBMITTED = "TASK_SUBMITTED", "Task submitted for review"
+    TASK_REJECTED = "TASK_REJECTED", "Task rejected"
+    TASK_COMPLETED = "TASK_COMPLETED", "Task completed"
+    TASK_CANCELLED = "TASK_CANCELLED", "Task cancelled"
+    SYSTEM = "SYSTEM", "System"
+
+
+class NotificationChannel(models.TextChoices):
+    IN_APP = "IN_APP", "In-app"
+    EMAIL = "EMAIL", "Email"
+    SMS = "SMS", "SMS"
+    PUSH = "PUSH", "Push"
+
+
+class NotificationStatus(models.TextChoices):
+    PENDING = "PENDING", "Pending"
+    SENT = "SENT", "Sent"
+    FAILED = "FAILED", "Failed"
+
+
+class Notification(BaseModel):
+    recipient = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="notifications"
+    )
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.PROTECT, related_name="notifications"
+    )
+    type = models.CharField(max_length=32, choices=NotificationType.choices)
+    title = models.CharField(max_length=255)
+    body = models.TextField(blank=True)
+    channel = models.CharField(
+        max_length=16, choices=NotificationChannel.choices, default=NotificationChannel.IN_APP
+    )
+    status = models.CharField(
+        max_length=16, choices=NotificationStatus.choices, default=NotificationStatus.PENDING
+    )
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "notifications_notification"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(status__in=NotificationStatus.values),
+                name="notifications_status_valid",
+            )
+        ]
+        indexes = [
+            models.Index(
+                fields=["recipient", "status", "read_at"],
+                name="notifications_recipient_idx",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.type}: {self.title} ({self.status})"
+
+
+class NotificationPreference(BaseModel):
+    user = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="notification_preferences"
+    )
+    channel = models.CharField(max_length=16, choices=NotificationChannel.choices)
+    is_enabled = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "notifications_preference"
+        ordering = ["user__username", "channel"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "channel"],
+                name="notifications_user_channel_uniq",
+            ),
+            models.CheckConstraint(
+                condition=Q(channel__in=NotificationChannel.values),
+                name="notifications_pref_channel_valid",
+            ),
+        ]
+        indexes = [models.Index(fields=["user", "channel"], name="notifications_pref_user_idx")]

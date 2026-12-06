@@ -1,0 +1,111 @@
+- generic [ref=f80e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f80e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f80e5]:
+    - generic [ref=f80e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f80e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f80e8]:
+      - link "Bosh sahifa" [ref=f80e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f80e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f80e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f80e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f80e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f80e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f80e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f80e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f80e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f80e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f80e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f80e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f80e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f80e57]:
+      - generic [ref=f80e58]: MT
+      - generic [ref=f80e153]:
+        - paragraph [ref=f80e154]: Menejer Test
+        - paragraph [ref=f80e155]: dev_manager
+      - button "Chiqish" [ref=f80e59] [cursor=pointer]
+  - generic [ref=f80e63]:
+    - banner [ref=f80e64]:
+      - generic [ref=f80e65]:
+        - generic [ref=f80e66]: Toshkent Markaziy
+        - generic [ref=f80e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f80e69]:
+      - generic [ref=f80e70]:
+        - link "Bosh sahifa" [ref=f80e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f80e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f80e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f80e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f80e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f80e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f80e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f80e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f80e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f80e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f80e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f80e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f80e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f80e118]:
+      - generic [ref=f80e188]:
+        - generic [ref=f80e189]:
+          - generic [ref=f80e190]:
+            - heading "Bildirishnomalar" [level=1] [ref=f80e191]
+            - paragraph [ref=f80e192]: 0 ta o‘qilmagan xabar
+          - button "Barchasini o‘qilgan qilish" [disabled] [ref=f80e194]
+        - generic [ref=f80e198]:
+          - generic [ref=f80e199]:
+            - heading "Xabarlar" [level=2] [ref=f80e201]
+            - generic [ref=f80e202]:
+              - generic [ref=f80e203]:
+                - heading "Xabar yo‘q" [level=3] [ref=f80e210]
+                - paragraph [ref=f80e211]: Yangi bildirishnomalar shu yerda paydo bo‘ladi.
+              - list
+          - generic [ref=f80e212]:
+            - heading "Kanallar" [level=2] [ref=f80e214]
+            - list [ref=f80e219]:
+              - listitem [ref=f80e220]:
+                - generic [ref=f80e221]: IN_APP
+                - generic [ref=f80e222]:
+                  - checkbox "IN_APP bildirishnomalari" [checked] [ref=f80e223]
+                  - generic [ref=f80e224]: Yoqilgan
+              - listitem [ref=f80e225]:
+                - generic [ref=f80e226]: PUSH
+                - generic [ref=f80e227]:
+                  - checkbox "PUSH bildirishnomalari" [checked] [ref=f80e228]
+                  - generic [ref=f80e229]: Yoqilgan
+              - listitem [ref=f80e230]:
+                - generic [ref=f80e231]: EMAIL
+                - generic [ref=f80e232]:
+                  - checkbox "EMAIL bildirishnomalari" [checked] [ref=f80e233]
+                  - generic [ref=f80e234]: Yoqilgan
+              - listitem [ref=f80e235]:
+                - generic [ref=f80e236]: SMS
+                - generic [ref=f80e237]:
+                  - checkbox "SMS bildirishnomalari" [checked] [ref=f80e238]
+                  - generic [ref=f80e239]: Yoqilgan

@@ -1,0 +1,71 @@
+- generic [ref=f26e5]:
+  - link "Asosiy mazmunga o‘tish" [ref=f26e6] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f26e7]:
+    - generic [ref=f26e8]: MP
+    - navigation "Asosiy menyu" [ref=f26e9]:
+      - link [ref=f26e10] [cursor=pointer]:
+        - /url: /employee
+      - link [ref=f26e16] [cursor=pointer]:
+        - /url: /employee/attendance
+      - link [ref=f26e20] [cursor=pointer]:
+        - /url: /employee/shifts
+      - link [ref=f26e23] [cursor=pointer]:
+        - /url: /employee/branches
+      - link [ref=f26e28] [cursor=pointer]:
+        - /url: /employee/productivity
+      - link [ref=f26e32] [cursor=pointer]:
+        - /url: /employee/notifications
+      - link [ref=f26e36] [cursor=pointer]:
+        - /url: /employee/compensation/me
+      - link [ref=f26e40] [cursor=pointer]:
+        - /url: /employee/tasks/my
+      - link [ref=f26e44] [cursor=pointer]:
+        - /url: /employee/settings
+    - generic [ref=f26e49]:
+      - generic [ref=f26e50]: XT
+      - button "Chiqish" [ref=f26e51] [cursor=pointer]
+  - generic [ref=f26e55]:
+    - banner [ref=f26e56]:
+      - generic [ref=f26e57]:
+        - generic [ref=f26e58]: Toshkent Markaziy
+        - generic [ref=f26e60]: 2026-12-06
+    - main [ref=f26e61]:
+      - generic [ref=f26e62]:
+        - generic [ref=f26e64]:
+          - heading "Assalomu alaykum, Xodim" [level=1] [ref=f26e65]
+          - paragraph [ref=f26e66]: "Bugun: M12 6 · Filial tanlanmagan"
+        - generic [ref=f26e67]:
+          - generic [ref=f26e68]:
+            - generic [ref=f26e69]: Joriy holat
+            - generic [ref=f26e74]: Yo‘q
+          - generic [ref=f26e80]:
+            - generic [ref=f26e81]: Ishlangan vaqt
+            - generic [ref=f26e83]: 0 daq
+          - generic [ref=f26e84]:
+            - generic [ref=f26e85]: Keyingi smenalar
+            - generic [ref=f26e89]: "0"
+          - generic [ref=f26e90]:
+            - generic [ref=f26e91]: O‘qilmagan
+            - generic [ref=f26e96]: "0"
+        - region "Ish boshlanishi" [ref=f26e97]:
+          - generic [ref=f26e98]:
+            - generic [ref=f26e99]:
+              - heading "Ish boshlanishi" [level=2] [ref=f26e100]
+              - paragraph [ref=f26e101]: 17:22:57
+              - paragraph [ref=f26e102]: Faol filial
+            - generic [ref=f26e103]: Joylashuv talab qilinadi
+          - paragraph [ref=f26e108]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f26e110] [cursor=pointer]
+        - generic [ref=f26e114]:
+          - generic [ref=f26e115]:
+            - heading "Bugungi smena" [level=2] [ref=f26e117]
+            - paragraph [ref=f26e119]: Bugun smena rejalashtirilmagan.
+          - generic [ref=f26e120]:
+            - heading "Unumdorlik" [level=2] [ref=f26e122]
+            - paragraph [ref=f26e124]: Hali unumdorlik ko‘rsatkichlari yo‘q.
+        - generic [ref=f26e125]:
+          - heading "Oxirgi davomat" [level=2] [ref=f26e127]
+          - generic [ref=f26e129]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f26e134]
+            - paragraph [ref=f26e135]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.

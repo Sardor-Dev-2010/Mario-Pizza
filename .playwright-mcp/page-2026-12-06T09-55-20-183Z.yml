@@ -1,0 +1,75 @@
+- generic [ref=f82e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f82e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f82e5]:
+    - generic [ref=f82e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f82e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f82e8]:
+      - link "Bosh sahifa" [ref=f82e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f82e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f82e21] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f82e26] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f82e30] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f82e37] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f82e43] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f82e48] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f82e52] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f82e57] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f82e62] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f82e67] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f82e72] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f82e78]:
+      - generic [ref=f82e79]: MT
+      - generic [ref=f82e80]:
+        - paragraph [ref=f82e81]: Menejer Test
+        - paragraph [ref=f82e82]: dev_manager
+      - button "Chiqish" [ref=f82e83] [cursor=pointer]
+  - generic [ref=f82e87]:
+    - banner [ref=f82e88]:
+      - generic [ref=f82e89]:
+        - generic [ref=f82e90]: Filial yo‘q
+        - generic [ref=f82e92]: 2026-12-06
+    - navigation "Tez menyu" [ref=f82e93]:
+      - generic [ref=f82e94]:
+        - link "Bosh sahifa" [ref=f82e95] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f82e102] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f82e107] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f82e112] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f82e116] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f82e123] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f82e129] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f82e134] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f82e138] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f82e143] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f82e148] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f82e153] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f82e158] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f82e163]:
+      - status [ref=f82e164]: Yuklanmoqda…

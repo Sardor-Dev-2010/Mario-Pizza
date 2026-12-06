@@ -1,0 +1,17 @@
+- main [ref=f14e4]:
+  - generic [ref=f14e5]:
+    - text: MARIO PIZZA
+    - heading "WorkTime ga kirish" [level=1] [ref=f14e6]
+    - paragraph [ref=f14e7]: Ish vaqti, davomat va smenalarni boshqarish uchun Telegram orqali tizimga kiring.
+    - note [ref=f14e8]:
+      - paragraph [ref=f14e9]:
+        - generic [ref=f14e12]: Siz oddiy brauzerdasiz. Bu yerda Telegram autentifikatsiyasi mavjud emas va demo-identifikator yaratilmaydi. Ilovani Telegram boti orqali oching.
+    - generic [ref=f14e13]:
+      - paragraph [ref=f14e14]: Development kirish
+      - paragraph [ref=f14e15]: Faqat lokal test uchun. Production da ochirilgan.
+      - generic [ref=f14e16]:
+        - textbox "Development username" [ref=f14e17]:
+          - /placeholder: username
+        - textbox "Development password" [ref=f14e18]:
+          - /placeholder: password
+      - button "Development kirish" [ref=f14e19] [cursor=pointer]

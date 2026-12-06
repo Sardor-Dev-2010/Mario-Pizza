@@ -1,0 +1,706 @@
+/**Shared Compensation UI: tables, status badges, forms and dialogs.*/
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { useState } from "react";
+
+import { DataTable, type Column } from "@/components/data-display";
+import { StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
+import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
+import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
+import { EmptyState } from "@/components/ui/feedback";
+import { formatDate, formatMinutes } from "@/utils/format";
+
+import {
+  useActivateSalary,
+  useCreateAdjustment,
+  useCreatePeriod,
+  useCreateSalary,
+  useUpdatePolicy,
+} from "../hooks/compensation.queries";
+import {
+  adjustmentSchema,
+  periodSchema,
+  policySchema,
+  salarySchema,
+  type AdjustmentPayloadShape,
+  type PeriodPayloadShape,
+  type PolicyPayloadShape,
+  type SalaryPayloadShape,
+} from "../schemas/compensation.schemas";
+import type {
+  AdjustmentRow,
+  CompensationPolicyData,
+  CompensationSummary,
+  PayrollPeriodRow,
+  PayrollRecordRow,
+  SalaryRow,
+} from "../types";
+
+export function Money({ value, currency }: { value: string; currency: string }) {
+  return (
+    <span className="font-mono tabular-nums">
+      {Number(value).toLocaleString("uz-UZ")}{" "}
+      <span className="text-caption text-ink-600">{currency}</span>
+    </span>
+  );
+}
+
+export function PayrollStatusBadge({ status }: { status: string }) {
+  const tone =
+    status === "CLOSED" || status === "APPROVED"
+      ? "present"
+      : status === "PENDING_APPROVAL"
+        ? "late"
+        : "off";
+  const labels: Record<string, string> = {
+    DRAFT: "Qoralama",
+    CALCULATED: "Hisoblangan",
+    PENDING_APPROVAL: "Tasdiqlash kutilmoqda",
+    APPROVED: "Tasdiqlangan",
+    CLOSED: "Yopilgan",
+  };
+  return <StatusBadge tone={tone}>{labels[status] ?? status}</StatusBadge>;
+}
+
+export function SummaryCards({ report }: { report?: CompensationSummary }) {
+  const totals = report?.totals;
+  return (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatCard
+        label="Jami maosh"
+        value={totals ? <Money value={totals.net_amount} currency="UZS" /> : "—"}
+      />
+      <StatCard label="Xodimlar" value={totals?.employees ?? 0} />
+      <StatCard
+        label="Mukofotlar"
+        value={totals ? <Money value={totals.bonus_total} currency="UZS" /> : "—"}
+      />
+      <StatCard
+        label="Chegirmalar"
+        value={totals ? <Money value={totals.deduction_total} currency="UZS" /> : "—"}
+        tone="late"
+        neutral={String(report?.totals.deduction_total ?? "0") === "0"}
+      />
+    </div>
+  );
+}
+
+export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
+  const activate = useActivateSalary();
+  const columns: Column<SalaryRow>[] = [
+    {
+      key: "employee",
+      header: "Xodim",
+      cell: (row) => <span className="font-semibold">{row.employee_name}</span>,
+    },
+    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    {
+      key: "type",
+      header: "Turi",
+      cell: (row) => (row.salary_type === "MONTHLY" ? "Oylik" : "Soatlik"),
+    },
+    {
+      key: "amount",
+      header: "Miqdor",
+      cell: (row) => (
+        <Money value={row.base_salary ?? row.hourly_rate ?? "0"} currency={row.currency} />
+      ),
+      numeric: true,
+    },
+    { key: "effective", header: "Kuchga kiradi", cell: (row) => formatDate(row.effective_from) },
+    {
+      key: "status",
+      header: "Holat",
+      cell: (row) => (
+        <StatusBadge tone={row.status === "ACTIVE" ? "present" : "off"}>{row.status}</StatusBadge>
+      ),
+    },
+    {
+      key: "action",
+      header: "",
+      cell: (row) =>
+        row.status === "DRAFT" ? (
+          <button
+            className="text-label text-brand-600 hover:underline"
+            onClick={() => void activate.mutateAsync(row.id)}
+          >
+            Faollashtirish
+          </button>
+        ) : (
+          "—"
+        ),
+    },
+  ];
+  if (!rows.length)
+    return (
+      <EmptyState
+        title="Maosh shartnomasi yo‘q"
+        description="Yangi shartnoma yaratish uchun formani to‘ldiring."
+      />
+    );
+  return <DataTable columns={columns} rows={rows} />;
+}
+
+export function AdjustmentTable({
+  rows,
+  canApprove,
+  onAction,
+}: {
+  rows: AdjustmentRow[];
+  canApprove: boolean;
+  onAction: (id: string, action: string, payload?: object) => void;
+}) {
+  const [rejecting, setRejecting] = useState<string | null>(null);
+  const columns: Column<AdjustmentRow>[] = [
+    { key: "employee", header: "Xodim", cell: (row) => row.employee_name },
+    {
+      key: "type",
+      header: "Turi",
+      cell: (row) => (row.adjustment_type === "BONUS" ? "Mukofot" : "Chegirma"),
+    },
+    {
+      key: "amount",
+      header: "Miqdor",
+      cell: (row) => <Money value={row.amount} currency={row.currency} />,
+      numeric: true,
+    },
+    {
+      key: "reason",
+      header: "Sabab",
+      cell: (row) => <span className="line-clamp-2 max-w-xs">{row.reason}</span>,
+    },
+    { key: "date", header: "Sana", cell: (row) => formatDate(row.effective_date) },
+    {
+      key: "status",
+      header: "Holat",
+      cell: (row) => (
+        <StatusBadge
+          tone={
+            row.status === "APPROVED" ? "present" : row.status === "REJECTED" ? "absent" : "off"
+          }
+        >
+          {row.status}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      cell: (row) => (
+        <div className="flex flex-wrap gap-2">
+          {canApprove && row.status === "PENDING" && (
+            <>
+              <button
+                className="text-label text-brand-600 hover:underline"
+                onClick={() => onAction(row.id, "approve", { note: "" })}
+              >
+                Tasdiqlash
+              </button>
+              <button
+                className="text-label text-brand-600 hover:underline"
+                onClick={() => setRejecting(row.id)}
+              >
+                Rad etish
+              </button>
+            </>
+          )}
+          {canApprove && row.status === "APPROVED" && !row.reverses && (
+            <button
+              className="text-label text-brand-600 hover:underline"
+              onClick={() => onAction(row.id, "reverse", { reason: "Correction" })}
+            >
+              Qaytarish
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
+  if (!rows.length)
+    return <EmptyState title="Tuzatish yo‘q" description="Mukofot yoki chegirma yaratilmagan." />;
+  return (
+    <>
+      <DataTable columns={columns} rows={rows} />
+      <ConfirmDialog
+        open={Boolean(rejecting)}
+        onClose={() => setRejecting(null)}
+        onConfirm={() => {
+          if (rejecting) onAction(rejecting, "reject", { note: "" });
+          setRejecting(null);
+        }}
+        title="Rad etish"
+        description="Ushbu tuzatish rad etiladi va maosh hisobiga kiritilmaydi."
+        confirmLabel="Rad etish"
+        destructive
+      />
+    </>
+  );
+}
+
+export function PayrollPeriodTable({
+  rows,
+  onSelect,
+  onAction,
+  canManage,
+  canClose,
+}: {
+  rows: PayrollPeriodRow[];
+  onSelect: (id: string) => void;
+  onAction: (id: string, action: string, payload?: object) => void;
+  canManage: boolean;
+  canClose: boolean;
+}) {
+  const columns: Column<PayrollPeriodRow>[] = [
+    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    {
+      key: "range",
+      header: "Davr",
+      cell: (row) => `${formatDate(row.period_start)} — ${formatDate(row.period_end)}`,
+    },
+    { key: "status", header: "Holat", cell: (row) => <PayrollStatusBadge status={row.status} /> },
+    { key: "records", header: "Xodimlar", cell: (row) => row.record_count, numeric: true },
+    { key: "currency", header: "Valyuta", cell: (row) => row.currency || "belgilanmagan" },
+    {
+      key: "actions",
+      header: "",
+      cell: (row) => (
+        <div className="flex flex-wrap gap-2">
+          <button
+            className="text-label text-brand-600 hover:underline"
+            onClick={() => onSelect(row.id)}
+          >
+            Batafsil
+          </button>
+          {canManage && row.status === "DRAFT" && (
+            <button
+              className="text-label text-brand-600 hover:underline"
+              onClick={() => onAction(row.id, "calculate")}
+            >
+              Hisoblash
+            </button>
+          )}
+          {canManage && row.status === "CALCULATED" && (
+            <button
+              className="text-label text-brand-600 hover:underline"
+              onClick={() => onAction(row.id, "submit")}
+            >
+              Yuborish
+            </button>
+          )}
+          {canManage && row.status === "PENDING_APPROVAL" && (
+            <button
+              className="text-label text-brand-600 hover:underline"
+              onClick={() => onAction(row.id, "approve")}
+            >
+              Tasdiqlash
+            </button>
+          )}
+          {canClose && row.status === "APPROVED" && (
+            <button
+              className="text-label text-brand-600 hover:underline"
+              onClick={() => onAction(row.id, "close")}
+            >
+              Yopish
+            </button>
+          )}
+          {canClose && row.status === "CLOSED" && (
+            <button
+              className="text-label text-brand-600 hover:underline"
+              onClick={() => onAction(row.id, "reopen")}
+            >
+              Qayta ochish
+            </button>
+          )}
+        </div>
+      ),
+    },
+  ];
+  if (!rows.length)
+    return (
+      <EmptyState
+        title="Maosh davri yo‘q"
+        description="Yangi davr yaratish uchun formani to‘ldiring."
+      />
+    );
+  return <DataTable columns={columns} rows={rows} />;
+}
+
+export function PayrollRecordTable({ rows }: { rows: PayrollRecordRow[] }) {
+  const columns: Column<PayrollRecordRow>[] = [
+    { key: "employee", header: "Xodim", cell: (row) => row.employee_name },
+    {
+      key: "worked",
+      header: "Ish vaqti",
+      cell: (row) => formatMinutes(row.worked_minutes),
+      numeric: true,
+    },
+    {
+      key: "overtime",
+      header: "Qo‘shimcha",
+      cell: (row) => formatMinutes(row.overtime_minutes),
+      numeric: true,
+    },
+    {
+      key: "bonus",
+      header: "Mukofot",
+      cell: (row) => <Money value={row.bonus_total} currency={row.currency} />,
+      numeric: true,
+    },
+    {
+      key: "deduction",
+      header: "Chegirma",
+      cell: (row) => <Money value={row.deduction_total} currency={row.currency} />,
+      numeric: true,
+    },
+    {
+      key: "gross",
+      header: "Jami",
+      cell: (row) => <Money value={row.gross_amount} currency={row.currency} />,
+      numeric: true,
+    },
+    {
+      key: "net",
+      header: "To‘lanadigan",
+      cell: (row) => <Money value={row.net_amount} currency={row.currency} />,
+      numeric: true,
+    },
+  ];
+  if (!rows.length)
+    return (
+      <EmptyState
+        title="Yozuv yo‘q"
+        description="Davr hisoblanganda xodimlar bo‘yicha natijalar paydo bo‘ladi."
+      />
+    );
+  return <DataTable columns={columns} rows={rows} />;
+}
+
+export function SalaryForm({
+  open,
+  onClose,
+  employees,
+  branches,
+}: {
+  open: boolean;
+  onClose: () => void;
+  employees: { id: string; full_name: string }[];
+  branches: { id: string; name: string }[];
+}) {
+  const create = useCreateSalary();
+  const form = useForm<SalaryPayloadShape>({
+    resolver: zodResolver(salarySchema),
+    defaultValues: {
+      employee_id: "",
+      branch_id: "",
+      salary_type: "MONTHLY",
+      base_salary: "",
+      effective_from: new Date().toISOString().slice(0, 10),
+    },
+  });
+  return (
+    <Dialog open={open} onClose={onClose} title="Yangi maosh shartnomasi">
+      <form
+        onSubmit={form.handleSubmit(async (values) => {
+          await create.mutateAsync(values as never);
+          onClose();
+        })}
+        className="space-y-3"
+      >
+        <div>
+          <Label htmlFor="salary-employee">Xodim</Label>
+          <Select id="salary-employee" {...form.register("employee_id")}>
+            <option value="">Tanlang</option>
+            {employees.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.full_name}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={form.formState.errors.employee_id?.message} />
+        </div>
+        <div>
+          <Label htmlFor="salary-branch">Filial</Label>
+          <Select id="salary-branch" {...form.register("branch_id")}>
+            <option value="">Tanlang</option>
+            {branches.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={form.formState.errors.branch_id?.message} />
+        </div>
+        <div>
+          <Label htmlFor="salary-type">Maosh turi</Label>
+          <Select id="salary-type" {...form.register("salary_type")}>
+            <option value="MONTHLY">Oylik</option>
+            <option value="HOURLY">Soatlik</option>
+          </Select>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="salary-base">Oylik maosh</Label>
+            <Input id="salary-base" inputMode="decimal" {...form.register("base_salary")} />
+            <FieldError message={form.formState.errors.base_salary?.message} />
+          </div>
+          <div>
+            <Label htmlFor="salary-rate">Soatlik stavka</Label>
+            <Input id="salary-rate" inputMode="decimal" {...form.register("hourly_rate")} />
+            <FieldError message={form.formState.errors.hourly_rate?.message} />
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="salary-from">Kuchga kirish sanasi</Label>
+          <Input id="salary-from" type="date" {...form.register("effective_from")} />
+          <FieldError message={form.formState.errors.effective_from?.message} />
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Bekor qilish
+          </Button>
+          <Button type="submit" disabled={create.isPending}>
+            Saqlash
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+export function AdjustmentForm({
+  open,
+  onClose,
+  employees,
+  branches,
+}: {
+  open: boolean;
+  onClose: () => void;
+  employees: { id: string; full_name: string }[];
+  branches: { id: string; name: string }[];
+}) {
+  const create = useCreateAdjustment();
+  const form = useForm<AdjustmentPayloadShape>({
+    resolver: zodResolver(adjustmentSchema),
+    defaultValues: {
+      employee_id: "",
+      branch_id: "",
+      adjustment_type: "BONUS",
+      amount: "",
+      reason: "",
+      effective_date: new Date().toISOString().slice(0, 10),
+    },
+  });
+  return (
+    <Dialog open={open} onClose={onClose} title="Yangi tuzatish">
+      <form
+        onSubmit={form.handleSubmit(async (values) => {
+          await create.mutateAsync(values as never);
+          onClose();
+        })}
+        className="space-y-3"
+      >
+        <div>
+          <Label htmlFor="adj-employee">Xodim</Label>
+          <Select id="adj-employee" {...form.register("employee_id")}>
+            <option value="">Tanlang</option>
+            {employees.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.full_name}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={form.formState.errors.employee_id?.message} />
+        </div>
+        <div>
+          <Label htmlFor="adj-branch">Filial</Label>
+          <Select id="adj-branch" {...form.register("branch_id")}>
+            <option value="">Tanlang</option>
+            {branches.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={form.formState.errors.branch_id?.message} />
+        </div>
+        <div>
+          <Label htmlFor="adj-type">Turi</Label>
+          <Select id="adj-type" {...form.register("adjustment_type")}>
+            <option value="BONUS">Mukofot</option>
+            <option value="DEDUCTION">Chegirma</option>
+          </Select>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="adj-amount">Miqdor</Label>
+            <Input id="adj-amount" inputMode="decimal" {...form.register("amount")} />
+            <FieldError message={form.formState.errors.amount?.message} />
+          </div>
+          <div>
+            <Label htmlFor="adj-date">Sana</Label>
+            <Input id="adj-date" type="date" {...form.register("effective_date")} />
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="adj-reason">Sabab</Label>
+          <Textarea id="adj-reason" {...form.register("reason")} />
+          <FieldError message={form.formState.errors.reason?.message} />
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Bekor qilish
+          </Button>
+          <Button type="submit" disabled={create.isPending}>
+            Yaratish
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+export function PeriodForm({
+  open,
+  onClose,
+  branches,
+}: {
+  open: boolean;
+  onClose: () => void;
+  branches: { id: string; name: string }[];
+}) {
+  const create = useCreatePeriod();
+  const form = useForm<PeriodPayloadShape>({
+    resolver: zodResolver(periodSchema),
+    defaultValues: {
+      branch_id: "",
+      period_start: `${new Date().toISOString().slice(0, 7)}-01`,
+      period_end: new Date().toISOString().slice(0, 10),
+    },
+  });
+  return (
+    <Dialog open={open} onClose={onClose} title="Yangi maosh davri">
+      <form
+        onSubmit={form.handleSubmit(async (values) => {
+          await create.mutateAsync(values);
+          onClose();
+        })}
+        className="space-y-3"
+      >
+        <div>
+          <Label htmlFor="period-branch">Filial</Label>
+          <Select id="period-branch" {...form.register("branch_id")}>
+            <option value="">Tanlang</option>
+            {branches.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+          <FieldError message={form.formState.errors.branch_id?.message} />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="period-start">Boshlanishi</Label>
+            <Input id="period-start" type="date" {...form.register("period_start")} />
+          </div>
+          <div>
+            <Label htmlFor="period-end">Tugashi</Label>
+            <Input id="period-end" type="date" {...form.register("period_end")} />
+          </div>
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Bekor qilish
+          </Button>
+          <Button type="submit" disabled={create.isPending}>
+            Yaratish
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+export function PolicyCard({
+  policy,
+  branchId,
+  canEdit,
+}: {
+  policy?: CompensationPolicyData | null;
+  branchId: string;
+  canEdit: boolean;
+}) {
+  const update = useUpdatePolicy();
+  const form = useForm<PolicyPayloadShape>({
+    resolver: zodResolver(policySchema),
+    defaultValues: {
+      currency: policy?.currency === "USD" ? "USD" : "UZS",
+      monthly_proration: (policy?.monthly_proration as "FULL_PERIOD") ?? "FULL_PERIOD",
+      minutes_per_hour: policy?.minutes_per_hour ?? 60,
+      overtime_enabled: policy?.overtime_enabled ?? false,
+    },
+  });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Moliyaviy siyosat</CardTitle>
+        {policy && (
+          <StatusBadge tone={policy.is_complete ? "present" : "late"}>
+            {policy.is_complete ? "To‘liq" : "To‘ldirilmagan"}
+          </StatusBadge>
+        )}
+      </CardHeader>
+      <CardContent>
+        {!canEdit ? (
+          <p className="text-base text-ink-600">
+            Siyosatni faqat administrator o‘zgartirishi mumkin.
+          </p>
+        ) : (
+          <form
+            onSubmit={form.handleSubmit(async (values) => {
+              await update.mutateAsync({ branchId, payload: values as never });
+            })}
+            className="space-y-3"
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="policy-currency">Valyuta</Label>
+                <Select id="policy-currency" {...form.register("currency")}>
+                  <option value="UZS">UZS</option>
+                  <option value="USD">USD</option>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="policy-proration">Oylik hisoblash</Label>
+                <Select id="policy-proration" {...form.register("monthly_proration")}>
+                  <option value="FULL_PERIOD">To‘liq davr</option>
+                  <option value="CALENDAR_DAYS">Kalendar kunlari</option>
+                  <option value="SCHEDULED_DAYS">Ish kunlari</option>
+                </Select>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                id="policy-overtime"
+                type="checkbox"
+                {...form.register("overtime_enabled")}
+                className="h-5 w-5 accent-red-500"
+              />
+              <Label htmlFor="policy-overtime">Qo‘shimcha ish vaqtini hisoblash</Label>
+            </div>
+            <p className="text-caption text-ink-600">
+              Kechikish va kelmaganlik uchun avtomatik pul chegirma qilinmaydi. Faqat tasdiqlangan
+              tuzatishlar hisobga olinadi.
+            </p>
+            <Button type="submit" disabled={update.isPending}>
+              Siyosatni saqlash
+            </Button>
+          </form>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

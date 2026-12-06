@@ -1,0 +1,54 @@
+- generic [ref=f136e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f136e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f136e5]:
+    - banner [ref=f136e6]:
+      - generic [ref=f136e7]:
+        - generic [ref=f136e8]: MARIO PIZZA
+        - generic [ref=f136e10]: Toshkent Markaziy
+        - generic [ref=f136e12]: 2026-12-06
+    - main [ref=f136e13]:
+      - generic [ref=f136e44]:
+        - generic [ref=f136e45]:
+          - generic [ref=f136e46]:
+            - heading "Maosh shartnomali" [level=1] [ref=f136e47]
+            - paragraph [ref=f136e48]: Har bir shartnoma o‘zining kuchga kirish sanasiga ega. Tarixiy qiymatlar o‘zgartirilmaydi.
+          - button "Yangi shartnoma" [ref=f136e50] [cursor=pointer]
+        - generic [ref=f136e51]:
+          - generic [ref=f136e52]:
+            - heading "Shartnomalar" [level=2] [ref=f136e53]
+            - generic [ref=f136e54]:
+              - generic [ref=f136e55]: Qidirish
+              - textbox "Qidirish" [ref=f136e56]:
+                - /placeholder: Xodim ismi
+          - table [ref=f136e60]:
+            - rowgroup [ref=f136e61]:
+              - row [ref=f136e62]:
+                - columnheader "Xodim" [ref=f136e63]
+                - columnheader "Filial" [ref=f136e64]
+                - columnheader "Turi" [ref=f136e65]
+                - columnheader "Miqdor" [ref=f136e66]
+                - columnheader "Kuchga kiradi" [ref=f136e67]
+                - columnheader "Holat" [ref=f136e68]
+                - columnheader [ref=f136e69]
+            - rowgroup [ref=f136e70]:
+              - row [ref=f136e71]:
+                - cell "Xodim Test" [ref=f136e72]
+                - cell "Toshkent Markaziy" [ref=f136e73]
+                - cell "Oylik" [ref=f136e74]
+                - cell "3,000,000 UZS" [ref=f136e75]
+                - cell "2026-12-05" [ref=f136e77]
+                - cell "ACTIVE" [ref=f136e78]
+                - cell "—" [ref=f136e81]
+    - navigation "Mobil menyu" [ref=f136e16]:
+      - generic [ref=f136e17]:
+        - link "Bosh sahifa" [ref=f136e18] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f136e82] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f136e30] [cursor=pointer]:
+          - /url: /shifts
+        - link "Bildirishnomalar" [ref=f136e34] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlamalar" [ref=f136e39] [cursor=pointer]:
+          - /url: /settings

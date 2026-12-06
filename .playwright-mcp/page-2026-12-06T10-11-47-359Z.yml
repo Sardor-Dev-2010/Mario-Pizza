@@ -1,0 +1,68 @@
+- generic [ref=f154e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f154e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f154e5]:
+    - generic [ref=f154e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f154e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f154e8]:
+      - link "Bosh sahifa" [ref=f154e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f154e72] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f154e73] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f154e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f154e78] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f154e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f154e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f154e85] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f154e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f154e89] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f154e94] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f154e99] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f154e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f154e57]:
+      - generic [ref=f154e58]: MT
+      - generic [ref=f154e104]:
+        - paragraph [ref=f154e105]: Menejer Test
+        - paragraph [ref=f154e106]: dev_manager
+      - button "Chiqish" [ref=f154e59] [cursor=pointer]
+  - generic [ref=f154e63]:
+    - banner [ref=f154e64]:
+      - generic [ref=f154e65]:
+        - generic [ref=f154e66]: Toshkent Markaziy
+        - generic [ref=f154e68]: 2026-12-06
+    - main [ref=f154e69]:
+      - generic [ref=f154e107]:
+        - generic [ref=f154e109]:
+          - heading "Maosh va kompensatsiya" [level=1] [ref=f154e110]
+          - paragraph [ref=f154e111]: Maosh, mukofot va chegirmalar bo‘yicha moliyaviy ko‘rsatkichlar.
+        - generic [ref=f154e112]:
+          - generic [ref=f154e113]:
+            - generic [ref=f154e114]: Jami maosh
+            - generic [ref=f154e116]: 0 UZS
+          - generic [ref=f154e118]:
+            - generic [ref=f154e119]: Xodimlar
+            - generic [ref=f154e121]: "0"
+          - generic [ref=f154e122]:
+            - generic [ref=f154e123]: Mukofotlar
+            - generic [ref=f154e125]: 0 UZS
+          - generic [ref=f154e127]:
+            - generic [ref=f154e128]: Chegirmalar
+            - generic [ref=f154e130]: 0 UZS
+        - generic [ref=f154e132]:
+          - generic [ref=f154e133]:
+            - heading "Moliyaviy siyosat" [level=2] [ref=f154e134]
+            - generic [ref=f154e135]: To‘liq
+          - paragraph [ref=f154e138]: Siyosatni faqat administrator o‘zgartirishi mumkin.

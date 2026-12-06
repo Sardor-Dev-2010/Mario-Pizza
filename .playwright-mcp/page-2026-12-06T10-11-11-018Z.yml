@@ -1,0 +1,69 @@
+- generic [ref=f125e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f125e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f125e5]:
+    - generic [ref=f125e6]: MP
+    - navigation "Asosiy menyu" [ref=f125e7]:
+      - link [ref=f125e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f125e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f125e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f125e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f125e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f125e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f125e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f125e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f125e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f125e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f125e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f125e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f125e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f125e47]:
+      - generic [ref=f125e48]: MT
+      - button "Chiqish" [ref=f125e49] [cursor=pointer]
+  - generic [ref=f125e53]:
+    - banner [ref=f125e54]:
+      - generic [ref=f125e55]:
+        - generic [ref=f125e56]: Toshkent Markaziy
+        - generic [ref=f125e58]: 2026-12-06
+    - main [ref=f125e59]:
+      - generic [ref=f125e87]:
+        - generic [ref=f125e89]:
+          - heading "Boshqaruv paneli" [level=1] [ref=f125e90]
+          - paragraph [ref=f125e91]: Filialingizning davomat holati va istisnolari.
+        - generic [ref=f125e92]:
+          - generic [ref=f125e93]:
+            - generic [ref=f125e94]: Ishda
+            - generic [ref=f125e99]: "0"
+          - generic [ref=f125e100]:
+            - generic [ref=f125e101]: Kechikdi
+            - generic [ref=f125e106]: "0"
+          - generic [ref=f125e107]:
+            - generic [ref=f125e108]: Kelmadi
+            - generic [ref=f125e112]: "0"
+          - generic [ref=f125e113]:
+            - generic [ref=f125e114]: Jami ish vaqti
+            - generic [ref=f125e121]: 0 daq
+        - generic [ref=f125e122]:
+          - generic [ref=f125e123]:
+            - heading "Davomat bo‘yicha kunlar" [level=2] [ref=f125e125]
+            - generic [ref=f125e127]:
+              - heading "Davomat ma’lumoti yo‘q" [level=3] [ref=f125e132]
+              - paragraph [ref=f125e133]: Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang.
+          - generic [ref=f125e134]:
+            - heading "Tasdiqlash navbati" [level=2] [ref=f125e136]
+            - generic [ref=f125e137]:
+              - paragraph [ref=f125e138]: "0"
+              - paragraph [ref=f125e139]: kutilayotgan hodisa

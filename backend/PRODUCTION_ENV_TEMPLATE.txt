@@ -1,0 +1,32 @@
+# Production environment template.
+# Copy values into your secret manager / host-level environment file; never commit filled secrets.
+# All values below are explicit placeholders.
+DJANGO_ENV=production
+DJANGO_SETTINGS_MODULE=config.settings.production
+DJANGO_SECRET_KEY=<generate-with-python-manage.py-generate-secret-key>
+DEBUG=false
+ALLOWED_HOSTS=<your-domain.example,<your-load-balancer-ip>
+CSRF_TRUSTED_ORIGINS=https://<your-domain.example>
+CORS_ALLOWED_ORIGINS=https://<your-domain.example>
+
+# TLS opt-in only after HTTPS termination is verified end-to-end.
+SECURE_SSL_REDIRECT=true
+SECURE_HSTS_SECONDS=31536000
+SECURE_HSTS_INCLUDE_SUBDOMAINS=true
+SECURE_HSTS_PRELOAD=true
+TRUST_X_FORWARDED_PROTO=true
+
+POSTGRES_DB=mario_pizza
+POSTGRES_USER=<db-user>
+POSTGRES_PASSWORD=<db-password>
+POSTGRES_HOST=db
+POSTGRES_PORT=5432
+
+REDIS_URL=redis://redis:6379/0
+CELERY_BROKER_URL=redis://redis:6379/1
+CELERY_RESULT_BACKEND=redis://redis:6379/2
+
+# Backend-only secret. Never expose to the Mini App.
+TELEGRAM_BOT_TOKEN=<telegram-bot-token>
+TELEGRAM_AUTH_MAX_AGE_SECONDS=300
+MINI_APP_URL=https://<your-domain.example>

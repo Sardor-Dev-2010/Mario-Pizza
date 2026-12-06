@@ -1,0 +1,85 @@
+- generic [ref=f177e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f177e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f177e5]:
+    - generic [ref=f177e6]: MP
+    - navigation "Asosiy menyu" [ref=f177e7]:
+      - link [ref=f177e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f177e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f177e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f177e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f177e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f177e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f177e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f177e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f177e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f177e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f177e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f177e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f177e87] [cursor=pointer]:
+        - /url: /analytics
+      - link [ref=f177e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f177e47]:
+      - generic [ref=f177e48]: MT
+      - button "Chiqish" [ref=f177e49] [cursor=pointer]
+  - generic [ref=f177e53]:
+    - banner [ref=f177e54]:
+      - generic [ref=f177e55]:
+        - generic [ref=f177e56]: Toshkent Markaziy
+        - generic [ref=f177e58]: 2026-12-06
+    - main [ref=f177e59]:
+      - generic [ref=f177e90]:
+        - generic [ref=f177e92]:
+          - heading "Xodimlar analitikasi" [level=1] [ref=f177e93]
+          - paragraph [ref=f177e94]: Faol a'zolik va ish holati kesimi.
+        - generic [ref=f177e95]:
+          - generic [ref=f177e96]:
+            - generic [ref=f177e97]: Boshlanish
+            - textbox "Boshlanish" [ref=f177e98]: 2026-12-01
+          - generic [ref=f177e99]:
+            - generic [ref=f177e100]: Tugash
+            - textbox "Tugash" [ref=f177e101]: 2026-12-06
+          - generic [ref=f177e102]:
+            - generic [ref=f177e103]: Filial
+            - combobox "Filial" [ref=f177e104]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f177e105]:
+          - generic [ref=f177e106]:
+            - generic [ref=f177e107]: Jami xodimlar
+            - generic [ref=f177e109]: "3"
+          - generic [ref=f177e110]:
+            - generic [ref=f177e111]: Faol
+            - generic [ref=f177e113]: "3"
+          - generic [ref=f177e114]:
+            - generic [ref=f177e115]: Faol emas
+            - generic [ref=f177e117]: "0"
+          - generic [ref=f177e118]:
+            - generic [ref=f177e119]: Yangi qo‘shilganlar
+            - generic [ref=f177e121]: "3"
+        - generic [ref=f177e122]:
+          - heading "Ish holati bo‘yicha" [level=2] [ref=f177e124]
+          - generic [ref=f177e125]:
+            - table [ref=f177e128]:
+              - rowgroup [ref=f177e129]:
+                - row [ref=f177e130]:
+                  - columnheader "Ish holati" [ref=f177e131]
+                  - columnheader "Xodimlar" [ref=f177e132]
+              - rowgroup [ref=f177e133]:
+                - row [ref=f177e134]:
+                  - cell "ACTIVE" [ref=f177e135]
+                  - cell "3" [ref=f177e136]
+            - paragraph [ref=f177e137]: "Ishdan chiqqanlar soni: ma’lumot mavjud emas."

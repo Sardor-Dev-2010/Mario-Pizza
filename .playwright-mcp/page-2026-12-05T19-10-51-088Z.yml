@@ -1,0 +1,77 @@
+- generic [ref=f79e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f79e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f79e5]:
+    - generic [ref=f79e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f79e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f79e8]:
+      - link "Bosh sahifa" [ref=f79e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f79e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f79e21] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f79e26] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f79e30] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f79e37] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f79e43] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f79e48] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f79e52] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f79e57] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f79e62] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f79e68]:
+      - generic [ref=f79e69]: MT
+      - generic [ref=f79e70]:
+        - paragraph [ref=f79e71]: Menejer Test
+        - paragraph [ref=f79e72]: dev_manager
+      - button "Chiqish" [ref=f79e73] [cursor=pointer]
+  - generic [ref=f79e77]:
+    - banner [ref=f79e78]:
+      - generic [ref=f79e79]:
+        - generic [ref=f79e80]: Toshkent Markaziy
+        - generic [ref=f79e82]: 2026-12-06
+    - navigation "Tez menyu" [ref=f79e83]:
+      - generic [ref=f79e84]:
+        - link "Bosh sahifa" [ref=f79e85] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f79e92] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f79e97] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f79e102] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f79e106] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f79e113] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f79e119] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f79e124] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f79e128] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f79e133] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f79e138] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f79e143]:
+      - generic [ref=f79e145]:
+        - generic [ref=f79e146]:
+          - generic [ref=f79e147]:
+            - heading "Maosh hisoblash davrlari" [level=1] [ref=f79e148]
+            - paragraph [ref=f79e149]: Hisoblash → yuborish → tasdiqlash → yopish. Yopilgan davr o‘zgarishga yopiq.
+          - button "Yangi davr" [ref=f79e151] [cursor=pointer]
+        - generic [ref=f79e152]:
+          - heading "Davrlar" [level=2] [ref=f79e154]
+          - generic [ref=f79e156]:
+            - heading "Maosh davri yo‘q" [level=3] [ref=f79e161]
+            - paragraph [ref=f79e162]: Yangi davr yaratish uchun formani to‘ldiring.

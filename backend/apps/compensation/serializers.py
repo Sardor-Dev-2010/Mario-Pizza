@@ -1,0 +1,230 @@
+"""Serializers for the compensation API."""
+
+from rest_framework import serializers
+
+from apps.compensation.models import (
+    CompensationAdjustment,
+    CompensationPolicy,
+    PayrollPeriod,
+    PayrollRecord,
+    SalaryProfile,
+)
+
+
+class CompensationPolicySerializer(serializers.ModelSerializer):
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    is_complete = serializers.BooleanField(read_only=True)
+
+    class Meta:
+        model = CompensationPolicy
+        fields = (
+            "id",
+            "branch",
+            "branch_name",
+            "currency",
+            "monthly_proration",
+            "minutes_per_hour",
+            "rounding_decimal_places",
+            "rounding_mode",
+            "overtime_enabled",
+            "overtime_multiplier",
+            "is_active",
+            "is_complete",
+        )
+        read_only_fields = fields
+
+
+class PolicyUpdateSerializer(serializers.Serializer):
+    currency = serializers.ChoiceField(choices=("UZS", "USD"))
+    monthly_proration = serializers.ChoiceField(
+        choices=("FULL_PERIOD", "CALENDAR_DAYS", "SCHEDULED_DAYS")
+    )
+    minutes_per_hour = serializers.IntegerField(min_value=1, required=False)
+    rounding_decimal_places = serializers.IntegerField(min_value=0, max_value=4, required=False)
+    overtime_enabled = serializers.BooleanField(required=False)
+    overtime_multiplier = serializers.DecimalField(
+        max_digits=8, decimal_places=4, required=False, allow_null=True
+    )
+
+
+class SalaryListSerializer(serializers.ModelSerializer):
+    employee_name = serializers.CharField(source="employee.full_name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+
+    class Meta:
+        model = SalaryProfile
+        fields = (
+            "id",
+            "employee",
+            "employee_name",
+            "branch",
+            "branch_name",
+            "salary_type",
+            "base_salary",
+            "hourly_rate",
+            "currency",
+            "effective_from",
+            "effective_until",
+            "status",
+        )
+        read_only_fields = fields
+
+
+class SalaryDetailSerializer(SalaryListSerializer):
+    class Meta(SalaryListSerializer.Meta):
+        fields = SalaryListSerializer.Meta.fields + ("created_at", "updated_at")
+
+
+class SalaryCreateSerializer(serializers.Serializer):
+    employee_id = serializers.UUIDField()
+    branch_id = serializers.UUIDField()
+    salary_type = serializers.ChoiceField(choices=("MONTHLY", "HOURLY"))
+    base_salary = serializers.DecimalField(
+        max_digits=14, decimal_places=2, required=False, allow_null=True
+    )
+    hourly_rate = serializers.DecimalField(
+        max_digits=14, decimal_places=2, required=False, allow_null=True
+    )
+    currency = serializers.CharField(max_length=8, required=False, allow_blank=True, default="")
+    effective_from = serializers.DateField()
+    effective_until = serializers.DateField(required=False, allow_null=True)
+
+
+class SalaryUpdateSerializer(serializers.Serializer):
+    base_salary = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    hourly_rate = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    effective_from = serializers.DateField(required=False)
+    effective_until = serializers.DateField(required=False, allow_null=True)
+
+
+class AdjustmentSerializer(serializers.ModelSerializer):
+    employee_name = serializers.CharField(source="employee.full_name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    created_by_name = serializers.CharField(source="created_by.full_name", read_only=True)
+    approved_by_name = serializers.CharField(
+        source="approved_by.full_name", read_only=True, allow_null=True
+    )
+
+    class Meta:
+        model = CompensationAdjustment
+        fields = (
+            "id",
+            "employee",
+            "employee_name",
+            "branch",
+            "branch_name",
+            "adjustment_type",
+            "amount",
+            "currency",
+            "reason",
+            "effective_date",
+            "payroll_period",
+            "status",
+            "created_by",
+            "created_by_name",
+            "approved_by",
+            "approved_by_name",
+            "approved_at",
+            "reverses",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
+class AdjustmentCreateSerializer(serializers.Serializer):
+    employee_id = serializers.UUIDField()
+    branch_id = serializers.UUIDField()
+    adjustment_type = serializers.ChoiceField(choices=("BONUS", "DEDUCTION"))
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    currency = serializers.CharField(max_length=8, required=False, allow_blank=True, default="")
+    reason = serializers.CharField(max_length=2000)
+    effective_date = serializers.DateField()
+    payroll_period_id = serializers.UUIDField(required=False, allow_null=True)
+
+
+class NoteSerializer(serializers.Serializer):
+    note = serializers.CharField(required=False, allow_blank=True, default="")
+    reason = serializers.CharField(required=False, allow_blank=True, default="")
+
+
+class PayrollPeriodSerializer(serializers.ModelSerializer):
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    record_count = serializers.IntegerField(read_only=True)
+
+    class Meta:
+        model = PayrollPeriod
+        fields = (
+            "id",
+            "branch",
+            "branch_name",
+            "period_start",
+            "period_end",
+            "status",
+            "currency",
+            "created_by",
+            "approved_by",
+            "approved_at",
+            "closed_at",
+            "record_count",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
+class PayrollPeriodCreateSerializer(serializers.Serializer):
+    branch_id = serializers.UUIDField()
+    period_start = serializers.DateField()
+    period_end = serializers.DateField()
+
+
+class PayrollRecordSerializer(serializers.ModelSerializer):
+    employee_name = serializers.CharField(source="employee.full_name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+
+    class Meta:
+        model = PayrollRecord
+        fields = (
+            "id",
+            "payroll_period",
+            "employee",
+            "employee_name",
+            "branch",
+            "branch_name",
+            "salary_profile",
+            "salary_snapshot",
+            "worked_minutes",
+            "overtime_minutes",
+            "bonus_total",
+            "deduction_total",
+            "gross_amount",
+            "net_amount",
+            "currency",
+            "calculation_details",
+            "calculation_version",
+            "status",
+            "calculated_at",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
+class EmployeeCompensationSerializer(serializers.Serializer):
+    record_id = serializers.UUIDField()
+    period_start = serializers.DateField()
+    period_end = serializers.DateField()
+    status = serializers.CharField()
+    salary_type = serializers.CharField()
+    worked_minutes = serializers.DecimalField(max_digits=12, decimal_places=2)
+    gross_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    net_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    currency = serializers.CharField()
+
+
+class EmployeeCompensationSummarySerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    net_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    bonus_total = serializers.DecimalField(max_digits=14, decimal_places=2)
+    deduction_total = serializers.DecimalField(max_digits=14, decimal_places=2)

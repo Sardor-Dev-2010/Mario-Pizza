@@ -1,0 +1,119 @@
+- generic [ref=f141e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f141e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f141e5]:
+    - generic [ref=f141e6]: MP
+    - navigation "Asosiy menyu" [ref=f141e7]:
+      - link [ref=f141e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f141e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f141e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f141e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f141e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f141e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f141e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f141e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f141e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f141e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f141e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f141e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f141e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f141e47]:
+      - generic [ref=f141e48]: MT
+      - button "Chiqish" [ref=f141e49] [cursor=pointer]
+  - generic [ref=f141e53]:
+    - banner [ref=f141e54]:
+      - generic [ref=f141e55]:
+        - generic [ref=f141e56]: Toshkent Markaziy
+        - generic [ref=f141e58]: 2026-12-06
+    - main [ref=f141e59]:
+      - generic [ref=f141e87]:
+        - generic [ref=f141e88]:
+          - generic [ref=f141e89]:
+            - heading "Vazifalar boshqaruvi" [level=1] [ref=f141e90]
+            - paragraph [ref=f141e91]: Vazifalar, tayinlashlar va tekshirish navbati.
+          - button "Yangi vazifa" [ref=f141e93] [cursor=pointer]
+        - generic [ref=f141e94]:
+          - generic [ref=f141e95]:
+            - generic [ref=f141e96]: Jami vazifalar
+            - generic [ref=f141e98]: "1"
+          - generic [ref=f141e99]:
+            - generic [ref=f141e100]: Ochiq
+            - generic [ref=f141e102]: "0"
+          - generic [ref=f141e103]:
+            - generic [ref=f141e104]: Bajarilmoqda
+            - generic [ref=f141e106]: "0"
+          - generic [ref=f141e107]:
+            - generic [ref=f141e108]: Tekshiruvda
+            - generic [ref=f141e110]: "0"
+          - generic [ref=f141e111]:
+            - generic [ref=f141e112]: Bajarildi
+            - generic [ref=f141e114]: "0"
+          - generic [ref=f141e115]:
+            - generic [ref=f141e116]: Muddati o‘tgan
+            - generic [ref=f141e118]: "0"
+        - generic [ref=f141e119]:
+          - heading "Vazifalar ro‘yxati" [level=2] [ref=f141e121]
+          - generic [ref=f141e122]:
+            - generic [ref=f141e123]:
+              - generic [ref=f141e124]:
+                - generic [ref=f141e125]: Qidirish
+                - textbox "Qidirish" [ref=f141e126]:
+                  - /placeholder: Vazifa nomi
+              - generic [ref=f141e127]:
+                - generic [ref=f141e128]: Filial
+                - combobox "Filial" [ref=f141e129]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f141e130]:
+                - generic [ref=f141e131]: Holat
+                - combobox "Holat" [ref=f141e132]:
+                  - option "Barchasi" [selected]
+                  - option "Qoralama"
+                  - option "Ochiq"
+                  - option "Bajarilmoqda"
+                  - option "Tekshiruvda"
+                  - option "Bajarildi"
+                  - option "Rad etildi"
+                  - option "Bekor qilindi"
+              - generic [ref=f141e133]:
+                - generic [ref=f141e134]: Ustuvorlik
+                - combobox "Ustuvorlik" [ref=f141e135]:
+                  - option "Barchasi" [selected]
+                  - option "Past"
+                  - option "Oddiy"
+                  - option "Yuqori"
+                  - option "Shoshilinch"
+            - table [ref=f141e138]:
+              - rowgroup [ref=f141e139]:
+                - row [ref=f141e140]:
+                  - columnheader "Vazifa" [ref=f141e141]
+                  - columnheader "Ustuvorlik" [ref=f141e142]
+                  - columnheader "Holat" [ref=f141e143]
+                  - columnheader "Filial" [ref=f141e144]
+                  - columnheader "Muddat" [ref=f141e145]
+                  - columnheader "Xodimlar" [ref=f141e146]
+                  - columnheader [ref=f141e147]
+              - rowgroup [ref=f141e148]:
+                - row [ref=f141e149]:
+                  - cell [ref=f141e150]:
+                    - 'button "Test vazifa: filialni tekshirish" [ref=f141e151] [cursor=pointer]'
+                  - cell "Yuqori" [ref=f141e152]
+                  - cell "Qoralama" [ref=f141e155]
+                  - cell "Toshkent Markaziy" [ref=f141e158]
+                  - cell "2026-12-08 09:46" [ref=f141e159]
+                  - cell "1" [ref=f141e160]
+                  - cell [ref=f141e161]:
+                    - button "Ochish" [ref=f141e163] [cursor=pointer]

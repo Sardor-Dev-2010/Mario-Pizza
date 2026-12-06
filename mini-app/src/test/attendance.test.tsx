@@ -1,0 +1,101 @@
+/** Stage 18: attendance GPS, check-in/out and approval UI tests. */
+
+import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
+import { useCheckIn, useCheckOut } from "@/features/attendance/hooks/useAttendance";
+
+import { renderWithProviders } from "./helpers";
+
+const locate = vi.fn();
+
+vi.mock("@/hooks", () => ({
+  useGeolocation: () => ({
+    status: "ready",
+    coordinates: { latitude: 41.2995, longitude: 69.2401, accuracy: 25 },
+    error: null,
+    locate,
+  }),
+  asRows: (data: unknown) => (Array.isArray(data) ? data : []),
+}));
+
+vi.mock("@/features/attendance/hooks/useAttendance", () => ({
+  useAttendanceSummary: vi.fn(),
+  useAttendanceRecords: vi.fn(),
+  usePendingEvents: vi.fn(),
+  useCheckIn: vi.fn(),
+  useCheckOut: vi.fn(),
+  useDecision: vi.fn(),
+  useBreakActions: vi.fn(),
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  locate.mockResolvedValue({ latitude: 41.2995, longitude: 69.2401, accuracy: 25 });
+  vi.mocked(useCheckIn).mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue({}),
+    isPending: false,
+  } as unknown as ReturnType<typeof useCheckIn>);
+  vi.mocked(useCheckOut).mockReturnValue({
+    mutateAsync: vi.fn().mockResolvedValue({}),
+    isPending: false,
+  } as unknown as ReturnType<typeof useCheckOut>);
+});
+
+describe("check-in panel", () => {
+  it("requires an explicit confirmation before submitting", async () => {
+    const mutateAsync = vi.fn().mockResolvedValue({});
+    vi.mocked(useCheckIn).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as unknown as ReturnType<typeof useCheckIn>);
+    renderWithProviders(
+      <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Kelganimni belgilash/i }));
+    await waitFor(() => expect(locate).toHaveBeenCalled());
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(mutateAsync).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^Yuborish$/i }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        branch_id: "b-1",
+        latitude: 41.2995,
+        longitude: 69.2401,
+        gps_accuracy_meters: 25,
+      }),
+    );
+  });
+
+  it("disables submission while a mutation is pending", () => {
+    vi.mocked(useCheckIn).mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: true,
+    } as unknown as ReturnType<typeof useCheckIn>);
+    renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} />);
+    expect(screen.getByRole("button", { name: /Kelganimni belgilash/i })).toBeDisabled();
+  });
+
+  it("shows a pending-approval state and does not allow resubmission", () => {
+    renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} pending />);
+    expect(screen.getAllByText(/Tasdiqlash kutilmoqda/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Tasdiqlash kutilmoqda/i })).toBeDisabled();
+  });
+
+  it("uses the check-out endpoint for an open session", async () => {
+    const mutateAsync = vi.fn().mockResolvedValue({});
+    vi.mocked(useCheckOut).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as unknown as ReturnType<typeof useCheckOut>);
+    renderWithProviders(<CheckInPanel mode="out" branchId="b-1" attendanceId="a-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /Ketganimni belgilash/i }));
+    await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /^Yuborish$/i }));
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ attendance_id: "a-1" })),
+    );
+  });
+});

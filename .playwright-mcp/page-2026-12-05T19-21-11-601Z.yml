@@ -1,0 +1,68 @@
+- generic [ref=f101e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f101e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f101e5]:
+    - banner [ref=f101e6]:
+      - generic [ref=f101e7]:
+        - generic [ref=f101e8]: MARIO PIZZA
+        - generic [ref=f101e10]: Toshkent Markaziy
+    - main [ref=f101e12]:
+      - generic [ref=f101e43]:
+        - generic [ref=f101e45]:
+          - heading "Davomatim" [level=1] [ref=f101e46]
+          - paragraph [ref=f101e47]: Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang.
+        - generic [ref=f101e48]:
+          - generic [ref=f101e49]:
+            - generic [ref=f101e50]: Joriy holat
+            - generic [ref=f101e56]: Yo‘q
+          - generic [ref=f101e62]:
+            - generic [ref=f101e63]: Ishlangan vaqt
+            - generic [ref=f101e68]: 0 daq
+          - generic [ref=f101e69]:
+            - generic [ref=f101e70]: Kechikish
+            - generic [ref=f101e72]: 0 daq
+          - generic [ref=f101e73]:
+            - generic [ref=f101e74]: O‘qilmagan xabar
+            - generic [ref=f101e76]: "0"
+        - region "Ish boshlanishi" [ref=f101e77]:
+          - generic [ref=f101e78]:
+            - generic [ref=f101e79]:
+              - paragraph [ref=f101e80]: Ish boshlanishi
+              - paragraph [ref=f101e81]: 00:21
+              - paragraph [ref=f101e82]: Faol filial
+            - generic [ref=f101e83]: Joylashuv talab qilinadi
+          - paragraph [ref=f101e88]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f101e90] [cursor=pointer]
+        - generic [ref=f101e94]:
+          - heading "Bugungi smena" [level=2] [ref=f101e96]
+          - generic [ref=f101e97]:
+            - generic [ref=f101e98]:
+              - generic [ref=f101e99]:
+                - paragraph [ref=f101e100]: Boshlanishi
+                - paragraph [ref=f101e101]: —
+              - generic [ref=f101e102]:
+                - paragraph [ref=f101e103]: Tugashi
+                - paragraph [ref=f101e104]: —
+              - generic [ref=f101e105]:
+                - paragraph [ref=f101e106]: Kelish / Ketish
+                - paragraph [ref=f101e107]: — — —
+            - paragraph [ref=f101e108]: Bugun uchun smena rejalashtirilmagan.
+        - generic [ref=f101e109]:
+          - generic [ref=f101e110]:
+            - heading "Davomat tarixi" [level=2] [ref=f101e111]
+            - generic [ref=f101e112]: Menejer Test
+          - generic [ref=f101e114]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f101e119]
+            - paragraph [ref=f101e120]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.
+    - navigation "Mobil menyu" [ref=f101e15]:
+      - generic [ref=f101e16]:
+        - link "Bosh sahifa" [ref=f101e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f101e121] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f101e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Bildirishnomalar" [ref=f101e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlamalar" [ref=f101e38] [cursor=pointer]:
+          - /url: /settings

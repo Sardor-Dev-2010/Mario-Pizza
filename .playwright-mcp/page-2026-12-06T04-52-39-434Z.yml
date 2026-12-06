@@ -1,0 +1,113 @@
+- generic [ref=f49e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f49e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f49e5]:
+    - generic [ref=f49e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f49e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f49e8]:
+      - link "Bosh sahifa" [ref=f49e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f49e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f49e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f49e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f49e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f49e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f49e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f49e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f49e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f49e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f49e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f49e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f49e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f49e57]:
+      - generic [ref=f49e58]: MT
+      - generic [ref=f49e153]:
+        - paragraph [ref=f49e154]: Menejer Test
+        - paragraph [ref=f49e155]: dev_manager
+      - button "Chiqish" [ref=f49e59] [cursor=pointer]
+  - generic [ref=f49e63]:
+    - banner [ref=f49e64]:
+      - generic [ref=f49e65]:
+        - generic [ref=f49e66]: Toshkent Markaziy
+        - generic [ref=f49e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f49e69]:
+      - generic [ref=f49e70]:
+        - link "Bosh sahifa" [ref=f49e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f49e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f49e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f49e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f49e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f49e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f49e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f49e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f49e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f49e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f49e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f49e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f49e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f49e118]:
+      - generic [ref=f49e188]:
+        - generic [ref=f49e190]:
+          - 'heading "Test vazifa: filialni tekshirish" [level=1] [ref=f49e191]'
+          - paragraph [ref=f49e192]: Toshkent Markaziy · 2026-12-08 09:46
+        - generic [ref=f49e193]:
+          - generic [ref=f49e194]:
+            - heading "Tafsilotlar" [level=2] [ref=f49e195]
+            - generic [ref=f49e196]:
+              - generic [ref=f49e197]: Qoralama
+              - generic [ref=f49e199]: Yuqori
+          - generic [ref=f49e201]:
+            - paragraph [ref=f49e202]: Tavsif yo‘q.
+            - generic [ref=f49e203]:
+              - generic [ref=f49e204]:
+                - term [ref=f49e205]: Boshlanishi
+                - definition [ref=f49e206]: 2026-12-06 09:46
+              - generic [ref=f49e207]:
+                - term [ref=f49e208]: Muddati
+                - definition [ref=f49e209]: 2026-12-08 09:46
+            - button "Bekor qilish" [ref=f49e211] [cursor=pointer]
+        - generic [ref=f49e212]:
+          - heading "Tekshiruv ro‘yxati" [level=2] [ref=f49e214]
+          - generic [ref=f49e215]:
+            - paragraph [ref=f49e216]: Tekshiruv bandlari yo‘q.
+            - generic [ref=f49e217]:
+              - textbox "Yangi tekshiruv bandi" [ref=f49e218]:
+                - /placeholder: Yangi band
+              - button "Qo‘shish" [ref=f49e219] [cursor=pointer]
+        - generic [ref=f49e220]:
+          - heading "Izohlar" [level=2] [ref=f49e222]
+          - generic [ref=f49e224]:
+            - paragraph [ref=f49e225]: Hali izoh yo‘q.
+            - generic [ref=f49e226]:
+              - textbox "Izoh" [ref=f49e227]:
+                - /placeholder: Izoh yozing
+              - button "Yuborish" [ref=f49e228] [cursor=pointer]
+        - generic [ref=f49e229]:
+          - heading "Tarix" [level=2] [ref=f49e231]
+          - paragraph [ref=f49e233]: Tarix yozuvlari yo‘q.

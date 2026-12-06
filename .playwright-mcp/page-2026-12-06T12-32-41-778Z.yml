@@ -1,0 +1,59 @@
+- generic [ref=f157e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f157e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f157e5]:
+    - banner [ref=f157e6]:
+      - generic [ref=f157e7]:
+        - generic [ref=f157e8]: MARIO PIZZA
+        - generic [ref=f157e10]: Toshkent Markaziy
+    - main [ref=f157e12]:
+      - generic [ref=f157e42]:
+        - generic [ref=f157e44]:
+          - heading "Assalomu alaykum, Xodim" [level=1] [ref=f157e45]
+          - paragraph [ref=f157e46]: "Bugun: M12 6 · Filial tanlanmagan"
+        - generic [ref=f157e47]:
+          - generic [ref=f157e48]:
+            - generic [ref=f157e49]: Joriy holat
+            - generic [ref=f157e54]: Yo‘q
+          - generic [ref=f157e60]:
+            - generic [ref=f157e61]: Ishlangan vaqt
+            - generic [ref=f157e63]: 0 daq
+          - generic [ref=f157e64]:
+            - generic [ref=f157e65]: Keyingi smenalar
+            - generic [ref=f157e69]: "0"
+          - generic [ref=f157e70]:
+            - generic [ref=f157e71]: O‘qilmagan
+            - generic [ref=f157e76]: "0"
+        - region "Ish boshlanishi" [ref=f157e77]:
+          - generic [ref=f157e78]:
+            - generic [ref=f157e79]:
+              - heading "Ish boshlanishi" [level=2] [ref=f157e80]
+              - paragraph [ref=f157e81]: 17:32:41
+              - paragraph [ref=f157e82]: Faol filial
+            - generic [ref=f157e83]: Joylashuv talab qilinadi
+          - paragraph [ref=f157e88]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f157e90] [cursor=pointer]
+        - generic [ref=f157e94]:
+          - generic [ref=f157e95]:
+            - heading "Bugungi smena" [level=2] [ref=f157e97]
+            - paragraph [ref=f157e99]: Bugun smena rejalashtirilmagan.
+          - generic [ref=f157e100]:
+            - heading "Unumdorlik" [level=2] [ref=f157e102]
+            - paragraph [ref=f157e104]: Hali unumdorlik ko‘rsatkichlari yo‘q.
+        - generic [ref=f157e105]:
+          - heading "Oxirgi davomat" [level=2] [ref=f157e107]
+          - generic [ref=f157e109]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f157e114]
+            - paragraph [ref=f157e115]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.
+    - navigation "Mobil menyu" [ref=f157e14]:
+      - generic [ref=f157e15]:
+        - link "Bosh" [ref=f157e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f157e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f157e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f157e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f157e37] [cursor=pointer]:
+          - /url: /settings

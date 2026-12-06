@@ -1,0 +1,87 @@
+- generic [ref=f233e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f233e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f233e5]:
+    - generic [ref=f233e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f233e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f233e8]:
+      - link "Bosh sahifa" [ref=f233e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f233e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f233e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f233e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f233e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f233e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f233e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f233e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f233e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f233e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f233e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f233e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f233e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f233e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f233e82]:
+      - generic [ref=f233e83]: OT
+      - generic [ref=f233e84]:
+        - paragraph [ref=f233e85]: Owner Test
+        - paragraph [ref=f233e86]: dev_owner
+      - button "Chiqish" [ref=f233e87] [cursor=pointer]
+  - generic [ref=f233e91]:
+    - banner [ref=f233e92]:
+      - generic [ref=f233e93]:
+        - generic [ref=f233e94]: Toshkent Markaziy
+        - generic [ref=f233e96]: 2026-12-06
+    - main [ref=f233e97]:
+      - generic [ref=f233e99]:
+        - generic [ref=f233e101]:
+          - heading "Maosh va kompensatsiya" [level=1] [ref=f233e102]
+          - paragraph [ref=f233e103]: Maosh, mukofot va chegirmalar bo‘yicha moliyaviy ko‘rsatkichlar.
+        - generic [ref=f233e104]:
+          - generic [ref=f233e105]:
+            - generic [ref=f233e106]: Jami maosh
+            - generic [ref=f233e108]: 0 UZS
+          - generic [ref=f233e110]:
+            - generic [ref=f233e111]: Xodimlar
+            - generic [ref=f233e113]: "0"
+          - generic [ref=f233e114]:
+            - generic [ref=f233e115]: Mukofotlar
+            - generic [ref=f233e117]: 0 UZS
+          - generic [ref=f233e119]:
+            - generic [ref=f233e120]: Chegirmalar
+            - generic [ref=f233e122]: 0 UZS
+        - generic [ref=f233e124]:
+          - generic [ref=f233e125]:
+            - heading "Moliyaviy siyosat" [level=2] [ref=f233e126]
+            - generic [ref=f233e127]: To‘liq
+          - generic [ref=f233e130]:
+            - generic [ref=f233e131]:
+              - generic [ref=f233e132]:
+                - generic [ref=f233e133]: Valyuta
+                - combobox "Valyuta" [ref=f233e134]:
+                  - option "UZS" [selected]
+                  - option "USD"
+              - generic [ref=f233e135]:
+                - generic [ref=f233e136]: Oylik hisoblash
+                - combobox "Oylik hisoblash" [ref=f233e137]:
+                  - option "To‘liq davr" [selected]
+                  - option "Kalendar kunlari"
+                  - option "Ish kunlari"
+            - generic [ref=f233e138]:
+              - checkbox "Qo‘shimcha ish vaqtini hisoblash" [ref=f233e139]
+              - generic [ref=f233e140]: Qo‘shimcha ish vaqtini hisoblash
+            - paragraph [ref=f233e141]: Kechikish va kelmaganlik uchun avtomatik pul chegirma qilinmaydi. Faqat tasdiqlangan tuzatishlar hisobga olinadi.
+            - button "Siyosatni saqlash" [ref=f233e142] [cursor=pointer]

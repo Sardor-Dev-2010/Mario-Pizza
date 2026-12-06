@@ -1,0 +1,68 @@
+/**Attendance API service.*/
+
+import type {
+  ApprovalDecision,
+  AttendanceRecord,
+  AttendanceRecordDetail,
+  AttendanceEvent,
+  AttendanceSummary,
+  BreakRecord,
+  Paginated,
+  SessionCalculations,
+  ApiListParams,
+} from "@/types/api";
+
+import { api } from "./client";
+import { endpoints } from "./endpoints";
+
+export interface CheckInRequest {
+  branch_id: string;
+  latitude: number;
+  longitude: number;
+  gps_accuracy_meters: number;
+  idempotency_key: string;
+  shift_id?: string;
+}
+
+export interface CheckOutRequest {
+  attendance_id: string;
+  latitude: number;
+  longitude: number;
+  gps_accuracy_meters: number;
+  idempotency_key: string;
+}
+
+export interface GeoResult {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+}
+
+export const attendanceApi = {
+  summary: () => api.get<AttendanceSummary>(endpoints.attendance.summary),
+  records: (params?: ApiListParams) =>
+    api.get<Paginated<AttendanceRecord> | AttendanceRecord[]>(endpoints.attendance.records, {
+      params,
+    }),
+  record: (id: string) => api.get<AttendanceRecordDetail>(endpoints.attendance.record(id)),
+  pendingEvents: () => api.get<AttendanceEvent[]>(endpoints.attendance.pendingEvents),
+  checkIn: (data: CheckInRequest) =>
+    api.post<{ record: AttendanceRecord; event: AttendanceEvent }>(
+      endpoints.attendance.checkIn,
+      data,
+    ),
+  checkOut: (data: CheckOutRequest) =>
+    api.post<{ record: AttendanceRecord; event: AttendanceEvent }>(
+      endpoints.attendance.checkOut,
+      data,
+    ),
+  approve: (id: string, decision: ApprovalDecision, note: string) =>
+    api.post<unknown>(endpoints.attendance.approve(id), { decision, note }),
+  reject: (id: string, note: string) =>
+    api.post<AttendanceEvent>(endpoints.attendance.reject(id), { note }),
+  startBreak: (id: string, isPaid: boolean, notes: string) =>
+    api.post<BreakRecord>(endpoints.attendance.breakStart(id), { is_paid: isPaid, notes }),
+  endBreak: (id: string, endAt: string) =>
+    api.post<BreakRecord>(endpoints.attendance.breakEnd(id), { end_at: endAt }),
+  calculations: (id: string) => api.get<SessionCalculations>(endpoints.attendance.calculations(id)),
+};

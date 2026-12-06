@@ -1,0 +1,55 @@
+- generic [ref=f199e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f199e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f199e5]:
+    - generic [ref=f199e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f199e7]: WorkTime · manager
+    - navigation "Asosiy menyu" [ref=f199e8]:
+      - link "Bosh sahifa" [ref=f199e9] [cursor=pointer]:
+        - /url: /manager
+      - link "Davomat" [ref=f199e16] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link "Tasdiqlash" [ref=f199e21] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link "Smenalar" [ref=f199e26] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link "Xodimlar" [ref=f199e30] [cursor=pointer]:
+        - /url: /manager/employees
+      - link "Filiallar" [ref=f199e37] [cursor=pointer]:
+        - /url: /manager/branches
+      - link "Unumdorlik" [ref=f199e43] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link "Hisobotlar" [ref=f199e48] [cursor=pointer]:
+        - /url: /manager/reports
+      - link "Bildirishnomalar" [ref=f199e52] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link "Maosh boshqaruv" [ref=f199e57] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link "Vazifalar" [ref=f199e62] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link "Vazifa monitoringi" [ref=f199e67] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link "Analitika" [ref=f199e72] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link "Sozlamalar" [ref=f199e76] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f199e82]:
+      - generic [ref=f199e83]: MT
+      - generic [ref=f199e84]:
+        - paragraph [ref=f199e85]: Menejer Test
+        - paragraph [ref=f199e86]: dev_manager
+      - button "Chiqish" [ref=f199e87] [cursor=pointer]
+  - generic [ref=f199e91]:
+    - banner [ref=f199e92]:
+      - generic [ref=f199e93]:
+        - generic [ref=f199e94]: Toshkent Markaziy
+        - generic [ref=f199e96]: 2026-12-06
+    - main [ref=f199e97]:
+      - generic [ref=f199e99]:
+        - generic [ref=f199e101]:
+          - heading "Tasdiqlash navbati" [level=1] [ref=f199e102]
+          - paragraph [ref=f199e103]: Xodimlarning kelish va ketish vaqtlarini ko‘rib chiqing.
+        - generic [ref=f199e104]:
+          - heading "Kutilayotgan ariza yo‘q" [level=3] [ref=f199e109]
+          - paragraph [ref=f199e110]: Yangi kelish/ketish yozuvlari tasdiqlash uchun shu yerda paydo bo‘ladi.

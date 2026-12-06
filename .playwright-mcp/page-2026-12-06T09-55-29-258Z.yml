@@ -1,0 +1,108 @@
+- generic [ref=f89e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f89e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f89e5]:
+    - generic [ref=f89e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f89e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f89e8]:
+      - link "Bosh sahifa" [ref=f89e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f89e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f89e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f89e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f89e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f89e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f89e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f89e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f89e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f89e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f89e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f89e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f89e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f89e57]:
+      - generic [ref=f89e58]: MT
+      - generic [ref=f89e153]:
+        - paragraph [ref=f89e154]: Menejer Test
+        - paragraph [ref=f89e155]: dev_manager
+      - button "Chiqish" [ref=f89e59] [cursor=pointer]
+  - generic [ref=f89e63]:
+    - banner [ref=f89e64]:
+      - generic [ref=f89e65]:
+        - generic [ref=f89e66]: Toshkent Markaziy
+        - generic [ref=f89e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f89e69]:
+      - generic [ref=f89e70]:
+        - link "Bosh sahifa" [ref=f89e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f89e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f89e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f89e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f89e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f89e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f89e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f89e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f89e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f89e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f89e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f89e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f89e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f89e118]:
+      - generic [ref=f89e188]:
+        - generic [ref=f89e190]:
+          - heading "Vazifalar monitoringi" [level=1] [ref=f89e191]
+          - paragraph [ref=f89e192]: Filiallar bo‘yicha vazifa holati va tekshirish navbati.
+        - generic [ref=f89e193]:
+          - generic [ref=f89e194]:
+            - generic [ref=f89e195]: Jami vazifalar
+            - generic [ref=f89e197]: "1"
+          - generic [ref=f89e198]:
+            - generic [ref=f89e199]: Ochiq
+            - generic [ref=f89e201]: "0"
+          - generic [ref=f89e202]:
+            - generic [ref=f89e203]: Bajarilmoqda
+            - generic [ref=f89e205]: "0"
+          - generic [ref=f89e206]:
+            - generic [ref=f89e207]: Tekshiruvda
+            - generic [ref=f89e209]: "0"
+          - generic [ref=f89e210]:
+            - generic [ref=f89e211]: Bajarildi
+            - generic [ref=f89e213]: "0"
+          - generic [ref=f89e214]:
+            - generic [ref=f89e215]: Muddati o‘tgan
+            - generic [ref=f89e217]: "0"
+        - generic [ref=f89e218]:
+          - heading "Tekshirish navbati" [level=2] [ref=f89e220]
+          - generic [ref=f89e222]:
+            - heading "Vazifa yo‘q" [level=3] [ref=f89e227]
+            - paragraph [ref=f89e228]: Tanlangan filtr bo‘yicha vazifa topilmadi.
+        - generic [ref=f89e229]:
+          - heading "Filiallar" [level=2] [ref=f89e231]
+          - list [ref=f89e233]:
+            - listitem [ref=f89e234]:
+              - generic [ref=f89e235]: Toshkent Markaziy
+              - generic [ref=f89e236]: boshqaruv ruxsati

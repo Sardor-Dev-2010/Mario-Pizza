@@ -1,0 +1,39 @@
+- generic [ref=f149e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f149e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f149e5]:
+    - generic [ref=f149e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f149e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f149e8]:
+      - link "Bosh sahifa" [ref=f149e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomatim" [ref=f149e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Smenalar" [ref=f149e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Filiallar" [ref=f149e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f149e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Bildirishnomalar" [ref=f149e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Mening maoshim" [ref=f149e41] [cursor=pointer]:
+        - /url: /compensation/me
+      - link "Vazifalarim" [ref=f149e46] [cursor=pointer]:
+        - /url: /tasks/my
+      - link "Sozlamalar" [ref=f149e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f149e57]:
+      - generic:
+        - paragraph
+        - paragraph
+      - button "Chiqish" [ref=f149e59] [cursor=pointer]
+  - generic [ref=f149e63]:
+    - banner [ref=f149e64]:
+      - generic [ref=f149e65]:
+        - generic [ref=f149e66]: Filial yo‘q
+        - generic [ref=f149e68]: 2026-12-06
+    - main [ref=f149e69]:
+      - status [ref=f149e70]:
+        - generic [ref=f149e71]: Sessiya tekshirilmoqda…

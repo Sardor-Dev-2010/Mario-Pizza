@@ -1,0 +1,98 @@
+- generic [ref=f174e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f174e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f174e5]:
+    - banner [ref=f174e6]:
+      - generic [ref=f174e7]:
+        - generic [ref=f174e8]: MARIO PIZZA
+        - generic [ref=f174e10]: Toshkent Markaziy
+    - main [ref=f174e12]:
+      - generic [ref=f174e43]:
+        - generic [ref=f174e44]:
+          - generic [ref=f174e45]:
+            - heading "Vazifalar boshqaruvi" [level=1] [ref=f174e46]
+            - paragraph [ref=f174e47]: Vazifalar, tayinlashlar va tekshirish navbati.
+          - button "Yangi vazifa" [ref=f174e49] [cursor=pointer]
+        - generic [ref=f174e50]:
+          - generic [ref=f174e51]:
+            - generic [ref=f174e52]: Jami vazifalar
+            - generic [ref=f174e54]: "1"
+          - generic [ref=f174e55]:
+            - generic [ref=f174e56]: Ochiq
+            - generic [ref=f174e58]: "0"
+          - generic [ref=f174e59]:
+            - generic [ref=f174e60]: Bajarilmoqda
+            - generic [ref=f174e62]: "0"
+          - generic [ref=f174e63]:
+            - generic [ref=f174e64]: Tekshiruvda
+            - generic [ref=f174e66]: "0"
+          - generic [ref=f174e67]:
+            - generic [ref=f174e68]: Bajarildi
+            - generic [ref=f174e70]: "0"
+          - generic [ref=f174e71]:
+            - generic [ref=f174e72]: Muddati o‘tgan
+            - generic [ref=f174e74]: "0"
+        - generic [ref=f174e75]:
+          - heading "Vazifalar ro‘yxati" [level=2] [ref=f174e77]
+          - generic [ref=f174e78]:
+            - generic [ref=f174e79]:
+              - generic [ref=f174e80]:
+                - generic [ref=f174e81]: Qidirish
+                - textbox "Qidirish" [ref=f174e82]:
+                  - /placeholder: Vazifa nomi
+              - generic [ref=f174e83]:
+                - generic [ref=f174e84]: Filial
+                - combobox "Filial" [ref=f174e85]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f174e86]:
+                - generic [ref=f174e87]: Holat
+                - combobox "Holat" [ref=f174e88]:
+                  - option "Barchasi" [selected]
+                  - option "Qoralama"
+                  - option "Ochiq"
+                  - option "Bajarilmoqda"
+                  - option "Tekshiruvda"
+                  - option "Bajarildi"
+                  - option "Rad etildi"
+                  - option "Bekor qilindi"
+              - generic [ref=f174e89]:
+                - generic [ref=f174e90]: Ustuvorlik
+                - combobox "Ustuvorlik" [ref=f174e91]:
+                  - option "Barchasi" [selected]
+                  - option "Past"
+                  - option "Oddiy"
+                  - option "Yuqori"
+                  - option "Shoshilinch"
+            - generic [ref=f174e94]:
+              - generic [ref=f174e95]:
+                - generic [ref=f174e96]: Vazifa
+                - 'button "Test vazifa: filialni tekshirish" [ref=f174e98] [cursor=pointer]'
+              - generic [ref=f174e99]:
+                - generic [ref=f174e100]: Ustuvorlik
+                - generic [ref=f174e101]: Yuqori
+              - generic [ref=f174e104]:
+                - generic [ref=f174e105]: Holat
+                - generic [ref=f174e106]: Qoralama
+              - generic [ref=f174e109]:
+                - generic [ref=f174e110]: Filial
+                - generic [ref=f174e111]: Toshkent Markaziy
+              - generic [ref=f174e112]:
+                - generic [ref=f174e113]: Muddat
+                - generic [ref=f174e114]: 2026-12-08 09:46
+              - generic [ref=f174e115]:
+                - generic [ref=f174e116]: Xodimlar
+                - generic [ref=f174e117]: "1"
+              - button "Ochish" [ref=f174e121] [cursor=pointer]
+    - navigation "Mobil menyu" [ref=f174e15]:
+      - generic [ref=f174e16]:
+        - link "Bosh" [ref=f174e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f174e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f174e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f174e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f174e38] [cursor=pointer]:
+          - /url: /settings

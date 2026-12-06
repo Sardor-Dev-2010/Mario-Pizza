@@ -1,0 +1,113 @@
+- generic [ref=f142e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f142e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f142e5]:
+    - generic [ref=f142e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f142e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f142e8]:
+      - link "Bosh sahifa" [ref=f142e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f142e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f142e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f142e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f142e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f142e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f142e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f142e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f142e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f142e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f142e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f142e52]:
+      - generic [ref=f142e53]: MT
+      - generic [ref=f142e133]:
+        - paragraph [ref=f142e134]: Menejer Test
+        - paragraph [ref=f142e135]: dev_manager
+      - button "Chiqish" [ref=f142e54] [cursor=pointer]
+  - generic [ref=f142e58]:
+    - banner [ref=f142e59]:
+      - generic [ref=f142e60]:
+        - generic [ref=f142e61]: Toshkent Markaziy
+        - generic [ref=f142e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f142e64]:
+      - generic [ref=f142e65]:
+        - link "Bosh sahifa" [ref=f142e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f142e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f142e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f142e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f142e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f142e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f142e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f142e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f142e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f142e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f142e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f142e108]:
+      - generic [ref=f142e158]:
+        - generic [ref=f142e160]:
+          - heading "Davomatim" [level=1] [ref=f142e161]
+          - paragraph [ref=f142e162]: Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang.
+        - generic [ref=f142e163]:
+          - generic [ref=f142e164]:
+            - generic [ref=f142e165]: Joriy holat
+            - generic [ref=f142e171]: Yo‘q
+          - generic [ref=f142e177]:
+            - generic [ref=f142e178]: Ishlangan vaqt
+            - generic [ref=f142e183]: 0 daq
+          - generic [ref=f142e184]:
+            - generic [ref=f142e185]: Kechikish
+            - generic [ref=f142e187]: 0 daq
+          - generic [ref=f142e188]:
+            - generic [ref=f142e189]: O‘qilmagan xabar
+            - generic [ref=f142e191]: "0"
+        - region "Ish boshlanishi" [ref=f142e192]:
+          - generic [ref=f142e193]:
+            - generic [ref=f142e194]:
+              - paragraph [ref=f142e195]: Ish boshlanishi
+              - paragraph [ref=f142e196]: 00:26
+              - paragraph [ref=f142e197]: Faol filial
+            - generic [ref=f142e198]: Joylashuv talab qilinadi
+          - paragraph [ref=f142e203]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f142e205] [cursor=pointer]
+        - generic [ref=f142e209]:
+          - heading "Bugungi smena" [level=2] [ref=f142e211]
+          - generic [ref=f142e212]:
+            - generic [ref=f142e213]:
+              - generic [ref=f142e214]:
+                - paragraph [ref=f142e215]: Boshlanishi
+                - paragraph [ref=f142e216]: —
+              - generic [ref=f142e217]:
+                - paragraph [ref=f142e218]: Tugashi
+                - paragraph [ref=f142e219]: —
+              - generic [ref=f142e220]:
+                - paragraph [ref=f142e221]: Kelish / Ketish
+                - paragraph [ref=f142e222]: — — —
+            - paragraph [ref=f142e223]: Bugun uchun smena rejalashtirilmagan.
+        - generic [ref=f142e224]:
+          - generic [ref=f142e225]:
+            - heading "Davomat tarixi" [level=2] [ref=f142e226]
+            - generic [ref=f142e227]: Menejer Test
+          - generic [ref=f142e229]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f142e234]
+            - paragraph [ref=f142e235]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.

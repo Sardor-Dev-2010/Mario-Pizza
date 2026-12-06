@@ -1,0 +1,55 @@
+- generic [ref=f73e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f73e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f73e5]:
+    - generic [ref=f73e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f73e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f73e8]:
+      - link "Bosh sahifa" [ref=f73e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomatim" [ref=f73e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Smenalar" [ref=f73e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Filiallar" [ref=f73e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f73e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Bildirishnomalar" [ref=f73e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Mening maoshim" [ref=f73e41] [cursor=pointer]:
+        - /url: /compensation/me
+      - link "Sozlamalar" [ref=f73e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f73e52]:
+      - generic:
+        - paragraph
+        - paragraph
+      - button "Chiqish" [ref=f73e54] [cursor=pointer]
+  - generic [ref=f73e58]:
+    - banner [ref=f73e59]:
+      - generic [ref=f73e60]:
+        - generic [ref=f73e61]: Filial yo‘q
+        - generic [ref=f73e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f73e64]:
+      - generic [ref=f73e65]:
+        - link "Bosh sahifa" [ref=f73e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomatim" [ref=f73e73] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f73e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Filiallar" [ref=f73e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f73e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Bildirishnomalar" [ref=f73e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Mening maoshim" [ref=f73e98] [cursor=pointer]:
+          - /url: /compensation/me
+        - link "Sozlamalar" [ref=f73e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f73e108]:
+      - status [ref=f73e109]:
+        - generic [ref=f73e110]: Sessiya tekshirilmoqda…

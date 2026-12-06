@@ -1,0 +1,43 @@
+- generic [ref=f141e5]:
+  - link "Asosiy mazmunga o‘tish" [ref=f141e6] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f141e7]:
+    - banner [ref=f141e8]:
+      - generic [ref=f141e9]:
+        - generic [ref=f141e10]: MARIO PIZZA
+        - generic [ref=f141e12]: Toshkent Markaziy
+    - main [ref=f141e14]:
+      - generic [ref=f141e15]:
+        - generic [ref=f141e17]:
+          - heading "Maosh va kompensatsiya" [level=1] [ref=f141e18]
+          - paragraph [ref=f141e19]: Maosh, mukofot va chegirmalar bo‘yicha moliyaviy ko‘rsatkichlar.
+        - generic [ref=f141e20]:
+          - generic [ref=f141e21]:
+            - generic [ref=f141e22]: Jami maosh
+            - generic [ref=f141e24]: 0 UZS
+          - generic [ref=f141e26]:
+            - generic [ref=f141e27]: Xodimlar
+            - generic [ref=f141e29]: "0"
+          - generic [ref=f141e30]:
+            - generic [ref=f141e31]: Mukofotlar
+            - generic [ref=f141e33]: 0 UZS
+          - generic [ref=f141e35]:
+            - generic [ref=f141e36]: Chegirmalar
+            - generic [ref=f141e38]: 0 UZS
+        - generic [ref=f141e40]:
+          - generic [ref=f141e41]:
+            - heading "Moliyaviy siyosat" [level=2] [ref=f141e42]
+            - generic [ref=f141e43]: To‘liq
+          - paragraph [ref=f141e46]: Siyosatni faqat administrator o‘zgartirishi mumkin.
+    - navigation "Mobil menyu" [ref=f141e47]:
+      - generic [ref=f141e48]:
+        - link "Bosh" [ref=f141e49] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f141e56] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f141e61] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f141e65] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f141e70] [cursor=pointer]:
+          - /url: /settings

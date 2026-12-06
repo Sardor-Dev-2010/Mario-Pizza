@@ -1,0 +1,75 @@
+"""Geofence utilities: distance calculation and geofence containment check."""
+
+from decimal import ROUND_HALF_UP, Decimal
+from math import asin, cos, radians, sin, sqrt
+
+from apps.branches.models import Geofence
+
+EARTH_RADIUS_METERS = 6371000.0
+
+
+def haversine_meters(lat1: float, lon1: float, lat2: float, lon2: float) -> Decimal:
+    """Calculate great-circle distance between two points using the haversine formula."""
+    lat1_r = radians(lat1)
+    lat2_r = radians(lat2)
+    dlat = radians(lat2 - lat1)
+    dlon = radians(lon2 - lon1)
+    a = sin(dlat / 2) ** 2 + cos(lat1_r) * cos(lat2_r) * sin(dlon / 2) ** 2
+    c = 2 * asin(sqrt(a))
+    return (Decimal(str(c * EARTH_RADIUS_METERS))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+def find_matching_geofence(
+    branch, latitude: float, longitude: float, max_accuracy: int
+) -> tuple[Geofence | None, Decimal | None, bool]:
+    """
+    Find an active geofence that contains the given coordinates.
+
+    Returns (geofence, distance_meters, is_inside).
+    A point is considered inside if distance <= radius + max_accuracy.
+    """
+    geofences = Geofence.objects.filter(branch=branch, is_active=True)
+    best = None
+    best_distance = None
+    for gf in geofences:
+        dist = haversine_meters(latitude, longitude, float(gf.latitude), float(gf.longitude))
+        # Inside if distance <= radius + accuracy_buffer
+        inside = dist <= gf.radius_meters + max_accuracy
+        if inside:
+            if best is None or dist < best_distance:
+                best = gf
+                best_distance = dist
+    if best is not None:
+        return best, best_distance, True
+    # Return closest geofence distance for logging even if outside
+    if best_distance is None:
+        for gf in geofences:
+            dist = haversine_meters(latitude, longitude, float(gf.latitude), float(gf.longitude))
+            if best_distance is None or dist < best_distance:
+                best = gf
+                best_distance = dist
+    return best, best_distance, False
+
+
+def verify_gps_against_policy(
+    branch, latitude: float, longitude: float, accuracy_meters: int, require_gps: bool
+) -> tuple[bool, Decimal | None]:
+    """
+    Check GPS coordinates against branch attendance policy.
+
+    Returns (gps_verified, distance_meters_to_nearest_geofence).
+    """
+    if not require_gps:
+        return True, None
+
+    policy = branch.attendance_policies.filter(is_active=True).first()
+    if not policy:
+        return False, None
+
+    if accuracy_meters > policy.max_gps_accuracy_meters:
+        return False, None
+
+    _, distance, inside = find_matching_geofence(
+        branch, latitude, longitude, policy.max_gps_accuracy_meters
+    )
+    return inside, distance

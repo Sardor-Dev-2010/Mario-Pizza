@@ -1,0 +1,85 @@
+- generic [ref=f62e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f62e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f62e5]:
+    - generic [ref=f62e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f62e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f62e8]:
+      - link "Bosh sahifa" [ref=f62e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f62e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f62e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f62e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f62e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f62e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f62e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f62e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f62e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f62e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f62e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f62e52]:
+      - generic [ref=f62e53]: MT
+      - generic [ref=f62e133]:
+        - paragraph [ref=f62e134]: Menejer Test
+        - paragraph [ref=f62e135]: dev_manager
+      - button "Chiqish" [ref=f62e54] [cursor=pointer]
+  - generic [ref=f62e58]:
+    - banner [ref=f62e59]:
+      - generic [ref=f62e60]:
+        - generic [ref=f62e61]: Toshkent Markaziy
+        - generic [ref=f62e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f62e64]:
+      - generic [ref=f62e65]:
+        - link "Bosh sahifa" [ref=f62e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f62e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f62e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f62e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f62e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f62e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f62e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f62e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f62e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f62e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f62e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f62e108]:
+      - generic [ref=f62e158]:
+        - generic [ref=f62e160]:
+          - heading "Mening maoshim" [level=1] [ref=f62e161]
+          - paragraph [ref=f62e162]: Faqat sizning maosh ma’lumotlaringiz ko‘rsatiladi.
+        - generic [ref=f62e163]:
+          - generic [ref=f62e164]:
+            - heading "Jami hisoblangan" [level=2] [ref=f62e166]
+            - generic [ref=f62e167]: 0 UZS
+          - generic [ref=f62e169]:
+            - heading "Mukofotlar" [level=2] [ref=f62e171]
+            - generic [ref=f62e172]: 0 UZS
+          - generic [ref=f62e174]:
+            - heading "Chegirmalar" [level=2] [ref=f62e176]
+            - generic [ref=f62e177]: 0 UZS
+        - generic [ref=f62e179]:
+          - heading "Maosh tarixi" [level=2] [ref=f62e181]
+          - generic [ref=f62e183]:
+            - heading "Maosh yozuvi yo‘q" [level=3] [ref=f62e188]
+            - paragraph [ref=f62e189]: Hisoblash tugallanganda yozuv paydo bo‘ladi.

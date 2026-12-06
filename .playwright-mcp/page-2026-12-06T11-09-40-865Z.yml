@@ -1,0 +1,90 @@
+- generic [ref=f188e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f188e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f188e5]:
+    - generic [ref=f188e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f188e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f188e8]:
+      - link "Bosh sahifa" [ref=f188e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f188e72] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f188e73] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f188e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f188e78] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f188e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f188e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f188e85] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f188e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f188e89] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f188e94] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f188e99] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Analitika" [ref=f188e104] [cursor=pointer]:
+        - /url: /analytics
+      - link "Sozlamalar" [ref=f188e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f188e57]:
+      - generic [ref=f188e58]: MT
+      - generic [ref=f188e108]:
+        - paragraph [ref=f188e109]: Menejer Test
+        - paragraph [ref=f188e110]: dev_manager
+      - button "Chiqish" [ref=f188e59] [cursor=pointer]
+  - generic [ref=f188e63]:
+    - banner [ref=f188e64]:
+      - generic [ref=f188e65]:
+        - generic [ref=f188e66]: Toshkent Markaziy
+        - generic [ref=f188e68]: 2026-12-06
+    - main [ref=f188e69]:
+      - generic [ref=f188e111]:
+        - generic [ref=f188e113]:
+          - heading "Xodimlar analitikasi" [level=1] [ref=f188e114]
+          - paragraph [ref=f188e115]: Faol a'zolik va ish holati kesimi.
+        - generic [ref=f188e116]:
+          - generic [ref=f188e117]:
+            - generic [ref=f188e118]: Boshlanish
+            - textbox "Boshlanish" [ref=f188e119]: 2026-12-01
+          - generic [ref=f188e120]:
+            - generic [ref=f188e121]: Tugash
+            - textbox "Tugash" [ref=f188e122]: 2026-12-06
+          - generic [ref=f188e123]:
+            - generic [ref=f188e124]: Filial
+            - combobox "Filial" [ref=f188e125]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f188e126]:
+          - generic [ref=f188e127]:
+            - generic [ref=f188e128]: Jami xodimlar
+            - generic [ref=f188e130]: "3"
+          - generic [ref=f188e131]:
+            - generic [ref=f188e132]: Faol
+            - generic [ref=f188e134]: "3"
+          - generic [ref=f188e135]:
+            - generic [ref=f188e136]: Faol emas
+            - generic [ref=f188e138]: "0"
+          - generic [ref=f188e139]:
+            - generic [ref=f188e140]: Yangi qo‘shilganlar
+            - generic [ref=f188e142]: "3"
+        - generic [ref=f188e143]:
+          - heading "Ish holati bo‘yicha" [level=2] [ref=f188e145]
+          - generic [ref=f188e146]:
+            - table [ref=f188e149]:
+              - rowgroup [ref=f188e150]:
+                - row [ref=f188e151]:
+                  - columnheader "Ish holati" [ref=f188e152]
+                  - columnheader "Xodimlar" [ref=f188e153]
+              - rowgroup [ref=f188e154]:
+                - row [ref=f188e155]:
+                  - cell "ACTIVE" [ref=f188e156]
+                  - cell "3" [ref=f188e157]
+            - paragraph [ref=f188e158]: "Ishdan chiqqanlar soni: ma’lumot mavjud emas."

@@ -1,0 +1,43 @@
+"""Employee 360 API routes (mounted under /api/v1/employees/)."""
+
+from django.urls import path
+
+from apps.accounts.employee_views import (
+    EmployeeActivityView,
+    EmployeeAttendanceView,
+    EmployeeBreaksView,
+    EmployeeDirectoryView,
+    EmployeeOverviewView,
+    EmployeeProductivityView,
+    EmployeeProfileView,
+    EmployeeRoleView,
+    EmployeeShiftsView,
+    EmployeeStatusView,
+    EmployeeUpdateView360,
+)
+
+urlpatterns = [
+    path("", EmployeeDirectoryView.as_view(), name="employee360-list"),
+    path("<uuid:employee_id>/", EmployeeProfileView.as_view(), name="employee360-detail"),
+    path(
+        "<uuid:employee_id>/overview/", EmployeeOverviewView.as_view(), name="employee360-overview"
+    ),
+    path(
+        "<uuid:employee_id>/attendance/",
+        EmployeeAttendanceView.as_view(),
+        name="employee360-attendance",
+    ),
+    path("<uuid:employee_id>/shifts/", EmployeeShiftsView.as_view(), name="employee360-shifts"),
+    path("<uuid:employee_id>/breaks/", EmployeeBreaksView.as_view(), name="employee360-breaks"),
+    path(
+        "<uuid:employee_id>/productivity/",
+        EmployeeProductivityView.as_view(),
+        name="employee360-productivity",
+    ),
+    path(
+        "<uuid:employee_id>/activity/", EmployeeActivityView.as_view(), name="employee360-activity"
+    ),
+    path("<uuid:employee_id>/update/", EmployeeUpdateView360.as_view(), name="employee360-update"),
+    path("<uuid:employee_id>/status/", EmployeeStatusView.as_view(), name="employee360-status"),
+    path("<uuid:employee_id>/role/", EmployeeRoleView.as_view(), name="employee360-role"),
+]

@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mario_pizza
+          POSTGRES_USER: mario
+          POSTGRES_PASSWORD: dev-only-change-me
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mario -d mario_pizza"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements/development.txt
+      - run: python manage.py check
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
+          POSTGRES_PASSWORD: dev-only-change-me
+      - run: pytest -q
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
+          POSTGRES_PASSWORD: dev-only-change-me
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python manage.py spectacular --file /tmp/schema.yml
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.development
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
+          POSTGRES_PASSWORD: dev-only-change-me
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mini-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mini-app/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+      - run: npm audit

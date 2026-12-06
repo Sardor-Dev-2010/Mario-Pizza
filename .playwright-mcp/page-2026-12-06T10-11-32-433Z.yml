@@ -1,0 +1,75 @@
+- generic [ref=f142e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f142e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f142e5]:
+    - generic [ref=f142e6]: MP
+    - navigation "Asosiy menyu" [ref=f142e7]:
+      - link [ref=f142e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f142e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f142e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f142e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f142e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f142e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f142e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f142e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f142e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f142e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f142e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f142e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f142e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f142e47]:
+      - generic [ref=f142e48]: MT
+      - button "Chiqish" [ref=f142e49] [cursor=pointer]
+  - generic [ref=f142e53]:
+    - banner [ref=f142e54]:
+      - generic [ref=f142e55]:
+        - generic [ref=f142e56]: Toshkent Markaziy
+        - generic [ref=f142e58]: 2026-12-06
+    - main [ref=f142e59]:
+      - generic [ref=f142e87]:
+        - generic [ref=f142e89]:
+          - heading "Vazifalar monitoringi" [level=1] [ref=f142e90]
+          - paragraph [ref=f142e91]: Filiallar bo‘yicha vazifa holati va tekshirish navbati.
+        - generic [ref=f142e92]:
+          - generic [ref=f142e93]:
+            - generic [ref=f142e94]: Jami vazifalar
+            - generic [ref=f142e96]: "1"
+          - generic [ref=f142e97]:
+            - generic [ref=f142e98]: Ochiq
+            - generic [ref=f142e100]: "0"
+          - generic [ref=f142e101]:
+            - generic [ref=f142e102]: Bajarilmoqda
+            - generic [ref=f142e104]: "0"
+          - generic [ref=f142e105]:
+            - generic [ref=f142e106]: Tekshiruvda
+            - generic [ref=f142e108]: "0"
+          - generic [ref=f142e109]:
+            - generic [ref=f142e110]: Bajarildi
+            - generic [ref=f142e112]: "0"
+          - generic [ref=f142e113]:
+            - generic [ref=f142e114]: Muddati o‘tgan
+            - generic [ref=f142e116]: "0"
+        - generic [ref=f142e117]:
+          - heading "Tekshirish navbati" [level=2] [ref=f142e119]
+          - generic [ref=f142e121]:
+            - heading "Vazifa yo‘q" [level=3] [ref=f142e126]
+            - paragraph [ref=f142e127]: Tanlangan filtr bo‘yicha vazifa topilmadi.
+        - generic [ref=f142e128]:
+          - heading "Filiallar" [level=2] [ref=f142e130]
+          - list [ref=f142e132]:
+            - listitem [ref=f142e133]:
+              - generic [ref=f142e134]: Toshkent Markaziy
+              - generic [ref=f142e135]: boshqaruv ruxsati

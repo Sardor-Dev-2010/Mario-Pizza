@@ -1,0 +1,93 @@
+- generic [ref=f101e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f101e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f101e5]:
+    - generic [ref=f101e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f101e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f101e8]:
+      - link "Bosh sahifa" [ref=f101e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f101e72] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f101e73] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f101e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f101e78] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f101e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f101e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f101e85] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f101e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f101e89] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f101e94] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f101e99] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f101e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f101e57]:
+      - generic [ref=f101e58]: MT
+      - generic [ref=f101e104]:
+        - paragraph [ref=f101e105]: Menejer Test
+        - paragraph [ref=f101e106]: dev_manager
+      - button "Chiqish" [ref=f101e59] [cursor=pointer]
+  - generic [ref=f101e63]:
+    - banner [ref=f101e64]:
+      - generic [ref=f101e65]:
+        - generic [ref=f101e66]: Toshkent Markaziy
+        - generic [ref=f101e68]: 2026-12-06
+    - main [ref=f101e69]:
+      - generic [ref=f101e107]:
+        - generic [ref=f101e109]:
+          - heading "Davomatim" [level=1] [ref=f101e110]
+          - paragraph [ref=f101e111]: Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang.
+        - generic [ref=f101e112]:
+          - generic [ref=f101e113]:
+            - generic [ref=f101e114]: Joriy holat
+            - generic [ref=f101e120]: Yo‘q
+          - generic [ref=f101e126]:
+            - generic [ref=f101e127]: Ishlangan vaqt
+            - generic [ref=f101e132]: 0 daq
+          - generic [ref=f101e133]:
+            - generic [ref=f101e134]: Kechikish
+            - generic [ref=f101e136]: 0 daq
+          - generic [ref=f101e137]:
+            - generic [ref=f101e138]: O‘qilmagan xabar
+            - generic [ref=f101e140]: "0"
+        - region "Ish boshlanishi" [ref=f101e141]:
+          - generic [ref=f101e142]:
+            - generic [ref=f101e143]:
+              - heading "Ish boshlanishi" [level=2] [ref=f101e144]
+              - paragraph [ref=f101e145]: 15:03:25
+              - paragraph [ref=f101e146]: Faol filial
+            - generic [ref=f101e147]: Joylashuv talab qilinadi
+          - paragraph [ref=f101e152]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f101e154] [cursor=pointer]
+        - generic [ref=f101e158]:
+          - heading "Bugungi smena" [level=2] [ref=f101e160]
+          - generic [ref=f101e161]:
+            - generic [ref=f101e162]:
+              - generic [ref=f101e163]:
+                - paragraph [ref=f101e164]: Boshlanishi
+                - paragraph [ref=f101e165]: —
+              - generic [ref=f101e166]:
+                - paragraph [ref=f101e167]: Tugashi
+                - paragraph [ref=f101e168]: —
+              - generic [ref=f101e169]:
+                - paragraph [ref=f101e170]: Kelish / Ketish
+                - paragraph [ref=f101e171]: Hali yozilmagan
+            - paragraph [ref=f101e172]: Bugun uchun smena rejalashtirilmagan.
+        - generic [ref=f101e173]:
+          - generic [ref=f101e174]:
+            - heading "Davomat tarixi" [level=2] [ref=f101e175]
+            - generic [ref=f101e176]: Menejer Test
+          - generic [ref=f101e178]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f101e183]
+            - paragraph [ref=f101e184]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.

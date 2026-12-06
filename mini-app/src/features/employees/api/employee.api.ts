@@ -1,0 +1,60 @@
+/**Employee 360 API client. All paths live in services/api/endpoints.ts.*/
+
+import type { Paginated } from "@/types/api";
+
+import { api } from "@/services/api/client";
+import { endpoints } from "@/services/api/endpoints";
+
+import type {
+  EmployeeActivityItem,
+  EmployeeAttendanceRow,
+  EmployeeBreakRow,
+  EmployeeDirectoryParams,
+  EmployeeHistoryParams,
+  EmployeeDirectoryRow,
+  EmployeeOverview,
+  EmployeeProfileData,
+  EmployeeProductivityRow,
+  EmployeeShiftRow,
+} from "../types";
+
+export interface EmployeeUpdatePayload {
+  full_name?: string;
+  email?: string | null;
+  phone?: string;
+  position?: string;
+  notes?: string;
+}
+
+export const employeeApi = {
+  list: (params?: EmployeeDirectoryParams) =>
+    api.get<Paginated<EmployeeDirectoryRow>>(endpoints.employees360.list, { params }),
+  detail: (id: string) => api.get<EmployeeProfileData>(endpoints.employees360.detail(id)),
+  overview: (id: string, params?: { date_from?: string; date_to?: string }) =>
+    api.get<EmployeeOverview>(endpoints.employees360.overview(id), { params }),
+  attendance: (id: string, params?: EmployeeHistoryParams) =>
+    api.get<Paginated<EmployeeAttendanceRow>>(endpoints.employees360.attendance(id), { params }),
+  shifts: (id: string, params?: EmployeeHistoryParams) =>
+    api.get<Paginated<EmployeeShiftRow>>(endpoints.employees360.shifts(id), { params }),
+  breaks: (id: string, params?: EmployeeHistoryParams) =>
+    api.get<Paginated<EmployeeBreakRow>>(endpoints.employees360.breaks(id), { params }),
+  productivity: (id: string, params?: EmployeeHistoryParams) =>
+    api.get<Paginated<EmployeeProductivityRow>>(endpoints.employees360.productivity(id), {
+      params,
+    }),
+  activity: (id: string, limit = 50) =>
+    api.get<EmployeeActivityItem[]>(endpoints.employees360.activity(id), { params: { limit } }),
+  create: (payload: {
+    username: string;
+    full_name: string;
+    branch_id: string;
+    email?: string;
+    password?: string;
+  }) => api.post<EmployeeProfileData>(endpoints.employees360.list, payload),
+  update: (id: string, payload: EmployeeUpdatePayload) =>
+    api.patch<EmployeeProfileData>(endpoints.employees360.update(id), payload),
+  status: (id: string, status: string, reason: string) =>
+    api.patch<EmployeeProfileData>(endpoints.employees360.status(id), { status, reason }),
+  role: (id: string, role: string) =>
+    api.patch<EmployeeProfileData>(endpoints.employees360.role(id), { role }),
+};

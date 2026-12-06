@@ -1,0 +1,33 @@
+- generic [ref=f142e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f142e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f142e5]:
+    - generic [ref=f142e6]: MP
+    - navigation "Asosiy menyu" [ref=f142e7]:
+      - link [ref=f142e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f142e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f142e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f142e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f142e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f142e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f142e34] [cursor=pointer]:
+        - /url: /compensation/me
+      - link [ref=f142e38] [cursor=pointer]:
+        - /url: /tasks/my
+      - link [ref=f142e42] [cursor=pointer]:
+        - /url: /settings
+    - button "Chiqish" [ref=f142e49] [cursor=pointer]
+  - generic [ref=f142e53]:
+    - banner [ref=f142e54]:
+      - generic [ref=f142e55]:
+        - generic [ref=f142e56]: Filial yo‘q
+        - generic [ref=f142e58]: 2026-12-06
+    - main [ref=f142e59]:
+      - status [ref=f142e60]:
+        - generic [ref=f142e61]: Sessiya tekshirilmoqda…

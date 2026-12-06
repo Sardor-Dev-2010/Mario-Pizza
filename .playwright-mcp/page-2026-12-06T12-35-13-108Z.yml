@@ -1,0 +1,82 @@
+- generic [ref=f208e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f208e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f208e5]:
+    - generic [ref=f208e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f208e7]: WorkTime · manager
+    - navigation "Asosiy menyu" [ref=f208e8]:
+      - link "Bosh sahifa" [ref=f208e9] [cursor=pointer]:
+        - /url: /manager
+      - link "Davomat" [ref=f208e16] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link "Tasdiqlash" [ref=f208e21] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link "Smenalar" [ref=f208e26] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link "Xodimlar" [ref=f208e30] [cursor=pointer]:
+        - /url: /manager/employees
+      - link "Filiallar" [ref=f208e37] [cursor=pointer]:
+        - /url: /manager/branches
+      - link "Unumdorlik" [ref=f208e43] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link "Hisobotlar" [ref=f208e48] [cursor=pointer]:
+        - /url: /manager/reports
+      - link "Bildirishnomalar" [ref=f208e52] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link "Maosh boshqaruv" [ref=f208e57] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link "Vazifalar" [ref=f208e62] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link "Vazifa monitoringi" [ref=f208e67] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link "Analitika" [ref=f208e72] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link "Sozlamalar" [ref=f208e76] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f208e82]:
+      - generic [ref=f208e83]: MT
+      - generic [ref=f208e84]:
+        - paragraph [ref=f208e85]: Menejer Test
+        - paragraph [ref=f208e86]: dev_manager
+      - button "Chiqish" [ref=f208e87] [cursor=pointer]
+  - generic [ref=f208e91]:
+    - banner [ref=f208e92]:
+      - generic [ref=f208e93]:
+        - generic [ref=f208e94]: Toshkent Markaziy
+        - generic [ref=f208e96]: 2026-12-06
+    - main [ref=f208e97]:
+      - generic [ref=f208e99]:
+        - generic [ref=f208e101]:
+          - heading "Vazifalar monitoringi" [level=1] [ref=f208e102]
+          - paragraph [ref=f208e103]: Filiallar bo‘yicha vazifa holati va tekshirish navbati.
+        - generic [ref=f208e104]:
+          - generic [ref=f208e105]:
+            - generic [ref=f208e106]: Jami vazifalar
+            - generic [ref=f208e108]: "1"
+          - generic [ref=f208e109]:
+            - generic [ref=f208e110]: Ochiq
+            - generic [ref=f208e112]: "0"
+          - generic [ref=f208e113]:
+            - generic [ref=f208e114]: Bajarilmoqda
+            - generic [ref=f208e116]: "0"
+          - generic [ref=f208e117]:
+            - generic [ref=f208e118]: Tekshiruvda
+            - generic [ref=f208e120]: "0"
+          - generic [ref=f208e121]:
+            - generic [ref=f208e122]: Bajarildi
+            - generic [ref=f208e124]: "0"
+          - generic [ref=f208e125]:
+            - generic [ref=f208e126]: Muddati o‘tgan
+            - generic [ref=f208e128]: "0"
+        - generic [ref=f208e129]:
+          - heading "Tekshirish navbati" [level=2] [ref=f208e131]
+          - generic [ref=f208e133]:
+            - heading "Vazifa yo‘q" [level=3] [ref=f208e138]
+            - paragraph [ref=f208e139]: Tanlangan filtr bo‘yicha vazifa topilmadi.
+        - generic [ref=f208e140]:
+          - heading "Filiallar" [level=2] [ref=f208e142]
+          - list [ref=f208e144]:
+            - listitem [ref=f208e145]:
+              - generic [ref=f208e146]: Toshkent Markaziy
+              - generic [ref=f208e147]: boshqaruv ruxsati

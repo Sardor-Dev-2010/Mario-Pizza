@@ -1,0 +1,113 @@
+/**Manager/admin home: branch pulse, attendance and exceptions.*/
+
+import { AlertTriangle, CheckCircle2, Clock3, Users } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+
+import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
+import { PageHeader } from "@/components/data-display";
+import { DataTable, type Column } from "@/components/data-display";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { useBranchStore } from "@/stores/branch";
+import { reportsApi, type AttendanceReportRow } from "@/services/api/reports";
+import { usePendingEvents } from "@/features/attendance/hooks/useAttendance";
+import { formatMinutes } from "@/utils/format";
+
+export function ManagerDashboard() {
+  const activeBranch = useBranchStore((s) => s.activeBranchId);
+  const params = activeBranch ? { branch_id: activeBranch } : undefined;
+  const attendance = useQuery({
+    queryKey: ["reports", "attendance", params],
+    queryFn: () => reportsApi.attendance(params),
+  });
+  const pending = usePendingEvents();
+
+  if (attendance.isLoading) return <LoadingState label="Boshqaruv paneli yuklanmoqda…" />;
+  if (attendance.isError)
+    return <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />;
+
+  const rows = attendance.data?.rows ?? [];
+  const present = rows.reduce((sum, row) => sum + row.present, 0);
+  const late = rows.reduce((sum, row) => sum + row.late, 0);
+  const absent = rows.reduce((sum, row) => sum + row.absent, 0);
+  const hours = rows.reduce((sum, row) => sum + row.worked_minutes, 0);
+
+  const columns: Column<AttendanceReportRow>[] = [
+    { key: "date", header: "Sana", cell: (row) => row.date },
+    { key: "present", header: "Ishda", cell: (row) => row.present, numeric: true },
+    { key: "late", header: "Kechikdi", cell: (row) => row.late, numeric: true },
+    { key: "absent", header: "Kelmadi", cell: (row) => row.absent, numeric: true },
+    {
+      key: "worked",
+      header: "Soat",
+      cell: (row) => formatMinutes(row.worked_minutes),
+      numeric: true,
+    },
+  ];
+
+  return (
+    <section className="space-y-5">
+      <PageHeader
+        title="Boshqaruv paneli"
+        description="Filialingizning davomat holati va istisnolari."
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Ishda" value={present} icon={<CheckCircle2 size={16} />} tone="present" />
+        <StatCard
+          label="Kechikdi"
+          value={late}
+          icon={<Clock3 size={16} />}
+          tone="late"
+          neutral={late === 0}
+        />
+        <StatCard
+          label="Kelmadi"
+          value={absent}
+          icon={<AlertTriangle size={16} />}
+          tone="absent"
+          neutral={absent === 0}
+        />
+        <StatCard label="Jami ish vaqti" value={formatMinutes(hours)} icon={<Users size={16} />} />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Davomat bo‘yicha kunlar</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DataTable
+              columns={columns}
+              rows={rows}
+              empty={
+                <EmptyState
+                  title="Davomat ma’lumoti yo‘q"
+                  description="Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang."
+                />
+              }
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Tasdiqlash navbati</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-stat tabular-nums text-ink">{pending.data?.length ?? 0}</p>
+            <p className="mt-1 text-base text-ink-600">kutilayotgan hodisa</p>
+            {(pending.data?.length ?? 0) > 0 && (
+              <ul className="mt-3 space-y-2">
+                {pending.data!.slice(0, 4).map((event) => (
+                  <li key={event.id} className="rounded-input bg-neutral-100 p-2 text-label">
+                    {event.employee_name} · {event.event_type === "CHECK_IN" ? "Kelish" : "Ketish"}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </section>
+  );
+}

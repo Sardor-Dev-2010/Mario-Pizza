@@ -1,0 +1,86 @@
+- generic [ref=f56e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f56e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f56e5]:
+    - generic [ref=f56e6]: MP
+    - navigation "Asosiy menyu" [ref=f56e7]:
+      - link [ref=f56e8] [cursor=pointer]:
+        - /url: /owner
+      - link [ref=f56e14] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link [ref=f56e18] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link [ref=f56e22] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link [ref=f56e25] [cursor=pointer]:
+        - /url: /owner/employees
+      - link [ref=f56e31] [cursor=pointer]:
+        - /url: /owner/branches
+      - link [ref=f56e36] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link [ref=f56e40] [cursor=pointer]:
+        - /url: /owner/reports
+      - link [ref=f56e43] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link [ref=f56e47] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link [ref=f56e51] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link [ref=f56e55] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link [ref=f56e59] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link [ref=f56e62] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f56e67]:
+      - generic [ref=f56e68]: OT
+      - button "Chiqish" [ref=f56e69] [cursor=pointer]
+  - generic [ref=f56e73]:
+    - banner [ref=f56e74]:
+      - generic [ref=f56e75]:
+        - generic [ref=f56e76]: Toshkent Markaziy
+        - generic [ref=f56e78]: 2026-12-06
+    - main [ref=f56e79]:
+      - generic [ref=f56e81]:
+        - generic [ref=f56e83]:
+          - heading "Analitika" [level=1] [ref=f56e84]
+          - paragraph [ref=f56e85]: Barcha ko‘rsatkichlar mavjud operatsion ma’lumotlardan hisoblangan.
+        - generic [ref=f56e86]:
+          - generic [ref=f56e87]:
+            - generic [ref=f56e88]: Boshlanish
+            - textbox "Boshlanish" [ref=f56e89]: 2026-12-01
+          - generic [ref=f56e90]:
+            - generic [ref=f56e91]: Tugash
+            - textbox "Tugash" [ref=f56e92]: 2026-12-06
+          - generic [ref=f56e93]:
+            - generic [ref=f56e94]: Filial
+            - combobox "Filial" [ref=f56e95]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f56e96]:
+          - generic [ref=f56e97]:
+            - generic [ref=f56e98]: Xodimlar
+            - generic [ref=f56e100]: "5"
+          - generic [ref=f56e101]:
+            - generic [ref=f56e102]: Faol xodimlar
+            - generic [ref=f56e104]: "5"
+          - generic [ref=f56e105]:
+            - generic [ref=f56e106]: Davomat yozuvlari
+            - generic [ref=f56e108]: "0"
+          - generic [ref=f56e109]:
+            - generic [ref=f56e110]: Vazifalar
+            - generic [ref=f56e112]: "1"
+          - generic [ref=f56e113]:
+            - generic [ref=f56e114]: Tasdiqlash foizi
+            - generic [ref=f56e116]: Ma’lumot yo‘q
+          - generic [ref=f56e117]:
+            - generic [ref=f56e118]: Bajarish foizi
+            - generic [ref=f56e120]: Ma’lumot yo‘q
+          - generic [ref=f56e121]:
+            - generic [ref=f56e122]: Muddati o‘tgan vazifa
+            - generic [ref=f56e124]: "0"
+        - generic [ref=f56e125]:
+          - heading "Davomat tendensiyasi" [level=2] [ref=f56e127]
+          - generic [ref=f56e129]:
+            - heading "Tendensiya yo‘q" [level=3] [ref=f56e134]
+            - paragraph [ref=f56e135]: Tanlangan davrda yozuv topilmadi.

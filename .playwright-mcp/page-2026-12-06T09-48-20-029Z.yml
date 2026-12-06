@@ -1,0 +1,100 @@
+- generic [ref=f28e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f28e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f28e5]:
+    - generic [ref=f28e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f28e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f28e8]:
+      - link "Bosh sahifa" [ref=f28e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f28e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f28e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f28e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f28e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f28e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f28e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f28e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f28e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f28e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f28e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f28e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f28e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f28e57]:
+      - generic [ref=f28e58]: MT
+      - generic [ref=f28e153]:
+        - paragraph [ref=f28e154]: Menejer Test
+        - paragraph [ref=f28e155]: dev_manager
+      - button "Chiqish" [ref=f28e59] [cursor=pointer]
+  - generic [ref=f28e63]:
+    - banner [ref=f28e64]:
+      - generic [ref=f28e65]:
+        - generic [ref=f28e66]: Toshkent Markaziy
+        - generic [ref=f28e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f28e69]:
+      - generic [ref=f28e70]:
+        - link "Bosh sahifa" [ref=f28e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f28e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f28e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f28e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f28e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f28e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f28e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f28e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f28e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f28e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f28e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f28e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f28e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f28e118]:
+      - generic [ref=f28e188]:
+        - generic [ref=f28e190]:
+          - heading "Boshqaruv paneli" [level=1] [ref=f28e191]
+          - paragraph [ref=f28e192]: Filialingizning davomat holati va istisnolari.
+        - generic [ref=f28e193]:
+          - generic [ref=f28e194]:
+            - generic [ref=f28e195]: Ishda
+            - generic [ref=f28e200]: "0"
+          - generic [ref=f28e201]:
+            - generic [ref=f28e202]: Kechikdi
+            - generic [ref=f28e207]: "0"
+          - generic [ref=f28e208]:
+            - generic [ref=f28e209]: Kelmadi
+            - generic [ref=f28e213]: "0"
+          - generic [ref=f28e214]:
+            - generic [ref=f28e215]: Jami ish vaqti
+            - generic [ref=f28e222]: 0 daq
+        - generic [ref=f28e223]:
+          - generic [ref=f28e224]:
+            - heading "Davomat bo‘yicha kunlar" [level=2] [ref=f28e226]
+            - paragraph [ref=f28e228]: Tanlangan davrda ma’lumot yo‘q.
+          - generic [ref=f28e229]:
+            - heading "Tasdiqlash navbati" [level=2] [ref=f28e231]
+            - generic [ref=f28e232]:
+              - paragraph [ref=f28e233]: "0"
+              - paragraph [ref=f28e234]: kutilayotgan hodisa

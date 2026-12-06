@@ -1,0 +1,96 @@
+- generic [ref=f77e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f77e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f77e5]:
+    - generic [ref=f77e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f77e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f77e8]:
+      - link "Bosh sahifa" [ref=f77e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f77e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f77e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f77e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f77e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f77e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f77e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f77e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f77e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f77e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f77e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f77e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f77e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f77e57]:
+      - generic [ref=f77e58]: MT
+      - generic [ref=f77e153]:
+        - paragraph [ref=f77e154]: Menejer Test
+        - paragraph [ref=f77e155]: dev_manager
+      - button "Chiqish" [ref=f77e59] [cursor=pointer]
+  - generic [ref=f77e63]:
+    - banner [ref=f77e64]:
+      - generic [ref=f77e65]:
+        - generic [ref=f77e66]: Toshkent Markaziy
+        - generic [ref=f77e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f77e69]:
+      - generic [ref=f77e70]:
+        - link "Bosh sahifa" [ref=f77e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f77e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f77e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f77e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f77e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f77e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f77e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f77e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f77e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f77e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f77e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f77e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f77e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f77e118]:
+      - generic [ref=f77e188]:
+        - generic [ref=f77e190]:
+          - heading "Filiallar" [level=1] [ref=f77e191]
+          - paragraph [ref=f77e192]: Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati.
+        - table [ref=f77e195]:
+          - rowgroup [ref=f77e196]:
+            - row [ref=f77e197]:
+              - columnheader "Filial" [ref=f77e198]
+              - columnheader "Vaqt mintaqasi" [ref=f77e199]
+              - columnheader "Xodimlar" [ref=f77e200]
+              - columnheader "Geofenslar" [ref=f77e201]
+              - columnheader "Holat" [ref=f77e202]
+              - columnheader [ref=f77e203]
+          - rowgroup [ref=f77e204]:
+            - row [ref=f77e205]:
+              - cell "Toshkent Markaziy" [ref=f77e206]
+              - cell "Asia/Tashkent" [ref=f77e207]
+              - cell "3" [ref=f77e208]
+              - cell "0" [ref=f77e209]
+              - cell "Faol" [ref=f77e210]
+              - cell [ref=f77e211]:
+                - button "Ko‘rish" [ref=f77e212] [cursor=pointer]

@@ -1,0 +1,65 @@
+- generic [ref=f53e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f53e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f53e5]:
+    - generic [ref=f53e6]: MP
+    - navigation "Asosiy menyu" [ref=f53e7]:
+      - link [ref=f53e8] [cursor=pointer]:
+        - /url: /owner
+      - link [ref=f53e14] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link [ref=f53e18] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link [ref=f53e22] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link [ref=f53e25] [cursor=pointer]:
+        - /url: /owner/employees
+      - link [ref=f53e31] [cursor=pointer]:
+        - /url: /owner/branches
+      - link [ref=f53e36] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link [ref=f53e40] [cursor=pointer]:
+        - /url: /owner/reports
+      - link [ref=f53e43] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link [ref=f53e47] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link [ref=f53e51] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link [ref=f53e55] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link [ref=f53e59] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link [ref=f53e62] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f53e67]:
+      - generic [ref=f53e68]: OT
+      - button "Chiqish" [ref=f53e69] [cursor=pointer]
+  - generic [ref=f53e73]:
+    - banner [ref=f53e74]:
+      - generic [ref=f53e75]:
+        - generic [ref=f53e76]: Toshkent Markaziy
+        - generic [ref=f53e78]: 2026-12-06
+    - main [ref=f53e79]:
+      - generic [ref=f53e81]:
+        - generic [ref=f53e83]:
+          - heading "Filiallar" [level=1] [ref=f53e84]
+          - paragraph [ref=f53e85]: Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati.
+        - table [ref=f53e88]:
+          - rowgroup [ref=f53e89]:
+            - row [ref=f53e90]:
+              - columnheader "Filial" [ref=f53e91]
+              - columnheader "Vaqt mintaqasi" [ref=f53e92]
+              - columnheader "Xodimlar" [ref=f53e93]
+              - columnheader "Geofenslar" [ref=f53e94]
+              - columnheader "Holat" [ref=f53e95]
+              - columnheader [ref=f53e96]
+          - rowgroup [ref=f53e97]:
+            - row [ref=f53e98]:
+              - cell "Toshkent Markaziy" [ref=f53e99]
+              - cell "Asia/Tashkent" [ref=f53e100]
+              - cell "5" [ref=f53e101]
+              - cell "0" [ref=f53e102]
+              - cell "Faol" [ref=f53e103]
+              - cell [ref=f53e104]:
+                - button "Ko‘rish" [ref=f53e105] [cursor=pointer]

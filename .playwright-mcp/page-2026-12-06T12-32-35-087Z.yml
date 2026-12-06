@@ -1,0 +1,91 @@
+- generic [ref=f154e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f154e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f154e5]:
+    - generic [ref=f154e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f154e7]: WorkTime · manager
+    - navigation "Asosiy menyu" [ref=f154e8]:
+      - link "Bosh sahifa" [ref=f154e9] [cursor=pointer]:
+        - /url: /manager
+      - link "Davomat" [ref=f154e16] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link "Tasdiqlash" [ref=f154e21] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link "Smenalar" [ref=f154e26] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link "Xodimlar" [ref=f154e30] [cursor=pointer]:
+        - /url: /manager/employees
+      - link "Filiallar" [ref=f154e37] [cursor=pointer]:
+        - /url: /manager/branches
+      - link "Unumdorlik" [ref=f154e43] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link "Hisobotlar" [ref=f154e48] [cursor=pointer]:
+        - /url: /manager/reports
+      - link "Bildirishnomalar" [ref=f154e52] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link "Maosh boshqaruv" [ref=f154e57] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link "Vazifalar" [ref=f154e62] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link "Vazifa monitoringi" [ref=f154e67] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link "Analitika" [ref=f154e72] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link "Sozlamalar" [ref=f154e76] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f154e82]:
+      - generic [ref=f154e83]: MT
+      - generic [ref=f154e84]:
+        - paragraph [ref=f154e85]: Menejer Test
+        - paragraph [ref=f154e86]: dev_manager
+      - button "Chiqish" [ref=f154e87] [cursor=pointer]
+  - generic [ref=f154e91]:
+    - banner [ref=f154e92]:
+      - generic [ref=f154e93]:
+        - generic [ref=f154e94]: Toshkent Markaziy
+        - generic [ref=f154e96]: 2026-12-06
+    - main [ref=f154e97]:
+      - generic [ref=f154e99]:
+        - generic [ref=f154e101]:
+          - heading "Analitika" [level=1] [ref=f154e102]
+          - paragraph [ref=f154e103]: Barcha ko‘rsatkichlar mavjud operatsion ma’lumotlardan hisoblangan.
+        - generic [ref=f154e104]:
+          - generic [ref=f154e105]:
+            - generic [ref=f154e106]: Boshlanish
+            - textbox "Boshlanish" [ref=f154e107]: 2026-12-01
+          - generic [ref=f154e108]:
+            - generic [ref=f154e109]: Tugash
+            - textbox "Tugash" [ref=f154e110]: 2026-12-06
+          - generic [ref=f154e111]:
+            - generic [ref=f154e112]: Filial
+            - combobox "Filial" [ref=f154e113]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f154e114]:
+          - generic [ref=f154e115]:
+            - generic [ref=f154e116]: Xodimlar
+            - generic [ref=f154e118]: "5"
+          - generic [ref=f154e119]:
+            - generic [ref=f154e120]: Faol xodimlar
+            - generic [ref=f154e122]: "5"
+          - generic [ref=f154e123]:
+            - generic [ref=f154e124]: Davomat yozuvlari
+            - generic [ref=f154e126]: "0"
+          - generic [ref=f154e127]:
+            - generic [ref=f154e128]: Vazifalar
+            - generic [ref=f154e130]: "1"
+          - generic [ref=f154e131]:
+            - generic [ref=f154e132]: Tasdiqlash foizi
+            - generic [ref=f154e134]: Ma’lumot yo‘q
+          - generic [ref=f154e135]:
+            - generic [ref=f154e136]: Bajarish foizi
+            - generic [ref=f154e138]: Ma’lumot yo‘q
+          - generic [ref=f154e139]:
+            - generic [ref=f154e140]: Muddati o‘tgan vazifa
+            - generic [ref=f154e142]: "0"
+        - generic [ref=f154e143]:
+          - heading "Davomat tendensiyasi" [level=2] [ref=f154e145]
+          - generic [ref=f154e147]:
+            - heading "Tendensiya yo‘q" [level=3] [ref=f154e152]
+            - paragraph [ref=f154e153]: Tanlangan davrda yozuv topilmadi.

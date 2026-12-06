@@ -1,0 +1,88 @@
+- generic [ref=f115e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f115e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f115e5]:
+    - banner [ref=f115e6]:
+      - generic [ref=f115e7]:
+        - generic [ref=f115e8]: MARIO PIZZA
+        - generic [ref=f115e10]: Toshkent Markaziy
+    - main [ref=f115e12]:
+      - generic [ref=f115e43]:
+        - generic [ref=f115e45]:
+          - heading "Profil va sozlamalar" [level=1] [ref=f115e46]
+          - paragraph [ref=f115e47]: Shaxsiy ma’lumotlar, sessiya va bildirishnomalar.
+        - generic [ref=f115e48]:
+          - heading "Bildirishnoma sozlamalari" [level=2] [ref=f115e50]
+          - list [ref=f115e52]:
+            - listitem [ref=f115e53]:
+              - generic [ref=f115e54]: Ilova ichida
+              - generic [ref=f115e58]:
+                - checkbox "Ilova ichida bildirishnomalari" [checked] [ref=f115e59]
+                - generic [ref=f115e60]: Yoqilgan
+            - listitem [ref=f115e61]:
+              - generic [ref=f115e62]: Telegram / Push
+              - generic [ref=f115e66]:
+                - checkbox "Telegram / Push bildirishnomalari" [checked] [ref=f115e67]
+                - generic [ref=f115e68]: Yoqilgan
+            - listitem [ref=f115e69]:
+              - generic [ref=f115e70]: Email
+              - generic [ref=f115e74]:
+                - checkbox "Email bildirishnomalari" [checked] [ref=f115e75]
+                - generic [ref=f115e76]: Yoqilgan
+            - listitem [ref=f115e77]:
+              - generic [ref=f115e78]: SMS
+              - generic [ref=f115e82]:
+                - checkbox "SMS bildirishnomalari" [checked] [ref=f115e83]
+                - generic [ref=f115e84]: Yoqilgan
+        - generic [ref=f115e85]:
+          - generic [ref=f115e86]:
+            - heading "Profil" [level=2] [ref=f115e88]
+            - generic [ref=f115e92]:
+              - generic [ref=f115e93]:
+                - generic [ref=f115e94]: MT
+                - generic [ref=f115e95]:
+                  - paragraph [ref=f115e96]: Menejer Test
+                  - paragraph [ref=f115e97]: "@dev_manager"
+              - generic [ref=f115e98]:
+                - generic [ref=f115e99]:
+                  - term [ref=f115e100]: Rol
+                  - definition [ref=f115e101]:
+                    - generic [ref=f115e102]: Menejer
+                - generic [ref=f115e104]:
+                  - term [ref=f115e105]: Telegram
+                  - definition [ref=f115e106]: —
+                - generic [ref=f115e107]:
+                  - term [ref=f115e108]: Email
+                  - definition [ref=f115e109]: —
+                - generic [ref=f115e110]:
+                  - term [ref=f115e111]: Filiallar
+                  - definition [ref=f115e112]: "1"
+              - paragraph [ref=f115e113]: Rol va filial ruxsatlari faqat server tomonidan boshqariladi.
+          - generic [ref=f115e114]:
+            - heading "Sessiya" [level=2] [ref=f115e116]
+            - generic [ref=f115e120]:
+              - generic [ref=f115e121]:
+                - generic [ref=f115e122]:
+                  - term [ref=f115e123]: Muhit
+                  - definition [ref=f115e124]: Brauzer (autentifikatsiyasiz)
+                - generic [ref=f115e125]:
+                  - term [ref=f115e126]: Qo‘shilgan
+                  - definition [ref=f115e127]: 2026-12-05 23:53
+                - definition [ref=f115e132]: Kirish uchun Telegram initData ishlatiladi. Tokensiz qurilmada uzoq muddatli saqlash yo‘q.
+              - link "Mening profilim" [ref=f115e133] [cursor=pointer]:
+                - /url: /employees/cf87e5b6-a788-4cb0-8860-ca99cb57fe98
+              - link "Mening maoshim" [ref=f115e134] [cursor=pointer]:
+                - /url: /compensation/me
+              - button "Chiqish" [ref=f115e135] [cursor=pointer]
+    - navigation "Mobil menyu" [ref=f115e15]:
+      - generic [ref=f115e16]:
+        - link "Bosh" [ref=f115e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f115e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f115e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f115e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f115e38] [cursor=pointer]:
+          - /url: /settings

@@ -1,0 +1,55 @@
+- generic [ref=f154e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f154e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f154e5]:
+    - generic [ref=f154e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f154e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f154e8]:
+      - link "Bosh sahifa" [ref=f154e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomatim" [ref=f154e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Smenalar" [ref=f154e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Filiallar" [ref=f154e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f154e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Bildirishnomalar" [ref=f154e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Mening maoshim" [ref=f154e41] [cursor=pointer]:
+        - /url: /compensation/me
+      - link "Sozlamalar" [ref=f154e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f154e52]:
+      - generic:
+        - paragraph
+        - paragraph
+      - button "Chiqish" [ref=f154e54] [cursor=pointer]
+  - generic [ref=f154e58]:
+    - banner [ref=f154e59]:
+      - generic [ref=f154e60]:
+        - generic [ref=f154e61]: Filial yo‘q
+        - generic [ref=f154e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f154e64]:
+      - generic [ref=f154e65]:
+        - link "Bosh sahifa" [ref=f154e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomatim" [ref=f154e73] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f154e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Filiallar" [ref=f154e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f154e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Bildirishnomalar" [ref=f154e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Mening maoshim" [ref=f154e98] [cursor=pointer]:
+          - /url: /compensation/me
+        - link "Sozlamalar" [ref=f154e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f154e108]:
+      - status [ref=f154e109]:
+        - generic [ref=f154e110]: Sessiya tekshirilmoqda…

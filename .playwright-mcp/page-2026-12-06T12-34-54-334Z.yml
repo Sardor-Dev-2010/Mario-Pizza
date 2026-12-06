@@ -1,0 +1,115 @@
+- generic [ref=f194e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f194e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f194e5]:
+    - generic [ref=f194e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f194e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f194e8]:
+      - link "Bosh sahifa" [ref=f194e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f194e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f194e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f194e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f194e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f194e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f194e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f194e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f194e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f194e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f194e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f194e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f194e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f194e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f194e82]:
+      - generic [ref=f194e83]: OT
+      - generic [ref=f194e84]:
+        - paragraph [ref=f194e85]: Owner Test
+        - paragraph [ref=f194e86]: dev_owner
+      - button "Chiqish" [ref=f194e87] [cursor=pointer]
+  - generic [ref=f194e91]:
+    - banner [ref=f194e92]:
+      - generic [ref=f194e93]:
+        - generic [ref=f194e94]: Toshkent Markaziy
+        - generic [ref=f194e96]: 2026-12-06
+    - main [ref=f194e97]:
+      - generic [ref=f194e99]:
+        - generic [ref=f194e101]:
+          - heading "Profil va sozlamalar" [level=1] [ref=f194e102]
+          - paragraph [ref=f194e103]: Shaxsiy ma’lumotlar, sessiya va bildirishnomalar.
+        - generic [ref=f194e104]:
+          - heading "Bildirishnoma sozlamalari" [level=2] [ref=f194e106]
+          - list [ref=f194e108]:
+            - listitem [ref=f194e109]:
+              - generic [ref=f194e110]: Ilova ichida
+              - generic [ref=f194e114]:
+                - checkbox "Ilova ichida bildirishnomalari" [checked] [ref=f194e115]
+                - generic [ref=f194e116]: Yoqilgan
+            - listitem [ref=f194e117]:
+              - generic [ref=f194e118]: Telegram / Push
+              - generic [ref=f194e122]:
+                - checkbox "Telegram / Push bildirishnomalari" [checked] [ref=f194e123]
+                - generic [ref=f194e124]: Yoqilgan
+            - listitem [ref=f194e125]:
+              - generic [ref=f194e126]: Email
+              - generic [ref=f194e130]:
+                - checkbox "Email bildirishnomalari" [checked] [ref=f194e131]
+                - generic [ref=f194e132]: Yoqilgan
+            - listitem [ref=f194e133]:
+              - generic [ref=f194e134]: SMS
+              - generic [ref=f194e138]:
+                - checkbox "SMS bildirishnomalari" [checked] [ref=f194e139]
+                - generic [ref=f194e140]: Yoqilgan
+        - generic [ref=f194e141]:
+          - generic [ref=f194e142]:
+            - heading "Profil" [level=2] [ref=f194e144]
+            - generic [ref=f194e148]:
+              - generic [ref=f194e149]:
+                - generic [ref=f194e150]: OT
+                - generic [ref=f194e151]:
+                  - paragraph [ref=f194e152]: Owner Test
+                  - paragraph [ref=f194e153]: "@dev_owner"
+              - generic [ref=f194e154]:
+                - generic [ref=f194e155]:
+                  - term [ref=f194e156]: Rol
+                  - definition [ref=f194e157]:
+                    - generic [ref=f194e158]: Admin
+                - generic [ref=f194e160]:
+                  - term [ref=f194e161]: Telegram
+                  - definition [ref=f194e162]: —
+                - generic [ref=f194e163]:
+                  - term [ref=f194e164]: Email
+                  - definition [ref=f194e165]: —
+                - generic [ref=f194e166]:
+                  - term [ref=f194e167]: Filiallar
+                  - definition [ref=f194e168]: "1"
+              - paragraph [ref=f194e169]: Rol va filial ruxsatlari faqat server tomonidan boshqariladi.
+          - generic [ref=f194e170]:
+            - heading "Sessiya" [level=2] [ref=f194e172]
+            - generic [ref=f194e176]:
+              - generic [ref=f194e177]:
+                - generic [ref=f194e178]:
+                  - term [ref=f194e179]: Muhit
+                  - definition [ref=f194e180]: Brauzer (autentifikatsiyasiz)
+                - generic [ref=f194e181]:
+                  - term [ref=f194e182]: Qo‘shilgan
+                  - definition [ref=f194e183]: 2026-12-06 17:21
+                - definition [ref=f194e188]: Kirish uchun Telegram initData ishlatiladi. Tokensiz qurilmada uzoq muddatli saqlash yo‘q.
+              - link "Mening profilim" [ref=f194e189] [cursor=pointer]:
+                - /url: /employees/7624b687-b30e-4736-a013-a9136e2c7b8e
+              - link "Mening maoshim" [ref=f194e190] [cursor=pointer]:
+                - /url: /compensation/me
+              - button "Chiqish" [ref=f194e191] [cursor=pointer]

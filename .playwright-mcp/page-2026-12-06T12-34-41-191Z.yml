@@ -1,0 +1,95 @@
+- generic [ref=f182e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f182e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f182e5]:
+    - generic [ref=f182e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f182e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f182e8]:
+      - link "Bosh sahifa" [ref=f182e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f182e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f182e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f182e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f182e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f182e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f182e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f182e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f182e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f182e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f182e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f182e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f182e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f182e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f182e82]:
+      - generic [ref=f182e83]: OT
+      - generic [ref=f182e84]:
+        - paragraph [ref=f182e85]: Owner Test
+        - paragraph [ref=f182e86]: dev_owner
+      - button "Chiqish" [ref=f182e87] [cursor=pointer]
+  - generic [ref=f182e91]:
+    - banner [ref=f182e92]:
+      - generic [ref=f182e93]:
+        - generic [ref=f182e94]: Toshkent Markaziy
+        - generic [ref=f182e96]: 2026-12-06
+    - main [ref=f182e97]:
+      - generic [ref=f182e99]:
+        - generic [ref=f182e101]:
+          - heading "Davomatim" [level=1] [ref=f182e102]
+          - paragraph [ref=f182e103]: Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang.
+        - generic [ref=f182e104]:
+          - generic [ref=f182e105]:
+            - generic [ref=f182e106]: Joriy holat
+            - generic [ref=f182e112]: Yo‘q
+          - generic [ref=f182e118]:
+            - generic [ref=f182e119]: Ishlangan vaqt
+            - generic [ref=f182e124]: 0 daq
+          - generic [ref=f182e125]:
+            - generic [ref=f182e126]: Kechikish
+            - generic [ref=f182e128]: 0 daq
+          - generic [ref=f182e129]:
+            - generic [ref=f182e130]: O‘qilmagan xabar
+            - generic [ref=f182e132]: "0"
+        - region "Ish boshlanishi" [ref=f182e133]:
+          - generic [ref=f182e134]:
+            - generic [ref=f182e135]:
+              - heading "Ish boshlanishi" [level=2] [ref=f182e136]
+              - paragraph [ref=f182e137]: 17:34:41
+              - paragraph [ref=f182e138]: Faol filial
+            - generic [ref=f182e139]: Joylashuv talab qilinadi
+          - paragraph [ref=f182e144]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f182e146] [cursor=pointer]
+        - generic [ref=f182e150]:
+          - heading "Bugungi smena" [level=2] [ref=f182e152]
+          - generic [ref=f182e153]:
+            - generic [ref=f182e154]:
+              - generic [ref=f182e155]:
+                - paragraph [ref=f182e156]: Boshlanishi
+                - paragraph [ref=f182e157]: —
+              - generic [ref=f182e158]:
+                - paragraph [ref=f182e159]: Tugashi
+                - paragraph [ref=f182e160]: —
+              - generic [ref=f182e161]:
+                - paragraph [ref=f182e162]: Kelish / Ketish
+                - paragraph [ref=f182e163]: Hali yozilmagan
+            - paragraph [ref=f182e164]: Bugun uchun smena rejalashtirilmagan.
+        - generic [ref=f182e165]:
+          - generic [ref=f182e166]:
+            - heading "Davomat tarixi" [level=2] [ref=f182e167]
+            - generic [ref=f182e168]: Owner Test
+          - generic [ref=f182e170]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f182e175]
+            - paragraph [ref=f182e176]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.

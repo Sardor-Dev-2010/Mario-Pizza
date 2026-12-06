@@ -1,0 +1,32 @@
+- generic [ref=f47e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f47e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f47e5]:
+    - banner [ref=f47e6]:
+      - generic [ref=f47e7]:
+        - generic [ref=f47e8]: MARIO PIZZA
+        - generic [ref=f47e10]: Toshkent Markaziy
+    - main [ref=f47e12]:
+      - generic [ref=f47e42]:
+        - generic [ref=f47e43]:
+          - generic [ref=f47e44]:
+            - heading "Maosh hisoblash davrlari" [level=1] [ref=f47e45]
+            - paragraph [ref=f47e46]: Hisoblash → yuborish → tasdiqlash → yopish. Yopilgan davr o‘zgarishga yopiq.
+          - button "Yangi davr" [ref=f47e48] [cursor=pointer]
+        - generic [ref=f47e49]:
+          - heading "Davrlar" [level=2] [ref=f47e51]
+          - generic [ref=f47e53]:
+            - heading "Maosh davri yo‘q" [level=3] [ref=f47e58]
+            - paragraph [ref=f47e59]: Yangi davr yaratish uchun formani to‘ldiring.
+    - navigation "Mobil menyu" [ref=f47e14]:
+      - generic [ref=f47e15]:
+        - link "Bosh" [ref=f47e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f47e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f47e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f47e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f47e37] [cursor=pointer]:
+          - /url: /settings

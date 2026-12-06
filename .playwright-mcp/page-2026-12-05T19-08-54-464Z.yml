@@ -1,0 +1,88 @@
+- generic [ref=f53e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f53e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f53e5]:
+    - generic [ref=f53e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f53e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f53e8]:
+      - link "Bosh sahifa" [ref=f53e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f53e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f53e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f53e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f53e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f53e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f53e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f53e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f53e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f53e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f53e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f53e52]:
+      - generic [ref=f53e53]: MT
+      - generic [ref=f53e133]:
+        - paragraph [ref=f53e134]: Menejer Test
+        - paragraph [ref=f53e135]: dev_manager
+      - button "Chiqish" [ref=f53e54] [cursor=pointer]
+  - generic [ref=f53e58]:
+    - banner [ref=f53e59]:
+      - generic [ref=f53e60]:
+        - generic [ref=f53e61]: Toshkent Markaziy
+        - generic [ref=f53e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f53e64]:
+      - generic [ref=f53e65]:
+        - link "Bosh sahifa" [ref=f53e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f53e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f53e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f53e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f53e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f53e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f53e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f53e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f53e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f53e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f53e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f53e108]:
+      - generic [ref=f53e158]:
+        - generic [ref=f53e160]:
+          - heading "Filiallar" [level=1] [ref=f53e161]
+          - paragraph [ref=f53e162]: Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati.
+        - table [ref=f53e165]:
+          - rowgroup [ref=f53e166]:
+            - row [ref=f53e167]:
+              - columnheader "Filial" [ref=f53e168]
+              - columnheader "Vaqt mintaqasi" [ref=f53e169]
+              - columnheader "Xodimlar" [ref=f53e170]
+              - columnheader "Geofenslar" [ref=f53e171]
+              - columnheader "Holat" [ref=f53e172]
+              - columnheader [ref=f53e173]
+          - rowgroup [ref=f53e174]:
+            - row [ref=f53e175]:
+              - cell "Toshkent Markaziy" [ref=f53e176]
+              - cell "Asia/Tashkent" [ref=f53e177]
+              - cell "3" [ref=f53e178]
+              - cell "0" [ref=f53e179]
+              - cell "Faol" [ref=f53e180]
+              - cell [ref=f53e181]:
+                - button "Ko‘rish" [ref=f53e182] [cursor=pointer]

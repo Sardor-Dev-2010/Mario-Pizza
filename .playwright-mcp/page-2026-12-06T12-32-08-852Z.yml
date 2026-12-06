@@ -1,0 +1,91 @@
+- generic [ref=f132e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f132e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f132e5]:
+    - generic [ref=f132e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f132e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f132e8]:
+      - link "Bosh sahifa" [ref=f132e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f132e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f132e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f132e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f132e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f132e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f132e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f132e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f132e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f132e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f132e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f132e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f132e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f132e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f132e82]:
+      - generic [ref=f132e83]: OT
+      - generic [ref=f132e84]:
+        - paragraph [ref=f132e85]: Owner Test
+        - paragraph [ref=f132e86]: dev_owner
+      - button "Chiqish" [ref=f132e87] [cursor=pointer]
+  - generic [ref=f132e91]:
+    - banner [ref=f132e92]:
+      - generic [ref=f132e93]:
+        - generic [ref=f132e94]: Toshkent Markaziy
+        - generic [ref=f132e96]: 2026-12-06
+    - main [ref=f132e97]:
+      - generic [ref=f132e99]:
+        - generic [ref=f132e101]:
+          - heading "Analitika" [level=1] [ref=f132e102]
+          - paragraph [ref=f132e103]: Barcha ko‘rsatkichlar mavjud operatsion ma’lumotlardan hisoblangan.
+        - generic [ref=f132e104]:
+          - generic [ref=f132e105]:
+            - generic [ref=f132e106]: Boshlanish
+            - textbox "Boshlanish" [ref=f132e107]: 2026-12-01
+          - generic [ref=f132e108]:
+            - generic [ref=f132e109]: Tugash
+            - textbox "Tugash" [ref=f132e110]: 2026-12-06
+          - generic [ref=f132e111]:
+            - generic [ref=f132e112]: Filial
+            - combobox "Filial" [ref=f132e113]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f132e114]:
+          - generic [ref=f132e115]:
+            - generic [ref=f132e116]: Xodimlar
+            - generic [ref=f132e118]: "5"
+          - generic [ref=f132e119]:
+            - generic [ref=f132e120]: Faol xodimlar
+            - generic [ref=f132e122]: "5"
+          - generic [ref=f132e123]:
+            - generic [ref=f132e124]: Davomat yozuvlari
+            - generic [ref=f132e126]: "0"
+          - generic [ref=f132e127]:
+            - generic [ref=f132e128]: Vazifalar
+            - generic [ref=f132e130]: "1"
+          - generic [ref=f132e131]:
+            - generic [ref=f132e132]: Tasdiqlash foizi
+            - generic [ref=f132e134]: Ma’lumot yo‘q
+          - generic [ref=f132e135]:
+            - generic [ref=f132e136]: Bajarish foizi
+            - generic [ref=f132e138]: Ma’lumot yo‘q
+          - generic [ref=f132e139]:
+            - generic [ref=f132e140]: Muddati o‘tgan vazifa
+            - generic [ref=f132e142]: "0"
+        - generic [ref=f132e143]:
+          - heading "Davomat tendensiyasi" [level=2] [ref=f132e145]
+          - generic [ref=f132e147]:
+            - heading "Tendensiya yo‘q" [level=3] [ref=f132e152]
+            - paragraph [ref=f132e153]: Tanlangan davrda yozuv topilmadi.

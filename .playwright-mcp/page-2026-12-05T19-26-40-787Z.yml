@@ -1,0 +1,144 @@
+- generic [ref=f146e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f146e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f146e5]:
+    - generic [ref=f146e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f146e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f146e8]:
+      - link "Bosh sahifa" [ref=f146e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f146e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f146e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f146e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f146e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f146e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f146e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f146e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f146e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f146e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f146e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f146e52]:
+      - generic [ref=f146e53]: MT
+      - generic [ref=f146e133]:
+        - paragraph [ref=f146e134]: Menejer Test
+        - paragraph [ref=f146e135]: dev_manager
+      - button "Chiqish" [ref=f146e54] [cursor=pointer]
+  - generic [ref=f146e58]:
+    - banner [ref=f146e59]:
+      - generic [ref=f146e60]:
+        - generic [ref=f146e61]: Toshkent Markaziy
+        - generic [ref=f146e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f146e64]:
+      - generic [ref=f146e65]:
+        - link "Bosh sahifa" [ref=f146e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f146e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f146e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f146e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f146e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f146e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f146e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f146e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f146e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f146e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f146e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f146e108]:
+      - generic [ref=f146e158]:
+        - generic [ref=f146e159]:
+          - generic [ref=f146e160]:
+            - heading "Xodim profili" [level=1] [ref=f146e161]
+            - paragraph [ref=f146e162]: Shaxsiy ma’lumotlar, ish ko‘rsatkichlari va faoliyat tarixi.
+          - link [ref=f146e165] [cursor=pointer]:
+            - /url: /employees
+            - button "Ro‘yxatga qaytish" [ref=f146e166]
+        - generic [ref=f146e169]:
+          - generic [ref=f146e170]:
+            - generic [ref=f146e171]: Boshlanish
+            - textbox "Boshlanish" [ref=f146e172]: 2026-12-01
+          - generic [ref=f146e173]:
+            - generic [ref=f146e174]: Tugash
+            - textbox "Tugash" [ref=f146e175]: 2026-12-06
+        - generic [ref=f146e177]:
+          - generic [ref=f146e178]:
+            - generic [ref=f146e179]:
+              - generic [ref=f146e180]: XT
+              - generic [ref=f146e181]:
+                - heading "Xodim Test" [level=2] [ref=f146e182]
+                - paragraph [ref=f146e183]: 871e66a2
+                - generic [ref=f146e184]:
+                  - generic [ref=f146e185]: Xodim
+                  - generic [ref=f146e187]: ACTIVE
+            - generic [ref=f146e189]:
+              - button "Tahrirlash" [ref=f146e190] [cursor=pointer]
+              - button "Holatni o‘zgartirish" [ref=f146e191] [cursor=pointer]
+          - generic [ref=f146e192]:
+            - generic [ref=f146e193]:
+              - term [ref=f146e194]: Lavozim
+              - definition [ref=f146e198]: Xodim
+            - generic [ref=f146e199]:
+              - term [ref=f146e200]: Filial
+              - definition [ref=f146e201]: Toshkent Markaziy
+            - generic [ref=f146e202]:
+              - term [ref=f146e203]: Qo‘shilgan sana
+              - definition [ref=f146e206]: 2026-12-05
+            - generic [ref=f146e207]:
+              - term [ref=f146e208]: Telegram
+              - definition [ref=f146e212]: Ulanganmagan
+        - generic [ref=f146e213]:
+          - heading "Ish ko‘rsatkichlari" [level=2] [ref=f146e215]
+          - paragraph [ref=f146e217]: Tanlangan davrda yetarli ma’lumot yo‘q. Davomat yozuvlari paydo bo‘lganda ko‘rsatkichlar hisoblanadi.
+        - generic [ref=f146e218]:
+          - generic [ref=f146e219]:
+            - heading "Davomat tarixi" [level=2] [ref=f146e221]
+            - generic [ref=f146e227]:
+              - heading "Davomat yo‘q" [level=3] [ref=f146e232]
+              - paragraph [ref=f146e233]: Tanlangan davrda yozuv topilmadi.
+          - generic [ref=f146e234]:
+            - heading "Smenalar tarixi" [level=2] [ref=f146e236]
+            - generic [ref=f146e241]:
+              - heading "Smena yo‘q" [level=3] [ref=f146e246]
+              - paragraph [ref=f146e247]: Tanlangan davrda smena topilmadi.
+          - generic [ref=f146e248]:
+            - heading "Tanaffuslar tarixi" [level=2] [ref=f146e250]
+            - generic [ref=f146e254]:
+              - heading "Tanaffus yo‘q" [level=3] [ref=f146e259]
+              - paragraph [ref=f146e260]: Tanlangan davrda tanaffus yozilmagan.
+          - generic [ref=f146e261]:
+            - heading "Unumdorlik" [level=2] [ref=f146e263]
+            - generic [ref=f146e268]:
+              - heading "Ko‘rsatkich yo‘q" [level=3] [ref=f146e273]
+              - paragraph [ref=f146e274]: Bu davrda hisoblangan natija mavjud emas.
+          - generic [ref=f146e275]:
+            - heading "Faoliyat vaqti" [level=2] [ref=f146e277]
+            - table [ref=f146e283]:
+              - rowgroup [ref=f146e284]:
+                - row [ref=f146e285]:
+                  - columnheader "Vaqt" [ref=f146e286]
+                  - columnheader "Hodisa" [ref=f146e287]
+                  - columnheader "Manba" [ref=f146e288]
+              - rowgroup [ref=f146e289]:
+                - row [ref=f146e290]:
+                  - cell "2026-12-05 23:53" [ref=f146e291]
+                  - cell "Filialga biriktirildi" [ref=f146e292]
+                  - cell "membership" [ref=f146e293]

@@ -1,0 +1,58 @@
+- generic [ref=f119e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f119e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f119e5]:
+    - banner [ref=f119e6]:
+      - generic [ref=f119e7]:
+        - generic [ref=f119e8]: MARIO PIZZA
+        - generic [ref=f119e10]: Toshkent Markaziy
+    - main [ref=f119e12]:
+      - generic [ref=f119e42]:
+        - generic [ref=f119e44]:
+          - heading "Maosh analitikasi" [level=1] [ref=f119e45]
+          - paragraph [ref=f119e46]: Faqat tasdiqlangan va yopilgan davrlar agregatlari.
+        - generic [ref=f119e47]:
+          - generic [ref=f119e48]:
+            - generic [ref=f119e49]: Boshlanish
+            - textbox "Boshlanish" [ref=f119e50]: 2026-12-01
+          - generic [ref=f119e51]:
+            - generic [ref=f119e52]: Tugash
+            - textbox "Tugash" [ref=f119e53]: 2026-12-06
+          - generic [ref=f119e54]:
+            - generic [ref=f119e55]: Filial
+            - combobox "Filial" [ref=f119e56]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f119e57]:
+          - generic [ref=f119e58]:
+            - generic [ref=f119e59]: Xodimlar
+            - generic [ref=f119e61]: "0"
+          - generic [ref=f119e62]:
+            - generic [ref=f119e63]: Jami
+            - generic [ref=f119e65]: —
+          - generic [ref=f119e66]:
+            - generic [ref=f119e67]: To‘lanadigan
+            - generic [ref=f119e69]: —
+          - generic [ref=f119e70]:
+            - generic [ref=f119e71]: Mukofotlar
+            - generic [ref=f119e73]: —
+          - generic [ref=f119e74]:
+            - generic [ref=f119e75]: Chegirmalar
+            - generic [ref=f119e77]: —
+        - generic [ref=f119e78]:
+          - heading "Davr holatlari" [level=2] [ref=f119e80]
+          - generic [ref=f119e82]:
+            - heading "Davr yo‘q" [level=3] [ref=f119e87]
+            - paragraph [ref=f119e88]: Tanlangan davrda maosh davri yaratilmagan.
+    - navigation "Mobil menyu" [ref=f119e14]:
+      - generic [ref=f119e15]:
+        - link "Bosh" [ref=f119e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f119e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f119e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f119e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f119e37] [cursor=pointer]:
+          - /url: /settings

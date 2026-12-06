@@ -1,0 +1,70 @@
+- generic [ref=f188e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f188e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f188e5]:
+    - generic [ref=f188e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f188e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f188e8]:
+      - link "Bosh sahifa" [ref=f188e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f188e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f188e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f188e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f188e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f188e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f188e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f188e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f188e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f188e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f188e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f188e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f188e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f188e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f188e82]:
+      - generic [ref=f188e83]: OT
+      - generic [ref=f188e84]:
+        - paragraph [ref=f188e85]: Owner Test
+        - paragraph [ref=f188e86]: dev_owner
+      - button "Chiqish" [ref=f188e87] [cursor=pointer]
+  - generic [ref=f188e91]:
+    - banner [ref=f188e92]:
+      - generic [ref=f188e93]:
+        - generic [ref=f188e94]: Toshkent Markaziy
+        - generic [ref=f188e96]: 2026-12-06
+    - main [ref=f188e97]:
+      - generic [ref=f188e99]:
+        - generic [ref=f188e101]:
+          - heading "Hisobotlar" [level=1] [ref=f188e102]
+          - paragraph [ref=f188e103]: Davomat, kechikish, ish vaqti va smena qoplami bo‘yicha hisobotlar.
+        - generic [ref=f188e104]:
+          - generic [ref=f188e105]:
+            - generic [ref=f188e106]: Boshlanish
+            - textbox "Boshlanish" [ref=f188e107]: 2026-12-01
+          - generic [ref=f188e108]:
+            - generic [ref=f188e109]: Tugash
+            - textbox "Tugash" [ref=f188e110]: 2026-12-06
+        - tablist "Hisobot turlari" [ref=f188e111]:
+          - tab "Davomat" [selected] [ref=f188e112] [cursor=pointer]
+          - tab "Kechikish" [ref=f188e113] [cursor=pointer]
+          - tab "Ish vaqti" [ref=f188e114] [cursor=pointer]
+          - tab "Smena qoplami" [ref=f188e115] [cursor=pointer]
+          - tab "Unumdorlik" [ref=f188e116] [cursor=pointer]
+        - generic [ref=f188e117]:
+          - heading "Batafsil" [level=2] [ref=f188e119]
+          - generic [ref=f188e121]:
+            - heading "Ma’lumot yo‘q" [level=3] [ref=f188e125]
+            - paragraph [ref=f188e126]: Tanlangan davrda yozuv yo‘q.

@@ -1,0 +1,98 @@
+- generic [ref=f153e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f153e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f153e5]:
+    - generic [ref=f153e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f153e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f153e8]:
+      - link "Bosh sahifa" [ref=f153e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f153e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f153e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f153e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f153e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f153e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f153e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f153e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f153e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f153e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f153e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f153e52]:
+      - generic [ref=f153e53]: MT
+      - generic [ref=f153e133]:
+        - paragraph [ref=f153e134]: Menejer Test
+        - paragraph [ref=f153e135]: dev_manager
+      - button "Chiqish" [ref=f153e54] [cursor=pointer]
+  - generic [ref=f153e58]:
+    - banner [ref=f153e59]:
+      - generic [ref=f153e60]:
+        - generic [ref=f153e61]: Toshkent Markaziy
+        - generic [ref=f153e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f153e64]:
+      - generic [ref=f153e65]:
+        - link "Bosh sahifa" [ref=f153e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f153e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f153e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f153e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f153e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f153e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f153e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f153e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f153e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f153e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f153e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f153e108]:
+      - generic [ref=f153e158]:
+        - generic [ref=f153e159]:
+          - generic [ref=f153e160]:
+            - heading "Maosh shartnomali" [level=1] [ref=f153e161]
+            - paragraph [ref=f153e162]: Har bir shartnoma o‘zining kuchga kirish sanasiga ega. Tarixiy qiymatlar o‘zgartirilmaydi.
+          - button "Yangi shartnoma" [ref=f153e164] [cursor=pointer]
+        - generic [ref=f153e165]:
+          - generic [ref=f153e166]:
+            - heading "Shartnomalar" [level=2] [ref=f153e167]
+            - generic [ref=f153e168]:
+              - generic [ref=f153e169]: Qidirish
+              - textbox "Qidirish" [ref=f153e170]:
+                - /placeholder: Xodim ismi
+          - table [ref=f153e174]:
+            - rowgroup [ref=f153e175]:
+              - row [ref=f153e176]:
+                - columnheader "Xodim" [ref=f153e177]
+                - columnheader "Filial" [ref=f153e178]
+                - columnheader "Turi" [ref=f153e179]
+                - columnheader "Miqdor" [ref=f153e180]
+                - columnheader "Kuchga kiradi" [ref=f153e181]
+                - columnheader "Holat" [ref=f153e182]
+                - columnheader [ref=f153e183]
+            - rowgroup [ref=f153e184]:
+              - row [ref=f153e185]:
+                - cell "Xodim Test" [ref=f153e186]
+                - cell "Toshkent Markaziy" [ref=f153e187]
+                - cell "Oylik" [ref=f153e188]
+                - cell "3,000,000 UZS" [ref=f153e189]
+                - cell "2026-12-05" [ref=f153e191]
+                - cell "ACTIVE" [ref=f153e192]
+                - cell "—" [ref=f153e195]

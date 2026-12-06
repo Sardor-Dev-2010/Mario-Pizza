@@ -1,0 +1,22 @@
+- generic [ref=f52e4]:
+  - link "Asosiy mazmunga o‘tish" [ref=f52e5] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f52e6]:
+    - banner [ref=f52e7]:
+      - generic [ref=f52e8]:
+        - generic [ref=f52e9]: MARIO PIZZA
+        - generic [ref=f52e11]: Toshkent Markaziy
+    - main [ref=f52e13]:
+      - status [ref=f52e14]: Yuklanmoqda…
+    - navigation "Mobil menyu" [ref=f52e15]:
+      - generic [ref=f52e16]:
+        - link "Bosh" [ref=f52e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f52e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f52e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f52e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f52e38] [cursor=pointer]:
+          - /url: /settings

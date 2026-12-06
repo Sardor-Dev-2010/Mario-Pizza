@@ -1,0 +1,68 @@
+- generic [ref=f149e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f149e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f149e5]:
+    - generic [ref=f149e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f149e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f149e8]:
+      - link "Bosh sahifa" [ref=f149e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f149e72] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f149e73] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f149e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f149e78] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f149e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f149e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f149e85] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f149e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f149e89] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f149e94] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f149e99] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f149e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f149e57]:
+      - generic [ref=f149e58]: MT
+      - generic [ref=f149e104]:
+        - paragraph [ref=f149e105]: Menejer Test
+        - paragraph [ref=f149e106]: dev_manager
+      - button "Chiqish" [ref=f149e59] [cursor=pointer]
+  - generic [ref=f149e63]:
+    - banner [ref=f149e64]:
+      - generic [ref=f149e65]:
+        - generic [ref=f149e66]: Toshkent Markaziy
+        - generic [ref=f149e68]: 2026-12-06
+    - main [ref=f149e69]:
+      - generic [ref=f149e107]:
+        - generic [ref=f149e109]:
+          - heading "Filiallar" [level=1] [ref=f149e110]
+          - paragraph [ref=f149e111]: Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati.
+        - table [ref=f149e114]:
+          - rowgroup [ref=f149e115]:
+            - row [ref=f149e116]:
+              - columnheader "Filial" [ref=f149e117]
+              - columnheader "Vaqt mintaqasi" [ref=f149e118]
+              - columnheader "Xodimlar" [ref=f149e119]
+              - columnheader "Geofenslar" [ref=f149e120]
+              - columnheader "Holat" [ref=f149e121]
+              - columnheader [ref=f149e122]
+          - rowgroup [ref=f149e123]:
+            - row [ref=f149e124]:
+              - cell "Toshkent Markaziy" [ref=f149e125]
+              - cell "Asia/Tashkent" [ref=f149e126]
+              - cell "3" [ref=f149e127]
+              - cell "0" [ref=f149e128]
+              - cell "Faol" [ref=f149e129]
+              - cell [ref=f149e130]:
+                - button "Ko‘rish" [ref=f149e131] [cursor=pointer]

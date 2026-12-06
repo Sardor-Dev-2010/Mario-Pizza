@@ -1,0 +1,102 @@
+"""Branch management API views: read-only, branch-scoped."""
+
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.branches.api_serializers import (
+    AttendancePolicySerializer,
+    BranchDetailSerializer,
+    BranchListSerializer,
+    GeofenceSerializer,
+)
+from apps.branches.models import Branch
+from apps.branches.selectors import get_active_branch_ids
+from common.api import paginated_response
+from common.permissions.roles import is_business_owner
+
+
+class BranchListView(APIView):
+    """Branches visible to the caller (admin: all, manager: assigned, employee: memberships)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("is_active", bool, location=OpenApiParameter.QUERY)],
+        responses={200: BranchListSerializer(many=True)},
+        description="Returns branches in the caller's authorization scope.",
+    )
+    def get(self, request):
+        queryset = Branch.objects.all().order_by("name")
+        if not is_business_owner(request.user):
+            ids = get_active_branch_ids(request.user)
+            queryset = queryset.filter(pk__in=ids)
+        is_active = request.query_params.get("is_active", "").strip().lower()
+        if is_active in ("true", "1"):
+            queryset = queryset.filter(is_active=True)
+        elif is_active in ("false", "0"):
+            queryset = queryset.filter(is_active=False)
+        return paginated_response(request, queryset, BranchListSerializer)
+
+
+class BranchDetailView(APIView):
+    """Branch detail with geofences and attendance policies."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: BranchDetailSerializer, 404: None},
+        description=(
+            "Returns branch detail, geofences and policy history (authorized branches only)."
+        ),
+    )
+    def get(self, request, branch_id):
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        if not is_business_owner(request.user):
+            if branch_id not in get_active_branch_ids(request.user):
+                raise NotFound("Branch not found.")
+        return Response(BranchDetailSerializer(branch).data)
+
+
+class GeofenceListView(APIView):
+    """Active geofences of an authorized branch."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: GeofenceSerializer(many=True), 404: None},
+        description="Returns active geofences for an authorized branch.",
+    )
+    def get(self, request, branch_id):
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        if not is_business_owner(request.user):
+            if branch_id not in get_active_branch_ids(request.user):
+                raise NotFound("Branch not found.")
+        geofences = branch.geofences.filter(is_active=True).order_by("name")
+        return Response(GeofenceSerializer(geofences, many=True).data)
+
+
+class AttendancePolicyListView(APIView):
+    """Policy history of an authorized branch."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: AttendancePolicySerializer(many=True), 404: None},
+        description="Returns attendance policy history for an authorized branch.",
+    )
+    def get(self, request, branch_id):
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        if not is_business_owner(request.user):
+            if branch_id not in get_active_branch_ids(request.user):
+                raise NotFound("Branch not found.")
+        policies = branch.attendance_policies.all().order_by("-effective_from")[:50]
+        return Response(AttendancePolicySerializer(policies, many=True).data)

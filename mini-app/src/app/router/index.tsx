@@ -1,0 +1,226 @@
+/* eslint-disable react-refresh/only-export-components -- router config file */
+/**Role-panel router. Backend remains the authorization authority; guards are UX only.*/
+
+import type { ReactNode } from "react";
+
+import { AuthGuard } from "@/app/guards/AuthGuard";
+import { RolePanelGuard } from "@/app/guards/RolePanelGuard";
+import { panelForRole, type Panel } from "@/app/guards/panel";
+import { EmployeeLayout } from "@/app/layouts/EmployeeLayout";
+import { ManagerLayout } from "@/app/layouts/ManagerLayout";
+import { OwnerLayout } from "@/app/layouts/OwnerLayout";
+import { useAuthStore } from "@/stores/auth";
+import type { UserRole } from "@/types/api";
+import { createBrowserRouter, Navigate } from "react-router-dom";
+
+import {
+  AdjustmentsPage,
+  AnalyticsOverviewPage,
+  ApprovalsPage,
+  AttendanceAnalyticsPage,
+  AttendancePage,
+  BranchComparisonPage,
+  BranchesPage,
+  CompensationAnalyticsPage,
+  CompensationDashboardPage,
+  EmployeeDetailPage,
+  EmployeesPage,
+  EmployeeDashboardPage as LegacyEmployeeDashboard,
+  LoginPage,
+  ManagerDashboardPage as LegacyManagerDashboard,
+  MyCompensationPage,
+  MyTasksPage,
+  NotificationsPage,
+  OwnerDashboardPage,
+  PayrollDetailPage,
+  PayrollPage,
+  ProductivityAnalyticsPage,
+  ProductivityPage,
+  ReportsPage,
+  SettingsPage,
+  ShiftsPage,
+  SalaryManagementPage,
+  TaskAnalyticsPage,
+  TaskDashboardPage,
+  TaskDetailPage,
+  TaskManagementPage,
+  WorkforceAnalyticsPage,
+} from "./lazy";
+import { Suspended } from "./Suspended";
+
+function RoleRedirect() {
+  const role = useAuthStore((s) => s.user?.role);
+  const status = useAuthStore((s) => s.status);
+  if (status === "idle" || status === "loading") {
+    return (
+      <div className="py-10 text-center text-label text-ink-600" role="status">
+        Yuklanmoqda…
+      </div>
+    );
+  }
+  if (status !== "authenticated") return <Navigate to="/login" replace />;
+  return <Navigate to={`/${panelForRole(role)}/dashboard`} replace />;
+}
+
+const guarded = (element: ReactNode, roles?: UserRole[]) => (
+  <AuthGuard roles={roles}>
+    <Suspended>{element}</Suspended>
+  </AuthGuard>
+);
+
+// Feature routes shared by panels. Each panel only exposes the pages relevant to its role.
+const ownerRoutes = [
+  { path: "", element: guarded(<OwnerDashboardPage />, ["OWNER"]) },
+  { path: "branches", element: guarded(<BranchesPage />, ["OWNER"]) },
+  { path: "employees", element: guarded(<EmployeesPage />, ["OWNER"]) },
+  { path: "employees/:employeeId", element: guarded(<EmployeeDetailPage />, ["OWNER"]) },
+  { path: "attendance", element: guarded(<AttendancePage />, ["OWNER"]) },
+  { path: "approvals", element: guarded(<ApprovalsPage />, ["OWNER"]) },
+  { path: "shifts", element: guarded(<ShiftsPage />, ["OWNER"]) },
+  { path: "productivity", element: guarded(<ProductivityPage />, ["OWNER"]) },
+  { path: "compensation", element: guarded(<CompensationDashboardPage />, ["OWNER"]) },
+  { path: "compensation/salaries", element: guarded(<SalaryManagementPage />, ["OWNER"]) },
+  { path: "compensation/adjustments", element: guarded(<AdjustmentsPage />, ["OWNER"]) },
+  { path: "compensation/payroll", element: guarded(<PayrollPage />, ["OWNER"]) },
+  {
+    path: "compensation/payroll/:periodId",
+    element: guarded(<PayrollDetailPage />, ["OWNER"]),
+  },
+  { path: "tasks", element: guarded(<TaskManagementPage />, ["OWNER"]) },
+  { path: "tasks/dashboard", element: guarded(<TaskDashboardPage />, ["OWNER"]) },
+  { path: "tasks/:taskId", element: guarded(<TaskDetailPage />, ["OWNER"]) },
+  { path: "analytics", element: guarded(<AnalyticsOverviewPage />, ["OWNER"]) },
+  { path: "analytics/workforce", element: guarded(<WorkforceAnalyticsPage />, ["OWNER"]) },
+  {
+    path: "analytics/attendance",
+    element: guarded(<AttendanceAnalyticsPage />, ["OWNER"]),
+  },
+  {
+    path: "analytics/productivity",
+    element: guarded(<ProductivityAnalyticsPage />, ["OWNER"]),
+  },
+  { path: "analytics/tasks", element: guarded(<TaskAnalyticsPage />, ["OWNER"]) },
+  {
+    path: "analytics/compensation",
+    element: guarded(<CompensationAnalyticsPage />, ["OWNER"]),
+  },
+  { path: "analytics/branches", element: guarded(<BranchComparisonPage />, ["OWNER"]) },
+  { path: "reports", element: guarded(<ReportsPage />, ["OWNER"]) },
+  { path: "notifications", element: guarded(<NotificationsPage />, ["OWNER"]) },
+  { path: "settings", element: guarded(<SettingsPage />, ["OWNER"]) },
+];
+
+const managerRoutes = [
+  { path: "", element: guarded(<LegacyManagerDashboard />, ["MANAGER"]) },
+  { path: "attendance", element: guarded(<AttendancePage />, ["MANAGER"]) },
+  { path: "approvals", element: guarded(<ApprovalsPage />, ["MANAGER"]) },
+  { path: "shifts", element: guarded(<ShiftsPage />, ["MANAGER"]) },
+  { path: "employees", element: guarded(<EmployeesPage />, ["MANAGER"]) },
+  { path: "employees/:employeeId", element: guarded(<EmployeeDetailPage />, ["MANAGER"]) },
+  { path: "branches", element: guarded(<BranchesPage />, ["MANAGER"]) },
+  { path: "productivity", element: guarded(<ProductivityPage />, ["MANAGER"]) },
+  { path: "compensation", element: guarded(<CompensationDashboardPage />, ["MANAGER"]) },
+  { path: "compensation/adjustments", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
+  { path: "compensation/payroll", element: guarded(<PayrollPage />, ["MANAGER"]) },
+  { path: "compensation/payroll/:periodId", element: guarded(<PayrollDetailPage />, ["MANAGER"]) },
+  { path: "tasks", element: guarded(<TaskManagementPage />, ["MANAGER"]) },
+  { path: "tasks/dashboard", element: guarded(<TaskDashboardPage />, ["MANAGER"]) },
+  { path: "tasks/:taskId", element: guarded(<TaskDetailPage />, ["MANAGER"]) },
+  { path: "analytics", element: guarded(<AnalyticsOverviewPage />, ["MANAGER"]) },
+  { path: "analytics/branches", element: guarded(<BranchComparisonPage />, ["MANAGER"]) },
+  { path: "reports", element: guarded(<ReportsPage />, ["MANAGER"]) },
+  { path: "notifications", element: guarded(<NotificationsPage />, ["MANAGER"]) },
+  { path: "settings", element: guarded(<SettingsPage />, ["MANAGER"]) },
+];
+
+const employeeRoutes = [
+  { path: "", element: guarded(<LegacyEmployeeDashboard />, ["EMPLOYEE"]) },
+  { path: "attendance", element: guarded(<AttendancePage />, ["EMPLOYEE"]) },
+  { path: "shifts", element: guarded(<ShiftsPage />, ["EMPLOYEE"]) },
+  { path: "tasks", element: guarded(<MyTasksPage />, ["EMPLOYEE"]) },
+  { path: "tasks/my", element: guarded(<MyTasksPage />, ["EMPLOYEE"]) },
+  { path: "tasks/:taskId", element: guarded(<TaskDetailPage />, ["EMPLOYEE"]) },
+  { path: "productivity", element: guarded(<ProductivityPage />, ["EMPLOYEE"]) },
+  { path: "compensation", element: guarded(<MyCompensationPage />, ["EMPLOYEE"]) },
+  { path: "compensation/me", element: guarded(<MyCompensationPage />, ["EMPLOYEE"]) },
+  { path: "branches", element: guarded(<BranchesPage />, ["EMPLOYEE"]) },
+  { path: "profile", element: guarded(<SettingsPage />, ["EMPLOYEE"]) },
+  { path: "settings", element: guarded(<SettingsPage />, ["EMPLOYEE"]) },
+  { path: "notifications", element: guarded(<NotificationsPage />, ["EMPLOYEE"]) },
+];
+
+function panelRoutes(panel: Panel, routes: { path: string; element: ReactNode }[]) {
+  const Layout =
+    panel === "owner" ? OwnerLayout : panel === "manager" ? ManagerLayout : EmployeeLayout;
+  return {
+    path: `/${panel}`,
+    element: (
+      <RolePanelGuard panel={panel}>
+        <Suspended>{<Layout />}</Suspended>
+      </RolePanelGuard>
+    ),
+    children: [
+      ...routes.map((route) => ({
+        path: route.path,
+        element: <RolePanelGuard panel={panel}>{route.element}</RolePanelGuard>,
+      })),
+      // `/X/dashboard` alias of the panel root (login target).
+      {
+        path: "dashboard",
+        element: <RolePanelGuard panel={panel}>{routes[0].element}</RolePanelGuard>,
+      },
+    ],
+  };
+}
+
+// Backward compatibility: legacy flat routes redirect into the correct role panel.
+const legacyRedirects = [
+  "attendance",
+  "approvals",
+  "shifts",
+  "employees",
+  "employees/:employeeId",
+  "branches",
+  "productivity",
+  "compensation",
+  "compensation/salaries",
+  "compensation/adjustments",
+  "compensation/payroll",
+  "compensation/payroll/:periodId",
+  "compensation/me",
+  "tasks",
+  "tasks/my",
+  "tasks/dashboard",
+  "tasks/:taskId",
+  "analytics",
+  "analytics/workforce",
+  "analytics/attendance",
+  "analytics/productivity",
+  "analytics/tasks",
+  "analytics/compensation",
+  "analytics/branches",
+  "reports",
+  "notifications",
+  "settings",
+].map((path) => ({ path, element: <LegacyRedirect /> }));
+
+function LegacyRedirect() {
+  return <RoleRedirect />;
+}
+
+export const router = createBrowserRouter([
+  {
+    path: "/login",
+    element: (
+      <Suspended>
+        <LoginPage />
+      </Suspended>
+    ),
+  },
+  { path: "/", element: <RoleRedirect /> },
+  panelRoutes("owner", ownerRoutes),
+  panelRoutes("manager", managerRoutes),
+  panelRoutes("employee", employeeRoutes),
+  ...legacyRedirects,
+  { path: "*", element: <RoleRedirect /> },
+]);

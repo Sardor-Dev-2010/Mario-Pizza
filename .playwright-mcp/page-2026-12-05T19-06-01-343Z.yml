@@ -1,0 +1,11 @@
+- generic [ref=f46e2]:
+  - heading "Unexpected Application Error!" [level=2] [ref=f46e145]
+  - heading "(branches.data ?? []).map is not a function" [level=3] [ref=f46e146]
+  - generic [ref=f46e147]: "TypeError: (branches.data ?? []).map is not a function at SalaryManagementPage (http://localhost:5173/src/features/compensation/pages/SalaryManagementPage.tsx:133:41) at Object.react_stack_bottom_frame (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:20259:20) at renderWithHooks (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:5918:24) at updateFunctionComponent (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:7763:21) at beginWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:8794:123) at runWithFiberInDEV (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:1133:72) at performUnitOfWork (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:13598:98) at workLoopSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:13461:43) at renderRootSync (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:13445:13) at performWorkOnRoot (http://localhost:5173/node_modules/.vite/deps/react-dom_client.js?v=372b1ad8:12861:37)"
+  - paragraph [ref=f46e148]: 💿 Hey developer 👋
+  - paragraph [ref=f46e149]:
+    - text: You can provide a way better UX than this when your app throws errors by providing your own
+    - code [ref=f46e150]: ErrorBoundary
+    - text: or
+    - code [ref=f46e151]: errorElement
+    - text: prop on your route.

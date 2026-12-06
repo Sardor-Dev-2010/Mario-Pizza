@@ -1,0 +1,61 @@
+- generic [ref=f166e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f166e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f166e5]:
+    - banner [ref=f166e6]:
+      - generic [ref=f166e7]:
+        - generic [ref=f166e8]: MARIO PIZZA
+        - generic [ref=f166e10]: Toshkent Markaziy
+    - main [ref=f166e12]:
+      - generic [ref=f166e43]:
+        - generic [ref=f166e45]:
+          - heading "Xodimlar analitikasi" [level=1] [ref=f166e46]
+          - paragraph [ref=f166e47]: Faol a'zolik va ish holati kesimi.
+        - generic [ref=f166e48]:
+          - generic [ref=f166e49]:
+            - generic [ref=f166e50]: Boshlanish
+            - textbox "Boshlanish" [ref=f166e51]: 2026-12-01
+          - generic [ref=f166e52]:
+            - generic [ref=f166e53]: Tugash
+            - textbox "Tugash" [ref=f166e54]: 2026-12-06
+          - generic [ref=f166e55]:
+            - generic [ref=f166e56]: Filial
+            - combobox "Filial" [ref=f166e57]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f166e58]:
+          - generic [ref=f166e59]:
+            - generic [ref=f166e60]: Jami xodimlar
+            - generic [ref=f166e62]: "3"
+          - generic [ref=f166e63]:
+            - generic [ref=f166e64]: Faol
+            - generic [ref=f166e66]: "3"
+          - generic [ref=f166e67]:
+            - generic [ref=f166e68]: Faol emas
+            - generic [ref=f166e70]: "0"
+          - generic [ref=f166e71]:
+            - generic [ref=f166e72]: Yangi qo‘shilganlar
+            - generic [ref=f166e74]: "3"
+        - generic [ref=f166e75]:
+          - heading "Ish holati bo‘yicha" [level=2] [ref=f166e77]
+          - generic [ref=f166e78]:
+            - generic [ref=f166e81]:
+              - generic [ref=f166e82]:
+                - generic [ref=f166e83]: Ish holati
+                - generic [ref=f166e84]: ACTIVE
+              - generic [ref=f166e85]:
+                - generic [ref=f166e86]: Xodimlar
+                - generic [ref=f166e87]: "3"
+            - paragraph [ref=f166e88]: "Ishdan chiqqanlar soni: ma’lumot mavjud emas."
+    - navigation "Mobil menyu" [ref=f166e15]:
+      - generic [ref=f166e16]:
+        - link "Bosh" [ref=f166e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f166e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f166e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f166e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f166e38] [cursor=pointer]:
+          - /url: /settings

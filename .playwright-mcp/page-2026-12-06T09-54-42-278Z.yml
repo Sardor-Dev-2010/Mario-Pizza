@@ -1,0 +1,55 @@
+- generic [ref=f51e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f51e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f51e5]:
+    - banner [ref=f51e6]:
+      - generic [ref=f51e7]:
+        - generic [ref=f51e8]: MARIO PIZZA
+        - generic [ref=f51e10]: Toshkent Markaziy
+    - main [ref=f51e12]:
+      - generic [ref=f51e43]:
+        - generic [ref=f51e45]:
+          - heading "Vazifalar monitoringi" [level=1] [ref=f51e46]
+          - paragraph [ref=f51e47]: Filiallar bo‘yicha vazifa holati va tekshirish navbati.
+        - generic [ref=f51e48]:
+          - generic [ref=f51e49]:
+            - generic [ref=f51e50]: Jami vazifalar
+            - generic [ref=f51e52]: "1"
+          - generic [ref=f51e53]:
+            - generic [ref=f51e54]: Ochiq
+            - generic [ref=f51e56]: "0"
+          - generic [ref=f51e57]:
+            - generic [ref=f51e58]: Bajarilmoqda
+            - generic [ref=f51e60]: "0"
+          - generic [ref=f51e61]:
+            - generic [ref=f51e62]: Tekshiruvda
+            - generic [ref=f51e64]: "0"
+          - generic [ref=f51e65]:
+            - generic [ref=f51e66]: Bajarildi
+            - generic [ref=f51e68]: "0"
+          - generic [ref=f51e69]:
+            - generic [ref=f51e70]: Muddati o‘tgan
+            - generic [ref=f51e72]: "0"
+        - generic [ref=f51e73]:
+          - heading "Tekshirish navbati" [level=2] [ref=f51e75]
+          - generic [ref=f51e77]:
+            - heading "Vazifa yo‘q" [level=3] [ref=f51e82]
+            - paragraph [ref=f51e83]: Tanlangan filtr bo‘yicha vazifa topilmadi.
+        - generic [ref=f51e84]:
+          - heading "Filiallar" [level=2] [ref=f51e86]
+          - list [ref=f51e88]:
+            - listitem [ref=f51e89]:
+              - generic [ref=f51e90]: Toshkent Markaziy
+              - generic [ref=f51e91]: boshqaruv ruxsati
+    - navigation "Mobil menyu" [ref=f51e15]:
+      - generic [ref=f51e16]:
+        - link "Bosh" [ref=f51e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f51e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f51e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f51e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f51e38] [cursor=pointer]:
+          - /url: /settings

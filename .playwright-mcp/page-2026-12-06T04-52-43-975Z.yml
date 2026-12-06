@@ -1,0 +1,60 @@
+- generic [ref=f53e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f53e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f53e5]:
+    - banner [ref=f53e6]:
+      - generic [ref=f53e7]:
+        - generic [ref=f53e8]: MARIO PIZZA
+        - generic [ref=f53e10]: Toshkent Markaziy
+    - main [ref=f53e12]:
+      - generic [ref=f53e43]:
+        - generic [ref=f53e45]:
+          - heading "Mening vazifalarim" [level=1] [ref=f53e46]
+          - paragraph [ref=f53e47]: Sizga tayinlangan vazifalar va ularning holati.
+        - generic [ref=f53e48]:
+          - heading "Vazifalar" [level=2] [ref=f53e50]
+          - generic [ref=f53e51]:
+            - generic [ref=f53e52]:
+              - generic [ref=f53e53]:
+                - generic [ref=f53e54]: Qidirish
+                - textbox "Qidirish" [ref=f53e55]:
+                  - /placeholder: Vazifa nomi
+              - generic [ref=f53e56]:
+                - generic [ref=f53e57]: Filial
+                - combobox "Filial" [ref=f53e58]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f53e59]:
+                - generic [ref=f53e60]: Holat
+                - combobox "Holat" [ref=f53e61]:
+                  - option "Barchasi"
+                  - option "Qoralama"
+                  - option "Ochiq"
+                  - option "Bajarilmoqda" [selected]
+                  - option "Tekshiruvda"
+                  - option "Bajarildi"
+                  - option "Rad etildi"
+                  - option "Bekor qilindi"
+              - generic [ref=f53e62]:
+                - generic [ref=f53e63]: Ustuvorlik
+                - combobox "Ustuvorlik" [ref=f53e64]:
+                  - option "Barchasi" [selected]
+                  - option "Past"
+                  - option "Oddiy"
+                  - option "Yuqori"
+                  - option "Shoshilinch"
+            - generic [ref=f53e65]:
+              - heading "Vazifa yo‘q" [level=3] [ref=f53e70]
+              - paragraph [ref=f53e71]: Tanlangan filtr bo‘yicha vazifa topilmadi.
+    - navigation "Mobil menyu" [ref=f53e15]:
+      - generic [ref=f53e16]:
+        - link "Bosh sahifa" [ref=f53e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f53e72] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f53e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Bildirishnomalar" [ref=f53e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlamalar" [ref=f53e38] [cursor=pointer]:
+          - /url: /settings

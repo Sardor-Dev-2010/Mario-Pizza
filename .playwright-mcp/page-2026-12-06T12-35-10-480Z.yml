@@ -1,0 +1,49 @@
+- generic [ref=f206e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f206e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f206e5]:
+    - generic [ref=f206e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f206e7]: WorkTime · manager
+    - navigation "Asosiy menyu" [ref=f206e8]:
+      - link "Bosh sahifa" [ref=f206e9] [cursor=pointer]:
+        - /url: /manager
+      - link "Davomat" [ref=f206e16] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link "Tasdiqlash" [ref=f206e21] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link "Smenalar" [ref=f206e26] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link "Xodimlar" [ref=f206e30] [cursor=pointer]:
+        - /url: /manager/employees
+      - link "Filiallar" [ref=f206e37] [cursor=pointer]:
+        - /url: /manager/branches
+      - link "Unumdorlik" [ref=f206e43] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link "Hisobotlar" [ref=f206e48] [cursor=pointer]:
+        - /url: /manager/reports
+      - link "Bildirishnomalar" [ref=f206e52] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link "Maosh boshqaruv" [ref=f206e57] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link "Vazifalar" [ref=f206e62] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link "Vazifa monitoringi" [ref=f206e67] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link "Analitika" [ref=f206e72] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link "Sozlamalar" [ref=f206e76] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f206e82]:
+      - generic [ref=f206e83]: MT
+      - generic [ref=f206e84]:
+        - paragraph [ref=f206e85]: Menejer Test
+        - paragraph [ref=f206e86]: dev_manager
+      - button "Chiqish" [ref=f206e87] [cursor=pointer]
+  - generic [ref=f206e91]:
+    - banner [ref=f206e92]:
+      - generic [ref=f206e93]:
+        - generic [ref=f206e94]: Filial yo‘q
+        - generic [ref=f206e96]: 2026-12-06
+    - main [ref=f206e97]:
+      - status [ref=f206e98]: Yuklanmoqda…

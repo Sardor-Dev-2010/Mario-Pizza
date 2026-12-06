@@ -1,0 +1,58 @@
+- generic [ref=f50e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f50e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f50e5]:
+    - banner [ref=f50e6]:
+      - generic [ref=f50e7]:
+        - generic [ref=f50e8]: MARIO PIZZA
+        - generic [ref=f50e10]: Toshkent Markaziy
+    - main [ref=f50e12]:
+      - generic [ref=f50e42]:
+        - generic [ref=f50e44]:
+          - heading "Maosh analitikasi" [level=1] [ref=f50e45]
+          - paragraph [ref=f50e46]: Faqat tasdiqlangan va yopilgan davrlar agregatlari.
+        - generic [ref=f50e47]:
+          - generic [ref=f50e48]:
+            - generic [ref=f50e49]: Boshlanish
+            - textbox "Boshlanish" [ref=f50e50]: 2026-12-01
+          - generic [ref=f50e51]:
+            - generic [ref=f50e52]: Tugash
+            - textbox "Tugash" [ref=f50e53]: 2026-12-06
+          - generic [ref=f50e54]:
+            - generic [ref=f50e55]: Filial
+            - combobox "Filial" [ref=f50e56]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f50e57]:
+          - generic [ref=f50e58]:
+            - generic [ref=f50e59]: Xodimlar
+            - generic [ref=f50e61]: "0"
+          - generic [ref=f50e62]:
+            - generic [ref=f50e63]: Jami
+            - generic [ref=f50e65]: —
+          - generic [ref=f50e66]:
+            - generic [ref=f50e67]: To‘lanadigan
+            - generic [ref=f50e69]: —
+          - generic [ref=f50e70]:
+            - generic [ref=f50e71]: Mukofotlar
+            - generic [ref=f50e73]: —
+          - generic [ref=f50e74]:
+            - generic [ref=f50e75]: Chegirmalar
+            - generic [ref=f50e77]: —
+        - generic [ref=f50e78]:
+          - heading "Davr holatlari" [level=2] [ref=f50e80]
+          - generic [ref=f50e82]:
+            - heading "Davr yo‘q" [level=3] [ref=f50e87]
+            - paragraph [ref=f50e88]: Tanlangan davrda maosh davri yaratilmagan.
+    - navigation "Mobil menyu" [ref=f50e14]:
+      - generic [ref=f50e15]:
+        - link "Bosh" [ref=f50e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f50e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f50e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f50e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f50e37] [cursor=pointer]:
+          - /url: /settings

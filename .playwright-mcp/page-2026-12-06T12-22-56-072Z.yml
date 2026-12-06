@@ -1,0 +1,38 @@
+- generic [ref=f25e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f25e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f25e5]:
+    - generic [ref=f25e6]: MP
+    - navigation "Asosiy menyu" [ref=f25e7]:
+      - link [ref=f25e8] [cursor=pointer]:
+        - /url: /employee
+      - link [ref=f25e14] [cursor=pointer]:
+        - /url: /employee/attendance
+      - link [ref=f25e18] [cursor=pointer]:
+        - /url: /employee/shifts
+      - link [ref=f25e21] [cursor=pointer]:
+        - /url: /employee/branches
+      - link [ref=f25e26] [cursor=pointer]:
+        - /url: /employee/productivity
+      - link [ref=f25e30] [cursor=pointer]:
+        - /url: /employee/notifications
+      - link [ref=f25e34] [cursor=pointer]:
+        - /url: /employee/compensation/me
+      - link [ref=f25e38] [cursor=pointer]:
+        - /url: /employee/tasks/my
+      - link [ref=f25e42] [cursor=pointer]:
+        - /url: /employee/settings
+    - generic [ref=f25e47]:
+      - generic [ref=f25e48]: XT
+      - button "Chiqish" [ref=f25e49] [cursor=pointer]
+  - generic [ref=f25e53]:
+    - banner [ref=f25e54]:
+      - generic [ref=f25e55]:
+        - generic [ref=f25e56]: Toshkent Markaziy
+        - generic [ref=f25e58]: 2026-12-06
+    - main [ref=f25e59]:
+      - alert [ref=f25e61]:
+        - generic [ref=f25e65]:
+          - heading "Ma’lumot yuklanmadi" [level=3] [ref=f25e66]
+          - paragraph [ref=f25e67]: Not Found
+          - button "Qaytadan" [ref=f25e68] [cursor=pointer]

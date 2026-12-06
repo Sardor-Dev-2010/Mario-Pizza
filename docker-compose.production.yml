@@ -1,0 +1,66 @@
+# Production overrides. Base file provides development defaults only.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --build
+# All secrets and hostnames must come from the host environment / secret manager.
+
+services:
+  db:
+    ports: []
+    restart: always
+
+  redis:
+    ports: []
+    restart: always
+
+  backend:
+    build:
+      context: ./backend
+      target: production
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -
+    user: "10001:10001"
+    restart: always
+    volumes: []
+    ports: []
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health/\", timeout=3)'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  celery-worker:
+    build:
+      context: ./backend
+      target: production
+    command: celery -A config worker --loglevel=warning
+    user: "10001:10001"
+    restart: always
+    volumes: []
+
+  celery-beat:
+    build:
+      context: ./backend
+      target: production
+    command: celery -A config beat --loglevel=warning --schedule=/tmp/celerybeat-schedule
+    user: "10001:10001"
+    restart: always
+    volumes: []
+
+  telegram-bot:
+    build:
+      context: ./backend
+      target: production
+    command: python manage.py runbot
+    user: "10001:10001"
+    restart: always
+    volumes: []
+
+  mini-app:
+    build:
+      context: ./mini-app
+      target: production
+    command: []
+    user: "nginx:nginx"
+    restart: always
+    volumes: []
+    ports:
+      - "${MINI_APP_PORT:-80}:80"

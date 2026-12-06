@@ -1,0 +1,78 @@
+- generic [ref=f68e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f68e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f68e5]:
+    - generic [ref=f68e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f68e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f68e8]:
+      - link "Bosh sahifa" [ref=f68e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f68e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f68e21] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f68e26] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f68e30] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f68e37] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f68e43] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f68e48] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f68e52] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f68e57] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f68e62] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f68e68]:
+      - generic [ref=f68e69]: MT
+      - generic [ref=f68e70]:
+        - paragraph [ref=f68e71]: Menejer Test
+        - paragraph [ref=f68e72]: dev_manager
+      - button "Chiqish" [ref=f68e73] [cursor=pointer]
+  - generic [ref=f68e77]:
+    - banner [ref=f68e78]:
+      - generic [ref=f68e79]:
+        - generic [ref=f68e80]: Toshkent Markaziy
+        - generic [ref=f68e82]: 2026-12-06
+    - navigation "Tez menyu" [ref=f68e83]:
+      - generic [ref=f68e84]:
+        - link "Bosh sahifa" [ref=f68e85] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f68e92] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f68e97] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f68e102] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f68e106] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f68e113] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f68e119] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f68e124] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f68e128] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f68e133] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f68e138] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f68e143]:
+      - generic [ref=f68e145]:
+        - generic [ref=f68e146]:
+          - generic [ref=f68e147]:
+            - heading "Smenalar" [level=1] [ref=f68e148]
+            - paragraph [ref=f68e149]: Oylik ish jadvali va smena tafsilotlari.
+          - button "Smena qo‘shish" [ref=f68e151] [cursor=pointer]
+        - generic [ref=f68e153]:
+          - generic [ref=f68e154]: Oy
+          - textbox "Oy" [ref=f68e155]: 2026-12
+        - generic [ref=f68e156]:
+          - heading "Smena yo‘q" [level=3] [ref=f68e160]
+          - paragraph [ref=f68e161]: Ushbu oy uchun rejalashtirilgan smena topilmadi.

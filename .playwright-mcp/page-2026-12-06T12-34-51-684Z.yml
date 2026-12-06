@@ -1,0 +1,49 @@
+- generic [ref=f192e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f192e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f192e5]:
+    - generic [ref=f192e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f192e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f192e8]:
+      - link "Bosh sahifa" [ref=f192e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f192e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f192e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f192e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f192e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f192e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f192e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f192e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f192e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f192e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f192e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f192e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f192e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f192e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f192e82]:
+      - generic [ref=f192e83]: OT
+      - generic [ref=f192e84]:
+        - paragraph [ref=f192e85]: Owner Test
+        - paragraph [ref=f192e86]: dev_owner
+      - button "Chiqish" [ref=f192e87] [cursor=pointer]
+  - generic [ref=f192e91]:
+    - banner [ref=f192e92]:
+      - generic [ref=f192e93]:
+        - generic [ref=f192e94]: Filial yo‘q
+        - generic [ref=f192e96]: 2026-12-06
+    - main [ref=f192e97]:
+      - status [ref=f192e98]: Yuklanmoqda…

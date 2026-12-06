@@ -1,0 +1,78 @@
+- generic [ref=f133e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f133e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f133e5]:
+    - generic [ref=f133e6]: MP
+    - navigation "Asosiy menyu" [ref=f133e7]:
+      - link [ref=f133e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f133e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f133e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f133e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f133e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f133e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f133e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f133e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f133e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f133e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f133e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f133e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f133e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f133e47]:
+      - generic [ref=f133e48]: MT
+      - button "Chiqish" [ref=f133e49] [cursor=pointer]
+  - generic [ref=f133e53]:
+    - banner [ref=f133e54]:
+      - generic [ref=f133e55]:
+        - generic [ref=f133e56]: Toshkent Markaziy
+        - generic [ref=f133e58]: 2026-12-06
+    - main [ref=f133e59]:
+      - generic [ref=f133e87]:
+        - generic [ref=f133e88]:
+          - generic [ref=f133e89]:
+            - heading "Bildirishnomalar" [level=1] [ref=f133e90]
+            - paragraph [ref=f133e91]: 0 ta o‘qilmagan xabar
+          - button "Barchasini o‘qilgan qilish" [disabled] [ref=f133e93]
+        - generic [ref=f133e97]:
+          - generic [ref=f133e98]:
+            - heading "Xabarlar" [level=2] [ref=f133e100]
+            - generic [ref=f133e101]:
+              - generic [ref=f133e102]:
+                - heading "Xabar yo‘q" [level=3] [ref=f133e109]
+                - paragraph [ref=f133e110]: Yangi bildirishnomalar shu yerda paydo bo‘ladi.
+              - list
+          - generic [ref=f133e111]:
+            - heading "Kanallar" [level=2] [ref=f133e113]
+            - list [ref=f133e118]:
+              - listitem [ref=f133e119]:
+                - generic [ref=f133e120]: IN_APP
+                - generic [ref=f133e121]:
+                  - checkbox "IN_APP bildirishnomalari" [checked] [ref=f133e122]
+                  - generic [ref=f133e123]: Yoqilgan
+              - listitem [ref=f133e124]:
+                - generic [ref=f133e125]: PUSH
+                - generic [ref=f133e126]:
+                  - checkbox "PUSH bildirishnomalari" [checked] [ref=f133e127]
+                  - generic [ref=f133e128]: Yoqilgan
+              - listitem [ref=f133e129]:
+                - generic [ref=f133e130]: EMAIL
+                - generic [ref=f133e131]:
+                  - checkbox "EMAIL bildirishnomalari" [checked] [ref=f133e132]
+                  - generic [ref=f133e133]: Yoqilgan
+              - listitem [ref=f133e134]:
+                - generic [ref=f133e135]: SMS
+                - generic [ref=f133e136]:
+                  - checkbox "SMS bildirishnomalari" [checked] [ref=f133e137]
+                  - generic [ref=f133e138]: Yoqilgan

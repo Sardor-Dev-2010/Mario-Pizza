@@ -1,0 +1,206 @@
+"""Immutable attendance events, sessions, approvals and manager-recorded breaks."""
+
+from django.db import models
+from django.db.models import Q
+
+from common.models.base import BaseModel
+from common.validators.geo import validate_latitude, validate_longitude
+
+
+class AttendanceRecordStatus(models.TextChoices):
+    PENDING = "PENDING", "Kutilmoqda"
+    OPEN = "OPEN", "Ochiq"
+    CLOSED = "CLOSED", "Yopilgan"
+    REJECTED = "REJECTED", "Rad etilgan"
+    REVIEW = "REVIEW", "Tekshiruvda"
+
+
+class AttendanceEventType(models.TextChoices):
+    CHECK_IN = "CHECK_IN", "Kelish"
+    CHECK_OUT = "CHECK_OUT", "Ketish"
+
+
+class AttendanceEventStatus(models.TextChoices):
+    PENDING = "PENDING", "Kutilmoqda"
+    APPROVED = "APPROVED", "Tasdiqlangan"
+    REJECTED = "REJECTED", "Rad etilgan"
+
+
+class ApprovalDecision(models.TextChoices):
+    APPROVED = "APPROVED", "Tasdiqlash"
+    REJECTED = "REJECTED", "Rad etish"
+    REVIEW = "REVIEW", "Tekshiruvga yuborish"
+
+
+class AttendanceRecord(BaseModel):
+    employee = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="attendance_records"
+    )
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.PROTECT, related_name="attendance_records"
+    )
+    shift = models.ForeignKey(
+        "scheduling.Shift",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="attendance_records",
+    )
+    work_date = models.DateField()
+    status = models.CharField(
+        max_length=16,
+        choices=AttendanceRecordStatus.choices,
+        default=AttendanceRecordStatus.PENDING,
+    )
+    idempotency_key = models.CharField(max_length=64, unique=True)
+
+    class Meta:
+        db_table = "attendance_record"
+        ordering = ["-work_date", "employee__full_name"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["employee", "work_date"],
+                condition=Q(
+                    status__in=[
+                        AttendanceRecordStatus.PENDING,
+                        AttendanceRecordStatus.OPEN,
+                        AttendanceRecordStatus.REVIEW,
+                    ]
+                ),
+                name="attendance_one_active_per_day",
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=AttendanceRecordStatus.values),
+                name="attendance_record_status_valid",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["employee", "work_date"], name="attendance_emp_date_idx"),
+            models.Index(fields=["branch", "work_date"], name="attendance_branch_date_idx"),
+            models.Index(fields=["status"], name="attendance_record_status_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.employee.full_name} — {self.work_date} ({self.status})"
+
+
+class AttendanceEvent(BaseModel):
+    record = models.ForeignKey(
+        "attendance.AttendanceRecord", on_delete=models.CASCADE, related_name="events"
+    )
+    event_type = models.CharField(max_length=16, choices=AttendanceEventType.choices)
+    status = models.CharField(
+        max_length=16,
+        choices=AttendanceEventStatus.choices,
+        default=AttendanceEventStatus.PENDING,
+    )
+    occurred_at = models.DateTimeField()
+    latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True, validators=[validate_latitude]
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True, validators=[validate_longitude]
+    )
+    gps_accuracy_meters = models.PositiveIntegerField(null=True, blank=True)
+    gps_verified = models.BooleanField(default=False)
+    distance_meters = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    idempotency_key = models.CharField(max_length=64, unique=True)
+
+    class Meta:
+        db_table = "attendance_event"
+        ordering = ["record", "occurred_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["record", "event_type"],
+                condition=Q(status=AttendanceEventStatus.PENDING),
+                name="attendance_one_pending_event_per_type",
+            ),
+            models.CheckConstraint(
+                condition=Q(event_type__in=AttendanceEventType.values),
+                name="attendance_event_type_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=AttendanceEventStatus.values),
+                name="attendance_event_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(gps_verified=False)
+                | Q(
+                    latitude__isnull=False,
+                    longitude__isnull=False,
+                    gps_accuracy_meters__isnull=False,
+                ),
+                name="attendance_verified_has_gps",
+            ),
+        ]
+        indexes = [
+            models.Index(
+                fields=["record", "event_type", "status"], name="attendance_event_lookup_idx"
+            ),
+            models.Index(fields=["occurred_at"], name="attendance_event_time_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.event_type} {self.record_id} ({self.status})"
+
+
+class AttendanceApproval(BaseModel):
+    event = models.ForeignKey(
+        "attendance.AttendanceEvent", on_delete=models.CASCADE, related_name="approvals"
+    )
+    approver = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="attendance_approvals"
+    )
+    decision = models.CharField(max_length=16, choices=ApprovalDecision.choices)
+    note = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "attendance_approval"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(decision__in=ApprovalDecision.values),
+                name="attendance_approval_decision_valid",
+            )
+        ]
+        indexes = [
+            models.Index(fields=["event", "decision"], name="attendance_approval_event_idx"),
+            models.Index(fields=["approver", "created_at"], name="attendance_approval_user_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.approver.full_name}: {self.decision} on {self.event_id}"
+
+
+class BreakRecord(BaseModel):
+    attendance = models.ForeignKey(
+        "attendance.AttendanceRecord", on_delete=models.CASCADE, related_name="breaks"
+    )
+    start_at = models.DateTimeField()
+    end_at = models.DateTimeField(null=True, blank=True)
+    is_paid = models.BooleanField(default=False)
+    recorded_by = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="recorded_breaks"
+    )
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "attendance_break"
+        ordering = ["attendance", "start_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_at__isnull=True) | Q(end_at__gt=models.F("start_at")),
+                name="attendance_break_end_after_start",
+            ),
+            models.UniqueConstraint(
+                fields=["attendance"],
+                condition=Q(end_at__isnull=True),
+                name="attendance_one_active_break_per_session",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["attendance", "start_at"], name="attendance_break_session_idx")
+        ]
+
+    def __str__(self) -> str:
+        return f"Break {self.start_at:%Y-%m-%d %H:%M} ({'paid' if self.is_paid else 'unpaid'})"

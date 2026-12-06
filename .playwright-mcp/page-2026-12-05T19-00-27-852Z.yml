@@ -1,0 +1,11 @@
+- generic [ref=f23e2]:
+  - heading "Unexpected Application Error!" [level=2] [ref=f23e145]
+  - 'heading "Failed to fetch dynamically imported module: http://localhost:5173/src/features/compensation/pages/CompensationDashboardPage.tsx" [level=3] [ref=f23e146]'
+  - generic [ref=f23e147]: "TypeError: Failed to fetch dynamically imported module: http://localhost:5173/src/features/compensation/pages/CompensationDashboardPage.tsx"
+  - paragraph [ref=f23e148]: 💿 Hey developer 👋
+  - paragraph [ref=f23e149]:
+    - text: You can provide a way better UX than this when your app throws errors by providing your own
+    - code [ref=f23e150]: ErrorBoundary
+    - text: or
+    - code [ref=f23e151]: errorElement
+    - text: prop on your route.

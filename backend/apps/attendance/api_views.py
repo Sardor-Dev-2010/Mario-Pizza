@@ -1,0 +1,227 @@
+"""Attendance read endpoints, approval aliases and dashboard summary."""
+
+from django.utils import timezone
+from drf_spectacular.utils import OpenApiParameter, extend_schema
+from rest_framework import status
+from rest_framework.exceptions import NotFound
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.accounts.models import Role
+from apps.attendance.api_serializers import (
+    AttendanceEventDetailSerializer,
+    AttendanceRecordDetailSerializer,
+    AttendanceRejectSerializer,
+    AttendanceSummarySerializer,
+)
+from apps.attendance.models import (
+    ApprovalDecision,
+    AttendanceEvent,
+    AttendanceEventStatus,
+    AttendanceRecord,
+    AttendanceRecordStatus,
+)
+from apps.attendance.selectors import (
+    get_active_break,
+    get_approved_check_in,
+    get_approved_check_out,
+)
+from apps.attendance.serializers import AttendanceRecordSerializer
+from apps.attendance.services import (
+    approve_event,
+    calculate_late_minutes,
+    calculate_worked_minutes,
+)
+from apps.branches.selectors import get_manager_branch_ids
+from apps.notifications.models import Notification
+from apps.scheduling.models import Shift, ShiftStatus
+from common.api import paginated_response
+from common.permissions.permissions import IsManagerOrAbove
+from common.permissions.roles import is_business_owner
+
+
+def _scoped_records(user):
+    """Employees see own records; managers see their branches; admins see all."""
+    if is_business_owner(user):
+        return AttendanceRecord.objects.all()
+    if user.role == Role.MANAGER:
+        ids = get_manager_branch_ids(user)
+        return AttendanceRecord.objects.filter(branch_id__in=ids)
+    return AttendanceRecord.objects.filter(employee=user)
+
+
+class AttendanceRecordListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("branch_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("employee_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("status", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("date_from", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("date_to", str, location=OpenApiParameter.QUERY),
+        ],
+        responses={200: AttendanceRecordSerializer(many=True)},
+        description="Returns attendance records visible in the caller's authorization scope.",
+    )
+    def get(self, request):
+        qs = _scoped_records(request.user).select_related("employee", "branch", "shift")
+        for key, lookup in (
+            ("branch_id", "branch_id"),
+            ("employee_id", "employee_id"),
+            ("status", "status"),
+        ):
+            value = request.query_params.get(key, "").strip()
+            if value:
+                qs = qs.filter(**{lookup: value})
+        date_from = request.query_params.get("date_from", "").strip()
+        date_to = request.query_params.get("date_to", "").strip()
+        if date_from:
+            qs = qs.filter(work_date__gte=date_from)
+        if date_to:
+            qs = qs.filter(work_date__lte=date_to)
+        return paginated_response(
+            request, qs.order_by("-work_date", "-created_at"), AttendanceRecordSerializer
+        )
+
+
+class AttendanceRecordDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: AttendanceRecordDetailSerializer, 404: None},
+        description="Returns an attendance record with events and breaks.",
+    )
+    def get(self, request, record_id):
+        record = _scoped_records(request.user).filter(pk=record_id).first()
+        if record is None:
+            raise NotFound("Attendance record not found.")
+        return Response(AttendanceRecordDetailSerializer(record).data)
+
+
+class PendingEventsListView(APIView):
+    permission_classes = [IsAuthenticated, IsManagerOrAbove]
+
+    @extend_schema(
+        responses={200: AttendanceEventDetailSerializer(many=True), 403: None},
+        description="Returns pending attendance events in authorized branches with GPS details.",
+    )
+    def get(self, request):
+        if is_business_owner(request.user):
+            qs = AttendanceEvent.objects.all()
+        else:
+            qs = AttendanceEvent.objects.filter(
+                record__branch_id__in=get_manager_branch_ids(request.user)
+            )
+        qs = qs.filter(status=AttendanceEventStatus.PENDING).select_related(
+            "record__employee", "record__branch"
+        )
+        serializer = AttendanceEventDetailSerializer(qs.order_by("occurred_at"), many=True)
+        return Response(serializer.data)
+
+
+class AttendanceRejectView(APIView):
+    """Reject a pending event (alias using the shared approval service)."""
+
+    permission_classes = [IsAuthenticated, IsManagerOrAbove]
+
+    @extend_schema(
+        request=AttendanceRejectSerializer,
+        responses={200: AttendanceEventDetailSerializer, 403: None, 404: None, 409: None},
+        description="Rejects a pending attendance event.",
+    )
+    def post(self, request, event_id):
+        event = AttendanceEvent.objects.select_related("record__branch").filter(pk=event_id).first()
+        if event is None:
+            raise NotFound("Attendance event not found.")
+        self.check_object_permissions(request, event)
+        serializer = AttendanceRejectSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        approve_event(
+            event=event,
+            approver=request.user,
+            decision=ApprovalDecision.REJECTED,
+            note=serializer.validated_data.get("note", ""),
+        )
+        event.refresh_from_db()
+        return Response(AttendanceEventDetailSerializer(event).data, status=status.HTTP_200_OK)
+
+
+class AttendanceSummaryView(APIView):
+    """Single-request dashboard payload for the current employee."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        responses={200: AttendanceSummarySerializer},
+        description=(
+            "Returns the current user's attendance state, shift, calculations "
+            "and dashboard counters."
+        ),
+    )
+    def get(self, request):
+        user = request.user
+        today = timezone.now().date()
+        record = (
+            AttendanceRecord.objects.filter(employee=user, work_date=today)
+            .exclude(status=AttendanceRecordStatus.REJECTED)
+            .order_by("-created_at")
+            .select_related("branch", "shift")
+            .first()
+        )
+        upcoming = Shift.objects.filter(
+            employee=user, start__gte=timezone.now(), status=ShiftStatus.SCHEDULED
+        ).order_by("start")
+        unread = Notification.objects.filter(recipient=user, read_at__isnull=True).count()
+
+        check_in = get_approved_check_in(record) if record else None
+        check_out = get_approved_check_out(record) if record else None
+        pending_in = (
+            record.events.filter(
+                event_type="CHECK_IN", status=AttendanceEventStatus.PENDING
+            ).exists()
+            if record
+            else False
+        )
+        pending_out = (
+            record.events.filter(
+                event_type="CHECK_OUT", status=AttendanceEventStatus.PENDING
+            ).exists()
+            if record
+            else False
+        )
+        recent = (
+            AttendanceRecord.objects.filter(employee=user)
+            .exclude(pk=record.pk if record else None)
+            .order_by("-work_date")[:5]
+        )
+
+        data = {
+            "has_record": record is not None,
+            "record_id": record.pk if record else None,
+            "status": record.status if record else "NONE",
+            "work_date": today,
+            "shift_id": record.shift_id
+            if record
+            else (upcoming.first().pk if upcoming.exists() else None),
+            "shift_start": record.shift.start
+            if record and record.shift_id
+            else (upcoming.first().start if upcoming.exists() else None),
+            "shift_end": record.shift.end
+            if record and record.shift_id
+            else (upcoming.first().end if upcoming.exists() else None),
+            "check_in": check_in,
+            "check_out": check_out,
+            "check_in_pending": pending_in,
+            "check_out_pending": pending_out,
+            "worked_minutes": calculate_worked_minutes(record) if record else "0.00",
+            "late_minutes": calculate_late_minutes(record) if record else "0.00",
+            "active_break": get_active_break(record) if record else None,
+            "branch_id": record.branch_id if record else None,
+            "branch_name": record.branch.name if record else None,
+            "unread_notifications": unread,
+            "upcoming_shifts": upcoming.count(),
+            "recent_attendance": recent,
+        }
+        return Response(AttendanceSummarySerializer(data).data)

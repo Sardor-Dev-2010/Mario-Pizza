@@ -1,0 +1,113 @@
+- generic [ref=f50e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f50e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f50e5]:
+    - generic [ref=f50e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f50e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f50e8]:
+      - link "Bosh sahifa" [ref=f50e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f50e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f50e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f50e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f50e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f50e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f50e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f50e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f50e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f50e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f50e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f50e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f50e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f50e57]:
+      - generic [ref=f50e58]: MT
+      - generic [ref=f50e153]:
+        - paragraph [ref=f50e154]: Menejer Test
+        - paragraph [ref=f50e155]: dev_manager
+      - button "Chiqish" [ref=f50e59] [cursor=pointer]
+  - generic [ref=f50e63]:
+    - banner [ref=f50e64]:
+      - generic [ref=f50e65]:
+        - generic [ref=f50e66]: Toshkent Markaziy
+        - generic [ref=f50e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f50e69]:
+      - generic [ref=f50e70]:
+        - link "Bosh sahifa" [ref=f50e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f50e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f50e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f50e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f50e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f50e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f50e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f50e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f50e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f50e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f50e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f50e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f50e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f50e118]:
+      - generic [ref=f50e188]:
+        - generic [ref=f50e190]:
+          - heading "Mening vazifalarim" [level=1] [ref=f50e191]
+          - paragraph [ref=f50e192]: Sizga tayinlangan vazifalar va ularning holati.
+        - generic [ref=f50e193]:
+          - heading "Vazifalar" [level=2] [ref=f50e195]
+          - generic [ref=f50e196]:
+            - generic [ref=f50e197]:
+              - generic [ref=f50e198]:
+                - generic [ref=f50e199]: Qidirish
+                - textbox "Qidirish" [ref=f50e200]:
+                  - /placeholder: Vazifa nomi
+              - generic [ref=f50e201]:
+                - generic [ref=f50e202]: Filial
+                - combobox "Filial" [ref=f50e203]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f50e204]:
+                - generic [ref=f50e205]: Holat
+                - combobox "Holat" [ref=f50e206]:
+                  - option "Barchasi"
+                  - option "Qoralama"
+                  - option "Ochiq"
+                  - option "Bajarilmoqda" [selected]
+                  - option "Tekshiruvda"
+                  - option "Bajarildi"
+                  - option "Rad etildi"
+                  - option "Bekor qilindi"
+              - generic [ref=f50e207]:
+                - generic [ref=f50e208]: Ustuvorlik
+                - combobox "Ustuvorlik" [ref=f50e209]:
+                  - option "Barchasi" [selected]
+                  - option "Past"
+                  - option "Oddiy"
+                  - option "Yuqori"
+                  - option "Shoshilinch"
+            - generic [ref=f50e210]:
+              - heading "Vazifa yo‘q" [level=3] [ref=f50e215]
+              - paragraph [ref=f50e216]: Tanlangan filtr bo‘yicha vazifa topilmadi.

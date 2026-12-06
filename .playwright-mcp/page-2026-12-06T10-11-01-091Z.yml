@@ -1,0 +1,54 @@
+- generic [ref=f117e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f117e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f117e5]:
+    - banner [ref=f117e6]:
+      - generic [ref=f117e7]:
+        - generic [ref=f117e8]: MARIO PIZZA
+        - generic [ref=f117e10]: Toshkent Markaziy
+    - main [ref=f117e12]:
+      - generic [ref=f117e43]:
+        - generic [ref=f117e44]:
+          - generic [ref=f117e45]:
+            - heading "Maosh shartnomali" [level=1] [ref=f117e46]
+            - paragraph [ref=f117e47]: Har bir shartnoma o‘zining kuchga kirish sanasiga ega. Tarixiy qiymatlar o‘zgartirilmaydi.
+          - button "Yangi shartnoma" [ref=f117e49] [cursor=pointer]
+        - generic [ref=f117e50]:
+          - generic [ref=f117e51]:
+            - heading "Shartnomalar" [level=2] [ref=f117e52]
+            - generic [ref=f117e53]:
+              - generic [ref=f117e54]: Qidirish
+              - textbox "Qidirish" [ref=f117e55]:
+                - /placeholder: Xodim ismi
+          - generic [ref=f117e59]:
+            - generic [ref=f117e60]:
+              - generic [ref=f117e61]: Xodim
+              - generic [ref=f117e62]: Xodim Test
+            - generic [ref=f117e63]:
+              - generic [ref=f117e64]: Filial
+              - generic [ref=f117e65]: Toshkent Markaziy
+            - generic [ref=f117e66]:
+              - generic [ref=f117e67]: Turi
+              - generic [ref=f117e68]: Oylik
+            - generic [ref=f117e69]:
+              - generic [ref=f117e70]: Miqdor
+              - generic [ref=f117e71]: 3,000,000 UZS
+            - generic [ref=f117e73]:
+              - generic [ref=f117e74]: Kuchga kiradi
+              - generic [ref=f117e75]: 2026-12-05
+            - generic [ref=f117e76]:
+              - generic [ref=f117e77]: Holat
+              - generic [ref=f117e78]: ACTIVE
+            - generic [ref=f117e81]: —
+    - navigation "Mobil menyu" [ref=f117e15]:
+      - generic [ref=f117e16]:
+        - link "Bosh" [ref=f117e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f117e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f117e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f117e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f117e38] [cursor=pointer]:
+          - /url: /settings

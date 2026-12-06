@@ -1,0 +1,88 @@
+- generic [ref=f126e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f126e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f126e5]:
+    - generic [ref=f126e6]: MP
+    - navigation "Asosiy menyu" [ref=f126e7]:
+      - link [ref=f126e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f126e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f126e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f126e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f126e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f126e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f126e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f126e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f126e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f126e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f126e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f126e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f126e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f126e47]:
+      - generic [ref=f126e48]: MT
+      - button "Chiqish" [ref=f126e49] [cursor=pointer]
+  - generic [ref=f126e53]:
+    - banner [ref=f126e54]:
+      - generic [ref=f126e55]:
+        - generic [ref=f126e56]: Toshkent Markaziy
+        - generic [ref=f126e58]: 2026-12-06
+    - main [ref=f126e59]:
+      - generic [ref=f126e87]:
+        - generic [ref=f126e89]:
+          - heading "Davomatim" [level=1] [ref=f126e90]
+          - paragraph [ref=f126e91]: Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang.
+        - generic [ref=f126e92]:
+          - generic [ref=f126e93]:
+            - generic [ref=f126e94]: Joriy holat
+            - generic [ref=f126e100]: Yo‘q
+          - generic [ref=f126e106]:
+            - generic [ref=f126e107]: Ishlangan vaqt
+            - generic [ref=f126e112]: 0 daq
+          - generic [ref=f126e113]:
+            - generic [ref=f126e114]: Kechikish
+            - generic [ref=f126e116]: 0 daq
+          - generic [ref=f126e117]:
+            - generic [ref=f126e118]: O‘qilmagan xabar
+            - generic [ref=f126e120]: "0"
+        - region "Ish boshlanishi" [ref=f126e121]:
+          - generic [ref=f126e122]:
+            - generic [ref=f126e123]:
+              - heading "Ish boshlanishi" [level=2] [ref=f126e124]
+              - paragraph [ref=f126e125]: 15:11:11
+              - paragraph [ref=f126e126]: Faol filial
+            - generic [ref=f126e127]: Joylashuv talab qilinadi
+          - paragraph [ref=f126e132]: Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida so‘raymiz va doimiy kuzatmaymiz.
+          - button "Kelganimni belgilash" [ref=f126e134] [cursor=pointer]
+        - generic [ref=f126e138]:
+          - heading "Bugungi smena" [level=2] [ref=f126e140]
+          - generic [ref=f126e141]:
+            - generic [ref=f126e142]:
+              - generic [ref=f126e143]:
+                - paragraph [ref=f126e144]: Boshlanishi
+                - paragraph [ref=f126e145]: —
+              - generic [ref=f126e146]:
+                - paragraph [ref=f126e147]: Tugashi
+                - paragraph [ref=f126e148]: —
+              - generic [ref=f126e149]:
+                - paragraph [ref=f126e150]: Kelish / Ketish
+                - paragraph [ref=f126e151]: Hali yozilmagan
+            - paragraph [ref=f126e152]: Bugun uchun smena rejalashtirilmagan.
+        - generic [ref=f126e153]:
+          - generic [ref=f126e154]:
+            - heading "Davomat tarixi" [level=2] [ref=f126e155]
+            - generic [ref=f126e156]: Menejer Test
+          - generic [ref=f126e158]:
+            - heading "Hali davomat yo‘q" [level=3] [ref=f126e163]
+            - paragraph [ref=f126e164]: Ish boshlaganingizda birinchi yozuv paydo bo‘ladi.

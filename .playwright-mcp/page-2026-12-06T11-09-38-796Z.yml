@@ -1,0 +1,49 @@
+- generic [ref=f187e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f187e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f187e5]:
+    - generic [ref=f187e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f187e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f187e8]:
+      - link "Bosh sahifa" [ref=f187e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f187e16] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f187e21] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f187e26] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f187e30] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f187e37] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f187e43] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f187e48] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f187e52] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f187e57] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f187e62] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f187e67] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Analitika" [ref=f187e72] [cursor=pointer]:
+        - /url: /analytics
+      - link "Sozlamalar" [ref=f187e76] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f187e82]:
+      - generic [ref=f187e83]: MT
+      - generic [ref=f187e84]:
+        - paragraph [ref=f187e85]: Menejer Test
+        - paragraph [ref=f187e86]: dev_manager
+      - button "Chiqish" [ref=f187e87] [cursor=pointer]
+  - generic [ref=f187e91]:
+    - banner [ref=f187e92]:
+      - generic [ref=f187e93]:
+        - generic [ref=f187e94]: Filial yo‘q
+        - generic [ref=f187e96]: 2026-12-06
+    - main [ref=f187e97]:
+      - status [ref=f187e98]: Yuklanmoqda…

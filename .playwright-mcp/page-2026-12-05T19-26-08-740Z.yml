@@ -1,0 +1,48 @@
+- generic [ref=f124e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f124e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f124e5]:
+    - banner [ref=f124e6]:
+      - generic [ref=f124e7]:
+        - generic [ref=f124e8]: MARIO PIZZA
+        - generic [ref=f124e10]: Toshkent Markaziy
+        - generic [ref=f124e12]: 2026-12-06
+    - main [ref=f124e13]:
+      - generic [ref=f124e44]:
+        - generic [ref=f124e46]:
+          - heading "Boshqaruv paneli" [level=1] [ref=f124e47]
+          - paragraph [ref=f124e48]: Filialingizning davomat holati va istisnolari.
+        - generic [ref=f124e49]:
+          - generic [ref=f124e50]:
+            - generic [ref=f124e51]: Ishda
+            - generic [ref=f124e56]: "0"
+          - generic [ref=f124e57]:
+            - generic [ref=f124e58]: Kechikdi
+            - generic [ref=f124e63]: "0"
+          - generic [ref=f124e64]:
+            - generic [ref=f124e65]: Kelmadi
+            - generic [ref=f124e69]: "0"
+          - generic [ref=f124e70]:
+            - generic [ref=f124e71]: Jami ish vaqti
+            - generic [ref=f124e78]: 0 daq
+        - generic [ref=f124e79]:
+          - generic [ref=f124e80]:
+            - heading "Davomat bo‘yicha kunlar" [level=2] [ref=f124e82]
+            - paragraph [ref=f124e84]: Tanlangan davrda ma’lumot yo‘q.
+          - generic [ref=f124e85]:
+            - heading "Tasdiqlash navbati" [level=2] [ref=f124e87]
+            - generic [ref=f124e88]:
+              - paragraph [ref=f124e89]: "0"
+              - paragraph [ref=f124e90]: kutilayotgan hodisa
+    - navigation "Mobil menyu" [ref=f124e16]:
+      - generic [ref=f124e17]:
+        - link "Bosh sahifa" [ref=f124e18] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f124e91] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f124e30] [cursor=pointer]:
+          - /url: /shifts
+        - link "Bildirishnomalar" [ref=f124e34] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlamalar" [ref=f124e39] [cursor=pointer]:
+          - /url: /settings

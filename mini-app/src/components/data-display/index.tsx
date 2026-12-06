@@ -1,0 +1,113 @@
+/**Page header, data table and shared formatting helpers.*/
+
+import type { ReactNode } from "react";
+
+import { cn } from "@/utils/cn";
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-[26px] font-bold leading-tight text-ink md:text-title">{title}</h1>
+        {description && <p className="mt-1 max-w-[70ch] text-base text-ink-600">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </header>
+  );
+}
+
+function rowKey<T extends object>(row: T, index: number): string {
+  return "id" in row && typeof row.id === "string" ? row.id : String(index);
+}
+
+export interface Column<T> {
+  key: string;
+  header: string;
+  cell: (row: T) => ReactNode;
+  className?: string;
+  numeric?: boolean;
+}
+
+export function DataTable<T extends object>({
+  columns,
+  rows,
+  empty,
+}: {
+  columns: Column<T>[];
+  rows: T[];
+  empty?: ReactNode;
+}) {
+  if (!rows.length && empty) return <>{empty}</>;
+  return (
+    <div className="rounded-table overflow-hidden border border-fog bg-card">
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full border-collapse text-base">
+          <thead>
+            <tr className="border-b border-fog">
+              {columns.map((column) => (
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={cn(
+                    "px-4 py-3 text-left text-label font-semibold text-ink-600",
+                    column.numeric && "text-right tabular-nums",
+                  )}
+                >
+                  {column.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr
+                key={rowKey(row, index)}
+                className="h-[52px] border-b border-fog last:border-0 hover:bg-ice"
+              >
+                {columns.map((column) => (
+                  <td
+                    key={column.key}
+                    className={cn(
+                      "px-4 py-2 text-ink",
+                      column.numeric && "text-right tabular-nums",
+                      column.className,
+                    )}
+                  >
+                    {column.cell(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="divide-y divide-line md:hidden">
+        {rows.map((row, index) => (
+          <div key={rowKey(row, index)} className="space-y-1 p-4">
+            {columns.map((column) => (
+              <div key={column.key} className="flex items-start justify-between gap-3">
+                <span className="text-label text-ink-600">{column.header}</span>
+                <span
+                  className={cn(
+                    "text-right text-base text-ink",
+                    column.numeric && "font-mono text-label",
+                  )}
+                >
+                  {column.cell(row)}
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

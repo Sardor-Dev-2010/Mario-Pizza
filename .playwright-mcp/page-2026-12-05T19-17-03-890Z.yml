@@ -1,0 +1,158 @@
+- generic [ref=f85e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f85e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f85e5]:
+    - generic [ref=f85e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f85e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f85e8]:
+      - link "Bosh sahifa" [ref=f85e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f85e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f85e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f85e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f85e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f85e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f85e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f85e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f85e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f85e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f85e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f85e52]:
+      - generic [ref=f85e53]: MT
+      - generic [ref=f85e133]:
+        - paragraph [ref=f85e134]: Menejer Test
+        - paragraph [ref=f85e135]: dev_manager
+      - button "Chiqish" [ref=f85e54] [cursor=pointer]
+  - generic [ref=f85e58]:
+    - banner [ref=f85e59]:
+      - generic [ref=f85e60]:
+        - generic [ref=f85e61]: Toshkent Markaziy
+        - generic [ref=f85e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f85e64]:
+      - generic [ref=f85e65]:
+        - link "Bosh sahifa" [ref=f85e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f85e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f85e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f85e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f85e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f85e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f85e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f85e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f85e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f85e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f85e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f85e108]:
+      - generic [ref=f85e158]:
+        - generic [ref=f85e160]:
+          - heading "Xodimlar" [level=1] [ref=f85e161]
+          - paragraph [ref=f85e162]: Ism, ID, filial, rol va ish holati bo‘yicha qidirish va filtrlash.
+        - generic [ref=f85e163]:
+          - heading "Xodimlar ro‘yxati" [level=2] [ref=f85e165]
+          - generic [ref=f85e166]:
+            - generic [ref=f85e167]:
+              - generic [ref=f85e168]:
+                - generic [ref=f85e169]: Qidirish
+                - textbox "Xodim qidirish" [ref=f85e173]:
+                  - /placeholder: Ism, username yoki xodim ID
+              - generic [ref=f85e174]:
+                - generic [ref=f85e175]: Filial
+                - combobox "Filial" [ref=f85e176]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f85e177]:
+                - generic [ref=f85e178]: Rol
+                - combobox "Rol" [ref=f85e179]:
+                  - option "Barchasi" [selected]
+                  - option "Xodim"
+                  - option "Menejer"
+                  - option "Admin"
+              - generic [ref=f85e180]:
+                - generic [ref=f85e181]: Ish holati
+                - combobox "Ish holati" [ref=f85e182]:
+                  - option "Barchasi" [selected]
+                  - option "Faol"
+                  - option "Faol emas"
+                  - option "To‘xtatilgan"
+                  - option "Ishdan chiqarilgan"
+              - generic [ref=f85e183]:
+                - generic [ref=f85e184]: Tartib
+                - combobox "Tartib" [ref=f85e185]:
+                  - option "Ism A–Z" [selected]
+                  - option "Ism Z–A"
+                  - option "Qo‘shilgan (eski)"
+                  - option "Qo‘shilgan (yangi)"
+            - table [ref=f85e189]:
+              - rowgroup [ref=f85e190]:
+                - row [ref=f85e191]:
+                  - columnheader "Xodim" [ref=f85e192]
+                  - columnheader "Rol" [ref=f85e193]
+                  - columnheader "Filial" [ref=f85e194]
+                  - columnheader "Ish holati" [ref=f85e195]
+                  - columnheader "Oxirgi davomat" [ref=f85e196]
+                  - columnheader "Ish vaqti" [ref=f85e197]
+                  - columnheader "Qo‘shilgan" [ref=f85e198]
+              - rowgroup [ref=f85e199]:
+                - row [ref=f85e200]:
+                  - cell "AT Admin Test 99a60a44" [ref=f85e201]:
+                    - generic [ref=f85e202]:
+                      - generic [ref=f85e203]: AT
+                      - generic [ref=f85e204]:
+                        - link "Admin Test" [ref=f85e205] [cursor=pointer]:
+                          - /url: /employees/99a60a44-e2c3-473d-b7cc-0673af583b04
+                        - paragraph [ref=f85e206]: 99a60a44
+                  - cell "Admin" [ref=f85e207]
+                  - cell "Toshkent Markaziy" [ref=f85e210]
+                  - cell "ACTIVE" [ref=f85e211]
+                  - cell "—" [ref=f85e214]
+                  - cell "0 daq" [ref=f85e215]
+                  - cell "2026-12-05" [ref=f85e216]
+                - row [ref=f85e217]:
+                  - cell "MT Menejer Test cf87e5b6" [ref=f85e218]:
+                    - generic [ref=f85e219]:
+                      - generic [ref=f85e220]: MT
+                      - generic [ref=f85e221]:
+                        - link "Menejer Test" [ref=f85e222] [cursor=pointer]:
+                          - /url: /employees/cf87e5b6-a788-4cb0-8860-ca99cb57fe98
+                        - paragraph [ref=f85e223]: cf87e5b6
+                  - cell "Menejer" [ref=f85e224]
+                  - cell "Toshkent Markaziy" [ref=f85e227]
+                  - cell "ACTIVE" [ref=f85e228]
+                  - cell "—" [ref=f85e231]
+                  - cell "0 daq" [ref=f85e232]
+                  - cell "2026-12-05" [ref=f85e233]
+                - row [ref=f85e234]:
+                  - cell "XT Xodim Test 871e66a2" [ref=f85e235]:
+                    - generic [ref=f85e236]:
+                      - generic [ref=f85e237]: XT
+                      - generic [ref=f85e238]:
+                        - link "Xodim Test" [ref=f85e239] [cursor=pointer]:
+                          - /url: /employees/871e66a2-528a-4813-961d-42ca96258d24
+                        - paragraph [ref=f85e240]: 871e66a2
+                  - cell "Xodim" [ref=f85e241]
+                  - cell "Toshkent Markaziy" [ref=f85e244]
+                  - cell "ACTIVE" [ref=f85e245]
+                  - cell "—" [ref=f85e248]
+                  - cell "0 daq" [ref=f85e249]
+                  - cell "2026-12-05" [ref=f85e250]

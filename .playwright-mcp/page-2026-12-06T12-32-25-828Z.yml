@@ -1,0 +1,163 @@
+- generic [ref=f145e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f145e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f145e5]:
+    - generic [ref=f145e6]: MP
+    - navigation "Asosiy menyu" [ref=f145e7]:
+      - link [ref=f145e8] [cursor=pointer]:
+        - /url: /manager
+      - link [ref=f145e14] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link [ref=f145e18] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link [ref=f145e22] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link [ref=f145e25] [cursor=pointer]:
+        - /url: /manager/employees
+      - link [ref=f145e31] [cursor=pointer]:
+        - /url: /manager/branches
+      - link [ref=f145e36] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link [ref=f145e40] [cursor=pointer]:
+        - /url: /manager/reports
+      - link [ref=f145e43] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link [ref=f145e47] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link [ref=f145e51] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link [ref=f145e55] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link [ref=f145e59] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link [ref=f145e62] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f145e67]:
+      - generic [ref=f145e68]: MT
+      - button "Chiqish" [ref=f145e69] [cursor=pointer]
+  - generic [ref=f145e73]:
+    - banner [ref=f145e74]:
+      - generic [ref=f145e75]:
+        - generic [ref=f145e76]: Toshkent Markaziy
+        - generic [ref=f145e78]: 2026-12-06
+    - main [ref=f145e79]:
+      - generic [ref=f145e81]:
+        - generic [ref=f145e83]:
+          - heading "Xodimlar" [level=1] [ref=f145e84]
+          - paragraph [ref=f145e85]: Ism, ID, filial, rol va ish holati bo‘yicha qidirish va filtrlash.
+        - generic [ref=f145e86]:
+          - heading "Xodimlar ro‘yxati" [level=2] [ref=f145e88]
+          - generic [ref=f145e89]:
+            - generic [ref=f145e90]:
+              - generic [ref=f145e91]:
+                - generic [ref=f145e92]: Qidirish
+                - textbox "Xodim qidirish" [ref=f145e96]:
+                  - /placeholder: Ism, username yoki xodim ID
+              - generic [ref=f145e97]:
+                - generic [ref=f145e98]: Filial
+                - combobox "Filial" [ref=f145e99]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f145e100]:
+                - generic [ref=f145e101]: Rol
+                - combobox "Rol" [ref=f145e102]:
+                  - option "Barchasi" [selected]
+                  - option "Xodim"
+                  - option "Menejer"
+                  - option "Admin"
+              - generic [ref=f145e103]:
+                - generic [ref=f145e104]: Ish holati
+                - combobox "Ish holati" [ref=f145e105]:
+                  - option "Barchasi" [selected]
+                  - option "Faol"
+                  - option "Faol emas"
+                  - option "To‘xtatilgan"
+                  - option "Ishdan chiqarilgan"
+              - generic [ref=f145e106]:
+                - generic [ref=f145e107]: Tartib
+                - combobox "Tartib" [ref=f145e108]:
+                  - option "Ism A dan Z ga" [selected]
+                  - option "Ism Z dan A ga"
+                  - option "Qo‘shilgan (eski)"
+                  - option "Qo‘shilgan (yangi)"
+            - table [ref=f145e112]:
+              - rowgroup [ref=f145e113]:
+                - row [ref=f145e114]:
+                  - columnheader "Xodim" [ref=f145e115]
+                  - columnheader "Rol" [ref=f145e116]
+                  - columnheader "Filial" [ref=f145e117]
+                  - columnheader "Ish holati" [ref=f145e118]
+                  - columnheader "Oxirgi davomat" [ref=f145e119]
+                  - columnheader "Ish vaqti" [ref=f145e120]
+                  - columnheader "Qo‘shilgan" [ref=f145e121]
+              - rowgroup [ref=f145e122]:
+                - row [ref=f145e123]:
+                  - cell "AT Admin Test 99a60a44" [ref=f145e124]:
+                    - generic [ref=f145e125]:
+                      - generic [ref=f145e126]: AT
+                      - generic [ref=f145e127]:
+                        - link "Admin Test" [ref=f145e128] [cursor=pointer]:
+                          - /url: /employees/99a60a44-e2c3-473d-b7cc-0673af583b04
+                        - paragraph [ref=f145e129]: 99a60a44
+                  - cell "Admin" [ref=f145e130]
+                  - cell "Toshkent Markaziy" [ref=f145e133]
+                  - cell "Faol" [ref=f145e134]
+                  - cell "—" [ref=f145e137]
+                  - cell "0 daq" [ref=f145e138]
+                  - cell "2026-12-05" [ref=f145e139]
+                - row [ref=f145e140]:
+                  - cell "MT Menejer Test cf87e5b6" [ref=f145e141]:
+                    - generic [ref=f145e142]:
+                      - generic [ref=f145e143]: MT
+                      - generic [ref=f145e144]:
+                        - link "Menejer Test" [ref=f145e145] [cursor=pointer]:
+                          - /url: /employees/cf87e5b6-a788-4cb0-8860-ca99cb57fe98
+                        - paragraph [ref=f145e146]: cf87e5b6
+                  - cell "Menejer" [ref=f145e147]
+                  - cell "Toshkent Markaziy" [ref=f145e150]
+                  - cell "Faol" [ref=f145e151]
+                  - cell "—" [ref=f145e154]
+                  - cell "0 daq" [ref=f145e155]
+                  - cell "2026-12-05" [ref=f145e156]
+                - row [ref=f145e157]:
+                  - cell "OT Owner Test 7624b687" [ref=f145e158]:
+                    - generic [ref=f145e159]:
+                      - generic [ref=f145e160]: OT
+                      - generic [ref=f145e161]:
+                        - link "Owner Test" [ref=f145e162] [cursor=pointer]:
+                          - /url: /employees/7624b687-b30e-4736-a013-a9136e2c7b8e
+                        - paragraph [ref=f145e163]: 7624b687
+                  - cell "Admin" [ref=f145e164]
+                  - cell "Toshkent Markaziy" [ref=f145e167]
+                  - cell "Faol" [ref=f145e168]
+                  - cell "—" [ref=f145e171]
+                  - cell "0 daq" [ref=f145e172]
+                  - cell "2026-12-06" [ref=f145e173]
+                - row [ref=f145e174]:
+                  - cell "XT Xodim Test 871e66a2" [ref=f145e175]:
+                    - generic [ref=f145e176]:
+                      - generic [ref=f145e177]: XT
+                      - generic [ref=f145e178]:
+                        - link "Xodim Test" [ref=f145e179] [cursor=pointer]:
+                          - /url: /employees/871e66a2-528a-4813-961d-42ca96258d24
+                        - paragraph [ref=f145e180]: 871e66a2
+                  - cell "Xodim" [ref=f145e181]
+                  - cell "Toshkent Markaziy" [ref=f145e184]
+                  - cell "Faol" [ref=f145e185]
+                  - cell "—" [ref=f145e188]
+                  - cell "0 daq" [ref=f145e189]
+                  - cell "2026-12-05" [ref=f145e190]
+                - row [ref=f145e191]:
+                  - cell "XT Xodim Test 2 2c8a4ceb" [ref=f145e192]:
+                    - generic [ref=f145e193]:
+                      - generic [ref=f145e194]: XT
+                      - generic [ref=f145e195]:
+                        - link "Xodim Test 2" [ref=f145e196] [cursor=pointer]:
+                          - /url: /employees/2c8a4ceb-0b9d-4fa9-9a35-57a11eff862b
+                        - paragraph [ref=f145e197]: 2c8a4ceb
+                  - cell "Xodim" [ref=f145e198]
+                  - cell "Toshkent Markaziy" [ref=f145e201]
+                  - cell "Faol" [ref=f145e202]
+                  - cell "—" [ref=f145e205]
+                  - cell "0 daq" [ref=f145e206]
+                  - cell "2026-12-06" [ref=f145e207]

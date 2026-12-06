@@ -1,0 +1,76 @@
+- generic [ref=f110e4]:
+  - link "Asosiy mazmunga o‘tish" [ref=f110e5] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f110e6]:
+    - banner [ref=f110e7]:
+      - generic [ref=f110e8]:
+        - generic [ref=f110e9]: MARIO PIZZA
+        - generic [ref=f110e11]: Toshkent Markaziy
+    - main [ref=f110e13]:
+      - generic [ref=f110e14]:
+        - generic [ref=f110e16]:
+          - heading "Biznes ko‘rinishi" [level=1] [ref=f110e17]
+          - paragraph [ref=f110e18]: Barcha filiallar bo‘yicha tasdiqlangan operatsion ma’lumotlar.
+        - generic [ref=f110e19]:
+          - generic [ref=f110e20]:
+            - generic [ref=f110e21]: Jami filiallar
+            - generic [ref=f110e23]: "1"
+          - generic [ref=f110e24]:
+            - generic [ref=f110e25]: Jami xodimlar
+            - generic [ref=f110e27]: "5"
+          - generic [ref=f110e28]:
+            - generic [ref=f110e29]: Faol xodimlar
+            - generic [ref=f110e31]: "5"
+          - generic [ref=f110e32]:
+            - generic [ref=f110e33]: Davomat yozuvlari
+            - generic [ref=f110e35]: "0"
+          - generic [ref=f110e36]:
+            - generic [ref=f110e37]: Tasdiqlash foizi
+            - generic [ref=f110e39]: —
+          - generic [ref=f110e40]:
+            - generic [ref=f110e41]: Vazifa bajarilishi
+            - generic [ref=f110e43]: —
+          - generic [ref=f110e44]:
+            - generic [ref=f110e45]: Muddati o‘tgan vazifa
+            - generic [ref=f110e47]: "0"
+          - generic [ref=f110e48]:
+            - generic [ref=f110e49]: Yangi xodimlar
+            - generic [ref=f110e51]: "3"
+        - generic [ref=f110e52]:
+          - heading "Moliyaviy ko‘rinish" [level=2] [ref=f110e54]
+          - generic [ref=f110e55]:
+            - generic [ref=f110e56]:
+              - generic [ref=f110e57]:
+                - generic [ref=f110e58]: Tasdiqlangan jami
+                - generic [ref=f110e60]: —
+              - generic [ref=f110e61]:
+                - generic [ref=f110e62]: To‘lanadigan
+                - generic [ref=f110e64]: —
+              - generic [ref=f110e65]:
+                - generic [ref=f110e66]: Mukofotlar
+                - generic [ref=f110e68]: —
+              - generic [ref=f110e69]:
+                - generic [ref=f110e70]: Chegirmalar
+                - generic [ref=f110e72]: —
+            - paragraph [ref=f110e73]: Faqat APPROVED va CLOSED payroll davrlari. Tushum, sof foyda va rentabellik uchun ma’lumot mavjud emas.
+        - generic [ref=f110e74]:
+          - heading "Filiallar bo‘yicha taqqoslash" [level=2] [ref=f110e76]
+          - list [ref=f110e78]:
+            - listitem [ref=f110e79]:
+              - generic [ref=f110e80]: Toshkent Markaziy
+              - generic [ref=f110e81]:
+                - generic [ref=f110e82]: 5 xodim
+                - generic [ref=f110e83]: 0 davomat
+                - generic [ref=f110e84]: 1 vazifa
+    - navigation "Mobil menyu" [ref=f110e85]:
+      - generic [ref=f110e86]:
+        - link "Bosh" [ref=f110e87] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f110e94] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f110e99] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f110e103] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f110e108] [cursor=pointer]:
+          - /url: /settings

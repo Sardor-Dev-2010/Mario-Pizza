@@ -1,0 +1,64 @@
+- generic [ref=f72e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f72e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f72e5]:
+    - banner [ref=f72e6]:
+      - generic [ref=f72e7]:
+        - generic [ref=f72e8]: MARIO PIZZA
+        - generic [ref=f72e10]: Toshkent Markaziy
+    - main [ref=f72e12]:
+      - generic [ref=f72e42]:
+        - generic [ref=f72e44]:
+          - heading "Analitika" [level=1] [ref=f72e45]
+          - paragraph [ref=f72e46]: Barcha ko‘rsatkichlar mavjud operatsion ma’lumotlardan hisoblangan.
+        - generic [ref=f72e47]:
+          - generic [ref=f72e48]:
+            - generic [ref=f72e49]: Boshlanish
+            - textbox "Boshlanish" [ref=f72e50]: 2026-12-01
+          - generic [ref=f72e51]:
+            - generic [ref=f72e52]: Tugash
+            - textbox "Tugash" [ref=f72e53]: 2026-12-06
+          - generic [ref=f72e54]:
+            - generic [ref=f72e55]: Filial
+            - combobox "Filial" [ref=f72e56]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f72e57]:
+          - generic [ref=f72e58]:
+            - generic [ref=f72e59]: Xodimlar
+            - generic [ref=f72e61]: "5"
+          - generic [ref=f72e62]:
+            - generic [ref=f72e63]: Faol xodimlar
+            - generic [ref=f72e65]: "5"
+          - generic [ref=f72e66]:
+            - generic [ref=f72e67]: Davomat yozuvlari
+            - generic [ref=f72e69]: "0"
+          - generic [ref=f72e70]:
+            - generic [ref=f72e71]: Vazifalar
+            - generic [ref=f72e73]: "1"
+          - generic [ref=f72e74]:
+            - generic [ref=f72e75]: Tasdiqlash foizi
+            - generic [ref=f72e77]: Ma’lumot yo‘q
+          - generic [ref=f72e78]:
+            - generic [ref=f72e79]: Bajarish foizi
+            - generic [ref=f72e81]: Ma’lumot yo‘q
+          - generic [ref=f72e82]:
+            - generic [ref=f72e83]: Muddati o‘tgan vazifa
+            - generic [ref=f72e85]: "0"
+        - generic [ref=f72e86]:
+          - heading "Davomat tendensiyasi" [level=2] [ref=f72e88]
+          - generic [ref=f72e90]:
+            - heading "Tendensiya yo‘q" [level=3] [ref=f72e95]
+            - paragraph [ref=f72e96]: Tanlangan davrda yozuv topilmadi.
+    - navigation "Mobil menyu" [ref=f72e14]:
+      - generic [ref=f72e15]:
+        - link "Bosh" [ref=f72e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f72e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f72e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f72e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f72e37] [cursor=pointer]:
+          - /url: /settings

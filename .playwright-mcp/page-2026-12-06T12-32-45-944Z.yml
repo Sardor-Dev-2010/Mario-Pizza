@@ -1,0 +1,31 @@
+- generic [ref=f161e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f161e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f161e5]:
+    - banner [ref=f161e6]:
+      - generic [ref=f161e7]:
+        - generic [ref=f161e8]: MARIO PIZZA
+        - generic [ref=f161e10]: Toshkent Markaziy
+    - main [ref=f161e12]:
+      - generic [ref=f161e42]:
+        - generic [ref=f161e44]:
+          - heading "Unumdorlik" [level=1] [ref=f161e45]
+          - paragraph [ref=f161e46]: Backend tomonidan hisoblangan ko‘rsatkichlar.
+        - generic [ref=f161e47]:
+          - generic [ref=f161e48]: Oy
+          - textbox "Oy" [ref=f161e49]: 2026-12
+        - generic [ref=f161e50]:
+          - heading "Ko‘rsatkich yo‘q" [level=3] [ref=f161e55]
+          - paragraph [ref=f161e56]: Ushbu oy uchun hisoblangan natijalar mavjud emas.
+    - navigation "Mobil menyu" [ref=f161e14]:
+      - generic [ref=f161e15]:
+        - link "Bosh" [ref=f161e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f161e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f161e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f161e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f161e37] [cursor=pointer]:
+          - /url: /settings

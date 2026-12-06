@@ -1,0 +1,24 @@
+- generic [ref=f53e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f53e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f53e5]:
+    - banner [ref=f53e6]:
+      - generic [ref=f53e7]:
+        - generic [ref=f53e8]: MARIO PIZZA
+        - generic [ref=f53e10]: Filial yo‘q
+        - generic [ref=f53e12]: 2026-12-06
+    - main [ref=f53e13]:
+      - status [ref=f53e14]:
+        - generic [ref=f53e15]: Sessiya tekshirilmoqda…
+    - navigation "Mobil menyu" [ref=f53e16]:
+      - generic [ref=f53e17]:
+        - link "Bosh" [ref=f53e18] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f53e25] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f53e30] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f53e34] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f53e39] [cursor=pointer]:
+          - /url: /settings

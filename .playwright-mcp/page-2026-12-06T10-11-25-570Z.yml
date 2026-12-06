@@ -1,0 +1,42 @@
+- generic [ref=f137e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f137e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f137e5]:
+    - generic [ref=f137e6]: MP
+    - navigation "Asosiy menyu" [ref=f137e7]:
+      - link [ref=f137e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f137e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f137e18] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f137e22] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f137e25] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f137e31] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f137e36] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f137e40] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f137e43] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f137e47] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f137e51] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f137e55] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f137e59] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f137e64]:
+      - generic [ref=f137e65]: MT
+      - button "Chiqish" [ref=f137e66] [cursor=pointer]
+  - generic [ref=f137e70]:
+    - banner [ref=f137e71]:
+      - generic [ref=f137e72]:
+        - generic [ref=f137e73]: Filial yo‘q
+        - generic [ref=f137e75]: 2026-12-06
+    - main [ref=f137e76]:
+      - status [ref=f137e77]: Yuklanmoqda…

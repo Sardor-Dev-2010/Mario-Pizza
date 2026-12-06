@@ -1,0 +1,58 @@
+- generic [ref=f184e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f184e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f184e5]:
+    - generic [ref=f184e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f184e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f184e8]:
+      - link "Bosh sahifa" [ref=f184e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f184e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f184e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f184e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f184e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f184e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f184e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f184e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f184e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f184e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f184e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f184e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f184e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f184e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f184e82]:
+      - generic [ref=f184e83]: OT
+      - generic [ref=f184e84]:
+        - paragraph [ref=f184e85]: Owner Test
+        - paragraph [ref=f184e86]: dev_owner
+      - button "Chiqish" [ref=f184e87] [cursor=pointer]
+  - generic [ref=f184e91]:
+    - banner [ref=f184e92]:
+      - generic [ref=f184e93]:
+        - generic [ref=f184e94]: Toshkent Markaziy
+        - generic [ref=f184e96]: 2026-12-06
+    - main [ref=f184e97]:
+      - generic [ref=f184e99]:
+        - generic [ref=f184e101]:
+          - heading "Mening smenalarim" [level=1] [ref=f184e102]
+          - paragraph [ref=f184e103]: Oylik ish jadvali va smena tafsilotlari.
+        - generic [ref=f184e104]:
+          - generic [ref=f184e105]: Oy
+          - textbox "Oy" [ref=f184e106]: 2026-12
+        - generic [ref=f184e107]:
+          - heading "Smena yo‘q" [level=3] [ref=f184e111]
+          - paragraph [ref=f184e112]: Ushbu oy uchun rejalashtirilgan smena topilmadi.

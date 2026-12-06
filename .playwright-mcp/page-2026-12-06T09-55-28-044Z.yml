@@ -1,0 +1,152 @@
+- generic [ref=f88e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f88e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f88e5]:
+    - generic [ref=f88e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f88e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f88e8]:
+      - link "Bosh sahifa" [ref=f88e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f88e121] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f88e122] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f88e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f88e127] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f88e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f88e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f88e134] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f88e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f88e138] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f88e143] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f88e148] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f88e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f88e57]:
+      - generic [ref=f88e58]: MT
+      - generic [ref=f88e153]:
+        - paragraph [ref=f88e154]: Menejer Test
+        - paragraph [ref=f88e155]: dev_manager
+      - button "Chiqish" [ref=f88e59] [cursor=pointer]
+  - generic [ref=f88e63]:
+    - banner [ref=f88e64]:
+      - generic [ref=f88e65]:
+        - generic [ref=f88e66]: Toshkent Markaziy
+        - generic [ref=f88e68]: 2026-12-06
+    - navigation "Tez menyu" [ref=f88e69]:
+      - generic [ref=f88e70]:
+        - link "Bosh sahifa" [ref=f88e71] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f88e156] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f88e157] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f88e83] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f88e162] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f88e87] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f88e93] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f88e169] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f88e98] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f88e173] [cursor=pointer]:
+          - /url: /compensation
+        - link "Vazifalar" [ref=f88e178] [cursor=pointer]:
+          - /url: /tasks
+        - link "Vazifa monitoringi" [ref=f88e183] [cursor=pointer]:
+          - /url: /tasks/dashboard
+        - link "Sozlamalar" [ref=f88e113] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f88e118]:
+      - generic [ref=f88e188]:
+        - generic [ref=f88e189]:
+          - generic [ref=f88e190]:
+            - heading "Vazifalar boshqaruvi" [level=1] [ref=f88e191]
+            - paragraph [ref=f88e192]: Vazifalar, tayinlashlar va tekshirish navbati.
+          - button "Yangi vazifa" [ref=f88e194] [cursor=pointer]
+        - generic [ref=f88e195]:
+          - generic [ref=f88e196]:
+            - generic [ref=f88e197]: Jami vazifalar
+            - generic [ref=f88e199]: "1"
+          - generic [ref=f88e200]:
+            - generic [ref=f88e201]: Ochiq
+            - generic [ref=f88e203]: "0"
+          - generic [ref=f88e204]:
+            - generic [ref=f88e205]: Bajarilmoqda
+            - generic [ref=f88e207]: "0"
+          - generic [ref=f88e208]:
+            - generic [ref=f88e209]: Tekshiruvda
+            - generic [ref=f88e211]: "0"
+          - generic [ref=f88e212]:
+            - generic [ref=f88e213]: Bajarildi
+            - generic [ref=f88e215]: "0"
+          - generic [ref=f88e216]:
+            - generic [ref=f88e217]: Muddati o‘tgan
+            - generic [ref=f88e219]: "0"
+        - generic [ref=f88e220]:
+          - heading "Vazifalar ro‘yxati" [level=2] [ref=f88e222]
+          - generic [ref=f88e223]:
+            - generic [ref=f88e224]:
+              - generic [ref=f88e225]:
+                - generic [ref=f88e226]: Qidirish
+                - textbox "Qidirish" [ref=f88e227]:
+                  - /placeholder: Vazifa nomi
+              - generic [ref=f88e228]:
+                - generic [ref=f88e229]: Filial
+                - combobox "Filial" [ref=f88e230]:
+                  - option "Barchasi" [selected]
+                  - option "Toshkent Markaziy"
+              - generic [ref=f88e231]:
+                - generic [ref=f88e232]: Holat
+                - combobox "Holat" [ref=f88e233]:
+                  - option "Barchasi" [selected]
+                  - option "Qoralama"
+                  - option "Ochiq"
+                  - option "Bajarilmoqda"
+                  - option "Tekshiruvda"
+                  - option "Bajarildi"
+                  - option "Rad etildi"
+                  - option "Bekor qilindi"
+              - generic [ref=f88e234]:
+                - generic [ref=f88e235]: Ustuvorlik
+                - combobox "Ustuvorlik" [ref=f88e236]:
+                  - option "Barchasi" [selected]
+                  - option "Past"
+                  - option "Oddiy"
+                  - option "Yuqori"
+                  - option "Shoshilinch"
+            - table [ref=f88e239]:
+              - rowgroup [ref=f88e240]:
+                - row [ref=f88e241]:
+                  - columnheader "Vazifa" [ref=f88e242]
+                  - columnheader "Ustuvorlik" [ref=f88e243]
+                  - columnheader "Holat" [ref=f88e244]
+                  - columnheader "Filial" [ref=f88e245]
+                  - columnheader "Muddat" [ref=f88e246]
+                  - columnheader "Xodimlar" [ref=f88e247]
+                  - columnheader [ref=f88e248]
+              - rowgroup [ref=f88e249]:
+                - row [ref=f88e250]:
+                  - cell [ref=f88e251]:
+                    - 'button "Test vazifa: filialni tekshirish" [ref=f88e252] [cursor=pointer]'
+                  - cell "Yuqori" [ref=f88e253]
+                  - cell "Qoralama" [ref=f88e256]
+                  - cell "Toshkent Markaziy" [ref=f88e259]
+                  - cell "2026-12-08 09:46" [ref=f88e260]
+                  - cell "1" [ref=f88e261]
+                  - cell [ref=f88e262]:
+                    - button "Ochish" [ref=f88e264] [cursor=pointer]

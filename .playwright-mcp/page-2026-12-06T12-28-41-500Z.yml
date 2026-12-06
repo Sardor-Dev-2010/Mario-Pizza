@@ -1,0 +1,42 @@
+- generic [ref=f46e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f46e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f46e5]:
+    - banner [ref=f46e6]:
+      - generic [ref=f46e7]:
+        - generic [ref=f46e8]: MARIO PIZZA
+        - generic [ref=f46e10]: Toshkent Markaziy
+    - main [ref=f46e12]:
+      - generic [ref=f46e42]:
+        - generic [ref=f46e44]:
+          - heading "Filiallar" [level=1] [ref=f46e45]
+          - paragraph [ref=f46e46]: Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati.
+        - generic [ref=f46e49]:
+          - generic [ref=f46e50]:
+            - generic [ref=f46e51]: Filial
+            - generic [ref=f46e52]: Toshkent Markaziy
+          - generic [ref=f46e53]:
+            - generic [ref=f46e54]: Vaqt mintaqasi
+            - generic [ref=f46e55]: Asia/Tashkent
+          - generic [ref=f46e56]:
+            - generic [ref=f46e57]: Xodimlar
+            - generic [ref=f46e58]: "5"
+          - generic [ref=f46e59]:
+            - generic [ref=f46e60]: Geofenslar
+            - generic [ref=f46e61]: "0"
+          - generic [ref=f46e62]:
+            - generic [ref=f46e63]: Holat
+            - generic [ref=f46e64]: Faol
+          - button "Ko‘rish" [ref=f46e67] [cursor=pointer]
+    - navigation "Mobil menyu" [ref=f46e14]:
+      - generic [ref=f46e15]:
+        - link "Bosh" [ref=f46e16] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f46e23] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f46e28] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f46e32] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f46e37] [cursor=pointer]:
+          - /url: /settings

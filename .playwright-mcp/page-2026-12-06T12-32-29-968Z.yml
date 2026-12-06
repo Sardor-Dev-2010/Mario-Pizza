@@ -1,0 +1,76 @@
+- generic [ref=f149e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f149e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f149e5]:
+    - generic [ref=f149e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f149e7]: WorkTime · manager
+    - navigation "Asosiy menyu" [ref=f149e8]:
+      - link "Bosh sahifa" [ref=f149e9] [cursor=pointer]:
+        - /url: /manager
+      - link "Davomat" [ref=f149e16] [cursor=pointer]:
+        - /url: /manager/attendance
+      - link "Tasdiqlash" [ref=f149e21] [cursor=pointer]:
+        - /url: /manager/approvals
+      - link "Smenalar" [ref=f149e26] [cursor=pointer]:
+        - /url: /manager/shifts
+      - link "Xodimlar" [ref=f149e30] [cursor=pointer]:
+        - /url: /manager/employees
+      - link "Filiallar" [ref=f149e37] [cursor=pointer]:
+        - /url: /manager/branches
+      - link "Unumdorlik" [ref=f149e43] [cursor=pointer]:
+        - /url: /manager/productivity
+      - link "Hisobotlar" [ref=f149e48] [cursor=pointer]:
+        - /url: /manager/reports
+      - link "Bildirishnomalar" [ref=f149e52] [cursor=pointer]:
+        - /url: /manager/notifications
+      - link "Maosh boshqaruv" [ref=f149e57] [cursor=pointer]:
+        - /url: /manager/compensation
+      - link "Vazifalar" [ref=f149e62] [cursor=pointer]:
+        - /url: /manager/tasks
+      - link "Vazifa monitoringi" [ref=f149e67] [cursor=pointer]:
+        - /url: /manager/tasks/dashboard
+      - link "Analitika" [ref=f149e72] [cursor=pointer]:
+        - /url: /manager/analytics
+      - link "Sozlamalar" [ref=f149e76] [cursor=pointer]:
+        - /url: /manager/settings
+    - generic [ref=f149e82]:
+      - generic [ref=f149e83]: MT
+      - generic [ref=f149e84]:
+        - paragraph [ref=f149e85]: Menejer Test
+        - paragraph [ref=f149e86]: dev_manager
+      - button "Chiqish" [ref=f149e87] [cursor=pointer]
+  - generic [ref=f149e91]:
+    - banner [ref=f149e92]:
+      - generic [ref=f149e93]:
+        - generic [ref=f149e94]: Toshkent Markaziy
+        - generic [ref=f149e96]: 2026-12-06
+    - main [ref=f149e97]:
+      - generic [ref=f149e99]:
+        - generic [ref=f149e101]:
+          - heading "Boshqaruv paneli" [level=1] [ref=f149e102]
+          - paragraph [ref=f149e103]: Filialingizning davomat holati va istisnolari.
+        - generic [ref=f149e104]:
+          - generic [ref=f149e105]:
+            - generic [ref=f149e106]: Ishda
+            - generic [ref=f149e111]: "0"
+          - generic [ref=f149e112]:
+            - generic [ref=f149e113]: Kechikdi
+            - generic [ref=f149e118]: "0"
+          - generic [ref=f149e119]:
+            - generic [ref=f149e120]: Kelmadi
+            - generic [ref=f149e124]: "0"
+          - generic [ref=f149e125]:
+            - generic [ref=f149e126]: Jami ish vaqti
+            - generic [ref=f149e133]: 0 daq
+        - generic [ref=f149e134]:
+          - generic [ref=f149e135]:
+            - heading "Davomat bo‘yicha kunlar" [level=2] [ref=f149e137]
+            - generic [ref=f149e139]:
+              - heading "Davomat ma’lumoti yo‘q" [level=3] [ref=f149e144]
+              - paragraph [ref=f149e145]: Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang.
+          - generic [ref=f149e146]:
+            - heading "Tasdiqlash navbati" [level=2] [ref=f149e148]
+            - generic [ref=f149e149]:
+              - paragraph [ref=f149e150]: "0"
+              - paragraph [ref=f149e151]: kutilayotgan hodisa

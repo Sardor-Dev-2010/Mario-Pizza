@@ -1,0 +1,77 @@
+- generic [ref=f78e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f78e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f78e5]:
+    - generic [ref=f78e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f78e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f78e8]:
+      - link "Bosh sahifa" [ref=f78e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f78e111] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f78e112] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f78e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f78e117] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f78e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f78e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f78e124] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f78e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f78e128] [cursor=pointer]:
+        - /url: /compensation
+      - link "Sozlamalar" [ref=f78e46] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f78e52]:
+      - generic [ref=f78e53]: MT
+      - generic [ref=f78e133]:
+        - paragraph [ref=f78e134]: Menejer Test
+        - paragraph [ref=f78e135]: dev_manager
+      - button "Chiqish" [ref=f78e54] [cursor=pointer]
+  - generic [ref=f78e58]:
+    - banner [ref=f78e59]:
+      - generic [ref=f78e60]:
+        - generic [ref=f78e61]: Toshkent Markaziy
+        - generic [ref=f78e63]: 2026-12-06
+    - navigation "Tez menyu" [ref=f78e64]:
+      - generic [ref=f78e65]:
+        - link "Bosh sahifa" [ref=f78e66] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f78e136] [cursor=pointer]:
+          - /url: /attendance
+        - link "Tasdiqlash" [ref=f78e137] [cursor=pointer]:
+          - /url: /approvals
+        - link "Smenalar" [ref=f78e78] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xodimlar" [ref=f78e142] [cursor=pointer]:
+          - /url: /employees
+        - link "Filiallar" [ref=f78e82] [cursor=pointer]:
+          - /url: /branches
+        - link "Unumdorlik" [ref=f78e88] [cursor=pointer]:
+          - /url: /productivity
+        - link "Hisobotlar" [ref=f78e149] [cursor=pointer]:
+          - /url: /reports
+        - link "Bildirishnomalar" [ref=f78e93] [cursor=pointer]:
+          - /url: /notifications
+        - link "Maosh boshqaruv" [ref=f78e153] [cursor=pointer]:
+          - /url: /compensation
+        - link "Sozlamalar" [ref=f78e103] [cursor=pointer]:
+          - /url: /settings
+    - main [ref=f78e108]:
+      - generic [ref=f78e158]:
+        - generic [ref=f78e159]:
+          - generic [ref=f78e160]:
+            - heading "Mukofot va chegirmalar" [level=1] [ref=f78e161]
+            - paragraph [ref=f78e162]: Faqat tasdiqlangan tuzatishlar maosh hisobiga kiritiladi. Tuzatishlar qaytarish yozuvi bilan tuzatiladi.
+          - button "Yangi tuzatish" [ref=f78e164] [cursor=pointer]
+        - generic [ref=f78e165]:
+          - heading "Tuzatishlar" [level=2] [ref=f78e167]
+          - generic [ref=f78e169]:
+            - heading "Tuzatish yo‘q" [level=3] [ref=f78e174]
+            - paragraph [ref=f78e175]: Mukofot yoki chegirma yaratilmagan.

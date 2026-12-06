@@ -1,0 +1,103 @@
+- generic [ref=f135e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f135e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f135e5]:
+    - generic [ref=f135e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f135e7]: WorkTime · owner
+    - navigation "Asosiy menyu" [ref=f135e8]:
+      - link "Bosh sahifa" [ref=f135e9] [cursor=pointer]:
+        - /url: /owner
+      - link "Davomat" [ref=f135e16] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link "Tasdiqlash" [ref=f135e21] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link "Smenalar" [ref=f135e26] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link "Xodimlar" [ref=f135e30] [cursor=pointer]:
+        - /url: /owner/employees
+      - link "Filiallar" [ref=f135e37] [cursor=pointer]:
+        - /url: /owner/branches
+      - link "Unumdorlik" [ref=f135e43] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link "Hisobotlar" [ref=f135e48] [cursor=pointer]:
+        - /url: /owner/reports
+      - link "Bildirishnomalar" [ref=f135e52] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link "Maosh boshqaruv" [ref=f135e57] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link "Vazifalar" [ref=f135e62] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link "Vazifa monitoringi" [ref=f135e67] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link "Analitika" [ref=f135e72] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link "Sozlamalar" [ref=f135e76] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f135e82]:
+      - generic [ref=f135e83]: OT
+      - generic [ref=f135e84]:
+        - paragraph [ref=f135e85]: Owner Test
+        - paragraph [ref=f135e86]: dev_owner
+      - button "Chiqish" [ref=f135e87] [cursor=pointer]
+  - generic [ref=f135e91]:
+    - banner [ref=f135e92]:
+      - generic [ref=f135e93]:
+        - generic [ref=f135e94]: Toshkent Markaziy
+        - generic [ref=f135e96]: 2026-12-06
+    - main [ref=f135e97]:
+      - generic [ref=f135e98]:
+        - generic [ref=f135e100]:
+          - heading "Biznes ko‘rinishi" [level=1] [ref=f135e101]
+          - paragraph [ref=f135e102]: Barcha filiallar bo‘yicha tasdiqlangan operatsion ma’lumotlar.
+        - generic [ref=f135e103]:
+          - generic [ref=f135e104]:
+            - generic [ref=f135e105]: Jami filiallar
+            - generic [ref=f135e107]: "1"
+          - generic [ref=f135e108]:
+            - generic [ref=f135e109]: Jami xodimlar
+            - generic [ref=f135e111]: "5"
+          - generic [ref=f135e112]:
+            - generic [ref=f135e113]: Faol xodimlar
+            - generic [ref=f135e115]: "5"
+          - generic [ref=f135e116]:
+            - generic [ref=f135e117]: Davomat yozuvlari
+            - generic [ref=f135e119]: "0"
+          - generic [ref=f135e120]:
+            - generic [ref=f135e121]: Tasdiqlash foizi
+            - generic [ref=f135e123]: —
+          - generic [ref=f135e124]:
+            - generic [ref=f135e125]: Vazifa bajarilishi
+            - generic [ref=f135e127]: —
+          - generic [ref=f135e128]:
+            - generic [ref=f135e129]: Muddati o‘tgan vazifa
+            - generic [ref=f135e131]: "0"
+          - generic [ref=f135e132]:
+            - generic [ref=f135e133]: Yangi xodimlar
+            - generic [ref=f135e135]: "3"
+        - generic [ref=f135e136]:
+          - heading "Moliyaviy ko‘rinish" [level=2] [ref=f135e138]
+          - generic [ref=f135e139]:
+            - generic [ref=f135e140]:
+              - generic [ref=f135e141]:
+                - generic [ref=f135e142]: Tasdiqlangan jami
+                - generic [ref=f135e144]: —
+              - generic [ref=f135e145]:
+                - generic [ref=f135e146]: To‘lanadigan
+                - generic [ref=f135e148]: —
+              - generic [ref=f135e149]:
+                - generic [ref=f135e150]: Mukofotlar
+                - generic [ref=f135e152]: —
+              - generic [ref=f135e153]:
+                - generic [ref=f135e154]: Chegirmalar
+                - generic [ref=f135e156]: —
+            - paragraph [ref=f135e157]: Faqat APPROVED va CLOSED payroll davrlari. Tushum, sof foyda va rentabellik uchun ma’lumot mavjud emas.
+        - generic [ref=f135e158]:
+          - heading "Filiallar bo‘yicha taqqoslash" [level=2] [ref=f135e160]
+          - list [ref=f135e162]:
+            - listitem [ref=f135e163]:
+              - generic [ref=f135e164]: Toshkent Markaziy
+              - generic [ref=f135e165]:
+                - generic [ref=f135e166]: 5 xodim
+                - generic [ref=f135e167]: 0 davomat
+                - generic [ref=f135e168]: 1 vazifa

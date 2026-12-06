@@ -1,0 +1,98 @@
+- generic [ref=f3e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f3e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f3e5]:
+    - generic [ref=f3e6]: MP
+    - navigation "Asosiy menyu" [ref=f3e7]:
+      - link [ref=f3e8] [cursor=pointer]:
+        - /url: /owner/dashboard
+      - link [ref=f3e14] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link [ref=f3e18] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link [ref=f3e22] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link [ref=f3e25] [cursor=pointer]:
+        - /url: /owner/employees
+      - link [ref=f3e31] [cursor=pointer]:
+        - /url: /owner/branches
+      - link [ref=f3e36] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link [ref=f3e40] [cursor=pointer]:
+        - /url: /owner/reports
+      - link [ref=f3e43] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link [ref=f3e47] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link [ref=f3e51] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link [ref=f3e55] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link [ref=f3e59] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link [ref=f3e62] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f3e67]:
+      - generic [ref=f3e68]: OT
+      - button "Chiqish" [ref=f3e69] [cursor=pointer]
+  - generic [ref=f3e73]:
+    - banner [ref=f3e74]:
+      - generic [ref=f3e75]:
+        - generic [ref=f3e76]: Toshkent Markaziy
+        - generic [ref=f3e78]: 2026-12-06
+    - main [ref=f3e79]:
+      - generic [ref=f3e81]:
+        - generic [ref=f3e83]:
+          - heading "Biznes ko‘rinishi" [level=1] [ref=f3e84]
+          - paragraph [ref=f3e85]: Barcha filiallar bo‘yicha tasdiqlangan operatsion ma’lumotlar.
+        - generic [ref=f3e86]:
+          - generic [ref=f3e87]:
+            - generic [ref=f3e88]: Jami filiallar
+            - generic [ref=f3e90]: "1"
+          - generic [ref=f3e91]:
+            - generic [ref=f3e92]: Jami xodimlar
+            - generic [ref=f3e94]: "5"
+          - generic [ref=f3e95]:
+            - generic [ref=f3e96]: Faol xodimlar
+            - generic [ref=f3e98]: "5"
+          - generic [ref=f3e99]:
+            - generic [ref=f3e100]: Davomat yozuvlari
+            - generic [ref=f3e102]: "0"
+          - generic [ref=f3e103]:
+            - generic [ref=f3e104]: Tasdiqlash foizi
+            - generic [ref=f3e106]: —
+          - generic [ref=f3e107]:
+            - generic [ref=f3e108]: Vazifa bajarilishi
+            - generic [ref=f3e110]: —
+          - generic [ref=f3e111]:
+            - generic [ref=f3e112]: Muddati o‘tgan vazifa
+            - generic [ref=f3e114]: "0"
+          - generic [ref=f3e115]:
+            - generic [ref=f3e116]: Yangi xodimlar
+            - generic [ref=f3e118]: "3"
+        - generic [ref=f3e119]:
+          - heading "Moliyaviy ko‘rinish" [level=2] [ref=f3e121]
+          - generic [ref=f3e122]:
+            - generic [ref=f3e123]:
+              - generic [ref=f3e124]:
+                - generic [ref=f3e125]: Tasdiqlangan jami
+                - generic [ref=f3e127]: —
+              - generic [ref=f3e128]:
+                - generic [ref=f3e129]: To‘lanadigan
+                - generic [ref=f3e131]: —
+              - generic [ref=f3e132]:
+                - generic [ref=f3e133]: Mukofotlar
+                - generic [ref=f3e135]: —
+              - generic [ref=f3e136]:
+                - generic [ref=f3e137]: Chegirmalar
+                - generic [ref=f3e139]: —
+            - paragraph [ref=f3e140]: Faqat APPROVED va CLOSED payroll davrlari. Tushum, sof foyda va rentabellik uchun ma’lumot mavjud emas.
+        - generic [ref=f3e141]:
+          - heading "Filiallar bo‘yicha taqqoslash" [level=2] [ref=f3e143]
+          - list [ref=f3e145]:
+            - listitem [ref=f3e146]:
+              - generic [ref=f3e147]: Toshkent Markaziy
+              - generic [ref=f3e148]:
+                - generic [ref=f3e149]: 5 xodim
+                - generic [ref=f3e150]: 0 davomat
+                - generic [ref=f3e151]: 1 vazifa

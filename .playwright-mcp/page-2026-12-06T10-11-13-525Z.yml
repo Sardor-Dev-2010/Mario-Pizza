@@ -1,0 +1,48 @@
+- generic [ref=f127e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f127e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f127e5]:
+    - generic [ref=f127e6]: MP
+    - navigation "Asosiy menyu" [ref=f127e7]:
+      - link [ref=f127e8] [cursor=pointer]:
+        - /url: /
+      - link [ref=f127e14] [cursor=pointer]:
+        - /url: /attendance
+      - link [ref=f127e62] [cursor=pointer]:
+        - /url: /approvals
+      - link [ref=f127e18] [cursor=pointer]:
+        - /url: /shifts
+      - link [ref=f127e66] [cursor=pointer]:
+        - /url: /employees
+      - link [ref=f127e21] [cursor=pointer]:
+        - /url: /branches
+      - link [ref=f127e26] [cursor=pointer]:
+        - /url: /productivity
+      - link [ref=f127e72] [cursor=pointer]:
+        - /url: /reports
+      - link [ref=f127e30] [cursor=pointer]:
+        - /url: /notifications
+      - link [ref=f127e75] [cursor=pointer]:
+        - /url: /compensation
+      - link [ref=f127e79] [cursor=pointer]:
+        - /url: /tasks
+      - link [ref=f127e83] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link [ref=f127e42] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f127e47]:
+      - generic [ref=f127e48]: MT
+      - button "Chiqish" [ref=f127e49] [cursor=pointer]
+  - generic [ref=f127e53]:
+    - banner [ref=f127e54]:
+      - generic [ref=f127e55]:
+        - generic [ref=f127e56]: Toshkent Markaziy
+        - generic [ref=f127e58]: 2026-12-06
+    - main [ref=f127e59]:
+      - generic [ref=f127e87]:
+        - generic [ref=f127e89]:
+          - heading "Tasdiqlash navbati" [level=1] [ref=f127e90]
+          - paragraph [ref=f127e91]: Xodimlarning kelish va ketish vaqtlarini ko‘rib chiqing.
+        - generic [ref=f127e92]:
+          - heading "Kutilayotgan ariza yo‘q" [level=3] [ref=f127e97]
+          - paragraph [ref=f127e98]: Yangi kelish/ketish yozuvlari tasdiqlash uchun shu yerda paydo bo‘ladi.

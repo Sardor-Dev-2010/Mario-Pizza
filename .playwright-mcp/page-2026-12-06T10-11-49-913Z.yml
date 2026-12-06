@@ -1,0 +1,57 @@
+- generic [ref=f156e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f156e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f156e5]:
+    - generic [ref=f156e6]:
+      - text: MARIO PIZZA
+      - paragraph [ref=f156e7]: WorkTime
+    - navigation "Asosiy menyu" [ref=f156e8]:
+      - link "Bosh sahifa" [ref=f156e9] [cursor=pointer]:
+        - /url: /
+      - link "Davomat" [ref=f156e72] [cursor=pointer]:
+        - /url: /attendance
+      - link "Tasdiqlash" [ref=f156e73] [cursor=pointer]:
+        - /url: /approvals
+      - link "Smenalar" [ref=f156e21] [cursor=pointer]:
+        - /url: /shifts
+      - link "Xodimlar" [ref=f156e78] [cursor=pointer]:
+        - /url: /employees
+      - link "Filiallar" [ref=f156e25] [cursor=pointer]:
+        - /url: /branches
+      - link "Unumdorlik" [ref=f156e31] [cursor=pointer]:
+        - /url: /productivity
+      - link "Hisobotlar" [ref=f156e85] [cursor=pointer]:
+        - /url: /reports
+      - link "Bildirishnomalar" [ref=f156e36] [cursor=pointer]:
+        - /url: /notifications
+      - link "Maosh boshqaruv" [ref=f156e89] [cursor=pointer]:
+        - /url: /compensation
+      - link "Vazifalar" [ref=f156e94] [cursor=pointer]:
+        - /url: /tasks
+      - link "Vazifa monitoringi" [ref=f156e99] [cursor=pointer]:
+        - /url: /tasks/dashboard
+      - link "Sozlamalar" [ref=f156e51] [cursor=pointer]:
+        - /url: /settings
+    - generic [ref=f156e57]:
+      - generic [ref=f156e58]: MT
+      - generic [ref=f156e104]:
+        - paragraph [ref=f156e105]: Menejer Test
+        - paragraph [ref=f156e106]: dev_manager
+      - button "Chiqish" [ref=f156e59] [cursor=pointer]
+  - generic [ref=f156e63]:
+    - banner [ref=f156e64]:
+      - generic [ref=f156e65]:
+        - generic [ref=f156e66]: Toshkent Markaziy
+        - generic [ref=f156e68]: 2026-12-06
+    - main [ref=f156e69]:
+      - generic [ref=f156e107]:
+        - generic [ref=f156e108]:
+          - generic [ref=f156e109]:
+            - heading "Mukofot va chegirmalar" [level=1] [ref=f156e110]
+            - paragraph [ref=f156e111]: Faqat tasdiqlangan tuzatishlar maosh hisobiga kiritiladi. Tuzatishlar qaytarish yozuvi bilan tuzatiladi.
+          - button "Yangi tuzatish" [ref=f156e113] [cursor=pointer]
+        - generic [ref=f156e114]:
+          - heading "Tuzatishlar" [level=2] [ref=f156e116]
+          - generic [ref=f156e118]:
+            - heading "Tuzatish yo‘q" [level=3] [ref=f156e123]
+            - paragraph [ref=f156e124]: Mukofot yoki chegirma yaratilmagan.

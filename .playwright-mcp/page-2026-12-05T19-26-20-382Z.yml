@@ -1,0 +1,44 @@
+- generic [ref=f132e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f132e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f132e5]:
+    - banner [ref=f132e6]:
+      - generic [ref=f132e7]:
+        - generic [ref=f132e8]: MARIO PIZZA
+        - generic [ref=f132e10]: Toshkent Markaziy
+        - generic [ref=f132e12]: 2026-12-06
+    - main [ref=f132e13]:
+      - generic [ref=f132e44]:
+        - generic [ref=f132e46]:
+          - heading "Hisobotlar" [level=1] [ref=f132e47]
+          - paragraph [ref=f132e48]: Davomat, kechikish, ish vaqti va smena qoplami bo‘yicha hisobotlar.
+        - generic [ref=f132e49]:
+          - generic [ref=f132e50]:
+            - generic [ref=f132e51]: Boshlanish
+            - textbox "Boshlanish" [ref=f132e52]: 2026-12-01
+          - generic [ref=f132e53]:
+            - generic [ref=f132e54]: Tugash
+            - textbox "Tugash" [ref=f132e55]: 2026-12-06
+        - tablist "Hisobot turlari" [ref=f132e56]:
+          - tab "Davomat" [selected] [ref=f132e57] [cursor=pointer]
+          - tab "Kechikish" [ref=f132e58] [cursor=pointer]
+          - tab "Ish vaqti" [ref=f132e59] [cursor=pointer]
+          - tab "Smena qoplami" [ref=f132e60] [cursor=pointer]
+          - tab "Unumdorlik" [ref=f132e61] [cursor=pointer]
+        - generic [ref=f132e62]:
+          - heading "Batafsil" [level=2] [ref=f132e64]
+          - generic [ref=f132e66]:
+            - heading "Ma’lumot yo‘q" [level=3] [ref=f132e70]
+            - paragraph [ref=f132e71]: Tanlangan davrda yozuv yo‘q.
+    - navigation "Mobil menyu" [ref=f132e16]:
+      - generic [ref=f132e17]:
+        - link "Bosh sahifa" [ref=f132e18] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f132e72] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smenalar" [ref=f132e30] [cursor=pointer]:
+          - /url: /shifts
+        - link "Bildirishnomalar" [ref=f132e34] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlamalar" [ref=f132e39] [cursor=pointer]:
+          - /url: /settings

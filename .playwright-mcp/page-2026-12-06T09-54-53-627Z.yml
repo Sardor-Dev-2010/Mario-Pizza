@@ -1,0 +1,44 @@
+- generic [ref=f60e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f60e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f60e5]:
+    - banner [ref=f60e6]:
+      - generic [ref=f60e7]:
+        - generic [ref=f60e8]: MARIO PIZZA
+        - generic [ref=f60e10]: Toshkent Markaziy
+        - generic [ref=f60e12]: 2026-12-06
+    - main [ref=f60e13]:
+      - generic [ref=f60e43]:
+        - generic [ref=f60e45]:
+          - heading "Hisobotlar" [level=1] [ref=f60e46]
+          - paragraph [ref=f60e47]: Davomat, kechikish, ish vaqti va smena qoplami bo‘yicha hisobotlar.
+        - generic [ref=f60e48]:
+          - generic [ref=f60e49]:
+            - generic [ref=f60e50]: Boshlanish
+            - textbox "Boshlanish" [ref=f60e51]: 2026-12-01
+          - generic [ref=f60e52]:
+            - generic [ref=f60e53]: Tugash
+            - textbox "Tugash" [ref=f60e54]: 2026-12-06
+        - tablist "Hisobot turlari" [ref=f60e55]:
+          - tab "Davomat" [selected] [ref=f60e56] [cursor=pointer]
+          - tab "Kechikish" [ref=f60e57] [cursor=pointer]
+          - tab "Ish vaqti" [ref=f60e58] [cursor=pointer]
+          - tab "Smena qoplami" [ref=f60e59] [cursor=pointer]
+          - tab "Unumdorlik" [ref=f60e60] [cursor=pointer]
+        - generic [ref=f60e61]:
+          - heading "Batafsil" [level=2] [ref=f60e63]
+          - generic [ref=f60e65]:
+            - heading "Ma’lumot yo‘q" [level=3] [ref=f60e69]
+            - paragraph [ref=f60e70]: Tanlangan davrda yozuv yo‘q.
+    - navigation "Mobil menyu" [ref=f60e15]:
+      - generic [ref=f60e16]:
+        - link "Bosh" [ref=f60e17] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f60e24] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f60e29] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f60e33] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f60e38] [cursor=pointer]:
+          - /url: /settings

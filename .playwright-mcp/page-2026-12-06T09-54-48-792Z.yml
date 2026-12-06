@@ -1,0 +1,34 @@
+- generic [ref=f56e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f56e4] [cursor=pointer]:
+    - /url: "#main"
+  - generic [ref=f56e5]:
+    - banner [ref=f56e6]:
+      - generic [ref=f56e7]:
+        - generic [ref=f56e8]: MARIO PIZZA
+        - generic [ref=f56e10]: Toshkent Markaziy
+        - generic [ref=f56e12]: 2026-12-06
+    - main [ref=f56e13]:
+      - generic [ref=f56e44]:
+        - generic [ref=f56e45]:
+          - generic [ref=f56e46]:
+            - heading "Smenalar" [level=1] [ref=f56e47]
+            - paragraph [ref=f56e48]: Oylik ish jadvali va smena tafsilotlari.
+          - button "Smena qo‘shish" [ref=f56e50] [cursor=pointer]
+        - generic [ref=f56e52]:
+          - generic [ref=f56e53]: Oy
+          - textbox "Oy" [ref=f56e54]: 2026-12
+        - generic [ref=f56e55]:
+          - heading "Smena yo‘q" [level=3] [ref=f56e59]
+          - paragraph [ref=f56e60]: Ushbu oy uchun rejalashtirilgan smena topilmadi.
+    - navigation "Mobil menyu" [ref=f56e16]:
+      - generic [ref=f56e17]:
+        - link "Bosh" [ref=f56e18] [cursor=pointer]:
+          - /url: /
+        - link "Davomat" [ref=f56e25] [cursor=pointer]:
+          - /url: /attendance
+        - link "Smena" [ref=f56e30] [cursor=pointer]:
+          - /url: /shifts
+        - link "Xabar" [ref=f56e34] [cursor=pointer]:
+          - /url: /notifications
+        - link "Sozlama" [ref=f56e39] [cursor=pointer]:
+          - /url: /settings

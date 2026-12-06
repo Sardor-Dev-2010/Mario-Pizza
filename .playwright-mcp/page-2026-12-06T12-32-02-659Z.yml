@@ -1,0 +1,80 @@
+- generic [ref=f126e3]:
+  - link "Asosiy mazmunga o‘tish" [ref=f126e4] [cursor=pointer]:
+    - /url: "#main"
+  - complementary [ref=f126e5]:
+    - generic [ref=f126e6]: MP
+    - navigation "Asosiy menyu" [ref=f126e7]:
+      - link [ref=f126e8] [cursor=pointer]:
+        - /url: /owner
+      - link [ref=f126e14] [cursor=pointer]:
+        - /url: /owner/attendance
+      - link [ref=f126e18] [cursor=pointer]:
+        - /url: /owner/approvals
+      - link [ref=f126e22] [cursor=pointer]:
+        - /url: /owner/shifts
+      - link [ref=f126e25] [cursor=pointer]:
+        - /url: /owner/employees
+      - link [ref=f126e31] [cursor=pointer]:
+        - /url: /owner/branches
+      - link [ref=f126e36] [cursor=pointer]:
+        - /url: /owner/productivity
+      - link [ref=f126e40] [cursor=pointer]:
+        - /url: /owner/reports
+      - link [ref=f126e43] [cursor=pointer]:
+        - /url: /owner/notifications
+      - link [ref=f126e47] [cursor=pointer]:
+        - /url: /owner/compensation
+      - link [ref=f126e51] [cursor=pointer]:
+        - /url: /owner/tasks
+      - link [ref=f126e55] [cursor=pointer]:
+        - /url: /owner/tasks/dashboard
+      - link [ref=f126e59] [cursor=pointer]:
+        - /url: /owner/analytics
+      - link [ref=f126e62] [cursor=pointer]:
+        - /url: /owner/settings
+    - generic [ref=f126e67]:
+      - generic [ref=f126e68]: OT
+      - button "Chiqish" [ref=f126e69] [cursor=pointer]
+  - generic [ref=f126e73]:
+    - banner [ref=f126e74]:
+      - generic [ref=f126e75]:
+        - generic [ref=f126e76]: Toshkent Markaziy
+        - generic [ref=f126e78]: 2026-12-06
+    - main [ref=f126e79]:
+      - generic [ref=f126e81]:
+        - generic [ref=f126e83]:
+          - heading "Maosh analitikasi" [level=1] [ref=f126e84]
+          - paragraph [ref=f126e85]: Faqat tasdiqlangan va yopilgan davrlar agregatlari.
+        - generic [ref=f126e86]:
+          - generic [ref=f126e87]:
+            - generic [ref=f126e88]: Boshlanish
+            - textbox "Boshlanish" [ref=f126e89]: 2026-12-01
+          - generic [ref=f126e90]:
+            - generic [ref=f126e91]: Tugash
+            - textbox "Tugash" [ref=f126e92]: 2026-12-06
+          - generic [ref=f126e93]:
+            - generic [ref=f126e94]: Filial
+            - combobox "Filial" [ref=f126e95]:
+              - option "Barchasi" [selected]
+              - option "Toshkent Markaziy"
+        - generic [ref=f126e96]:
+          - generic [ref=f126e97]:
+            - generic [ref=f126e98]: Xodimlar
+            - generic [ref=f126e100]: "0"
+          - generic [ref=f126e101]:
+            - generic [ref=f126e102]: Jami
+            - generic [ref=f126e104]: —
+          - generic [ref=f126e105]:
+            - generic [ref=f126e106]: To‘lanadigan
+            - generic [ref=f126e108]: —
+          - generic [ref=f126e109]:
+            - generic [ref=f126e110]: Mukofotlar
+            - generic [ref=f126e112]: —
+          - generic [ref=f126e113]:
+            - generic [ref=f126e114]: Chegirmalar
+            - generic [ref=f126e116]: —
+        - generic [ref=f126e117]:
+          - heading "Davr holatlari" [level=2] [ref=f126e119]
+          - generic [ref=f126e121]:
+            - heading "Davr yo‘q" [level=3] [ref=f126e126]
+            - paragraph [ref=f126e127]: Tanlangan davrda maosh davri yaratilmagan.
