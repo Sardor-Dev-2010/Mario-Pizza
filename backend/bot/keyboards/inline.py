@@ -25,13 +25,15 @@ def role_aware_menu(user_role: str) -> InlineKeyboardMarkup:
     """Create role-aware navigation menu."""
     buttons = []
 
-    # Everyone gets Mini App launch
-    buttons.append(
-        InlineKeyboardButton(
-            text="Mario Pizza WorkTime",
-            web_app=WebAppInfo(url=_webapp_url(user_role)),
+    # Everyone gets Mini App launch only when a real HTTPS URL is configured.
+    app_url = _webapp_url(user_role)
+    if app_url.startswith("https://"):
+        buttons.append(
+            InlineKeyboardButton(
+                text="Mario Pizza WorkTime",
+                web_app=WebAppInfo(url=app_url),
+            )
         )
-    )
 
     if user_role in ("OWNER", "MANAGER"):
         buttons.append(InlineKeyboardButton(text="👥 Xodimlar", callback_data="menu_employees"))

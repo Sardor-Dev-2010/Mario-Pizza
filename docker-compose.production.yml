@@ -15,7 +15,7 @@ services:
     build:
       context: ./backend
       target: production
-    command: gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile -
+    command: gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3 --timeout 60 --access-logfile -
     user: "10001:10001"
     restart: always
     volumes: []
