@@ -4,6 +4,8 @@ import base64
 import hashlib
 import hmac
 import json
+import time
+import urllib.parse
 from datetime import UTC, datetime
 
 import pytest
@@ -131,3 +133,18 @@ def test_resolve_telegram_user_rejects_inactive_account() -> None:
     user.save()
     with pytest.raises(UserInactiveError):
         resolve_telegram_user(telegram_id=556, full_name="Old Chef")
+
+
+def test_real_telegram_plain_json_user() -> None:
+    """Real Telegram sends `user` as URL-encoded JSON, not base64."""
+    from apps.accounts.services.telegram_auth import verify_telegram_init_data
+
+    user = json.dumps({"id": 12345, "first_name": "Ali"}, separators=(",", ":"))
+    data = {"query_id": "AAE", "user": user, "auth_date": str(int(time.time()))}
+    check_string = "&".join(f"{k}={data[k]}" for k in sorted(data))
+    secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
+    data["hash"] = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
+    payload = urllib.parse.urlencode(data)
+    result = verify_telegram_init_data(payload, bot_token=BOT_TOKEN, max_age_seconds=300)
+    assert result["telegram_id"] == 12345
+    assert result["full_name"] == "Ali"

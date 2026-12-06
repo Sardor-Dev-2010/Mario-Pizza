@@ -31,9 +31,20 @@ class TelegramAuthPayloadError(TelegramAuthError):
 
 
 def _decode_user_payload(raw: str) -> dict[str, Any]:
-    padding = "=" * (-len(raw) % 4)
-    decoded = base64.urlsafe_b64decode(raw + padding).decode("utf-8")
-    data = json.loads(decoded)
+    """Decode the Telegram ``user`` field.
+
+    Real Telegram sends it as URL-encoded JSON (``parse_qsl`` already unquoted it),
+    so JSON is parsed directly. Base64 is kept as a compatibility fallback only.
+    """
+    try:
+        data = json.loads(raw)
+    except (ValueError, TypeError):
+        try:
+            padding = "=" * (-len(raw) % 4)
+            decoded = base64.urlsafe_b64decode(raw + padding).decode("utf-8")
+            data = json.loads(decoded)
+        except (ValueError, TypeError, UnicodeDecodeError) as exc:
+            raise TelegramAuthPayloadError("Telegram user payload is malformed.") from exc
     if not isinstance(data, dict):
         raise TelegramAuthPayloadError("Telegram user payload must be a JSON object.")
     return data
