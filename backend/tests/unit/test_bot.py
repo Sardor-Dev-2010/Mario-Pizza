@@ -12,7 +12,9 @@ pytestmark = pytest.mark.django_db
 def test_mini_app_keyboard_returns_inline_keyboard():
     from django.test import override_settings
 
-    with override_settings(TELEGRAM_WEBAPP_URL="https://app.example", MINI_APP_URL="https://app.example"):
+    with override_settings(
+        TELEGRAM_WEBAPP_URL="https://app.example", MINI_APP_URL="https://app.example"
+    ):
         keyboard = mini_app_keyboard("EMPLOYEE")
     assert keyboard.inline_keyboard
     assert keyboard.inline_keyboard[0][0].text == "Mario Pizza WorkTime"

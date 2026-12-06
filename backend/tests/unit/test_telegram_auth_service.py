@@ -42,7 +42,11 @@ def _build_init_data(
         data.update(extra)
     fields = {key: value for key, value in data.items() if key != "hash"}
     check_string = "&".join(f"{key}={fields[key]}" for key in sorted(fields))
-    digest = hmac.new(bot_token.encode(), check_string.encode(), hashlib.sha256).hexdigest()
+    digest = hmac.new(
+        hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest(),
+        check_string.encode(),
+        hashlib.sha256,
+    ).hexdigest()
     data["hash"] = digest
     return "&".join(f"{key}={data[key]}" for key, value in sorted(data.items()))
 
@@ -89,7 +93,11 @@ def test_verify_telegram_init_data_rejects_expired_auth_date() -> None:
 def test_verify_telegram_init_data_requires_user_field() -> None:
     auth_timestamp = int(datetime.now(tz=UTC).timestamp())
     check_string = f"auth_date={auth_timestamp}"
-    digest = hmac.new(BOT_TOKEN.encode(), check_string.encode(), hashlib.sha256).hexdigest()
+    digest = hmac.new(
+        hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest(),
+        check_string.encode(),
+        hashlib.sha256,
+    ).hexdigest()
     init_data = f"auth_date={auth_timestamp}&hash={digest}"
     with pytest.raises(TelegramAuthPayloadError):
         verify_telegram_init_data(init_data, bot_token=BOT_TOKEN, max_age_seconds=MAX_AGE_SECONDS)

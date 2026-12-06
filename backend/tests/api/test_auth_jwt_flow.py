@@ -34,7 +34,11 @@ def _obtain_tokens(client, telegram_id: int, first_name: str, settings) -> dict:
     }
     fields = dict(data)
     check_string = "&".join(f"{key}={fields[key]}" for key in sorted(fields))
-    digest = hmac.new(b"phase3-test-bot-token", check_string.encode(), hashlib.sha256).hexdigest()
+    digest = hmac.new(
+        hmac.new(b"WebAppData", b"phase3-test-bot-token", hashlib.sha256).digest(),
+        check_string.encode(),
+        hashlib.sha256,
+    ).hexdigest()
     data["hash"] = digest
     init_data = "&".join(f"{key}={data[key]}" for key, value in sorted(data.items()))
     response = client.post("/api/v1/auth/telegram/", {"init_data": init_data}, format="json")

@@ -44,8 +44,10 @@ def verify_telegram_init_data(
 ) -> dict[str, Any]:
     """Verify a Telegram WebApp ``initData`` value with the official HMAC-SHA256 scheme.
 
-    The check string is the concatenation of all fields (except ``hash``), sorted by key and
-    joined with ``&`` as ``key=value``. The signature is ``HMAC-SHA256(bot_token, check_string)``.
+    Official Telegram WebApp scheme: the check string is all fields (except ``hash``),
+    sorted by key and joined with ``&`` as ``key=value``. The signing key is derived as
+    ``HMAC-SHA256(b"WebAppData", bot_token)`` and the signature is
+    ``HMAC-SHA256(secret_key, check_string)``. Never use the raw bot token as the HMAC key.
     Comparison is constant-time and ``auth_date`` must be within ``max_age_seconds``.
     """
     if not bot_token:
@@ -64,9 +66,9 @@ def verify_telegram_init_data(
         raise TelegramAuthError("Telegram initData is malformed.")
 
     check_string = "&".join(f"{key}={data[key]}" for key in sorted(data))
-    expected_hash = hmac.new(
-        bot_token.encode("utf-8"), check_string.encode("utf-8"), hashlib.sha256
-    ).hexdigest()
+    # Telegram derives a secret key from the bot token (official WebApps validation).
+    secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
+    expected_hash = hmac.new(secret_key, check_string.encode("utf-8"), hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expected_hash, provided_hash.lower()):
         raise TelegramSignatureError("Telegram initData signature mismatch.")
 
