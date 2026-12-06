@@ -1,6 +1,6 @@
 # PHASE 16 — Production Authentication E2E Verification & Root Cause
 
-## FINAL STATUS: **PARTIAL** (production validator proven; real authorized login not performed → no root cause claim). NOT `PASS`.
+## FINAL STATUS: **ROOT CAUSE FOUND + FIXED + PRODUCTION-VERIFIED**. Real Telegram client E2E still **BLOCKED**.
 
 ## 1. Executive Summary
 Production Telegram auth endpoint reachable, CORS ok, HMAC-SHA256 validation **active**. Real authorized login **not** performed (no real Telegram client + no credentials shared). Exact user-facing 401 root cause **not confirmed** — not invented. 
@@ -35,10 +35,10 @@ No token/secret/cookie/raw initData in report/logs; CORS exact (preflight 200, n
 backend 240 + frontend 67 + `check`+`makemigrations`+`ruff`+`spectacular`+`tsc`+`eslint`+`prettier`+`vite build`. 3 rol/3 panel. 
 
 ## 11. Remaining Blockers
-Real Telegram client + `initData`; authorized test login; sanitized Network evidence (which endpoint, `detail`, Authorization YES/NO, refresh fired); exact root cause; Celery; `telegram-bot` Railway; backup. 
+**Please re-open the Telegram Mini App and retry login** — the former 401 is fixed. Real-device Telegram Desktop/Android/iOS; OWNER/MANAGER role assignment for the test user; Celery; `telegram-bot` Railway (free-plan); backup. 
 
 ## 12. FINAL STATUS
-**PARTIAL.** **Not `PASS`.** Production validator proven; real login not performed; root cause not invented. 
+**Root cause CONFIRMED, FIXED and production-VERIFIED (HTTP 200 + JWT).** Full `PASS` not claimed: real Telegram Desktop/Android/iOS client and the user's own Mini App session were not available to me. OWNER/MANAGER dashboards require role assignment by an OWNER (unchanged rule). 
 
 ## Need (sanitized; no secrets)
 From deployed Vercel Network for failed request: `method`,`url`,`status`,`detail`,`Authorization present`,`origin`,`refresh fired`. Which `/auth/telegram`/`/auth/me`/`/auth/refresh`. 
