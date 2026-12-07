@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/data-display";
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
+import { employeeApi } from "@/features/employees/api/employee.api";
+import { reportsApi } from "@/services/api/reports";
 import { monthBounds, todayIso } from "@/utils/format";
 
 export function OwnerDashboardPage() {
@@ -31,6 +33,14 @@ export function OwnerDashboardPage() {
     queryKey: ["analytics", "tasks", params],
     queryFn: () => analyticsApi.tasks(params),
   });
+  const managers = useQuery({
+    queryKey: ["owner", "managers"],
+    queryFn: () => employeeApi.list({ role: "MANAGER", page_size: 1 }),
+  });
+  const today = useQuery({
+    queryKey: ["owner", "attendance-today", todayIso()],
+    queryFn: () => reportsApi.attendance({ date_from: todayIso(), date_to: todayIso() }),
+  });
 
   if (overview.isLoading) return <LoadingState label="Biznes ko‘rsatkichlari yuklanmoqda…" />;
   if (overview.isError)
@@ -49,8 +59,16 @@ export function OwnerDashboardPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Jami filiallar" value={branches.data?.length ?? 0} />
         <StatCard label="Jami xodimlar" value={overview.data?.employees ?? 0} />
+        <StatCard label="Faol menejerlar" value={managers.data?.count ?? 0} />
         <StatCard label="Faol xodimlar" value={overview.data?.active_employees ?? 0} />
-        <StatCard label="Davomat yozuvlari" value={overview.data?.attendance_records ?? 0} />
+        <StatCard
+          label="Bugungi davomat"
+          value={(today.data?.rows ?? []).reduce((sum, row) => sum + row.present, 0)}
+        />
+        <StatCard
+          label="Kechikkanlar"
+          value={(today.data?.rows ?? []).reduce((sum, row) => sum + row.late, 0)}
+        />
         <StatCard
           label="Tasdiqlash foizi"
           value={overview.data?.approval_rate === null ? "—" : `${overview.data?.approval_rate}%`}
