@@ -9,6 +9,9 @@ import { DataTable, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { useBranchStore } from "@/stores/branch";
 import { reportsApi, type AttendanceReportRow } from "@/services/api/reports";
+import { employeeApi } from "@/features/employees/api/employee.api";
+import { analyticsApi } from "@/features/analytics/api/analytics.api";
+import { monthBounds, todayIso } from "@/utils/format";
 import { usePendingEvents } from "@/features/attendance/hooks/useAttendance";
 import { formatMinutes } from "@/utils/format";
 
@@ -20,6 +23,20 @@ export function ManagerDashboard() {
     queryFn: () => reportsApi.attendance(params),
   });
   const pending = usePendingEvents();
+  const employees = useQuery({
+    queryKey: ["manager", "employees-count", params],
+    queryFn: () => employeeApi.list({ ...params, page_size: 1 }),
+  });
+  const bounds = monthBounds();
+  const period = { date_from: bounds.from, date_to: todayIso(), ...params };
+  const taskStats = useQuery({
+    queryKey: ["manager", "task-stats", period],
+    queryFn: () => analyticsApi.tasks(period),
+  });
+  const payroll = useQuery({
+    queryKey: ["manager", "payroll-stats", period],
+    queryFn: () => analyticsApi.compensation(period),
+  });
 
   if (attendance.isLoading) return <LoadingState label="Boshqaruv paneli yuklanmoqda…" />;
   if (attendance.isError)
@@ -68,6 +85,19 @@ export function ManagerDashboard() {
           neutral={absent === 0}
         />
         <StatCard label="Jami ish vaqti" value={formatMinutes(hours)} icon={<Users size={16} />} />
+        <StatCard label="Xodimlar" value={employees.data?.count ?? 0} />
+        <StatCard
+          label="Bugungi vazifalar"
+          value={(taskStats.data?.status_rows ?? []).reduce((sum, row) => sum + row.count, 0)}
+        />
+        <StatCard
+          label="Bajarilgan vazifalar"
+          value={taskStats.data?.status_rows?.find((r) => r.status === "COMPLETED")?.count ?? 0}
+        />
+        <StatCard
+          label="Oylik ish haqi"
+          value={payroll.data?.gross ? Number(payroll.data.gross).toLocaleString("uz-UZ") : "—"}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">

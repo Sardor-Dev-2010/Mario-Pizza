@@ -47,6 +47,7 @@ import {
   WorkforceAnalyticsPage,
 } from "./lazy";
 import { Suspended } from "./Suspended";
+import { ManagerRecruitmentPage } from "@/features/manager/pages/ManagerRecruitmentPage";
 
 function RoleRedirect() {
   const role = useAuthStore((s) => s.user?.role);
@@ -118,11 +119,17 @@ const managerRoutes = [
   { path: "attendance", element: guarded(<AttendancePage />, ["MANAGER"]) },
   { path: "approvals", element: guarded(<ApprovalsPage />, ["MANAGER"]) },
   { path: "shifts", element: guarded(<ShiftsPage />, ["MANAGER"]) },
+  { path: "schedules", element: guarded(<ShiftsPage />, ["MANAGER"]) },
   { path: "employees", element: guarded(<EmployeesPage />, ["MANAGER"]) },
   { path: "employees/:employeeId", element: guarded(<EmployeeDetailPage />, ["MANAGER"]) },
   { path: "branches", element: guarded(<BranchesPage />, ["MANAGER"]) },
   { path: "productivity", element: guarded(<ProductivityPage />, ["MANAGER"]) },
   { path: "compensation", element: guarded(<CompensationDashboardPage />, ["MANAGER"]) },
+  { path: "payroll", element: guarded(<PayrollPage />, ["MANAGER"]) },
+  { path: "bonuses", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
+  { path: "penalties", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
+  { path: "advances", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
+  { path: "recruitment", element: guarded(<ManagerRecruitmentPage />, ["MANAGER"]) },
   { path: "compensation/adjustments", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
   { path: "compensation/payroll", element: guarded(<PayrollPage />, ["MANAGER"]) },
   { path: "compensation/payroll/:periodId", element: guarded(<PayrollDetailPage />, ["MANAGER"]) },
