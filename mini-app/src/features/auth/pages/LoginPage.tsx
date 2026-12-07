@@ -1,6 +1,6 @@
 /**Closed workforce login: phone + password, with mandatory first-login password setup.*/
 
-import { AlertCircle, Eye, EyeOff, LogIn, ShieldCheck } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, LogIn } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -10,7 +10,6 @@ import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { authApi } from "@/services/api/auth";
 import { setTokens } from "@/services/api/session";
-import { getTelegramContext } from "@/services/telegram";
 import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/ui";
 import { normalizeUzPhone } from "@/utils/phone";
@@ -23,8 +22,6 @@ export function LoginPage() {
   const setMustChangePassword = useAuthStore((s) => s.setMustChangePassword);
   const error = useAuthStore((s) => s.error);
   const clearError = useAuthStore((s) => s.clearError);
-  const login = useAuthStore((s) => s.login);
-  const context = getTelegramContext();
   const role = useAuthStore((s) => s.user?.role);
   const explicit = (location.state as { from?: string } | null)?.from;
   const target =
@@ -96,13 +93,6 @@ export function LoginPage() {
       setBusy(false);
       inflight.current = false;
     }
-  };
-
-  const telegramLogin = async () => {
-    if (inflight.current) return;
-    inflight.current = true;
-    if (await login()) finish(useAuthStore.getState().user?.role ?? "EMPLOYEE", false);
-    inflight.current = false;
   };
 
   return (
@@ -189,17 +179,6 @@ export function LoginPage() {
             </div>
             <Button className="w-full" onClick={() => void submitLogin()} disabled={busy}>
               <LogIn size={18} /> {busy ? "Kirish…" : "Kirish"}
-            </Button>
-          </div>
-        )}
-
-        {context.isTelegram && !setup && (
-          <div className="mt-5 space-y-2 border-t border-fog pt-4">
-            <p className="flex items-center gap-2 text-label text-ink-600">
-              <ShieldCheck size={18} className="text-ok" /> Telegram Mini App muhiti
-            </p>
-            <Button variant="secondary" className="w-full" onClick={() => void telegramLogin()}>
-              Telegram orqali kirish
             </Button>
           </div>
         )}

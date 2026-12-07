@@ -26,10 +26,10 @@ class AuthEndpointThrottle(SimpleRateThrottle):
         return self.cache_format % {"scope": self.scope, "ident": ident}
 
 
-class PhoneOTPThrottle(SimpleRateThrottle):
-    """Limits phone OTP request/verify calls per client IP."""
+class PasswordAuthThrottle(SimpleRateThrottle):
+    """Limits phone+password login/setup calls per client IP."""
 
-    scope = "phone_otp"
+    scope = "password_auth"
 
     def get_cache_key(self, request, view):
         return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}

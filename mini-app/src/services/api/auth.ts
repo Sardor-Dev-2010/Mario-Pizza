@@ -37,18 +37,6 @@ export const authApi = {
       { init_data: initData },
       { anonymous: true },
     ),
-  phoneRequestOtp: (phone: string) =>
-    api.post<{ detail: string; phone: string; expires_in: number }>(
-      endpoints.auth.phoneRequest,
-      { phone },
-      { anonymous: true },
-    ),
-  phoneVerifyOtp: (phone: string, code: string) =>
-    api.post<TelegramLoginResponse>(
-      endpoints.auth.phoneVerify,
-      { phone, code },
-      { anonymous: true },
-    ),
   passwordLogin: (phone_number: string, password: string) =>
     api.post<TelegramLoginResponse & { restricted: boolean }>(
       endpoints.auth.passwordLogin,

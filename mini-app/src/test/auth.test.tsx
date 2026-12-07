@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authApi } from "@/services/api/auth";
 import { setTokens } from "@/services/api/session";
-import { getInitData, getTelegramContext } from "@/services/telegram";
+import { getTelegramContext } from "@/services/telegram";
 import { useAuthStore } from "@/stores/auth";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
@@ -22,6 +22,8 @@ vi.mock("@/services/telegram", () => ({
 vi.mock("@/services/api/auth", () => ({
   authApi: {
     telegram: vi.fn(),
+    passwordLogin: vi.fn(),
+    firstLoginChange: vi.fn(),
     me: vi.fn(),
     refresh: vi.fn(),
     logout: vi.fn(),
@@ -29,8 +31,7 @@ vi.mock("@/services/api/auth", () => ({
 }));
 
 const contextMock = vi.mocked(getTelegramContext);
-const initDataMock = vi.mocked(getInitData);
-const telegramMock = vi.mocked(authApi.telegram);
+const passwordLoginMock = vi.mocked(authApi.passwordLogin);
 const logoutMock = vi.mocked(authApi.logout);
 
 beforeEach(() => {
@@ -42,7 +43,6 @@ beforeEach(() => {
     safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
     theme: { background: null, text: null, button: null },
   });
-  initDataMock.mockReturnValue("user=test&hash=abc");
 });
 
 describe("authentication", () => {
@@ -61,36 +61,42 @@ describe("authentication", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("reports missing initData without inventing an identity", async () => {
-    initDataMock.mockReturnValue(null);
+  it("rejects an invalid phone number", async () => {
     renderWithProviders(<LoginPage />);
-    fireEvent.click(screen.getByRole("button", { name: /Telegram orqali kirish/i }));
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), { target: { value: "123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Kirish/i }));
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent(/Telegram ma’lumotlari topilmadi/i),
+      expect(screen.getByRole("alert")).toHaveTextContent(/Telefon raqami noto/gi),
     );
-    expect(telegramMock).not.toHaveBeenCalled();
+    expect(passwordLoginMock).not.toHaveBeenCalled();
   });
 
-  it("logs in with raw initData and stores the authenticated user", async () => {
-    telegramMock.mockResolvedValue({
+  it("logs in with phone and password and stores the user", async () => {
+    passwordLoginMock.mockResolvedValue({
       access: "access-token",
       refresh: "refresh-token",
       user: mockUser,
       branch_ids: ["b-1"],
+      restricted: false,
     });
     renderWithProviders(<LoginPage />);
-    fireEvent.click(screen.getByRole("button", { name: /Telegram orqali kirish/i }));
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), { target: { value: "901234567" } });
+    fireEvent.change(screen.getByLabelText("Parol"), { target: { value: "StrongPass123!" } });
+    fireEvent.click(screen.getByRole("button", { name: /Kirish/i }));
     await waitFor(() => expect(useAuthStore.getState().status).toBe("authenticated"));
-    expect(telegramMock).toHaveBeenCalledWith("user=test&hash=abc");
+    expect(passwordLoginMock).toHaveBeenCalledWith("+998901234567", "StrongPass123!");
     expect(useAuthStore.getState().user?.full_name).toBe("Test Xodim");
   });
 
-  it("shows a safe error when login fails", async () => {
-    telegramMock.mockRejectedValue(new Error("Invalid signature"));
+  it("shows a safe error when password login fails", async () => {
+    passwordLoginMock.mockRejectedValue(new Error("Invalid credentials"));
     renderWithProviders(<LoginPage />);
-    fireEvent.click(screen.getByRole("button", { name: /Telegram orqali kirish/i }));
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/Invalid signature/i));
-    expect(useAuthStore.getState().status).toBe("error");
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), { target: { value: "901234567" } });
+    fireEvent.change(screen.getByLabelText("Parol"), { target: { value: "wrong" } });
+    fireEvent.click(screen.getByRole("button", { name: /Kirish/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(/Invalid credentials/i),
+    );
   });
 
   it("clears the session on logout", async () => {

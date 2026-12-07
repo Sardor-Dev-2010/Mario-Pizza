@@ -136,7 +136,7 @@ REST_FRAMEWORK = {
         "anon": "120/min",
         "user": "600/min",
         "telegram": "20/min",
-        "phone_otp": "10/min",
+        "password_auth": "10/min",
         "auth": "30/min",
     },
     "DEFAULT_FILTER_BACKENDS": [
@@ -184,7 +184,6 @@ TELEGRAM_WEBAPP_URL = os.environ.get(
     "TELEGRAM_WEBAPP_URL", os.environ.get("MINI_APP_URL", "http://localhost:5173")
 )
 TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
-SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "")
 
 LOGGING = {
     "version": 1,

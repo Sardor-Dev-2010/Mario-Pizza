@@ -18,7 +18,7 @@ from apps.accounts.services.tokens import issue_user_tokens
 from apps.audit.services import record_audit_event
 from apps.branches.selectors import get_active_branch_ids
 from common.exceptions.domain import DomainError, ValidationError
-from common.throttling import PhoneOTPThrottle
+from common.throttling import PasswordAuthThrottle
 
 
 class PasswordLoginSerializer(serializers.Serializer):
@@ -59,7 +59,7 @@ def _token_response(user, restricted: bool) -> dict:
 
 class PasswordLoginView(APIView):
     permission_classes = [AllowAny]
-    throttle_classes = [PhoneOTPThrottle]
+    throttle_classes = [PasswordAuthThrottle]
 
     @extend_schema(
         request=PasswordLoginSerializer,
@@ -89,7 +89,7 @@ class PasswordLoginView(APIView):
 class FirstLoginPasswordView(APIView):
     """Reachable only with a restricted first-login token."""
 
-    throttle_classes = [PhoneOTPThrottle]
+    throttle_classes = [PasswordAuthThrottle]
 
     @extend_schema(
         request=FirstLoginSerializer,
