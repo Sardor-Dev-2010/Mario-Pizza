@@ -456,7 +456,7 @@ def test_get_session_calculations(
         shift=shift,
     )
 
-    check_in_time = timezone.now() - timezone.timedelta(hours=9)
+    check_in_time = shift.start
     check_out_time = check_in_time + timezone.timedelta(hours=9)
 
     check_in = submit_attendance_event(

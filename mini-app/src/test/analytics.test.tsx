@@ -115,7 +115,7 @@ beforeEach(() => {
 describe("analytics pages", () => {
   it("renders overview KPIs from real API", async () => {
     renderWithProviders(<AnalyticsOverviewPage />, { route: "/analytics" });
-    expect(await screen.findByText("Xodimlar")).toBeInTheDocument();
+    expect(await screen.findByText("Jami xodimlar")).toBeInTheDocument();
     expect(screen.getByText("Tasdiqlash foizi")).toBeInTheDocument();
     expect(screen.getByText("Bajarish foizi")).toBeInTheDocument();
     expect(analyticsApi.overview).toHaveBeenCalled();

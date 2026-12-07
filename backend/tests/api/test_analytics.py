@@ -298,3 +298,26 @@ def test_overdue_tasks_are_not_limited_to_created_at_period(manager, branch) -> 
     assert response.status_code == 200
     assert response.data["overdue_tasks"] == 1
     assert response.data["status_rows"] == []
+
+
+def test_employee_analytics_does_not_include_other_branch_records(
+    employee, manager, branch, other_branch
+) -> None:
+    from apps.attendance.models import AttendanceRecord, AttendanceRecordStatus
+
+    BranchMembership.objects.filter(user=employee, branch=other_branch).update(is_active=True)
+    AttendanceRecord.objects.create(
+        employee=employee,
+        branch=other_branch,
+        work_date=timezone.localdate(),
+        status=AttendanceRecordStatus.CLOSED,
+        idempotency_key="cross-branch-employee-analytics",
+    )
+    response = api(manager).get(
+        f"/api/v1/analytics/employees/{employee.pk}/", {"branch_id": str(branch.pk)}
+    )
+    assert response.status_code == 200
+    assert response.data["has_data"] is False
+    assert response.data["worked_minutes"] == "0.00"
+    assert response.data["task_total"] == 0
+    assert response.data["task_completed"] == 0

@@ -31,7 +31,7 @@ from apps.accounts.history import (
     productivity_snapshots,
     shift_history,
 )
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 from apps.accounts.selectors import (
     employee_overview_dates,
     get_employee_for_user,
@@ -46,8 +46,10 @@ from apps.accounts.services.employee import (
 )
 from apps.accounts.services.employee_metrics import calculate_employee_overview
 from apps.attendance.models import AttendanceRecord
+from apps.branches.selectors import get_active_branch_ids, get_manager_branch_ids
 from common.api import paginated_response
 from common.pagination.pagination import StandardPagination
+from common.permissions.roles import is_business_owner
 
 
 def _employee_or_404(user: User, employee_id) -> User:
@@ -67,6 +69,7 @@ class EmployeeDirectoryView(APIView):
             OpenApiParameter("branch_id", str, location=OpenApiParameter.QUERY),
             OpenApiParameter("role", str, location=OpenApiParameter.QUERY),
             OpenApiParameter("employment_status", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("attendance_status", str, location=OpenApiParameter.QUERY),
             OpenApiParameter("is_active", bool, location=OpenApiParameter.QUERY),
             OpenApiParameter("ordering", str, location=OpenApiParameter.QUERY),
             OpenApiParameter("date_from", str, location=OpenApiParameter.QUERY),
@@ -87,11 +90,20 @@ class EmployeeDirectoryView(APIView):
         def attach(employees):
             ids = [employee.pk for employee in employees]
             by_employee = defaultdict(list)
+            record_scope = AttendanceRecord.objects.filter(
+                employee_id__in=ids, work_date__gte=date_from, work_date__lte=date_to
+            )
+            requested_branch = (params.get("branch_id") or "").strip()
+            if requested_branch:
+                record_scope = record_scope.filter(branch_id=requested_branch)
+            if not is_business_owner(request.user):
+                if request.user.role == Role.MANAGER:
+                    allowed = get_manager_branch_ids(request.user)
+                else:
+                    allowed = get_active_branch_ids(request.user)
+                record_scope = record_scope.filter(branch_id__in=allowed)
             records = (
-                AttendanceRecord.objects.filter(
-                    employee_id__in=ids, work_date__gte=date_from, work_date__lte=date_to
-                )
-                .select_related("branch", "shift")
+                record_scope.select_related("branch", "shift")
                 .prefetch_related("events", "breaks")
                 .order_by("-work_date")
             )

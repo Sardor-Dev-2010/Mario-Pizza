@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from django.db.models import Q, QuerySet
 
 from apps.accounts.models import BranchMembership, EmployeeProfile, EmploymentStatus, Role, User
+from apps.attendance.models import AttendanceRecord, AttendanceRecordStatus
 from apps.branches.selectors import get_active_branch_ids, get_manager_branch_ids
 from common.permissions.roles import is_business_owner
 
@@ -62,6 +63,30 @@ def search_employees(user: User, params: dict) -> QuerySet[User]:
         qs = qs.filter(is_active=True)
     elif (params.get("is_active") or "").strip().lower() in ("false", "0"):
         qs = qs.filter(is_active=False)
+
+    attendance_status = (params.get("attendance_status") or "").strip()
+    if attendance_status:
+        date_from, date_to = employee_overview_dates(params)
+        record_scope = AttendanceRecord.objects.filter(
+            work_date__gte=date_from, work_date__lte=date_to
+        )
+        if branch_id:
+            record_scope = record_scope.filter(branch_id=branch_id)
+        if not is_business_owner(user):
+            if user.role == Role.MANAGER:
+                allowed = get_manager_branch_ids(user)
+            else:
+                allowed = get_active_branch_ids(user)
+            record_scope = record_scope.filter(branch_id__in=allowed)
+        matching_employee_ids = record_scope.values_list("employee_id", flat=True)
+        if attendance_status == "NO_RECORD":
+            qs = qs.exclude(pk__in=matching_employee_ids)
+        elif attendance_status in AttendanceRecordStatus.values:
+            qs = qs.filter(
+                pk__in=record_scope.filter(status=attendance_status).values_list(
+                    "employee_id", flat=True
+                )
+            )
 
     ordering = (params.get("ordering") or "full_name").strip()
     allowed_ordering = {

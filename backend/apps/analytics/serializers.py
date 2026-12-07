@@ -83,7 +83,14 @@ class BranchComparisonRowSerializer(serializers.Serializer):
     branch_name = serializers.CharField()
     employees = serializers.IntegerField()
     attendance_records = serializers.IntegerField()
+    present = serializers.IntegerField()
+    late = serializers.IntegerField()
+    absent = serializers.IntegerField()
+    attendance_rate = serializers.FloatField(allow_null=True)
+    worked_minutes = serializers.DecimalField(max_digits=14, decimal_places=2)
+    worked_hours = serializers.DecimalField(max_digits=14, decimal_places=2)
     tasks = serializers.IntegerField()
+    task_completed = serializers.IntegerField()
 
 
 class TrendRowSerializer(serializers.Serializer):

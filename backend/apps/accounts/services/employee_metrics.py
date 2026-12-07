@@ -15,13 +15,17 @@ def _decimal(value) -> Decimal:
     return Decimal(str(value or 0))
 
 
-def calculate_employee_overview(employee_id, date_from: date, date_to: date) -> dict:
+def calculate_employee_overview(
+    employee_id, date_from: date, date_to: date, branch_ids: set | None = None
+) -> dict:
     """Aggregate real attendance records for one employee in one pass."""
+    records_query = AttendanceRecord.objects.filter(
+        employee_id=employee_id, work_date__gte=date_from, work_date__lte=date_to
+    )
+    if branch_ids is not None:
+        records_query = records_query.filter(branch_id__in=branch_ids)
     records = (
-        AttendanceRecord.objects.filter(
-            employee_id=employee_id, work_date__gte=date_from, work_date__lte=date_to
-        )
-        .select_related("branch", "shift")
+        records_query.select_related("branch", "shift")
         .prefetch_related("events", "breaks")
         .order_by("work_date")
     )

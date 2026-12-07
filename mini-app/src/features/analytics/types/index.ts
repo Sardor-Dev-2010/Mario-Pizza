@@ -82,7 +82,14 @@ export interface BranchComparisonRow {
   branch_name: string;
   employees: number;
   attendance_records: number;
+  present?: number;
+  late?: number;
+  absent?: number;
+  attendance_rate?: number | null;
+  worked_minutes?: string | number | null;
+  worked_hours?: string | number | null;
   tasks: number;
+  task_completed?: number;
 }
 
 export interface TrendRow {

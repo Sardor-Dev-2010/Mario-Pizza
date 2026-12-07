@@ -13,6 +13,14 @@ import { shiftsApi } from "@/services/api/shifts";
 import { api } from "@/services/api/client";
 import { employeeApi } from "@/features/employees/api/employee.api";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
+import {
+  AttendanceDonutChart,
+  AttendanceTrendChart,
+  BranchPerformanceChart,
+  TaskStatusChart,
+  WorkforceChart,
+} from "@/features/analytics/components/AnalyticsShared";
+import { EmployeeStatistics } from "@/features/analytics/components/EmployeeStatistics";
 import { monthBounds, todayIso } from "@/utils/format";
 import { usePendingEvents } from "@/features/attendance/hooks/useAttendance";
 import { formatMinutes } from "@/utils/format";
@@ -58,6 +66,14 @@ export function ManagerDashboard() {
     queryKey: ["manager", "shifts", "active", params],
     queryFn: () => shiftsApi.list({ ...params, active: true, page_size: 1 }),
   });
+  const workforce = useQuery({
+    queryKey: ["manager", "workforce", params],
+    queryFn: () => analyticsApi.workforce(params),
+  });
+  const attendanceTrend = useQuery({
+    queryKey: ["manager", "attendance-trend", period],
+    queryFn: () => reportsApi.attendance({ ...params, date_from: bounds.from, date_to: today }),
+  });
   const branchStats = useQuery({
     queryKey: ["manager", "branch-stats", period],
     queryFn: () => analyticsApi.branches(period),
@@ -79,6 +95,17 @@ export function ManagerDashboard() {
   const late = rows.reduce((sum, row) => sum + row.late, 0);
   const absent = rows.reduce((sum, row) => sum + row.absent, 0);
   const hours = rows.reduce((sum, row) => sum + row.worked_minutes, 0);
+  const onTime = Math.max(present - late, 0);
+  const donutRows = [
+    { key: "on_time", label: "Vaqtida kelganlar", value: onTime },
+    { key: "late", label: "Ishga kech qolgan", value: late },
+    { key: "absent", label: "Ishga kelmagan", value: absent },
+    {
+      key: "unclassified",
+      label: "Holat aniqlanmagan",
+      value: rows.reduce((sum, row) => sum + row.pending, 0),
+    },
+  ];
 
   const columns: Column<AttendanceReportRow>[] = [
     { key: "date", header: "Sana", cell: (row) => row.date },
@@ -142,6 +169,41 @@ export function ManagerDashboard() {
         <StatCard label="Filiallar soni" value={branchStats.data?.length ?? 0} />
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Xodimlar statistikasi</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <AttendanceDonutChart rows={donutRows} totalLabel="Jami xodimlar" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Davomat tendensiyasi</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <AttendanceTrendChart rows={attendanceTrend.data?.rows ?? []} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Vazifalar holati</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <TaskStatusChart rows={taskStats.data?.status_rows ?? []} title="Vazifa holatlari" />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Xodimlar holati</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <WorkforceChart rows={workforce.data?.by_employment_status ?? []} />
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader>
           <CardTitle>Filiallar bo‘yicha samaradorlik</CardTitle>
@@ -155,7 +217,10 @@ export function ManagerDashboard() {
             <p className="text-label text-ink-600">Ma’lumot yo‘q.</p>
           )}
           {branchStats.data && branchStats.data.length > 0 && (
-            <div className="overflow-x-auto">
+            <BranchPerformanceChart rows={branchStats.data} />
+          )}
+          {branchStats.data && branchStats.data.length > 0 && (
+            <div className="mt-4 overflow-x-auto">
               <table className="w-full text-label">
                 <thead className="border-b border-fog text-ink-600">
                   <tr>
@@ -242,6 +307,8 @@ export function ManagerDashboard() {
           )}
         </CardContent>
       </Card>
+
+      <EmployeeStatistics />
     </section>
   );
 }

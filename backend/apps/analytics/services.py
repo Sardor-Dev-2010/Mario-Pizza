@@ -5,6 +5,7 @@ payroll or productivity calculation engine exists here. All figures are DB-aggre
 """
 
 from datetime import date, timedelta
+from decimal import Decimal
 
 from django.db.models import Avg, Count, F, Q, Sum
 from django.db.models.functions import TruncDate
@@ -235,9 +236,33 @@ def compensation(user: User, start: date, end: date, branch_ids: set) -> dict:
 
 
 def branch_comparison(user: User, start: date, end: date, branch_ids: set) -> dict:
+    from apps.attendance.services import calculate_late_minutes, calculate_worked_minutes
+
     branches = Branch.objects.filter(id__in=branch_ids).order_by("name")
     result = []
     for branch in branches:
+        records = list(
+            AttendanceRecord.objects.filter(branch=branch, work_date__gte=start, work_date__lte=end)
+            .select_related("shift")
+            .prefetch_related("events", "breaks")
+        )
+        present = sum(1 for record in records if record.status == AttendanceRecordStatus.CLOSED)
+        rejected = sum(1 for record in records if record.status == AttendanceRecordStatus.REJECTED)
+        late = sum(
+            1
+            for record in records
+            if record.status == AttendanceRecordStatus.CLOSED and calculate_late_minutes(record) > 0
+        )
+        worked = sum(
+            (calculate_worked_minutes(record) for record in records), start=Decimal("0.00")
+        )
+        worked_hours = (worked / 60).quantize(Decimal("0.01"))
+        attendance_rate = (
+            round(present / (present + rejected) * 100, 2) if present + rejected else None
+        )
+        tasks = Task.objects.filter(
+            branch=branch, created_at__date__gte=start, created_at__date__lte=end
+        )
         item = {
             "branch_id": str(branch.id),
             "branch_name": branch.name,
@@ -246,12 +271,15 @@ def branch_comparison(user: User, start: date, end: date, branch_ids: set) -> di
             )
             .distinct()
             .count(),
-            "attendance_records": AttendanceRecord.objects.filter(
-                branch=branch, work_date__gte=start, work_date__lte=end
-            ).count(),
-            "tasks": Task.objects.filter(
-                branch=branch, created_at__date__gte=start, created_at__date__lte=end
-            ).count(),
+            "attendance_records": len(records),
+            "present": present,
+            "late": late,
+            "absent": rejected,
+            "attendance_rate": attendance_rate,
+            "worked_minutes": str(worked.quantize(Decimal("0.01"))),
+            "worked_hours": str(worked_hours),
+            "tasks": tasks.count(),
+            "task_completed": tasks.filter(status=TaskStatus.COMPLETED).count(),
         }
         result.append(item)
     return {"rows": result, "date_from": start, "date_to": end}
@@ -301,16 +329,20 @@ def employee_detail(user: User, employee: User, start: date, end: date, branch_i
         )
     ):
         raise PermissionDeniedError("No analytics access to this employee.")
-    metrics = calculate_employee_overview(employee.pk, start, end)
+    metrics = calculate_employee_overview(employee.pk, start, end, branch_ids=branch_ids)
     return {
         "employee_id": str(employee.pk),
         "full_name": employee.full_name,
         **metrics,
         "task_total": Task.objects.filter(
-            assignments__employee=employee, created_at__date__gte=start, created_at__date__lte=end
+            assignments__employee=employee,
+            branch_id__in=branch_ids,
+            created_at__date__gte=start,
+            created_at__date__lte=end,
         ).count(),
         "task_completed": Task.objects.filter(
             assignments__employee=employee,
+            branch_id__in=branch_ids,
             status=TaskStatus.COMPLETED,
             created_at__date__gte=start,
             created_at__date__lte=end,

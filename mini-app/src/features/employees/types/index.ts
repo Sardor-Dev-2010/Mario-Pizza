@@ -25,6 +25,13 @@ export interface EmployeeDirectoryRow {
   employment_status: EmploymentStatus;
   latest_attendance_status: string | null;
   worked_minutes: string;
+  check_in?: string | null;
+  check_out?: string | null;
+  schedule_start?: string | null;
+  schedule_end?: string | null;
+  attendance?: string | null;
+  branch?: string | null;
+  department?: string | null;
 }
 
 export interface EmployeeProfileData {
@@ -129,6 +136,7 @@ export interface EmployeeDirectoryParams {
   branch_id?: string;
   role?: string;
   employment_status?: string;
+  attendance_status?: string;
   is_active?: boolean;
   ordering?: string;
   page?: number;

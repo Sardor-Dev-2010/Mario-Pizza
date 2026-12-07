@@ -29,6 +29,13 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
     employment_status = serializers.SerializerMethodField()
     latest_attendance_status = serializers.SerializerMethodField()
     worked_minutes = serializers.SerializerMethodField()
+    check_in = serializers.SerializerMethodField()
+    check_out = serializers.SerializerMethodField()
+    schedule_start = serializers.SerializerMethodField()
+    schedule_end = serializers.SerializerMethodField()
+    attendance = serializers.SerializerMethodField()
+    branch = serializers.SerializerMethodField()
+    department = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -48,6 +55,13 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
             "employment_status",
             "latest_attendance_status",
             "worked_minutes",
+            "check_in",
+            "check_out",
+            "schedule_start",
+            "schedule_end",
+            "attendance",
+            "branch",
+            "department",
         )
         read_only_fields = fields
 
@@ -74,6 +88,40 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
         records = getattr(obj, "_phase6_records", [])
         total = sum((calculate_worked_minutes(record) for record in records), 0)
         return str(total)
+
+    def _first_record(self, obj):
+        records = getattr(obj, "_phase6_records", [])
+        return records[0] if records else None
+
+    def get_check_in(self, obj):
+        record = self._first_record(obj)
+        value = get_approved_check_in(record) if record else None
+        return value.isoformat() if value else None
+
+    def get_check_out(self, obj):
+        record = self._first_record(obj)
+        value = get_approved_check_out(record) if record else None
+        return value.isoformat() if value else None
+
+    def get_schedule_start(self, obj):
+        record = self._first_record(obj)
+        return record.shift.start.isoformat() if record and record.shift else None
+
+    def get_schedule_end(self, obj):
+        record = self._first_record(obj)
+        return record.shift.end.isoformat() if record and record.shift else None
+
+    def get_attendance(self, obj):
+        record = self._first_record(obj)
+        return record.status if record else None
+
+    def get_branch(self, obj):
+        membership = obj.branch_memberships.filter(is_active=True).first()
+        return membership.branch.name if membership else None
+
+    def get_department(self, obj):
+        # No department column exists; never infer it from title or branch.
+        return None
 
 
 class EmployeeProfile360Serializer(serializers.ModelSerializer):
