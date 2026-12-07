@@ -31,3 +31,8 @@ Production uchun real akkauntlarni OWNER bootstrap orqali, parollarni secure env
 
 ## Regression
 Backend 269, frontend 67, barcha checklar PASS. Production frontend deploy qilindi.
+
+## YANGILANISH (operator ruxsati bilan)
+Operator production'ga 3 akkaunt qo'shishga ruxsat berdi. `--confirm-production` flagi bilan `seed_test_accounts` Railway production DB'da bajarildi: 3 akkaunt `created`, idempotent.
+Tasdiq (Railway JWT): OWNER/MANAGER/EMPLOYEE uchun `POST /auth/password/login/` → **200**, role mos, `restricted=False`.
+Vercel frontend + real JWT bilan: `/owner/dashboard` (2 filial, 3 xodim), `/manager/dashboard`, `/employee/dashboard` — barchasi ochildi. 403 yo'qoladi.
