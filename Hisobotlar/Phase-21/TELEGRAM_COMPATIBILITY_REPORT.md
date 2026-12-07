@@ -1,0 +1,3 @@
+# Telegram Compatibility — Phase 21
+Official initData validation preserved unchanged (WebAppData derived HMAC, LF-separated data_check_string, auth_date freshness, initDataUnsafe never used). Invitation-token onboarding and Telegram identity linking preserved. Existing `POST /api/v1/auth/telegram/` unchanged except coexistence.
+Phone and Telegram authentication both resolve to the SAME existing User — no duplicate accounts. If a user authenticates by phone first, Telegram linking remains a separate secure process (invitation flow). Existing aiogram bot handlers `/start`,`/help`,`/profile` untouched.
