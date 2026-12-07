@@ -3,11 +3,12 @@ import { isManagerRole } from "@/types/api";
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "react-router-dom";
 
 import { PageHeader } from "@/components/data-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { branchesApi } from "@/services/api/branches";
 import { employeesApi } from "@/services/api/employees";
 import { useAuthStore } from "@/stores/auth";
@@ -17,10 +18,17 @@ import { useAdjustmentAction, useAdjustments } from "../hooks/compensation.queri
 import { asRows } from "@/hooks";
 
 export function AdjustmentsPage() {
+  const location = useLocation();
   const role = useAuthStore((s) => s.user?.role);
   const canManage = isManagerRole(role);
   const [creating, setCreating] = useState(false);
-  const adjustments = useAdjustments();
+  const isBonuses = location.pathname.endsWith("/manager/bonuses");
+  const isPenalties = location.pathname.endsWith("/manager/penalties");
+  const isAdvances = location.pathname.endsWith("/manager/advances");
+  const adjustmentType = isBonuses ? "BONUS" : isPenalties ? "DEDUCTION" : undefined;
+  const adjustments = useAdjustments(
+    adjustmentType ? { adjustment_type: adjustmentType } : undefined,
+  );
   const action = useAdjustmentAction();
   const employees = useQuery({
     queryKey: ["employees", "list"],
@@ -31,25 +39,48 @@ export function AdjustmentsPage() {
     queryFn: () => branchesApi.list({ is_active: true }),
   });
 
+  if (isAdvances) {
+    return (
+      <section className="space-y-5">
+        <PageHeader title="Avanslar" description="Xodim avanslari va qaytarimlari." />
+        <EmptyState
+          title="Avanslar hozircha ulanmagan"
+          description="Mavjud bonus, jarima va tuzatishlar bilan aralashtirilmaydi. Alohida avans hisob-kitobi biznes qoidasi tasdiqlanmagan."
+        />
+      </section>
+    );
+  }
+
+  const title = isBonuses ? "Bonuslar" : isPenalties ? "Jarimalar" : "Mukofot va chegirmalar";
+  const actionLabel = isBonuses ? "Yangi bonus" : isPenalties ? "Yangi jarima" : "Yangi tuzatish";
+
   return (
     <section className="space-y-5">
       <PageHeader
-        title="Mukofot va chegirmalar"
-        description="Faqat tasdiqlangan tuzatishlar maosh hisobiga kiritiladi. Tuzatishlar qaytarish yozuvi bilan tuzatiladi."
+        title={title}
+        description="Faqat tasdiqlangan yozuvlar maosh hisobiga kiritiladi. Tuzatishlar qaytarish yozuvi bilan tuzatiladi."
         actions={
-          canManage ? <Button onClick={() => setCreating(true)}>Yangi tuzatish</Button> : undefined
+          canManage ? <Button onClick={() => setCreating(true)}>{actionLabel}</Button> : undefined
         }
       />
       <Card>
         <CardHeader>
-          <CardTitle>Tuzatishlar</CardTitle>
+          <CardTitle>
+            {isBonuses ? "Bonus yozuvlari" : isPenalties ? "Jarima yozuvlari" : "Tuzatishlar"}
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {adjustments.isLoading && <LoadingState />}
           {adjustments.isError && (
             <ErrorState error={adjustments.error} onRetry={() => void adjustments.refetch()} />
           )}
-          {adjustments.data && (
+          {adjustments.data && adjustments.data.results.length === 0 && !adjustments.isLoading && (
+            <EmptyState
+              title="Yozuv yo‘q"
+              description="Boshqa filtrlar yoki yangi yozuv tekshiring."
+            />
+          )}
+          {adjustments.data && adjustments.data.results.length > 0 && (
             <AdjustmentTable
               rows={adjustments.data.results}
               canApprove={canManage}
@@ -63,6 +94,7 @@ export function AdjustmentsPage() {
       <AdjustmentForm
         open={creating}
         onClose={() => setCreating(false)}
+        lockedAdjustmentType={adjustmentType}
         employees={asRows(employees.data).map((item) => ({
           id: item.id,
           full_name: item.full_name,

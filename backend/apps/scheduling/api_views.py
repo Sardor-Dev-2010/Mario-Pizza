@@ -17,7 +17,7 @@ from apps.scheduling.api_serializers import (
     ShiftSerializer,
     ShiftTemplateSerializer,
 )
-from apps.scheduling.models import MonthlySchedule, Shift, ShiftTemplate
+from apps.scheduling.models import MonthlySchedule, Shift, ShiftStatus, ShiftTemplate
 from common.api import paginated_response
 from common.permissions.permissions import IsManagerOrAbove
 from common.permissions.roles import is_business_owner
@@ -40,6 +40,7 @@ class ShiftListView(APIView):
             OpenApiParameter("employee_id", str, location=OpenApiParameter.QUERY),
             OpenApiParameter("date_from", str, location=OpenApiParameter.QUERY),
             OpenApiParameter("date_to", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("active", bool, location=OpenApiParameter.QUERY),
         ],
         responses={200: ShiftSerializer(many=True)},
         description="Returns shifts in the caller's authorization scope.",
@@ -58,6 +59,14 @@ class ShiftListView(APIView):
             qs = qs.filter(start__date__gte=date_from)
         if date_to:
             qs = qs.filter(start__date__lte=date_to)
+        active = request.query_params.get("active", "").strip().lower()
+        if active in ("true", "1"):
+            now = timezone.now()
+            qs = qs.filter(
+                start__lte=now,
+                end__gt=now,
+                status=ShiftStatus.SCHEDULED,
+            )
         return paginated_response(request, qs.order_by("start"), ShiftSerializer)
 
 

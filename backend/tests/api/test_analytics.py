@@ -276,3 +276,25 @@ def test_empty_dataset_returns_null_rates(admin_user) -> None:
     attendance = api(admin_user).get("/api/v1/analytics/attendance/").data
     assert tasks["completion_rate"] is None
     assert attendance["approval_rate"] is None
+
+
+def test_overdue_tasks_are_not_limited_to_created_at_period(manager, branch) -> None:
+    from apps.tasks.models import Task, TaskStatus
+
+    now = timezone.now()
+    Task.objects.create(
+        branch=branch,
+        created_by=manager,
+        title="Old overdue",
+        start_at=now - timedelta(hours=2),
+        due_at=now - timedelta(hours=1),
+        status=TaskStatus.OPEN,
+    )
+    tomorrow = (now.date() + timedelta(days=1)).isoformat()
+    response = api(manager).get(
+        "/api/v1/analytics/tasks/",
+        {"date_from": tomorrow, "date_to": tomorrow},
+    )
+    assert response.status_code == 200
+    assert response.data["overdue_tasks"] == 1
+    assert response.data["status_rows"] == []

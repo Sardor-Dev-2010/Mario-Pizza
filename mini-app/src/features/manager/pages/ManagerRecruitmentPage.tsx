@@ -37,6 +37,7 @@ export function ManagerRecruitmentPage() {
         params: activeBranch ? { branch_id: activeBranch } : undefined,
       }),
   });
+  const invalidate = () => void client.invalidateQueries({ queryKey: ["recruitment"] });
   const create = useMutation({
     mutationFn: () =>
       api.post("/recruitment/candidates/", {
@@ -45,9 +46,20 @@ export function ManagerRecruitmentPage() {
       }),
     onSuccess: () => {
       toast.success("Nomzod qo'shildi");
-      void client.invalidateQueries({ queryKey: ["recruitment"] });
+      invalidate();
+      setForm({ full_name: "", phone: "", position: "", status: "NEW" });
       setOpen(false);
     },
+    onError: () => toast.error("Nomzodni saqlab bo‘lmadi."),
+  });
+  const update = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: string }) =>
+      api.patch(`/recruitment/candidates/${id}/`, { status }),
+    onSuccess: () => {
+      toast.success("Bosqich yangilandi");
+      invalidate();
+    },
+    onError: () => toast.error("Bosqichni yangilab bo‘lmadi."),
   });
 
   return (
@@ -96,9 +108,20 @@ export function ManagerRecruitmentPage() {
               ))}
             </Select>
           </div>
+          {create.isError && (
+            <p className="text-label text-brand-600" role="alert">
+              Nomzodni saqlab bo‘lmadi.
+            </p>
+          )}
           <Button
             className="w-full"
-            disabled={create.isPending || !form.full_name.trim()}
+            disabled={
+              create.isPending ||
+              !form.full_name.trim() ||
+              !form.phone.trim() ||
+              !form.position.trim() ||
+              !activeBranch
+            }
             onClick={() => create.mutate()}
           >
             Saqlash
@@ -118,13 +141,26 @@ export function ManagerRecruitmentPage() {
           {list.data && list.data.results.length > 0 && (
             <ul className="divide-y divide-fog">
               {list.data.results.map((c) => (
-                <li key={c.id} className="flex flex-wrap justify-between gap-2 py-3 text-label">
+                <li
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 text-label"
+                >
                   <span className="text-ink">
                     {c.full_name} · {c.position}
                   </span>
-                  <span className="text-ink-600">
-                    {c.phone} · {c.status}
-                  </span>
+                  <span className="text-ink-600">{c.phone}</span>
+                  <Select
+                    aria-label={`${c.full_name} bosqichi`}
+                    value={c.status}
+                    disabled={update.isPending}
+                    onChange={(e) => update.mutate({ id: c.id, status: e.target.value })}
+                  >
+                    {STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </Select>
                 </li>
               ))}
             </ul>

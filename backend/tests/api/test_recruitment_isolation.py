@@ -44,6 +44,20 @@ def test_manager_scoped_candidate_crud(setup):
     )
     assert response.status_code == 201
     assert response.data["status"] == CandidateStatus.NEW
+    candidate_id = response.data["id"]
+    assert api(manager).get(f"/api/v1/recruitment/candidates/{candidate_id}/").status_code == 200
+    updated = api(manager).patch(
+        f"/api/v1/recruitment/candidates/{candidate_id}/",
+        {"status": CandidateStatus.REVIEWING, "notes": "Batafsil"},
+        format="json",
+    )
+    assert updated.status_code == 200
+    assert updated.data["status"] == CandidateStatus.REVIEWING
+    assert updated.data["notes"] == "Batafsil"
+    invalid = api(manager).patch(
+        f"/api/v1/recruitment/candidates/{candidate_id}/", {"status": "UNKNOWN"}, format="json"
+    )
+    assert invalid.status_code == 400
     assert api(manager).get("/api/v1/recruitment/candidates/").data["count"] == 1
     denied = api(manager).post(
         "/api/v1/recruitment/candidates/",

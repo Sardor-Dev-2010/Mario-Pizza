@@ -24,6 +24,10 @@ export function NotificationsPage() {
     queryKey: ["notifications", "list"],
     queryFn: () => notificationsApi.list({ page_size: 50 }),
   });
+  const unreadCount = useQuery({
+    queryKey: ["notifications", "unread-count"],
+    queryFn: notificationsApi.unreadCount,
+  });
   const prefs = useQuery({
     queryKey: ["notifications", "preferences"],
     queryFn: notificationsApi.preferences,
@@ -52,7 +56,7 @@ export function NotificationsPage() {
   });
 
   const rows = asRows(list.data);
-  const unread = rows.filter((row) => !row.read_at).length;
+  const unread = unreadCount.data?.unread ?? 0;
 
   return (
     <section className="space-y-5">

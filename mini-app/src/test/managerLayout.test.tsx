@@ -1,6 +1,7 @@
 /**Regression: ManagerHeader must handle paginated branch responses (no crash).*/
 
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import { useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ManagerLayout } from "@/app/layouts/ManagerLayout";
@@ -17,6 +18,10 @@ vi.mock("@/services/api/branches", () => ({
     policies: vi.fn(),
   },
 }));
+
+function LocationProbe() {
+  return <output data-testid="location">{useLocation().pathname}</output>;
+}
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -36,5 +41,18 @@ describe("manager layout", () => {
     renderWithProviders(<ManagerLayout />, { route: "/manager/dashboard" });
     expect(await screen.findByText("Test Filial")).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: /Manager menyusi/i })).toBeInTheDocument();
+  });
+
+  it("opens the Manager notification center from the header", async () => {
+    renderWithProviders(
+      <>
+        <ManagerLayout />
+        <LocationProbe />
+      </>,
+      { route: "/manager/dashboard" },
+    );
+    await screen.findByText("Test Filial");
+    fireEvent.click(screen.getByRole("button", { name: "Bildirishnomalar" }));
+    expect(screen.getByTestId("location")).toHaveTextContent("/manager/notifications");
   });
 });

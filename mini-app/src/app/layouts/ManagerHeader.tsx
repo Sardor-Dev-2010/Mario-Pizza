@@ -48,7 +48,7 @@ export function ManagerHeader() {
         <button
           type="button"
           aria-label="Bildirishnomalar"
-          onClick={() => navigate("/manager/dashboard")}
+          onClick={() => navigate("/manager/notifications")}
           className="flex min-h-11 min-w-11 items-center justify-center rounded-btn text-indigo hover:bg-mist"
         >
           <Bell size={20} />

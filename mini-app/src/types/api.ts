@@ -326,6 +326,7 @@ export interface ApiListParams {
   page_size?: number;
   role?: string;
   is_active?: boolean;
+  active?: boolean;
   unread_only?: boolean;
   metric_id?: string;
 }

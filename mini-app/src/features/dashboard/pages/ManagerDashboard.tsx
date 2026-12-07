@@ -11,48 +11,62 @@ import { useBranchStore } from "@/stores/branch";
 import { reportsApi, type AttendanceReportRow } from "@/services/api/reports";
 import { shiftsApi } from "@/services/api/shifts";
 import { api } from "@/services/api/client";
-import { asRows } from "@/hooks";
 import { employeeApi } from "@/features/employees/api/employee.api";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
 import { monthBounds, todayIso } from "@/utils/format";
 import { usePendingEvents } from "@/features/attendance/hooks/useAttendance";
 import { formatMinutes } from "@/utils/format";
 
+function money(value: string | number | null | undefined): string {
+  return value == null ? "—" : Number(value).toLocaleString("uz-UZ");
+}
+
+function resultCount(data: { count: number } | unknown[] | undefined): number {
+  if (!data) return 0;
+  return Array.isArray(data) ? data.length : data.count;
+}
+
 export function ManagerDashboard() {
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const params = activeBranch ? { branch_id: activeBranch } : undefined;
+  const today = todayIso();
+  const todayPeriod = { date_from: today, date_to: today, ...params };
   const attendance = useQuery({
-    queryKey: ["reports", "attendance", params],
-    queryFn: () => reportsApi.attendance(params),
+    queryKey: ["reports", "attendance", "today", params],
+    queryFn: () => reportsApi.attendance({ ...params, date_from: today, date_to: today }),
   });
   const pending = usePendingEvents();
   const employees = useQuery({
     queryKey: ["manager", "employees-count", params],
     queryFn: () => employeeApi.list({ ...params, page_size: 1 }),
   });
+  const activeEmployees = useQuery({
+    queryKey: ["manager", "active-employees-count", params],
+    queryFn: () => employeeApi.list({ ...params, is_active: true, page_size: 1 }),
+  });
   const bounds = monthBounds();
-  const period = { date_from: bounds.from, date_to: todayIso(), ...params };
+  const period = { date_from: bounds.from, date_to: today, ...params };
   const taskStats = useQuery({
-    queryKey: ["manager", "task-stats", period],
-    queryFn: () => analyticsApi.tasks(period),
+    queryKey: ["manager", "task-stats", todayPeriod],
+    queryFn: () => analyticsApi.tasks(todayPeriod),
   });
   const payroll = useQuery({
     queryKey: ["manager", "payroll-stats", period],
     queryFn: () => analyticsApi.compensation(period),
   });
   const shifts = useQuery({
-    queryKey: ["manager", "shifts", params],
-    queryFn: () => shiftsApi.list(params),
+    queryKey: ["manager", "shifts", "active", params],
+    queryFn: () => shiftsApi.list({ ...params, active: true, page_size: 1 }),
   });
   const branchStats = useQuery({
     queryKey: ["manager", "branch-stats", period],
     queryFn: () => analyticsApi.branches(period),
   });
   const activity = useQuery({
-    queryKey: ["manager", "activity"],
+    queryKey: ["manager", "activity", activeBranch],
     queryFn: () =>
       api.get<{ results: { id: string; action: string; created_at: string }[] }>("/audit/", {
-        params: { page_size: 5 },
+        params: { page_size: 5, branch_id: activeBranch ?? undefined },
       }),
   });
 
@@ -87,7 +101,12 @@ export function ManagerDashboard() {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Ishda" value={present} icon={<CheckCircle2 size={16} />} tone="present" />
+        <StatCard
+          label="Bugungi davomat"
+          value={present}
+          icon={<CheckCircle2 size={16} />}
+          tone="present"
+        />
         <StatCard
           label="Kechikdi"
           value={late}
@@ -103,7 +122,8 @@ export function ManagerDashboard() {
           neutral={absent === 0}
         />
         <StatCard label="Jami ish vaqti" value={formatMinutes(hours)} icon={<Users size={16} />} />
-        <StatCard label="Xodimlar" value={employees.data?.count ?? 0} />
+        <StatCard label="Jami xodimlar" value={employees.data?.count ?? 0} />
+        <StatCard label="Faol xodimlar" value={activeEmployees.data?.count ?? 0} />
         <StatCard
           label="Bugungi vazifalar"
           value={(taskStats.data?.status_rows ?? []).reduce((sum, row) => sum + row.count, 0)}
@@ -112,18 +132,59 @@ export function ManagerDashboard() {
           label="Bajarilgan vazifalar"
           value={taskStats.data?.status_rows?.find((r) => r.status === "COMPLETED")?.count ?? 0}
         />
-        <StatCard
-          label="Oylik ish haqi"
-          value={payroll.data?.gross ? Number(payroll.data.gross).toLocaleString("uz-UZ") : "—"}
-        />
-        <StatCard label="Bugungi smenalar" value={asRows(shifts.data).length} />
+        <StatCard label="Muddati o‘tgan vazifalar" value={taskStats.data?.overdue_tasks ?? 0} />
+        <StatCard label="Oylik ish haqi" value={money(payroll.data?.gross)} />
+        <StatCard label="Sof ish haqi" value={money(payroll.data?.net)} />
+        <StatCard label="Bonuslar" value={money(payroll.data?.bonuses)} />
+        <StatCard label="Kesimlar" value={money(payroll.data?.deductions)} />
+        <StatCard label="Payroll xodimlari" value={payroll.data?.employees ?? 0} />
+        <StatCard label="Faol smenalar" value={resultCount(shifts.data)} />
         <StatCard label="Filiallar soni" value={branchStats.data?.length ?? 0} />
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Filiallar bo‘yicha samaradorlik</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {branchStats.isPending && <p className="text-label text-ink-600">Yuklanmoqda…</p>}
+          {branchStats.isError && (
+            <p className="text-label text-brand-600">Filiallar ko‘rsatkichi yuklanmadi.</p>
+          )}
+          {branchStats.data?.length === 0 && (
+            <p className="text-label text-ink-600">Ma’lumot yo‘q.</p>
+          )}
+          {branchStats.data && branchStats.data.length > 0 && (
+            <div className="overflow-x-auto">
+              <table className="w-full text-label">
+                <thead className="border-b border-fog text-ink-600">
+                  <tr>
+                    <th className="py-2 text-left font-semibold">Filial</th>
+                    <th className="py-2 text-right font-semibold">Xodimlar</th>
+                    <th className="py-2 text-right font-semibold">Davomat</th>
+                    <th className="py-2 text-right font-semibold">Vazifalar</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-fog">
+                  {branchStats.data.map((branch) => (
+                    <tr key={branch.branch_id}>
+                      <td className="py-2 text-ink">{branch.branch_name}</td>
+                      <td className="py-2 text-right tabular-nums">{branch.employees}</td>
+                      <td className="py-2 text-right tabular-nums">{branch.attendance_records}</td>
+                      <td className="py-2 text-right tabular-nums">{branch.tasks}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Davomat bo‘yicha kunlar</CardTitle>
+            <CardTitle>Bugungi davomat</CardTitle>
           </CardHeader>
           <CardContent>
             <DataTable

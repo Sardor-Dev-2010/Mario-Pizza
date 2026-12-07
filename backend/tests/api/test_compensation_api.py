@@ -270,3 +270,27 @@ def test_policy_requires_admin(employee, manager, admin_user, branch, policy) ->
 
 def test_unauthenticated_denied(branch) -> None:
     assert APIClient().get("/api/v1/compensation/salaries/").status_code == 401
+
+
+def test_adjustment_type_filter_separates_bonus_and_deduction(employee, branch, manager, policy):
+    for adjustment_type, reason in (("BONUS", "Bonus"), ("DEDUCTION", "Jarima")):
+        created = api(manager).post(
+            "/api/v1/compensation/adjustments/",
+            {
+                "employee_id": str(employee.pk),
+                "branch_id": str(branch.pk),
+                "adjustment_type": adjustment_type,
+                "amount": "1000",
+                "currency": "UZS",
+                "reason": reason,
+                "effective_date": str(timezone.now().date()),
+            },
+            format="json",
+        )
+        assert created.status_code == 201, created.content
+    bonus = api(manager).get("/api/v1/compensation/adjustments/", {"adjustment_type": "BONUS"})
+    penalties = api(manager).get(
+        "/api/v1/compensation/adjustments/", {"adjustment_type": "DEDUCTION"}
+    )
+    assert {row["adjustment_type"] for row in bonus.data["results"]} == {"BONUS"}
+    assert {row["adjustment_type"] for row in penalties.data["results"]} == {"DEDUCTION"}

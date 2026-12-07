@@ -50,7 +50,15 @@ export const employeeApi = {
     branch_id: string;
     email?: string;
     password?: string;
-  }) => api.post<EmployeeProfileData>(endpoints.employees360.list, payload),
+    position?: string;
+    phone?: string;
+    hire_date?: string;
+    notes?: string;
+  }) =>
+    api.post<EmployeeDirectoryRow & { temporary_password: string }>(
+      endpoints.employees360.list,
+      payload,
+    ),
   update: (id: string, payload: EmployeeUpdatePayload) =>
     api.patch<EmployeeProfileData>(endpoints.employees360.update(id), payload),
   status: (id: string, status: string, reason: string) =>

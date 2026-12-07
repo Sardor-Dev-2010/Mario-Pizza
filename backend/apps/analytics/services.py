@@ -165,8 +165,8 @@ def productivity(user: User, start: date, end: date, branch_ids: set) -> dict:
 
 
 def tasks(user: User, start: date, end: date, branch_ids: set) -> dict:
-    qs = Task.objects.filter(
-        branch_id__in=branch_ids,
+    scope = Task.objects.filter(branch_id__in=branch_ids)
+    qs = scope.filter(
         created_at__date__gte=start,
         created_at__date__lte=end,
     )
@@ -184,7 +184,7 @@ def tasks(user: User, start: date, end: date, branch_ids: set) -> dict:
         )
     )
     on_time = qs.filter(status=TaskStatus.COMPLETED, completed_at__lte=F("due_at")).count()
-    overdue = qs.filter(
+    overdue = scope.filter(
         due_at__lt=timezone.now(),
         status__in=(
             TaskStatus.OPEN,

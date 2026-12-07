@@ -32,6 +32,31 @@ class AuditLogSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class ManagerAuditLogSerializer(serializers.ModelSerializer):
+    """Branch-scoped recent activity without payload details or sensitive changes."""
+
+    actor_name = serializers.CharField(source="actor.full_name", read_only=True, allow_null=True)
+    payload = serializers.SerializerMethodField()
+
+    class Meta:
+        model = AuditLog
+        fields = (
+            "id",
+            "actor",
+            "actor_name",
+            "action",
+            "entity_type",
+            "entity_id",
+            "payload",
+            "branch",
+            "created_at",
+        )
+        read_only_fields = fields
+
+    def get_payload(self, obj) -> dict:
+        return {}
+
+
 class AuditLogListView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -45,7 +70,10 @@ class AuditLogListView(APIView):
             OpenApiParameter("date_to", str, location=OpenApiParameter.QUERY),
         ],
         responses={200: AuditLogSerializer(many=True)},
-        description="Append-only audit events (OWNER only).",
+        description=(
+            "Append-only audit events. OWNER sees full payloads; MANAGER sees safe, "
+            "branch-scoped recent activity without payload details."
+        ),
     )
     def get(self, request):
         user = request.user
@@ -70,4 +98,7 @@ class AuditLogListView(APIView):
         date_to = request.query_params.get("date_to")
         if date_to:
             qs = qs.filter(created_at__date__lte=date_to)
-        return paginated_response(request, qs, AuditLogSerializer)
+        serializer_class = (
+            AuditLogSerializer if is_business_owner(user) else ManagerAuditLogSerializer
+        )
+        return paginated_response(request, qs, serializer_class)

@@ -73,3 +73,27 @@ def test_manager_audit_scoped_to_own_branch(owner, manager):
     response = api(manager).get("/api/v1/audit/")
     assert response.status_code == 200
     assert response.data["count"] == 1
+
+
+def test_manager_audit_does_not_receive_payload(owner, manager):
+    from apps.accounts.models import BranchMembership, BranchRole
+    from apps.audit.models import AuditLog
+    from apps.branches.models import Branch
+
+    branch = Branch.objects.create(name="Safe-Audit", timezone="Asia/Tashkent")
+    BranchMembership.objects.create(
+        user=manager, branch=branch, role=BranchRole.MANAGER, is_active=True
+    )
+    AuditLog.objects.create(
+        actor=owner,
+        action="compensation.adjustment.created",
+        entity_type="CompensationAdjustment",
+        entity_id="1",
+        payload={"amount": "1000", "note": "sensitive"},
+        branch=branch,
+    )
+    response = api(manager).get("/api/v1/audit/")
+    assert response.status_code == 200
+    row = response.data["results"][0]
+    assert row["payload"] == {}
+    assert "sensitive" not in str(row)

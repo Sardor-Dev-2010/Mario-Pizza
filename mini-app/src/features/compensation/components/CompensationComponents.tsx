@@ -475,11 +475,13 @@ export function AdjustmentForm({
   onClose,
   employees,
   branches,
+  lockedAdjustmentType,
 }: {
   open: boolean;
   onClose: () => void;
   employees: { id: string; full_name: string }[];
   branches: { id: string; name: string }[];
+  lockedAdjustmentType?: "BONUS" | "DEDUCTION";
 }) {
   const create = useCreateAdjustment();
   const form = useForm<AdjustmentPayloadShape>({
@@ -487,14 +489,24 @@ export function AdjustmentForm({
     defaultValues: {
       employee_id: "",
       branch_id: "",
-      adjustment_type: "BONUS",
+      adjustment_type: lockedAdjustmentType ?? "BONUS",
       amount: "",
       reason: "",
       effective_date: new Date().toISOString().slice(0, 10),
     },
   });
   return (
-    <Dialog open={open} onClose={onClose} title="Yangi tuzatish">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={
+        lockedAdjustmentType === "BONUS"
+          ? "Yangi bonus"
+          : lockedAdjustmentType === "DEDUCTION"
+            ? "Yangi jarima"
+            : "Yangi tuzatish"
+      }
+    >
       <form
         onSubmit={form.handleSubmit(async (values) => {
           await create.mutateAsync(values as never);
@@ -526,13 +538,15 @@ export function AdjustmentForm({
           </Select>
           <FieldError message={form.formState.errors.branch_id?.message} />
         </div>
-        <div>
-          <Label htmlFor="adj-type">Turi</Label>
-          <Select id="adj-type" {...form.register("adjustment_type")}>
-            <option value="BONUS">Mukofot</option>
-            <option value="DEDUCTION">Chegirma</option>
-          </Select>
-        </div>
+        {!lockedAdjustmentType && (
+          <div>
+            <Label htmlFor="adj-type">Turi</Label>
+            <Select id="adj-type" {...form.register("adjustment_type")}>
+              <option value="BONUS">Mukofot</option>
+              <option value="DEDUCTION">Chegirma</option>
+            </Select>
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <Label htmlFor="adj-amount">Miqdor</Label>

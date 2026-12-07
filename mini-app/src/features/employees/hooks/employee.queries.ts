@@ -166,5 +166,6 @@ export function useInviteEmployee() {
       toast.success("Taklif yaratildi");
       invalidate();
     },
+    onError: (error: unknown) => toast.error(errorMessage(error)),
   });
 }
