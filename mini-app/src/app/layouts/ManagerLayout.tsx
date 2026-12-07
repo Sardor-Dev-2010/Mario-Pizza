@@ -32,10 +32,16 @@ export function ManagerLayout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <ManagerHeader />
-        <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 pb-28 pt-5 md:px-6 md:pb-8">
+        <main
+          id="main"
+          className="mx-auto w-full max-w-page flex-1 px-4 pb-28 pt-5 md:px-6 md:pb-8"
+        >
           <Outlet />
         </main>
-        <nav aria-label="Manager mobil menyusi" className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-fog bg-white px-2 py-2 md:hidden">
+        <nav
+          aria-label="Manager mobil menyusi"
+          className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-fog bg-white px-2 py-2 md:hidden"
+        >
           {MANAGER_NAVIGATION.slice(0, 5).map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}

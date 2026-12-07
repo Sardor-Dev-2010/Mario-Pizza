@@ -9,6 +9,7 @@ import { MANAGER_NAVIGATION } from "@/app/navigation/manager";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
 import { branchesApi } from "@/services/api/branches";
+import { asRows } from "@/hooks";
 
 export function ManagerHeader() {
   const location = useLocation();
@@ -17,7 +18,7 @@ export function ManagerHeader() {
   const user = useAuthStore((s) => s.user);
   const branchId = useBranchStore((s) => s.activeBranchId);
   const branches = useQuery({ queryKey: ["branches", "list"], queryFn: () => branchesApi.list() });
-  const branchName = branches.data?.find((b) => b.id === branchId)?.name ?? "Filial";
+  const branchName = asRows(branches.data).find((b) => b.id === branchId)?.name ?? "Filial";
   const [search, setSearch] = useState("");
   const current = MANAGER_NAVIGATION.find((item) => location.pathname.startsWith(item.to));
 
