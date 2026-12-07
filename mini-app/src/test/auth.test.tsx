@@ -59,13 +59,12 @@ describe("authentication", () => {
     expect(screen.queryByLabelText("Parol")).not.toBeInTheDocument();
   });
 
-  it("rejects an invalid phone number", async () => {
+  it("disables login until a complete phone number is entered", () => {
     renderWithProviders(<LoginPage />);
+    const button = screen.getByRole("button", { name: /Kirish/i });
+    expect(button).toHaveProperty("disabled", true);
     fireEvent.change(screen.getByLabelText("Telefon raqami"), { target: { value: "123" } });
-    fireEvent.click(screen.getByRole("button", { name: /Kirish/i }));
-    await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent(/Telefon raqami noto/gi),
-    );
+    expect(button).toHaveProperty("disabled", true);
     expect(passwordLoginMock).not.toHaveBeenCalled();
   });
 

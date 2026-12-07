@@ -182,8 +182,11 @@ export function LoginPage() {
                 inputMode="numeric"
                 autoComplete="tel-national"
                 value={rawPhone}
-                onChange={(event) => setRawPhone(event.target.value)}
-                placeholder="90 123 45 67"
+                maxLength={16}
+                onChange={(event) =>
+                  setRawPhone(event.target.value.replace(/[^0-9]/g, "").slice(0, 12))
+                }
+                placeholder="901234567"
                 className="flex-1"
               />
             </div>
@@ -206,7 +209,11 @@ export function LoginPage() {
                 {visible ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
-            <Button className="w-full" onClick={() => void submitLogin()} disabled={busy}>
+            <Button
+              className="w-full"
+              onClick={() => void submitLogin()}
+              disabled={busy || rawPhone.replace(/[^0-9]/g, "").length < 9}
+            >
               <LogIn size={18} /> {busy ? "Kirish…" : "Kirish"}
             </Button>
           </div>
