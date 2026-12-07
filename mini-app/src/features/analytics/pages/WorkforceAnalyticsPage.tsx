@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components
 import { DataTable, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 
-import { AnalyticsFilters } from "../components/AnalyticsShared";
+import { AnalyticsFilters, WorkforceChart } from "../components/AnalyticsShared";
 import { useAnalyticsFilters } from "../hooks/useAnalyticsFilters";
 import { useWorkforceAnalytics } from "../hooks/analytics.queries";
 
@@ -35,17 +35,24 @@ export function WorkforceAnalyticsPage() {
               <CardTitle>Ish holati bo‘yicha</CardTitle>
             </CardHeader>
             <CardContent>
-              <DataTable
-                columns={columns}
-                rows={data.by_employment_status.map((row, i) => ({ id: String(i), ...row }))}
-                empty={
-                  <EmptyState
-                    bare
-                    title="Ma’lumot yo‘q"
-                    description="Davr ichida xodim topilmadi."
-                  />
-                }
-              />
+              {data.by_employment_status.length ? (
+                <WorkforceChart rows={data.by_employment_status} />
+              ) : (
+                <EmptyState bare title="Ma’lumot yo‘q" description="Davr ichida xodim topilmadi." />
+              )}
+              <div className="mt-4">
+                <DataTable
+                  columns={columns}
+                  rows={data.by_employment_status.map((row, i) => ({ id: String(i), ...row }))}
+                  empty={
+                    <EmptyState
+                      bare
+                      title="Ma’lumot yo‘q"
+                      description="Davr ichida xodim topilmadi."
+                    />
+                  }
+                />
+              </div>
               <p className="mt-3 text-caption text-ink-600">
                 Ishdan chiqqanlar soni: ma’lumot mavjud emas.
               </p>
