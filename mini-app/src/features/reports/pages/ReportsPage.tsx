@@ -1,10 +1,11 @@
 /**Reports module: server-computed aggregations with filters and charts.*/
 
-import { BarChart3 } from "lucide-react";
+import { BarChart3, Download } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
@@ -16,6 +17,7 @@ import {
 } from "@/services/api/reports";
 import { useBranchStore } from "@/stores/branch";
 import { formatMinutes, todayIso, monthBounds } from "@/utils/format";
+import { toast } from "@/stores/ui";
 
 type Tab = "attendance" | "lateness" | "worked" | "coverage" | "productivity";
 const tabs: { id: Tab; label: string }[] = [
@@ -93,6 +95,33 @@ export function ReportsPage() {
 
   return (
     <section className="space-y-5">
+      <div className="flex justify-end">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const rows =
+              (activeQuery.data as { rows?: Record<string, unknown>[] } | undefined)?.rows ?? [];
+            if (!rows.length) {
+              toast.error("Eksport uchun ma'lumot yo'q.");
+              return;
+            }
+            const keys = Object.keys(rows[0]);
+            const csv = [
+              keys.join(","),
+              ...rows.map((r) => keys.map((k) => JSON.stringify(r[k] ?? "")).join(",")),
+            ].join("\n");
+            const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${tab}-${from}-${to}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toast.success("CSV yuklab olindi.");
+          }}
+        >
+          <Download size={18} /> CSV eksport
+        </Button>
+      </div>
       <PageHeader
         title="Hisobotlar"
         description="Davomat, kechikish, ish vaqti va smena qoplami bo‘yicha hisobotlar."
