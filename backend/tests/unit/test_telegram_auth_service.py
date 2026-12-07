@@ -43,7 +43,7 @@ def _build_init_data(
     if extra:
         data.update(extra)
     fields = {key: value for key, value in data.items() if key != "hash"}
-    check_string = "&".join(f"{key}={fields[key]}" for key in sorted(fields))
+    check_string = "\n".join(f"{key}={fields[key]}" for key in sorted(fields))
     digest = hmac.new(
         hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest(),
         check_string.encode(),
@@ -141,7 +141,7 @@ def test_real_telegram_plain_json_user() -> None:
 
     user = json.dumps({"id": 12345, "first_name": "Ali"}, separators=(",", ":"))
     data = {"query_id": "AAE", "user": user, "auth_date": str(int(time.time()))}
-    check_string = "&".join(f"{k}={data[k]}" for k in sorted(data))
+    check_string = "\n".join(f"{k}={data[k]}" for k in sorted(data))
     secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
     data["hash"] = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
     payload = urllib.parse.urlencode(data)

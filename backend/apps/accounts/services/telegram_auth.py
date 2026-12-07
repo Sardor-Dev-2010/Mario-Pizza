@@ -76,7 +76,8 @@ def verify_telegram_init_data(
     if not data or not provided_hash:
         raise TelegramAuthError("Telegram initData is malformed.")
 
-    check_string = "&".join(f"{key}={data[key]}" for key in sorted(data))
+    # Official Telegram: fields sorted alphabetically, joined by LINE FEED (0x0A).
+    check_string = "\n".join(f"{key}={data[key]}" for key in sorted(data))
     # Telegram derives a secret key from the bot token (official WebApps validation).
     secret_key = hmac.new(b"WebAppData", bot_token.encode("utf-8"), hashlib.sha256).digest()
     expected_hash = hmac.new(secret_key, check_string.encode("utf-8"), hashlib.sha256).hexdigest()

@@ -33,7 +33,7 @@ def _obtain_tokens(client, telegram_id: int, first_name: str, settings) -> dict:
         "user": _encode_user_payload({"id": telegram_id, "first_name": first_name}),
     }
     fields = dict(data)
-    check_string = "&".join(f"{key}={fields[key]}" for key in sorted(fields))
+    check_string = "\n".join(f"{key}={fields[key]}" for key in sorted(fields))
     digest = hmac.new(
         hmac.new(b"WebAppData", b"phase3-test-bot-token", hashlib.sha256).digest(),
         check_string.encode(),

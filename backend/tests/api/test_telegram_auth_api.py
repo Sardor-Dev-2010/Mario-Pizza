@@ -24,7 +24,7 @@ def _build_init_data(
         "user": _encode_user_payload(user_payload),
     }
     fields = {key: value for key, value in data.items() if key != "hash"}
-    check_string = "&".join(f"{key}={fields[key]}" for key in sorted(fields))
+    check_string = "\n".join(f"{key}={fields[key]}" for key in sorted(fields))
     digest = hmac.new(
         hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest(),
         check_string.encode(),

@@ -69,7 +69,7 @@ def _init_data(*, telegram_id: int, bot_token: str, age_seconds: int = 0) -> str
     secret_key = hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest()
     digest = hmac.new(
         secret_key,
-        "&".join(f"{key}={data[key]}" for key in sorted(data)).encode(),
+        "\n".join(f"{key}={data[key]}" for key in sorted(data)).encode(),
         hashlib.sha256,
     ).hexdigest()
     data["hash"] = digest
