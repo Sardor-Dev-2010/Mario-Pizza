@@ -17,6 +17,7 @@ from apps.accounts.services.phone_auth import (
 from apps.accounts.services.tokens import issue_user_tokens
 from apps.branches.selectors import get_active_branch_ids
 from common.exceptions.domain import DomainError, ValidationError
+from common.sms import SMSNotConfigured
 from common.throttling import PhoneOTPThrottle
 
 
@@ -61,9 +62,10 @@ class PhoneRequestOTPView(APIView):
             return Response({"detail": str(exc)}, status=status.HTTP_429_TOO_MANY_REQUESTS)
         except ValidationError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
-        except DomainError:
+        except (DomainError, SMSNotConfigured):
             return Response(
-                {"detail": "SMS xizmati mavjud emas."}, status=status.HTTP_503_SERVICE_UNAVAILABLE
+                {"detail": "SMS xizmati hozircha sozlanmagan."},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         return Response({"detail": "Agar raqam tizimda mavjud bo‘lsa, kod yuborildi.", **result})
 

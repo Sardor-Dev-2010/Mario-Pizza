@@ -81,9 +81,7 @@ def request_otp(phone: str) -> dict:
         # No account: no OTP record is created, but the caller gets the same response.
         return {"phone": normalized, "expires_in": int(OTP_TTL.total_seconds())}
 
-    PhoneOTP.objects.filter(phone=normalized, consumed_at__isnull=True).update(
-        consumed_at=now
-    )
+    PhoneOTP.objects.filter(phone=normalized, consumed_at__isnull=True).update(consumed_at=now)
     code = f"{secrets.randbelow(1_000_000):06d}"
     PhoneOTP.objects.create(
         phone=normalized,
