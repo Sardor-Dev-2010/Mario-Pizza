@@ -195,3 +195,21 @@ class EmployeeInvitation(BaseModel):
         if self.expires_at <= timezone.now():
             return InvitationStatus.EXPIRED
         return InvitationStatus.INVITED
+
+
+class PhoneOTP(BaseModel):
+    """Hashed, short-lived phone verification codes. Raw codes are never stored."""
+
+    phone = models.CharField(max_length=20)
+    code_hash = models.CharField(max_length=64)
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    resent_count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = "accounts_phone_otp"
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["phone", "created_at"], name="acc_phone_otp_idx"),
+        ]
