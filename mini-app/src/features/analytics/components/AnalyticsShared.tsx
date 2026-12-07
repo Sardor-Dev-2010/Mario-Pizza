@@ -216,7 +216,22 @@ export function AttendanceDonutChart({
 }) {
   const positiveRows = rows.filter((row) => row.value > 0);
   const total = positiveRows.reduce((sum, row) => sum + row.value, 0);
-  if (!total) return <p className="text-base text-ink-600">{title} uchun ma’lumot yo‘q.</p>;
+  if (!total) {
+    return (
+      <div className="w-full" role="img" aria-label={title}>
+        <p className="text-base text-ink-600">{title} uchun ma’lumot yo‘q.</p>
+        {unavailableLabels.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-2 text-caption text-ink-600">
+            {unavailableLabels.map((label) => (
+              <span key={label} className="rounded-pill bg-mist px-2 py-1">
+                {label}: ma’lumot yo‘q
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="w-full" role="img" aria-label={title}>
       {unavailableLabels.length > 0 && (
