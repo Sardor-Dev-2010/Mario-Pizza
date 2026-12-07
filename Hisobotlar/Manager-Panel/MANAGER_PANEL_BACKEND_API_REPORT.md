@@ -1,0 +1,2 @@
+# MANAGER Panel — Backend API
+New endpoints: GET/POST `/api/v1/recruitment/candidates/`, GET/PATCH `/api/v1/recruitment/candidates/{id}/` — branch-scoped (`get_manager_branch_ids`), OWNER global, MANAGER own branch only, audit events. Existing endpoints reused: employees, attendance, shifts, tasks, compensation adjustments/payroll, reports/analytics, notifications. OpenAPI 0 errors. Financial formulas untouched (Decimal).

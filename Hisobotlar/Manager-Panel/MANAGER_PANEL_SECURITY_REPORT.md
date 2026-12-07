@@ -1,0 +1,2 @@
+# MANAGER Panel — Security
+3 roles preserved. Manager branch isolation enforced in backend selectors/services for every scoped endpoint; recruitment POST to foreign branch returns 403, foreign candidate detail returns 404. OWNER panel attempt → /manager/dashboard redirect; EMPLOYEE → /employee/dashboard. No role escalation via request body; temporary-password first-login rule preserved; no secrets in reports. AuditLog append-only.
