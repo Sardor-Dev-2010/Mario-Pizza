@@ -7,7 +7,7 @@ import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { notificationsApi } from "@/services/api/notifications";
 import { getTelegramContext } from "@/services/telegram";
 
-import { authenticate, renderWithProviders, resetStores } from "./helpers";
+import { authenticate, mockUser, renderWithProviders, resetStores } from "./helpers";
 
 vi.mock("@/services/api/notifications", () => ({
   notificationsApi: { preferences: vi.fn(), updatePreference: vi.fn() },
@@ -57,6 +57,22 @@ describe("notification preferences", () => {
     fireEvent.click(push);
     await waitFor(() =>
       expect(notificationsApi.updatePreference).toHaveBeenCalledWith("PUSH", true),
+    );
+  });
+});
+
+describe("role-panel links", () => {
+  it("routes a MANAGER profile and payroll links inside the Manager panel", async () => {
+    authenticate({ role: "MANAGER" });
+    renderWithProviders(<SettingsPage />, { route: "/manager/settings" });
+    await screen.findByText("Bildirishnoma sozlamalari");
+    expect(screen.getByRole("link", { name: "Mening profilim" })).toHaveAttribute(
+      "href",
+      `/manager/employees/${mockUser.id}`,
+    );
+    expect(screen.getByRole("link", { name: "Mening maoshim" })).toHaveAttribute(
+      "href",
+      "/manager/payroll",
     );
   });
 });

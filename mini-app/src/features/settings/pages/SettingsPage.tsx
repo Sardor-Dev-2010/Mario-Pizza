@@ -4,6 +4,7 @@ import { Clock3, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { panelForRole } from "@/app/guards/panel";
 import { Button } from "@/components/ui/button";
 import { RoleBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/data-display";
@@ -19,6 +20,15 @@ export function SettingsPage() {
   const branchIds = useAuthStore((s) => s.branchIds);
   const navigate = useNavigate();
   const context = getTelegramContext();
+  const panel = panelForRole(user?.role);
+  const profileTarget =
+    panel === "employee" ? "/employee/profile" : `/${panel}/employees/${user?.id ?? ""}`;
+  const payrollTarget =
+    panel === "employee"
+      ? "/employee/compensation/me"
+      : panel === "manager"
+        ? "/manager/payroll"
+        : "/owner/compensation/payroll";
 
   return (
     <section className="space-y-5">
@@ -89,21 +99,21 @@ export function SettingsPage() {
               <div className="flex items-start gap-3">
                 <Clock3 size={18} className="mt-0.5 text-ink-600" />
                 <dd className="flex-1 text-base text-ink-600">
-                  Kirish uchun Telegram initData ishlatiladi. Tokensiz qurilmada uzoq muddatli
-                  saqlash yo‘q.
+                  Kirish telefon + parol orqali; Telegram Mini App rasmiy initData tasdiqlashidan
+                  foydalanadi. Tokenlar sessionStorage’da, tab/WebView yopilganda tozalanadi.
                 </dd>
               </div>
             </dl>
             {user && (
               <Link
-                to={`/employees/${user.id}`}
+                to={profileTarget}
                 className="mt-4 inline-flex min-h-11 items-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
               >
                 Mening profilim
               </Link>
             )}
             <Link
-              to="/compensation/me"
+              to={payrollTarget}
               className="mt-2 inline-flex min-h-11 items-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
             >
               Mening maoshim

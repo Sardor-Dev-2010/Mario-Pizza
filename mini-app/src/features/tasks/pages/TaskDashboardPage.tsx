@@ -1,5 +1,6 @@
 /**Task dashboard with real counts and operational reports.*/
 
+import { panelForRole } from "@/app/guards/panel";
 import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/data-display";
@@ -23,6 +24,7 @@ export function TaskDashboardPage() {
     queryFn: () => branchesApi.list({ is_active: true }),
   });
   const navigate = useNavigate();
+  const panel = panelForRole(role);
 
   return (
     <section className="space-y-5">
@@ -42,7 +44,10 @@ export function TaskDashboardPage() {
         <CardContent>
           {submitted.isLoading && <LoadingState />}
           {submitted.data && (
-            <TaskTable rows={submitted.data.results} onOpen={(id) => navigate(`/tasks/${id}`)} />
+            <TaskTable
+              rows={submitted.data.results}
+              onOpen={(id) => navigate(`/${panel}/tasks/${id}`)}
+            />
           )}
         </CardContent>
       </Card>

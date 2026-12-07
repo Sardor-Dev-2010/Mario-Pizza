@@ -1,3 +1,4 @@
+import { panelForRole } from "@/app/guards/panel";
 import { isManagerRole, isOwnerRole } from "@/types/api";
 /**Payroll periods list, creation and lifecycle actions.*/
 
@@ -22,6 +23,7 @@ export function PayrollPage() {
   const canClose = isOwnerRole(role);
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
+  const panel = panelForRole(role);
   const periods = usePayrollPeriods();
   const action = usePeriodAction();
   const branches = useQuery({
@@ -52,7 +54,7 @@ export function PayrollPage() {
               rows={periods.data.results}
               canManage={canManage}
               canClose={canClose}
-              onSelect={(id) => navigate(`/compensation/payroll/${id}`)}
+              onSelect={(id) => navigate(`/${panel}/compensation/payroll/${id}`)}
               onAction={(id, name, payload) =>
                 void action.mutateAsync({ id, action: name, payload })
               }

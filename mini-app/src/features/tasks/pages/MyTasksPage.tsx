@@ -42,7 +42,10 @@ export function MyTasksPage() {
           {tasks.isLoading && <LoadingState />}
           {tasks.isError && <ErrorState error={tasks.error} onRetry={() => void tasks.refetch()} />}
           {tasks.data && (
-            <TaskTable rows={tasks.data.results} onOpen={(id) => navigate(`/tasks/${id}`)} />
+            <TaskTable
+              rows={tasks.data.results}
+              onOpen={(id) => navigate(`/employee/tasks/${id}`)}
+            />
           )}
         </CardContent>
       </Card>

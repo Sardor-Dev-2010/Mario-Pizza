@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { panelForRole } from "@/app/guards/panel";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/data-display";
@@ -15,6 +16,7 @@ import {
   EmployeeStatusDialog,
 } from "../components/EmployeeForms";
 import { useEmployeePermissions } from "../hooks/useEmployeePermissions";
+import { useAuthStore } from "@/stores/auth";
 import { EmployeeHistorySections } from "../components/EmployeeHistorySections";
 import { EmployeeOverviewCards, EmployeeProfileHeader } from "../components/EmployeeProfileHeader";
 import { useEmployeeOverview, useEmployeeProfile } from "../hooks/employee.queries";
@@ -27,6 +29,8 @@ export function EmployeeDetailPage() {
   const [period, setPeriod] = useState({ date_from: bounds.from, date_to: todayIso() });
   const overview = useEmployeeOverview(employeeId, period);
   const permissions = useEmployeePermissions();
+  const role = useAuthStore((s) => s.user?.role);
+  const panel = panelForRole(role);
   const [editing, setEditing] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
   const [roleOpen, setRoleOpen] = useState(false);
@@ -50,7 +54,7 @@ export function EmployeeDetailPage() {
         description="Shaxsiy ma’lumotlar, ish ko‘rsatkichlari va faoliyat tarixi."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/employees">
+            <Link to={`/${panel}/employees`}>
               <Button variant="secondary">
                 <ArrowLeft size={18} /> Ro‘yxatga qaytish
               </Button>

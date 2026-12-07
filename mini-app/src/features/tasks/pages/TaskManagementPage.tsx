@@ -1,3 +1,4 @@
+import { panelForRole } from "@/app/guards/panel";
 import { isManagerRole } from "@/types/api";
 /**Manager/admin task management page.*/
 
@@ -20,6 +21,7 @@ import { useTaskAction, useTaskDashboard, useTasks } from "../hooks/tasks.querie
 export function TaskManagementPage() {
   const role = useAuthStore((s) => s.user?.role);
   const canManage = isManagerRole(role);
+  const panel = panelForRole(role);
   const [params, setParams] = useState<Record<string, string | undefined>>({});
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
@@ -60,7 +62,7 @@ export function TaskManagementPage() {
           {tasks.data && (
             <TaskTable
               rows={tasks.data.results}
-              onOpen={(id) => navigate(`/tasks/${id}`)}
+              onOpen={(id) => navigate(`/${panel}/tasks/${id}`)}
               showActions={canManage}
               onAction={(id, name) => void action.mutateAsync({ id, action: name })}
             />

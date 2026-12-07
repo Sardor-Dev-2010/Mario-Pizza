@@ -2,9 +2,11 @@
 
 import { Link } from "react-router-dom";
 
+import { panelForRole } from "@/app/guards/panel";
 import { DataTable, type Column } from "@/components/data-display";
 import { AttendanceStatusBadge, RoleBadge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/auth";
 import { formatDate, formatMinutes, initials } from "@/utils/format";
 
 import type { EmployeeDirectoryRow } from "../types";
@@ -22,6 +24,8 @@ export function EmployeeTable({
   pageSize: number;
   onPageChange: (page: number) => void;
 }) {
+  const role = useAuthStore((s) => s.user?.role);
+  const panel = panelForRole(role);
   const columns: Column<EmployeeDirectoryRow>[] = [
     {
       key: "employee",
@@ -33,7 +37,7 @@ export function EmployeeTable({
           </span>
           <div className="min-w-0">
             <Link
-              to={`/employees/${row.employee_id}`}
+              to={`/${panel}/employees/${row.employee_id}`}
               className="font-semibold text-brand-600 hover:underline"
             >
               {row.full_name}
