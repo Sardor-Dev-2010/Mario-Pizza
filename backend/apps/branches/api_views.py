@@ -1,15 +1,18 @@
 """Branch management API views: read-only, branch-scoped."""
 
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework.exceptions import NotFound
+from rest_framework import status
+from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.audit.services import record_audit_event
 from apps.branches.api_serializers import (
     AttendancePolicySerializer,
     BranchDetailSerializer,
     BranchListSerializer,
+    BranchWriteSerializer,
     GeofenceSerializer,
 )
 from apps.branches.models import Branch
@@ -40,6 +43,27 @@ class BranchListView(APIView):
             queryset = queryset.filter(is_active=False)
         return paginated_response(request, queryset, BranchListSerializer)
 
+    @extend_schema(
+        request=BranchWriteSerializer,
+        responses={201: BranchListSerializer, 400: None, 403: None},
+        description="Create a branch (OWNER only).",
+    )
+    def post(self, request):
+        if not is_business_owner(request.user):
+            raise PermissionDenied("Only OWNER can create branches.")
+        serializer = BranchWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        branch = serializer.save()
+        record_audit_event(
+            actor=request.user,
+            action="branch.created",
+            entity_type="Branch",
+            entity_id=str(branch.pk),
+            payload={"name": branch.name},
+            branch=branch,
+        )
+        return Response(BranchListSerializer(branch).data, status=status.HTTP_201_CREATED)
+
 
 class BranchDetailView(APIView):
     """Branch detail with geofences and attendance policies."""
@@ -59,6 +83,30 @@ class BranchDetailView(APIView):
         if not is_business_owner(request.user):
             if branch_id not in get_active_branch_ids(request.user):
                 raise NotFound("Branch not found.")
+        return Response(BranchDetailSerializer(branch).data)
+
+    @extend_schema(
+        request=BranchWriteSerializer,
+        responses={200: BranchDetailSerializer, 400: None, 403: None},
+        description="Update or activate/deactivate a branch (OWNER only).",
+    )
+    def patch(self, request, branch_id):
+        if not is_business_owner(request.user):
+            raise PermissionDenied("Only OWNER can update branches.")
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        serializer = BranchWriteSerializer(branch, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        branch = serializer.save()
+        record_audit_event(
+            actor=request.user,
+            action="branch.updated",
+            entity_type="Branch",
+            entity_id=str(branch.pk),
+            payload={"is_active": branch.is_active},
+            branch=branch,
+        )
         return Response(BranchDetailSerializer(branch).data)
 
 

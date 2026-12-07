@@ -74,3 +74,15 @@ class BranchDetailSerializer(serializers.ModelSerializer):
 
     def get_employee_count(self, obj):
         return obj.memberships.filter(is_active=True).count()
+
+
+class BranchWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Branch
+        fields = ("name", "timezone", "address", "is_active")
+        extra_kwargs = {
+            "name": {"required": True},
+            "timezone": {"required": False},
+            "address": {"required": False},
+            "is_active": {"required": False},
+        }

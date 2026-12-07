@@ -47,6 +47,8 @@ import {
   WorkforceAnalyticsPage,
 } from "./lazy";
 import { Suspended } from "./Suspended";
+import { OwnerAuditLogsPage } from "@/features/owner/pages/OwnerAuditLogsPage";
+import { OwnerRecruitmentPage } from "@/features/owner/pages/OwnerRecruitmentPage";
 import { ManagerRecruitmentPage } from "@/features/manager/pages/ManagerRecruitmentPage";
 
 function RoleRedirect() {
@@ -111,6 +113,8 @@ const ownerRoutes = [
   { path: "analytics/branches", element: guarded(<BranchComparisonPage />, ["OWNER"]) },
   { path: "reports", element: guarded(<ReportsPage />, ["OWNER"]) },
   { path: "notifications", element: guarded(<NotificationsPage />, ["OWNER"]) },
+  { path: "audit-logs", element: guarded(<OwnerAuditLogsPage />, ["OWNER"]) },
+  { path: "recruitment", element: guarded(<OwnerRecruitmentPage />, ["OWNER"]) },
   { path: "settings", element: guarded(<SettingsPage />, ["OWNER"]) },
 ];
 

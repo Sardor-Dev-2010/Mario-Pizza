@@ -1,10 +1,13 @@
 /**Branch management: list and authorized detail with geofences/policies.*/
 
-import { MapPin, Store } from "lucide-react";
+import { MapPin, Plus, Store } from "lucide-react";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { Input, Label } from "@/components/ui/input";
+import { toast } from "@/stores/ui";
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { asRows } from "@/hooks";
@@ -14,6 +17,18 @@ import type { Branch } from "@/types/api";
 
 export function BranchesPage() {
   const [selected, setSelected] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [form, setForm] = useState({ name: "", timezone: "Asia/Tashkent", address: "" });
+  const queryClient = useQueryClient();
+  const create = useMutation({
+    mutationFn: () => branchesApi.create(form),
+    onSuccess: () => {
+      toast.success("Filial yaratildi");
+      void queryClient.invalidateQueries({ queryKey: ["branches"] });
+      setCreateOpen(false);
+      setForm({ name: "", timezone: "Asia/Tashkent", address: "" });
+    },
+  });
   const branches = useQuery({ queryKey: ["branches", "list"], queryFn: () => branchesApi.list() });
   const detail = useQuery({
     queryKey: ["branches", "detail", selected],
@@ -64,6 +79,46 @@ export function BranchesPage() {
 
   return (
     <section className="space-y-5">
+      <div className="flex justify-end">
+        <Button onClick={() => setCreateOpen(true)}>
+          <Plus size={18} /> Yangi filial
+        </Button>
+      </div>
+      <Dialog open={createOpen} onClose={() => setCreateOpen(false)} title="Yangi filial">
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="branch-name">Nomi</Label>
+            <Input
+              id="branch-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="branch-tz">Vaqt mintaqasi</Label>
+            <Input
+              id="branch-tz"
+              value={form.timezone}
+              onChange={(e) => setForm({ ...form, timezone: e.target.value })}
+            />
+          </div>
+          <div>
+            <Label htmlFor="branch-addr">Manzil</Label>
+            <Input
+              id="branch-addr"
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+            />
+          </div>
+          <Button
+            className="w-full"
+            disabled={create.isPending || !form.name.trim()}
+            onClick={() => create.mutate()}
+          >
+            {create.isPending ? "Saqlanmoqda…" : "Yaratish"}
+          </Button>
+        </div>
+      </Dialog>
       <PageHeader
         title="Filiallar"
         description="Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati."
