@@ -1,0 +1,3 @@
+# OWNER Panel — Implementation
+Files changed: `src/app/layouts/OwnerLayout.tsx` (isolated shell), new `OwnerSidebar.tsx`, `OwnerHeader.tsx`, `src/app/navigation/owner.ts` (13 items), `src/features/owner/pages/OwnerAuditLogsPage.tsx`, `OwnerRecruitmentPage.tsx`, `src/app/router/index.tsx` (+audit-logs,+recruitment), `src/features/branches/pages/BranchesPage.tsx` (create form), `src/services/api/branches.ts` (create/update).
+Backend: `apps/audit/api_views.py`, `apps/audit/urls.py`, `config/api_urls.py` (/api/v1/audit/), `apps/branches/api_views.py` (POST/PATCH), `apps/branches/api_serializers.py` (BranchWriteSerializer), `tests/api/test_owner_panel.py`. No new migration.

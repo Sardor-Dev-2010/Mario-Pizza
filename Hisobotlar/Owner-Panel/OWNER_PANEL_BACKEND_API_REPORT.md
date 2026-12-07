@@ -1,0 +1,2 @@
+# OWNER Panel — Backend API
+New endpoints: `POST /api/v1/branches/` (OWNER only), `PATCH /api/v1/branches/{id}/` (OWNER only), `GET /api/v1/audit/` (OWNER only, filters action/entity_type/actor/branch_id/date range, pagination). All audited to append-only AuditLog. Existing analytics/reports/payroll/tasks/employees endpoints reused. OpenAPI 0 errors. No invented financial formulas; Decimal preserved.
