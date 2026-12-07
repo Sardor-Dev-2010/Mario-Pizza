@@ -1,0 +1,73 @@
+/**Manager header: page breadcrumb, assigned branch, search, profile, logout.*/
+
+import { Bell, LogOut, Search, UserRound } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation, useNavigate } from "react-router-dom";
+
+import { MANAGER_NAVIGATION } from "@/app/navigation/manager";
+import { useAuthStore } from "@/stores/auth";
+import { useBranchStore } from "@/stores/branch";
+import { branchesApi } from "@/services/api/branches";
+
+export function ManagerHeader() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const logout = useAuthStore((s) => s.logout);
+  const user = useAuthStore((s) => s.user);
+  const branchId = useBranchStore((s) => s.activeBranchId);
+  const branches = useQuery({ queryKey: ["branches", "list"], queryFn: () => branchesApi.list() });
+  const branchName = branches.data?.find((b) => b.id === branchId)?.name ?? "Filial";
+  const [search, setSearch] = useState("");
+  const current = MANAGER_NAVIGATION.find((item) => location.pathname.startsWith(item.to));
+
+  return (
+    <header className="border-b border-fog bg-white px-4 py-3 md:px-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <nav aria-label="Breadcrumb" className="text-caption text-ink-600">
+            MANAGER / {current?.label ?? "Panel"}
+          </nav>
+          <p className="truncate text-label font-semibold text-ink">{branchName}</p>
+        </div>
+        <label className="relative hidden sm:block">
+          <Search size={16} className="absolute left-3 top-3 text-ink-400" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && search.trim())
+                navigate(`/manager/employees?search=${encodeURIComponent(search.trim())}`);
+            }}
+            placeholder="Xodim qidirish"
+            aria-label="Global qidiruv"
+            className="min-h-11 w-56 rounded-input border border-fog bg-white pl-9 pr-3 text-base text-ink"
+          />
+        </label>
+        <button
+          type="button"
+          aria-label="Bildirishnomalar"
+          onClick={() => navigate("/manager/dashboard")}
+          className="flex min-h-11 min-w-11 items-center justify-center rounded-btn text-indigo hover:bg-mist"
+        >
+          <Bell size={20} />
+        </button>
+        <button
+          type="button"
+          aria-label="Profil"
+          onClick={() => navigate("/manager/settings")}
+          className="flex min-h-11 items-center gap-2 rounded-btn px-2 text-label text-ink-600 hover:bg-mist"
+        >
+          <UserRound size={18} /> <span className="hidden md:inline">{user?.full_name}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => void logout()}
+          className="flex min-h-11 items-center gap-2 rounded-btn px-2 text-label font-semibold text-red-500 hover:bg-mist"
+        >
+          <LogOut size={18} /> <span className="hidden md:inline">Chiqish</span>
+        </button>
+      </div>
+    </header>
+  );
+}

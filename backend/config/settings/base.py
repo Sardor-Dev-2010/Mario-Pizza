@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "apps.compensation.apps.CompensationConfig",
     "apps.tasks.apps.TasksConfig",
     "apps.analytics.apps.AnalyticsConfig",
+    "apps.recruitment.apps.RecruitmentConfig",
 ]
 
 MIDDLEWARE = [
