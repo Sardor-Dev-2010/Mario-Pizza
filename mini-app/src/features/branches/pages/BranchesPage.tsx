@@ -109,7 +109,7 @@ export function BranchesPage() {
                 {detail.data.geofences.map((gf) => (
                   <li
                     key={gf.id}
-                    className="flex items-center justify-between gap-2 rounded-input bg-neutral-100 p-3 text-label"
+                    className="flex items-center justify-between gap-2 rounded-input bg-mist p-3 text-label"
                   >
                     <span className="flex items-center gap-2">
                       <MapPin size={16} /> {gf.name}

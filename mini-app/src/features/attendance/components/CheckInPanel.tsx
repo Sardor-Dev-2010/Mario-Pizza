@@ -153,7 +153,7 @@ export function CheckInPanel({
       <Dialog open={confirming} onClose={() => setConfirming(false)} title="Joylashuvni tasdiqlang">
         <div className="space-y-3">
           {geo.coordinates && (
-            <dl className="grid grid-cols-2 gap-2 rounded-input bg-neutral-100 p-3 text-label">
+            <dl className="grid grid-cols-2 gap-2 rounded-input bg-mist p-3 text-label">
               <dt className="text-ink-600">Kenglik</dt>
               <dd className="text-right font-mono">{geo.coordinates.latitude.toFixed(6)}</dd>
               <dt className="text-ink-600">Uzunlik</dt>

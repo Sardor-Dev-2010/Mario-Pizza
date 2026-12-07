@@ -18,7 +18,7 @@ const toneClasses: Record<Tone, string> = {
   late: "bg-late-bg text-late",
   absent: "bg-mist text-brand-600",
   off: "bg-off-bg text-off",
-  info: "bg-neutral-100 text-ink-600",
+  info: "bg-mist text-ink-600",
   brand: "bg-mist text-brand-600",
 };
 

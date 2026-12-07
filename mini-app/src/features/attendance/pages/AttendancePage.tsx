@@ -106,7 +106,7 @@ export function AttendancePage() {
             </div>
           </div>
           {summary.active_break && (
-            <div className="mt-4 flex items-center gap-2 rounded-input bg-neutral-100 p-3 text-label text-ink-600">
+            <div className="mt-4 flex items-center gap-2 rounded-input bg-mist p-3 text-label text-ink-600">
               <Coffee size={18} /> Tanaffus {formatTime(summary.active_break.start_at)} dan davom
               etmoqda
             </div>

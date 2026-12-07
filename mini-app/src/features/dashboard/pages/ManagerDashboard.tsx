@@ -99,7 +99,7 @@ export function ManagerDashboard() {
             {(pending.data?.length ?? 0) > 0 && (
               <ul className="mt-3 space-y-2">
                 {pending.data!.slice(0, 4).map((event) => (
-                  <li key={event.id} className="rounded-input bg-neutral-100 p-2 text-label">
+                  <li key={event.id} className="rounded-input bg-mist p-2 text-label">
                     {event.employee_name} · {event.event_type === "CHECK_IN" ? "Kelish" : "Ketish"}
                   </li>
                 ))}

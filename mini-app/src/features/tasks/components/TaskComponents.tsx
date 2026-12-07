@@ -399,7 +399,7 @@ export function TaskComments({
       {comments.length ? (
         <ul className="space-y-2">
           {comments.map((c) => (
-            <li key={c.id} className="rounded-input bg-neutral-100 p-3">
+            <li key={c.id} className="rounded-input bg-mist p-3">
               <p className="text-label text-ink-600">
                 {c.author_name} · {formatDateTime(c.created_at)}
               </p>

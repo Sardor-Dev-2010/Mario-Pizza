@@ -83,7 +83,7 @@ export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
               {detail.events.map((event) => (
                 <li
                   key={event.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-input bg-neutral-100 p-3 text-label"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-input bg-mist p-3 text-label"
                 >
                   <span>{event.event_type === "CHECK_IN" ? "Kelish" : "Ketish"}</span>
                   <span className="font-mono">

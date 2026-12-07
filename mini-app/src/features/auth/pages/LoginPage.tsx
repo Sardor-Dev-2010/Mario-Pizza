@@ -79,7 +79,7 @@ export function LoginPage() {
             </Button>
           </div>
         ) : (
-          <div className="mt-5 rounded-input border border-fog bg-neutral-100 p-4" role="note">
+          <div className="mt-5 rounded-input border border-fog bg-mist p-4" role="note">
             <p className="flex items-start gap-2 text-base text-ink-600">
               <AlertCircle size={18} className="mt-0.5 shrink-0 text-late" />
               <span>
