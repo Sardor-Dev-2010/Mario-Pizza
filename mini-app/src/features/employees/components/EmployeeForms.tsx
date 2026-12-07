@@ -103,7 +103,7 @@ export function EmployeeStatusDialog({
   open: boolean;
   onClose: () => void;
 }) {
-  const [status, setStatus] = useState<EmploymentStatus>("ACTIVE");
+  const [status, setStatus] = useState<EmploymentStatus>(employee.profile.employment_status);
   const [reason, setReason] = useState("");
   const mutation = useChangeStatus(employee.employee_id);
   const parsed = employeeStatusSchema.safeParse({ status, reason });
