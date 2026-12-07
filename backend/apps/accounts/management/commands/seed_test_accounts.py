@@ -46,12 +46,21 @@ def is_safe_environment() -> bool:
 
 
 class Command(BaseCommand):
-    help = "Seed local/staging test accounts and data (never production)."
+    help = "Seed local/staging test accounts and data (production requires explicit flag)."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--confirm-production",
+            action="store_true",
+            help="Explicitly allow seeding a production environment (operator use only).",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not is_safe_environment():
-            raise CommandError("seed_test_accounts is blocked in production environments.")
+        if not is_safe_environment() and not options.get("confirm_production"):
+            raise CommandError(
+                "seed_test_accounts is blocked in production. Pass --confirm-production explicitly."
+            )
 
         branches = []
         for name in BRANCH_NAMES:
@@ -101,7 +110,9 @@ class Command(BaseCommand):
             profile, _ = EmployeeProfile.objects.get_or_create(
                 user=user,
                 defaults={
-                    "position": {"OWNER": "Direktor", "MANAGER": "Menejer", "EMPLOYEE": "Pizzachi"}[user.role],
+                    "position": {"OWNER": "Direktor", "MANAGER": "Menejer", "EMPLOYEE": "Pizzachi"}[
+                        user.role
+                    ],
                     "hire_date": date.today() - timedelta(days=30),
                     "employment_status": EmploymentStatus.ACTIVE,
                     "phone": user.phone,
