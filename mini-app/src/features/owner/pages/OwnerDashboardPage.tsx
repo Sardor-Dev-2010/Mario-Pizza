@@ -119,7 +119,10 @@ export function OwnerDashboardPage() {
             <CardTitle>Xodimlar statistikasi</CardTitle>
           </CardHeader>
           <CardContent>
-            <AttendanceDonutChart rows={donutRows} />
+            <AttendanceDonutChart
+              rows={donutRows}
+              unavailableLabels={["Dam olish kunidagilar", "Ish vaqti hali kelmagan"]}
+            />
           </CardContent>
         </Card>
         <Card>

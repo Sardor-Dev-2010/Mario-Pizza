@@ -175,7 +175,11 @@ export function ManagerDashboard() {
             <CardTitle>Xodimlar statistikasi</CardTitle>
           </CardHeader>
           <CardContent>
-            <AttendanceDonutChart rows={donutRows} totalLabel="Jami xodimlar" />
+            <AttendanceDonutChart
+              rows={donutRows}
+              totalLabel="Jami xodimlar"
+              unavailableLabels={["Dam olish kunidagilar", "Ish vaqti hali kelmagan"]}
+            />
           </CardContent>
         </Card>
         <Card>
