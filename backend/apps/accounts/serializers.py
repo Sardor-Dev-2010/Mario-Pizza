@@ -46,6 +46,7 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "email",
             "role",
             "is_active",
+            "must_change_password",
             "date_joined",
         )
         read_only_fields = fields

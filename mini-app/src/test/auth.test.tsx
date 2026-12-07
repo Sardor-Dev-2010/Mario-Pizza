@@ -54,8 +54,8 @@ describe("authentication", () => {
       theme: { background: null, text: null, button: null },
     });
     renderWithProviders(<LoginPage />);
-    expect(screen.getByText(/telefon raqamingiz/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Davom etish/i })).toBeInTheDocument();
+    expect(screen.getByText(/telefon raqami va parolingiz/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Kirish/i })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Telegram orqali kirish/i }),
     ).not.toBeInTheDocument();

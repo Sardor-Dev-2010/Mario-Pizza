@@ -49,6 +49,17 @@ export const authApi = {
       { phone, code },
       { anonymous: true },
     ),
+  passwordLogin: (phone_number: string, password: string) =>
+    api.post<TelegramLoginResponse & { restricted: boolean }>(
+      endpoints.auth.passwordLogin,
+      { phone_number, password },
+      { anonymous: true },
+    ),
+  firstLoginChange: (new_password: string, confirm_password: string) =>
+    api.post<TelegramLoginResponse & { restricted: boolean }>(endpoints.auth.firstLoginChange, {
+      new_password,
+      confirm_password,
+    }),
   me: () => api.get<MeResponse>(endpoints.auth.me),
   refresh: (refresh: string) =>
     api.post<RefreshResponse>(endpoints.auth.refresh, { refresh }, { anonymous: true }),

@@ -41,7 +41,7 @@ from apps.accounts.services.employee import (
     assert_employee_view,
     change_employment_status,
     change_role,
-    create_employee,
+    create_employee_with_temporary_password,
     update_employee,
 )
 from apps.accounts.services.employee_metrics import calculate_employee_overview
@@ -117,7 +117,7 @@ class EmployeeDirectoryView(APIView):
         serializer = EmployeeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        employee = create_employee(
+        employee, temporary_password = create_employee_with_temporary_password(
             actor=request.user,
             full_name=data["full_name"],
             username=data["username"],
@@ -130,7 +130,13 @@ class EmployeeDirectoryView(APIView):
             hire_date=data.get("hire_date"),
             notes=data.get("notes"),
         )
-        return Response(EmployeeDirectorySerializer(employee).data, status=status.HTTP_201_CREATED)
+        return Response(
+            {
+                **EmployeeDirectorySerializer(employee).data,
+                "temporary_password": temporary_password,
+            },
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class EmployeeProfileView(APIView):

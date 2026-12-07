@@ -1,13 +1,13 @@
-/**Phone OTP-first login; Telegram Mini App remains an additional compatible path.*/
+/**Closed workforce login: phone + password, with mandatory first-login password setup.*/
 
-import { AlertCircle, LogIn, ShieldCheck } from "lucide-react";
+import { AlertCircle, Eye, EyeOff, LogIn, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+import { panelForRole } from "@/app/guards/panel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
-import { panelForRole } from "@/app/guards/panel";
 import { authApi } from "@/services/api/auth";
 import { setTokens } from "@/services/api/session";
 import { getTelegramContext } from "@/services/telegram";
@@ -15,13 +15,12 @@ import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/ui";
 import { normalizeUzPhone } from "@/utils/phone";
 
-const RESEND_SECONDS = 60;
-
 export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const status = useAuthStore((s) => s.status);
   const setUser = useAuthStore((s) => s.setUser);
+  const setMustChangePassword = useAuthStore((s) => s.setMustChangePassword);
   const error = useAuthStore((s) => s.error);
   const clearError = useAuthStore((s) => s.clearError);
   const login = useAuthStore((s) => s.login);
@@ -31,68 +30,68 @@ export function LoginPage() {
   const target =
     explicit && explicit !== "/" ? explicit : role ? `/${panelForRole(role)}/dashboard` : "/";
 
-  const [step, setStep] = useState<"phone" | "otp">("phone");
   const [rawPhone, setRawPhone] = useState("");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [setup, setSetup] = useState(false);
+  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [resendIn, setResendIn] = useState(0);
   const inflight = useRef(false);
 
   useEffect(() => {
-    if (status === "authenticated") navigate(target, { replace: true });
+    if (status === "authenticated" && !useAuthStore.getState().mustChangePassword) {
+      navigate(target, { replace: true });
+    }
   }, [status, navigate, target]);
 
-  useEffect(() => {
-    if (resendIn <= 0) return;
-    const timer = window.setTimeout(() => setResendIn((n) => n - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [resendIn]);
-
-  const redirect = (nextRole: string) => {
-    navigate(`/${panelForRole(nextRole as "OWNER" | "MANAGER" | "EMPLOYEE")}/dashboard`, {
-      replace: true,
-    });
+  const finish = (nextRole: string, restricted: boolean) => {
+    setMustChangePassword(restricted);
+    if (restricted) {
+      setSetup(true);
+    } else {
+      toast.success("Muvaffaqiyatli kirish.");
+      navigate(`/${panelForRole(nextRole as "OWNER" | "MANAGER" | "EMPLOYEE")}/dashboard`, {
+        replace: true,
+      });
+    }
   };
 
-  const requestCode = async () => {
+  const submitLogin = async () => {
     if (inflight.current) return;
     inflight.current = true;
     setBusy(true);
     setLocalError(null);
+    clearError();
     try {
-      const normalized = normalizeUzPhone(rawPhone);
-      await authApi.phoneRequestOtp(normalized);
-      setPhone(normalized);
-      setStep("otp");
-      setResendIn(RESEND_SECONDS);
-      toast.success("Agar raqam tizimda bo‘lsa, kod yuborildi.");
+      const phone = normalizeUzPhone(rawPhone);
+      const result = await authApi.passwordLogin(phone, password);
+      setTokens(result.access, result.refresh);
+      setUser(result.user, result.branch_ids);
+      useAuthStore.setState({ status: "authenticated", error: null });
+      finish(result.user.role, result.restricted);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "Kod yuborilmadi.");
+      setLocalError(err instanceof Error ? err.message : "Kirish amalga oshmadi.");
     } finally {
       setBusy(false);
       inflight.current = false;
     }
   };
 
-  const verify = async () => {
-    if (inflight.current || !/^\d{6}$/.test(code)) {
-      setLocalError("6 xonali kodni kiriting.");
-      return;
-    }
+  const submitSetup = async () => {
+    if (inflight.current) return;
     inflight.current = true;
     setBusy(true);
     setLocalError(null);
     try {
-      const result = await authApi.phoneVerifyOtp(phone, code);
+      const result = await authApi.firstLoginChange(newPassword, confirm);
       setTokens(result.access, result.refresh);
-      setUser(result.user, result.branch_ids);
-      useAuthStore.setState({ status: "authenticated", error: null });
-      toast.success("Muvaffaqiyatli kirish.");
-      redirect(result.user.role);
+      setMustChangePassword(false);
+      toast.success("Doimiy parol o‘rnatildi.");
+      navigate(`/${panelForRole(result.user.role)}/dashboard`, { replace: true });
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "Kod tasdiqlanmadi.");
+      setLocalError(err instanceof Error ? err.message : "Parol saqlanmadi.");
     } finally {
       setBusy(false);
       inflight.current = false;
@@ -100,10 +99,9 @@ export function LoginPage() {
   };
 
   const telegramLogin = async () => {
-    clearError();
     if (inflight.current) return;
     inflight.current = true;
-    if (await login()) redirect(useAuthStore.getState().user?.role ?? "EMPLOYEE");
+    if (await login()) finish(useAuthStore.getState().user?.role ?? "EMPLOYEE", false);
     inflight.current = false;
   };
 
@@ -112,13 +110,48 @@ export function LoginPage() {
       <Card className="w-full max-w-md">
         <span className="wordmark">MARIO PIZZA</span>
         <h1 className="mt-4 text-[26px] font-bold leading-tight text-ink md:text-title">
-          WorkTime ga kirish
+          {setup ? "Yangi parol yarating" : "WorkTime ga kirish"}
         </h1>
         <p className="mt-2 text-base text-ink-600">
-          Telefon raqamingiz va tasdiqlash kodi orqali tizimga kiring.
+          {setup
+            ? "Vaqtinchalik parolni doimiy parol bilan almashtiring."
+            : "Telefon raqami va parolingiz bilan tizimga kiring."}
         </p>
 
-        {step === "phone" ? (
+        {setup ? (
+          <div className="mt-5 space-y-3">
+            <Label htmlFor="new-password">Yangi parol</Label>
+            <Input
+              id="new-password"
+              type={visible ? "text" : "password"}
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              autoComplete="new-password"
+            />
+            <Label htmlFor="confirm-password">Parolni tasdiqlang</Label>
+            <Input
+              id="confirm-password"
+              type={visible ? "text" : "password"}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+              autoComplete="new-password"
+            />
+            <button
+              type="button"
+              className="text-caption text-indigo"
+              onClick={() => setVisible((value) => !value)}
+            >
+              {visible ? <EyeOff size={16} /> : <Eye size={16} />} Parolni ko‘rsatish
+            </button>
+            <p className="text-caption text-ink-600">
+              Kamida 10 belgi, katta-kichik harf, raqam va maxsus belgi. Oddiy parollar qabul
+              qilinmaydi.
+            </p>
+            <Button className="w-full" onClick={() => void submitSetup()} disabled={busy}>
+              {busy ? "Saqlanmoqda…" : "Saqlash"}
+            </Button>
+          </div>
+        ) : (
           <div className="mt-5 space-y-3">
             <Label htmlFor="phone">Telefon raqami</Label>
             <div className="flex items-center gap-2">
@@ -135,55 +168,38 @@ export function LoginPage() {
                 className="flex-1"
               />
             </div>
-            <Button className="w-full" onClick={() => void requestCode()} disabled={busy}>
-              {busy ? "Yuborilmoqda…" : "Davom etish"}
-            </Button>
-          </div>
-        ) : (
-          <div className="mt-5 space-y-3">
-            <Label htmlFor="otp">Tasdiqlash kodi</Label>
-            <Input
-              id="otp"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              maxLength={6}
-              value={code}
-              onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-              placeholder="000000"
-            />
-            <p className="text-caption text-ink-600">{phone} raqamiga yuborildi.</p>
-            <Button className="w-full" onClick={() => void verify()} disabled={busy}>
-              {busy ? "Tasdiqlanmoqda…" : "Kirish"}
-            </Button>
-            <Button
-              variant="secondary"
-              className="w-full"
-              disabled={resendIn > 0 || busy}
-              onClick={() => void requestCode()}
-            >
-              {resendIn > 0 ? `Qayta yuborish (${resendIn}s)` : "Kodni qayta yuborish"}
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full"
-              onClick={() => {
-                setStep("phone");
-                setCode("");
-                setLocalError(null);
-              }}
-            >
-              Raqamni o‘zgartirish
+            <Label htmlFor="password">Parol</Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={visible ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                className="pr-12"
+              />
+              <button
+                type="button"
+                aria-label="Parolni ko‘rsatish"
+                className="absolute right-3 top-3 text-ink-600"
+                onClick={() => setVisible((value) => !value)}
+              >
+                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            <Button className="w-full" onClick={() => void submitLogin()} disabled={busy}>
+              <LogIn size={18} /> {busy ? "Kirish…" : "Kirish"}
             </Button>
           </div>
         )}
 
-        {context.isTelegram && (
-          <div className="mt-5 space-y-3 border-t border-fog pt-4">
-            <div className="flex items-center gap-2 text-label text-ink-600">
-              <ShieldCheck size={18} className="text-ok" /> Telegram Mini App muhiti aniqlangan
-            </div>
+        {context.isTelegram && !setup && (
+          <div className="mt-5 space-y-2 border-t border-fog pt-4">
+            <p className="flex items-center gap-2 text-label text-ink-600">
+              <ShieldCheck size={18} className="text-ok" /> Telegram Mini App muhiti
+            </p>
             <Button variant="secondary" className="w-full" onClick={() => void telegramLogin()}>
-              <LogIn size={18} /> Telegram orqali kirish
+              Telegram orqali kirish
             </Button>
           </div>
         )}

@@ -5,6 +5,8 @@ export const endpoints = {
     telegram: "/auth/telegram/",
     phoneRequest: "/auth/phone/request-otp/",
     phoneVerify: "/auth/phone/verify-otp/",
+    passwordLogin: "/auth/password/login/",
+    firstLoginChange: "/auth/password/first-login-change/",
     devLogin: "/auth/dev-login/",
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",

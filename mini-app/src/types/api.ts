@@ -25,6 +25,7 @@ export interface User {
   email: string | null;
   role: UserRole;
   is_active: boolean;
+  must_change_password?: boolean;
   date_joined: string;
 }
 

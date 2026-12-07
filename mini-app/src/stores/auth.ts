@@ -21,6 +21,8 @@ interface AuthState {
   status: Status;
   error: string | null;
   isTelegram: boolean;
+  mustChangePassword: boolean;
+  setMustChangePassword: (value: boolean) => void;
   login: () => Promise<boolean>;
   restore: () => Promise<boolean>;
   logout: () => Promise<void>;
@@ -35,6 +37,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   status: "idle",
   error: null,
   isTelegram: isInsideTelegram(),
+  mustChangePassword: false,
+  setMustChangePassword: (value) => set({ mustChangePassword: value }),
 
   login: async () => {
     const initData = getInitData();

@@ -4,6 +4,7 @@ from django.db import transaction
 
 from apps.accounts.models import BranchMembership, EmploymentStatus, Role, User
 from apps.accounts.selectors import get_or_create_profile
+from apps.accounts.services.password_auth import assign_temporary_password, normalize_phone
 from apps.audit.services import record_audit_event
 from apps.branches.models import Branch
 from common.exceptions.domain import PermissionDeniedError, ValidationError
@@ -243,6 +244,11 @@ def create_employee(
         raise ValidationError("Username is required.")
     if User.objects.filter(username=username).exists():
         raise ValidationError("Username already taken.")
+    if phone:
+        normalized = normalize_phone(phone)
+        if User.objects.filter(phone=normalized).exists():
+            raise ValidationError("Bu telefon raqami allaqachon ro‘yxatdan o‘tgan.")
+        phone = normalized
 
     branch = Branch.objects.filter(pk=branch_id, is_active=True).first()
     if branch is None:
@@ -258,6 +264,9 @@ def create_employee(
         password=password,
         role=Role.EMPLOYEE,  # forced
     )
+    if phone:
+        employee.phone = normalize_phone(phone)
+        employee.save(update_fields=["phone"])
     profile = get_or_create_profile(employee)
     updates = []
     if position:
@@ -290,3 +299,11 @@ def create_employee(
         branch=branch,
     )
     return employee
+
+
+@transaction.atomic
+def create_employee_with_temporary_password(**kwargs) -> tuple[User, str]:
+    """Create an employee and return (employee, temporary_password) once."""
+    employee = create_employee(**kwargs)
+    raw = assign_temporary_password(user=employee)
+    return employee, raw

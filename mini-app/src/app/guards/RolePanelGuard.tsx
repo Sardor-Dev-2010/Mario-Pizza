@@ -23,6 +23,10 @@ export function RolePanelGuard({ panel, children }: PropsWithChildren<{ panel: P
   if (status !== "authenticated") {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
+  // Temporary-password sessions may only reach the first-login password setup.
+  if (useAuthStore.getState().mustChangePassword) {
+    return <Navigate to="/login" replace />;
+  }
   if (panelForRole(role) !== panel) {
     return (
       <div className="mx-auto max-w-xl py-10">
