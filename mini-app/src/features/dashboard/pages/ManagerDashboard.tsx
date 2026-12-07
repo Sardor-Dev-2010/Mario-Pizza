@@ -9,6 +9,9 @@ import { DataTable, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { useBranchStore } from "@/stores/branch";
 import { reportsApi, type AttendanceReportRow } from "@/services/api/reports";
+import { shiftsApi } from "@/services/api/shifts";
+import { api } from "@/services/api/client";
+import { asRows } from "@/hooks";
 import { employeeApi } from "@/features/employees/api/employee.api";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
 import { monthBounds, todayIso } from "@/utils/format";
@@ -36,6 +39,21 @@ export function ManagerDashboard() {
   const payroll = useQuery({
     queryKey: ["manager", "payroll-stats", period],
     queryFn: () => analyticsApi.compensation(period),
+  });
+  const shifts = useQuery({
+    queryKey: ["manager", "shifts", params],
+    queryFn: () => shiftsApi.list(params),
+  });
+  const branchStats = useQuery({
+    queryKey: ["manager", "branch-stats", period],
+    queryFn: () => analyticsApi.branches(period),
+  });
+  const activity = useQuery({
+    queryKey: ["manager", "activity"],
+    queryFn: () =>
+      api.get<{ results: { id: string; action: string; created_at: string }[] }>("/audit/", {
+        params: { page_size: 5 },
+      }),
   });
 
   if (attendance.isLoading) return <LoadingState label="Boshqaruv paneli yuklanmoqda…" />;
@@ -98,6 +116,8 @@ export function ManagerDashboard() {
           label="Oylik ish haqi"
           value={payroll.data?.gross ? Number(payroll.data.gross).toLocaleString("uz-UZ") : "—"}
         />
+        <StatCard label="Bugungi smenalar" value={asRows(shifts.data).length} />
+        <StatCard label="Filiallar soni" value={branchStats.data?.length ?? 0} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -138,6 +158,29 @@ export function ManagerDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Oxirgi faoliyatlar</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {activity.isPending && <p className="text-label text-ink-600">Yuklanmoqda…</p>}
+          {activity.isError && <p className="text-label text-brand-600">Faoliyat yuklanmadi.</p>}
+          {activity.data && activity.data.results.length === 0 && (
+            <p className="text-label text-ink-600">Yozuv yo‘q.</p>
+          )}
+          {activity.data && activity.data.results.length > 0 && (
+            <ul className="divide-y divide-fog">
+              {activity.data.results.map((row) => (
+                <li key={row.id} className="flex justify-between py-2 text-label">
+                  <span className="text-ink">{row.action}</span>
+                  <span className="text-ink-600">{row.created_at}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </section>
   );
 }

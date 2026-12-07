@@ -50,6 +50,26 @@ def test_manager_cannot_create_or_update_branch(manager):
     )
 
 
-def test_audit_log_owner_only(owner, manager):
+def test_audit_log_scoped_access(owner, manager):
     assert api(owner).get("/api/v1/audit/").status_code == 200
-    assert api(manager).get("/api/v1/audit/").status_code == 403
+    # MANAGER is allowed only within assigned branches (see scoped test below).
+    assert api(manager).get("/api/v1/audit/").status_code == 200
+
+
+def test_manager_audit_scoped_to_own_branch(owner, manager):
+    from apps.accounts.models import BranchMembership, BranchRole
+    from apps.audit.models import AuditLog
+    from apps.branches.models import Branch
+
+    own = Branch.objects.create(name="Audit-Own", timezone="Asia/Tashkent")
+    other = Branch.objects.create(name="Audit-Other", timezone="Asia/Tashkent")
+    BranchMembership.objects.create(
+        user=manager, branch=own, role=BranchRole.MANAGER, is_active=True
+    )
+    AuditLog.objects.create(actor=owner, action="a", entity_type="User", entity_id="1", branch=own)
+    AuditLog.objects.create(
+        actor=owner, action="b", entity_type="User", entity_id="2", branch=other
+    )
+    response = api(manager).get("/api/v1/audit/")
+    assert response.status_code == 200
+    assert response.data["count"] == 1

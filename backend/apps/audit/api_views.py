@@ -6,7 +6,9 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.accounts.models import Role
 from apps.audit.models import AuditLog
+from apps.branches.selectors import get_manager_branch_ids
 from common.api import paginated_response
 from common.permissions.roles import is_business_owner
 
@@ -46,9 +48,12 @@ class AuditLogListView(APIView):
         description="Append-only audit events (OWNER only).",
     )
     def get(self, request):
-        if not is_business_owner(request.user):
-            raise PermissionDenied("Only OWNER can view audit history.")
+        user = request.user
+        if not (is_business_owner(user) or user.role == Role.MANAGER):
+            raise PermissionDenied("Only OWNER or MANAGER can view audit history.")
         qs = AuditLog.objects.select_related("actor", "branch").all()
+        if user.role == Role.MANAGER and not is_business_owner(user):
+            qs = qs.filter(branch_id__in=get_manager_branch_ids(user))
         for key in ("action", "entity_type"):
             value = request.query_params.get(key)
             if value:
