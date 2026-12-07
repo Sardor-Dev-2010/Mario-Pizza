@@ -216,6 +216,10 @@ def create_employee(
     email: str | None = None,
     password: str | None = None,
     role: str | None = None,  # always ignored -> EMPLOYEE
+    position: str | None = None,
+    phone: str | None = None,
+    hire_date=None,
+    notes: str | None = None,
 ) -> User:
     """Create an EMPLOYEE. Strict scoping; never privilege escalation.
 
@@ -254,7 +258,22 @@ def create_employee(
         password=password,
         role=Role.EMPLOYEE,  # forced
     )
-    get_or_create_profile(employee)
+    profile = get_or_create_profile(employee)
+    updates = []
+    if position:
+        profile.position = position.strip()
+        updates.append("position")
+    if phone:
+        profile.phone = phone.strip()
+        updates.append("phone")
+    if hire_date:
+        profile.hire_date = hire_date
+        updates.append("hire_date")
+    if notes:
+        profile.notes = notes.strip()
+        updates.append("notes")
+    if updates:
+        profile.save(update_fields=updates)
     membership = BranchMembership.objects.create(
         user=employee, branch=branch, role="MEMBER", is_active=True
     )

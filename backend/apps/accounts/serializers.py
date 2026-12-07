@@ -19,6 +19,7 @@ class TelegramAuthSerializer(serializers.Serializer):
     """Validates Telegram WebApp ``initData`` and resolves the Telegram identity."""
 
     init_data = serializers.CharField(help_text="Signed Telegram WebApp initData query string.")
+    invitation_token = serializers.CharField(required=False, allow_blank=True, write_only=True)
 
     def validate_init_data(self, value: str) -> dict[str, Any]:
         try:

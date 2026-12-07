@@ -57,4 +57,9 @@ export const employeeApi = {
     api.patch<EmployeeProfileData>(endpoints.employees360.status(id), { status, reason }),
   role: (id: string, role: string) =>
     api.patch<EmployeeProfileData>(endpoints.employees360.role(id), { role }),
+  invitation: (id: string, payload?: { branch_id?: string }) =>
+    api.post<{ invitation_url: string; raw_token: string; invitation_status: string }>(
+      endpoints.employees360.invitation(id),
+      payload ?? {},
+    ),
 };

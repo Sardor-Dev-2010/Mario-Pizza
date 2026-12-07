@@ -132,6 +132,10 @@ export function useCreateEmployee() {
       branch_id: string;
       email?: string;
       password?: string;
+      position?: string;
+      phone?: string;
+      hire_date?: string;
+      notes?: string;
     }) => employeeApi.create(payload),
     onSuccess: () => {
       toast.success("Xodim yaratildi");
@@ -150,5 +154,17 @@ export function useChangeRole(id: string) {
       invalidate();
     },
     onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useInviteEmployee() {
+  const invalidate = useEmployeeMutation();
+  return useMutation({
+    mutationFn: ({ id, branchId }: { id: string; branchId?: string }) =>
+      employeeApi.invitation(id, branchId ? { branch_id: branchId } : undefined),
+    onSuccess: () => {
+      toast.success("Taklif yaratildi");
+      invalidate();
+    },
   });
 }

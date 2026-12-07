@@ -4,6 +4,7 @@ import { UserRound } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/data-display";
@@ -11,10 +12,12 @@ import { asRows, useDebounced } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { useEmployeeDirectory } from "../hooks/employee.queries";
 import { EmployeeFilters } from "../components/EmployeeFilters";
+import { EmployeeOnboardingDialog } from "../components/EmployeeOnboardingDialog";
 import { EmployeeTable } from "../components/EmployeeTable";
 import type { EmployeeDirectoryParams } from "../types";
 
 export function EmployeesPage() {
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [params, setParams] = useState<EmployeeDirectoryParams>({
     page: 1,
     page_size: 20,
@@ -41,7 +44,12 @@ export function EmployeesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Xodimlar ro‘yxati</CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>Xodimlar ro‘yxati</CardTitle>
+            <Button onClick={() => setOnboardingOpen(true)} type="button">
+              Xodim qo‘shish
+            </Button>
+          </div>
           {isFetching && (
             <span className="text-caption text-ink-600" role="status">
               Yangilanmoqda…
@@ -76,6 +84,11 @@ export function EmployeesPage() {
           )}
         </CardContent>
       </Card>
+      <EmployeeOnboardingDialog
+        open={onboardingOpen}
+        onClose={() => setOnboardingOpen(false)}
+        branches={asRows(branches.data).map((branch) => ({ id: branch.id, name: branch.name }))}
+      />
     </section>
   );
 }

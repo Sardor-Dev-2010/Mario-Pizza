@@ -15,6 +15,7 @@ from apps.accounts.employee_views import (
     EmployeeStatusView,
     EmployeeUpdateView360,
 )
+from apps.accounts.invitation_views import EmployeeInvitationView, InvitationStatusView
 
 urlpatterns = [
     path("", EmployeeDirectoryView.as_view(), name="employee360-list"),
@@ -40,4 +41,14 @@ urlpatterns = [
     path("<uuid:employee_id>/update/", EmployeeUpdateView360.as_view(), name="employee360-update"),
     path("<uuid:employee_id>/status/", EmployeeStatusView.as_view(), name="employee360-status"),
     path("<uuid:employee_id>/role/", EmployeeRoleView.as_view(), name="employee360-role"),
+    path(
+        "<uuid:employee_id>/invitation/",
+        EmployeeInvitationView.as_view(),
+        name="employee-invitation",
+    ),
+    path(
+        "<uuid:employee_id>/invitation/status/",
+        InvitationStatusView.as_view(),
+        name="employee-invitation-status",
+    ),
 ]

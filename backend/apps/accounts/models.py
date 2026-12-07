@@ -143,3 +143,55 @@ class BranchMembership(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.user.full_name} @ {self.branch_id} ({self.role})"
+
+
+class InvitationStatus(models.TextChoices):
+    PENDING_INVITATION = "PENDING_INVITATION", "Kutmoqda"
+    INVITED = "INVITED", "Taklif yuborildi"
+    ACTIVE = "ACTIVE", "Faol"
+    EXPIRED = "EXPIRED", "Muddati tugagan"
+    REVOKED = "REVOKED", "Bekor qilingan"
+
+
+class EmployeeInvitation(BaseModel):
+    """One-time, hashed invitation linking a Telegram identity to an existing employee.
+
+    Only the SHA-256 hash of the raw token is stored. Raw token is returned once at
+    creation and never logged. Consumption is atomic and single-use.
+    """
+
+    employee = models.OneToOneField(
+        "accounts.User",
+        on_delete=models.CASCADE,
+        related_name="invitation",
+        limit_choices_to={"role": Role.EMPLOYEE},
+    )
+    token_hash = models.CharField(max_length=64, unique=True)
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.PROTECT, related_name="invitations"
+    )
+    created_by = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="issued_invitations"
+    )
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "accounts_employee_invitation"
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"invite:{self.employee_id}"
+
+    @property
+    def status(self) -> str:
+        from django.utils import timezone
+
+        if self.revoked_at:
+            return InvitationStatus.REVOKED
+        if self.used_at:
+            return InvitationStatus.ACTIVE
+        if self.expires_at <= timezone.now():
+            return InvitationStatus.EXPIRED
+        return InvitationStatus.INVITED

@@ -15,7 +15,7 @@ from apps.accounts.serializers import (
 from apps.accounts.services.telegram_auth import resolve_telegram_user
 from apps.accounts.services.tokens import issue_user_tokens
 from apps.branches.selectors import get_active_branch_ids
-from common.exceptions.domain import UserInactiveError
+from common.exceptions.domain import DomainError, PermissionDeniedError, UserInactiveError
 from common.throttling import TelegramAuthThrottle
 
 
@@ -35,16 +35,34 @@ class TelegramAuthView(APIView):
         serializer = TelegramAuthSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         payload = serializer.validated_data["init_data"]
+        token = serializer.validated_data.get("invitation_token")
         try:
-            user = resolve_telegram_user(
-                telegram_id=payload["telegram_id"],
-                full_name=payload["full_name"],
-                telegram_username=payload.get("telegram_username") or "",
-            )
+            if token:
+                # Invitation flow: link to the EXISTING employee, never create a new account.
+                from apps.accounts.services.invitations import link_telegram_identity
+
+                user = link_telegram_identity(
+                    raw_token=token,
+                    telegram_id=payload["telegram_id"],
+                    telegram_username=payload.get("telegram_username") or "",
+                )
+            else:
+                user = resolve_telegram_user(
+                    telegram_id=payload["telegram_id"],
+                    full_name=payload["full_name"],
+                    telegram_username=payload.get("telegram_username") or "",
+                )
         except UserInactiveError as exc:
             from rest_framework.exceptions import AuthenticationFailed
 
             raise AuthenticationFailed(str(exc)) from exc
+        except DomainError as exc:
+            from rest_framework.exceptions import PermissionDenied
+            from rest_framework.exceptions import ValidationError as DRFValidation
+
+            if isinstance(exc, PermissionDeniedError):
+                raise PermissionDenied(str(exc)) from exc
+            raise DRFValidation({"detail": str(exc)}) from exc
         access, refresh = issue_user_tokens(user)
         return Response(
             {

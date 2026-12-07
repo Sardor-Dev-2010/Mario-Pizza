@@ -15,7 +15,15 @@ from apps.scheduling.models import Shift
 
 class EmployeeDirectorySerializer(serializers.ModelSerializer):
     employee_id = serializers.UUIDField(source="id", read_only=True)
+    invitation_status = serializers.SerializerMethodField()
     telegram_connected = serializers.BooleanField(source="telegram_id", read_only=True)
+
+    def get_invitation_status(self, obj):
+        from apps.accounts.models import InvitationStatus
+
+        invite = getattr(obj, "invitation", None)
+        return invite.status if invite else InvitationStatus.PENDING_INVITATION
+
     branches = serializers.SerializerMethodField()
     position = serializers.SerializerMethodField()
     employment_status = serializers.SerializerMethodField()
@@ -30,6 +38,7 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
             "full_name",
             "telegram_username",
             "telegram_connected",
+            "invitation_status",
             "email",
             "role",
             "is_active",
@@ -145,6 +154,10 @@ class EmployeeCreateSerializer(serializers.Serializer):
     )
     # Any 'role' field sent by a client is ignored; created users are always EMPLOYEE.
     role = serializers.CharField(required=False, allow_blank=True)
+    position = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
+    hire_date = serializers.DateField(required=False)
+    notes = serializers.CharField(required=False, allow_blank=True)
 
 
 class EmployeeRoleSerializer(serializers.Serializer):

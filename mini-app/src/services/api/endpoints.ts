@@ -45,6 +45,7 @@ export const endpoints = {
     update: (id: string) => `/employees/${id}/update/`,
     status: (id: string) => `/employees/${id}/status/`,
     role: (id: string) => `/employees/${id}/role/`,
+    invitation: (id: string) => `/employees/${id}/invitation/`,
   },
   branches: {
     list: "/branches/",

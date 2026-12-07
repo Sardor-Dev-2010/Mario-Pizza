@@ -125,6 +125,10 @@ class EmployeeDirectoryView(APIView):
             email=data.get("email"),
             password=data.get("password") or None,
             role=data.get("role"),  # ignored
+            position=data.get("position"),
+            phone=data.get("phone"),
+            hire_date=data.get("hire_date"),
+            notes=data.get("notes"),
         )
         return Response(EmployeeDirectorySerializer(employee).data, status=status.HTTP_201_CREATED)
 
