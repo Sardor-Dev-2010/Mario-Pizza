@@ -7,9 +7,11 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { panelForRole } from "@/app/guards/panel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Info } from "lucide-react";
 import { Input, Label } from "@/components/ui/input";
 import { authApi } from "@/services/api/auth";
 import { setTokens } from "@/services/api/session";
+import { getTelegramContext } from "@/services/telegram";
 import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/ui";
 import { normalizeUzPhone } from "@/utils/phone";
@@ -23,6 +25,7 @@ export function LoginPage() {
   const error = useAuthStore((s) => s.error);
   const clearError = useAuthStore((s) => s.clearError);
   const role = useAuthStore((s) => s.user?.role);
+  const inTelegram = getTelegramContext().isTelegram;
   const explicit = (location.state as { from?: string } | null)?.from;
   const target =
     explicit && explicit !== "/" ? explicit : role ? `/${panelForRole(role)}/dashboard` : "/";
@@ -94,6 +97,32 @@ export function LoginPage() {
       inflight.current = false;
     }
   };
+
+  // The web app is intentionally closed outside the official Telegram Mini App.
+  if (!inTelegram) {
+    return (
+      <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
+        <Card className="w-full max-w-md">
+          <span className="wordmark">MARIO PIZZA</span>
+          <h1 className="mt-4 text-[26px] font-bold leading-tight text-ink md:text-title">
+            WorkTime ga kirish
+          </h1>
+          <div
+            className="mt-5 rounded-input border border-fog bg-mist p-4 text-base text-ink-600"
+            role="note"
+          >
+            <p className="flex items-start gap-2">
+              <Info size={18} className="mt-0.5 shrink-0 text-indigo" />
+              <span>
+                Bu sahifa faqat Telegram Mini App ichida ishlaydi. Ilovani Mario Pizza WorkTime boti
+                orqali oching.
+              </span>
+            </p>
+          </div>
+        </Card>
+      </main>
+    );
+  }
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">

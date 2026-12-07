@@ -54,11 +54,9 @@ describe("authentication", () => {
       theme: { background: null, text: null, button: null },
     });
     renderWithProviders(<LoginPage />);
-    expect(screen.getByText(/telefon raqami va parolingiz/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Kirish/i })).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Telegram orqali kirish/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByText(/faqat Telegram Mini App ichida ishlaydi/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Kirish/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Parol")).not.toBeInTheDocument();
   });
 
   it("rejects an invalid phone number", async () => {
