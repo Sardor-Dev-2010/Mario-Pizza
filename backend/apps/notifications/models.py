@@ -48,6 +48,11 @@ class Notification(BaseModel):
         max_length=16, choices=NotificationStatus.choices, default=NotificationStatus.PENDING
     )
     read_at = models.DateTimeField(null=True, blank=True)
+    # Telegram delivery tracking (Phase 19). Kept separate from in-app read state.
+    retry_count = models.PositiveIntegerField(default=0)
+    error_category = models.CharField(max_length=32, blank=True)
+    telegram_message_id = models.BigIntegerField(null=True, blank=True)
+    delivered_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "notifications_notification"

@@ -1,5 +1,7 @@
 """Domain operations for user notifications and delivery preferences."""
 
+from django.db import transaction
+
 from apps.accounts.models import User
 from apps.branches.models import Branch
 from apps.notifications.models import (
@@ -18,7 +20,13 @@ def create_notification(
     title: str,
     body: str = "",
     channel: str = NotificationChannel.IN_APP,
+    send_telegram: bool = False,
 ) -> Notification:
+    """Create a notification; optionally enqueue Telegram delivery after commit.
+
+    Delivery is never attempted inside the business transaction, so a rolled-back
+    business event cannot produce a Telegram message.
+    """
     notification = Notification(
         recipient=recipient,
         branch=branch,
@@ -30,6 +38,14 @@ def create_notification(
     )
     notification.full_clean()
     notification.save()
+
+    if send_telegram and recipient.telegram_id:
+        from apps.notifications.delivery import deliver_notification
+
+        # Respect per-user channel preference before enqueueing.
+        pref = NotificationPreference.objects.filter(user=recipient, channel="PUSH").first()
+        if pref is None or pref.is_enabled:
+            transaction.on_commit(lambda nid=str(notification.pk): deliver_notification.delay(nid))
     return notification
 
 

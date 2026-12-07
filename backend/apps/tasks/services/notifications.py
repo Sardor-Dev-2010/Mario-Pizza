@@ -36,4 +36,5 @@ def notify_task_event(
         type=notification_type,
         title=title,
         body=body,
+        send_telegram=True,
     )

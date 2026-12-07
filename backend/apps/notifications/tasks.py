@@ -81,6 +81,7 @@ def send_shift_reminders(self):
                 title=title,
                 body=body,
                 channel="PUSH",
+                send_telegram=True,
             )
             logger.info(f"Sent shift reminder to {user.username} for shift {shift.pk}")
 
@@ -201,6 +202,7 @@ def send_attendance_status_notifications(self):
                 title=title,
                 body=body,
                 channel="PUSH",
+                send_telegram=True,
             )
 
         return {"notifications_sent": len(recent)}
