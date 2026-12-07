@@ -4,12 +4,12 @@
 **Verdict:** `PARTIAL`, production deployment + read-only verification passed for verified scope; no claim `PRODUCTION READY`.
 **Frontend:** `https://mario-pizza-worktime.vercel.app`
 **Backend:** `https://backend-production-208b90b9.up.railway.app`
-**Source commit at verification start:** `d51e51a`; subsequent production `WorkforceChart` commit `bc02f35`. Final docs commit follows. **Git pushed `main`.** No secrets. No production business data created/updated/deleted. No destructive operations. No `DESIGN.md`.
+**Source commit at verification start:** `d51e51a`; subsequent production `WorkforceChart` commit `bc02f35`; final app commit `728feed`. Final docs commit follows. **Git pushed `main`.** No secrets. No production business data created/updated/deleted. No destructive operations. No `DESIGN.md`.
 
 ## Deployment evidence
 
 - `git push origin main`.
-- Vercel `vercel deploy --prod`; production alias `mario-pizza-worktime.vercel.app`. Vercel deployment `mario-pizza-worktime-f8rws6t12.vercel.app`; subsequent `mario-pizza-worktime-4htjqc67l.vercel.app`. Production alias verified content.
+- Vercel `vercel deploy --prod`; production alias `mario-pizza-worktime.vercel.app`. Vercel deployment `mario-pizza-worktime-f8rws6t12.vercel.app`; subsequent `mario-pizza-worktime-4htjqc67l.vercel.app`, `mario-pizza-worktime-1gm07g7n1.vercel.app`; final `mario-pizza-worktime-3qqrdncii.vercel.app`; `vercel alias set` production alias `mario-pizza-worktime.vercel.app`. Production alias verified content.
 - Railway `railway up` service `backend` `6f5e5b63-b654-4dda-96ed-3645d3b145d6`, project `3801a18e-8cc3-4357-a2b3-58b9b7f51c94`, environment `840913f1-1ef2-4830-a7d0-3fce2a8cccbc`. **Deployment `da7549ac-41af-405c-9e8d-284c29910646` `SUCCESS`.**
 - Production `migrate --noinput`: `No migrations to apply`; `recruitment` + existing apps listed, no new schema. `makemigrations --check` locally no changes. `migrate` does not imply schema diff. No production `seed`. No production `reset`. No `DROP`.
 - Backend `health` `GET /health/` `200` + `{"status":"ok","service":"mario-pizza-worktime"}`. `GET /health` `301`. `GET /api/schema/`, `GET /api/docs/` `200`. `GET /api/schema`, `GET /api/docs` `301`. `OpenAPI --validate` local pass.
@@ -39,6 +39,7 @@ Seeded test credentials from `seed_test_accounts`, no credentials printed in thi
 No `Unexpected Application Error`, no rendered error, no page-level runtime. `console` `level=error` `0`. `network` verified `200` for relevant API calls. No console `4xx/5xx`.
 - `AttendanceDonutChart`, `AttendanceTrendChart`, `BranchPerformanceChart`, `TaskStatusChart`, `WorkforceChart`, `EmployeeStatistics`, `Payroll`, `CSV`, `recent`, `pending`, `filters`.
 - `EmployeeStatistics` query `search`, `branch`, `attendance`, `date`, `page`, `filter`, `page`, `CSV`. `EmployeeStatistics` generated `employee-statistics-2026-12-07.csv`, headers `Ism va familiya,Filial,Bo‘lim,Lavozim,Ish vaqti,Keldi,Ketdi,Davomat,Ish vaqti (daqiqa)` + rows; `CSV` `Blob`; generated `CSV`, no `CSV` `OS` saving claim.
+- `AttendanceDonutChart` `unavailableLabels` production verified `Dam olish kunidagilar`, `Ish vaqti hali kelmagan`, `ma’lumot yo‘q`, rendered `unavailableLabels`, no `DayOff=0`.
 - `CSV eksport` `ReportsPage`, production `CSV`.
 - `keyboard` `Tab`, `focus-visible`, first `Asosiy mazmunga o‘tish`. **No `axe`, screen-reader, contrast, `WCAG` full audit.**
 - **Responsive `1440`, `768`, `375`:** 15 checks across `/owner/dashboard`, `/owner/analytics`, `/owner/analytics/branches`, `/manager/dashboard`, `/manager/analytics`, `failed=[]`, `scrollWidth <= innerWidth+2`, no `Unexpected`. Previous `39` Manager checks + `9` OWNER/MANAGER checks retained. Mobile `375`, tablet `768`, desktop `1440`. `EmployeeStatistics` `DataTable` renders mobile + desktop, no page overflow.
