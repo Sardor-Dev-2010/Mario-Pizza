@@ -1,0 +1,4 @@
+# Password Auth Security — Phase 21
+Temporary passwords: `secrets.token_urlsafe(18)`, only Django password hashes in DB, raw shown once, never logged, 72h expiry. Permanent passwords use Django hashing (PBKDF2) only. Common-password rejection, min length 10, rate limit `PhoneOTPThrottle` (10/min) on login.
+Closed registration: no public registration; no account creation during login; duplicate phone blocked by unique constraint + explicit check; role forced EMPLOYEE on creation; manager branch scope enforced; role/branch from frontend never trusted.
+Restricted token claim blocks dashboards and business APIs until password setup. Audit events for login, first-login change, reset. Manager cannot read permanent passwords. Employee cannot access another employee's account (existing IDOR tests). Telegram official initData + invitation linking preserved. No secrets/tokens in reports.
