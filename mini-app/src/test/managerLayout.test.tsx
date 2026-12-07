@@ -7,7 +7,7 @@ import { ManagerLayout } from "@/app/layouts/ManagerLayout";
 import { branchesApi } from "@/services/api/branches";
 import { useBranchStore } from "@/stores/branch";
 
-import { authenticate, mockUser, renderWithProviders, resetStores } from "./helpers";
+import { authenticate, renderWithProviders, resetStores } from "./helpers";
 
 vi.mock("@/services/api/branches", () => ({
   branchesApi: {
@@ -21,7 +21,7 @@ vi.mock("@/services/api/branches", () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   resetStores();
-  authenticate({ ...mockUser, role: "MANAGER", branch_ids: ["b-1"] });
+  authenticate({ role: "MANAGER" }, ["b-1"]);
   useBranchStore.setState({ activeBranchId: "b-1" });
   vi.mocked(branchesApi.list).mockResolvedValue({
     count: 1,
