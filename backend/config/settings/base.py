@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     "apps.tasks.apps.TasksConfig",
     "apps.analytics.apps.AnalyticsConfig",
     "apps.recruitment.apps.RecruitmentConfig",
+    "apps.departments.apps.DepartmentsConfig",
+    "apps.dayoffs.apps.DayoffsConfig",
+    "apps.advances.apps.AdvancesConfig",
 ]
 
 MIDDLEWARE = [

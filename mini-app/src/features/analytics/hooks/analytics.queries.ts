@@ -16,6 +16,9 @@ export const analyticsKeys = {
   branches: (p?: AnalyticsParams) => ["analytics", "branches", p] as const,
   employee: (id: string, p?: AnalyticsParams) => ["analytics", "employee", id, p] as const,
   trends: (p?: AnalyticsParams) => ["analytics", "trends", p] as const,
+  departments: (p?: AnalyticsParams) => ["analytics", "departments", p] as const,
+  dayOffs: (p?: AnalyticsParams) => ["analytics", "day-offs", p] as const,
+  advances: (p?: AnalyticsParams) => ["analytics", "advances", p] as const,
 };
 
 export function useAnalyticsOverview(p?: AnalyticsParams) {
@@ -60,4 +63,23 @@ export function useEmployeeAnalytics(id: string, p?: AnalyticsParams) {
 }
 export function useTrends(p?: AnalyticsParams) {
   return useQuery({ queryKey: analyticsKeys.trends(p), queryFn: () => analyticsApi.trends(p) });
+}
+
+export function useDepartmentsAnalytics(p?: AnalyticsParams) {
+  return useQuery({
+    queryKey: analyticsKeys.departments(p),
+    queryFn: () => analyticsApi.departments(p),
+  });
+}
+export function useDayOffsAnalytics(p?: AnalyticsParams) {
+  return useQuery({
+    queryKey: analyticsKeys.dayOffs(p),
+    queryFn: () => analyticsApi.dayOffs(p),
+  });
+}
+export function useAdvancesAnalytics(p?: AnalyticsParams) {
+  return useQuery({
+    queryKey: analyticsKeys.advances(p),
+    queryFn: () => analyticsApi.advances(p),
+  });
 }

@@ -28,6 +28,17 @@ export const EmployeeDetailPage = lazy(() =>
 export const BranchesPage = lazy(() =>
   import("@/features/branches/pages/BranchesPage").then((m) => ({ default: m.BranchesPage })),
 );
+export const DepartmentsPage = lazy(() =>
+  import("@/features/departments/pages/DepartmentsPage").then((m) => ({
+    default: m.DepartmentsPage,
+  })),
+);
+export const DayOffsPage = lazy(() =>
+  import("@/features/dayoffs/pages/DayOffsPage").then((m) => ({ default: m.DayOffsPage })),
+);
+export const MyDayOffsPage = lazy(() =>
+  import("@/features/dayoffs/pages/MyDayOffsPage").then((m) => ({ default: m.MyDayOffsPage })),
+);
 export const ProductivityPage = lazy(() =>
   import("@/features/productivity/pages/ProductivityPage").then((m) => ({
     default: m.ProductivityPage,
@@ -58,6 +69,12 @@ export const AdjustmentsPage = lazy(() =>
   import("@/features/compensation/pages/AdjustmentsPage").then((m) => ({
     default: m.AdjustmentsPage,
   })),
+);
+export const AdvancesPage = lazy(() =>
+  import("@/features/advances/pages/AdvancesPage").then((m) => ({ default: m.AdvancesPage })),
+);
+export const MyAdvancesPage = lazy(() =>
+  import("@/features/advances/pages/MyAdvancesPage").then((m) => ({ default: m.MyAdvancesPage })),
 );
 export const PayrollPage = lazy(() =>
   import("@/features/compensation/pages/PayrollPage").then((m) => ({ default: m.PayrollPage })),
@@ -136,5 +153,21 @@ export const ManagerDashboardPage = lazy(() =>
 export const EmployeeDashboardPage = lazy(() =>
   import("@/features/employee/pages/EmployeeDashboardPage").then((m) => ({
     default: m.EmployeeDashboardPage,
+  })),
+);
+
+export const DepartmentsAnalyticsPage = lazy(() =>
+  import("@/features/analytics/pages/DepartmentsAnalyticsPage").then((m) => ({
+    default: m.DepartmentsAnalyticsPage,
+  })),
+);
+export const DayOffsAnalyticsPage = lazy(() =>
+  import("@/features/analytics/pages/DayOffsAnalyticsPage").then((m) => ({
+    default: m.DayOffsAnalyticsPage,
+  })),
+);
+export const AdvancesAnalyticsPage = lazy(() =>
+  import("@/features/analytics/pages/AdvancesAnalyticsPage").then((m) => ({
+    default: m.AdvancesAnalyticsPage,
   })),
 );

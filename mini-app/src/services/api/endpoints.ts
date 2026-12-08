@@ -55,6 +55,20 @@ export const endpoints = {
     geofences: (id: string) => `/branches/${id}/geofences/`,
     policies: (id: string) => `/branches/${id}/policies/`,
   },
+  departments: {
+    list: "/departments/",
+    detail: (id: string) => `/departments/${id}/`,
+  },
+  dayOffs: {
+    list: "/day-offs/",
+    detail: (id: string) => `/day-offs/${id}/`,
+    action: (id: string, action: string) => `/day-offs/${id}/${action}/`,
+  },
+  advances: {
+    list: "/advances/",
+    detail: (id: string) => `/advances/${id}/`,
+    action: (id: string, action: string) => `/advances/${id}/${action}/`,
+  },
   tasks: {
     list: "/tasks/",
     dashboard: "/tasks/dashboard/",
@@ -81,6 +95,9 @@ export const endpoints = {
     branches: "/analytics/branches/comparison/",
     employee: (id: string) => `/analytics/employees/${id}/`,
     trends: "/analytics/trends/",
+    departments: "/analytics/departments/",
+    dayOffs: "/analytics/day-offs/",
+    advances: "/analytics/advances/",
   },
   compensation: {
     policy: "/compensation/policy/",

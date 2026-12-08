@@ -23,6 +23,9 @@ urlpatterns: list = [
     path("compensation/", include("apps.compensation.urls")),
     path("", include("apps.tasks.urls")),
     path("analytics/", include("apps.analytics.urls")),
+    path("departments/", include("apps.departments.urls")),
+    path("", include("apps.dayoffs.urls")),
+    path("", include("apps.advances.urls")),
     path("", include("apps.audit.urls")),
     path("", include("apps.recruitment.urls")),
 ]

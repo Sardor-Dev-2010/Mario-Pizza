@@ -1,20 +1,34 @@
-/** Manager bonus/penalty filtering and unimplemented advance boundary. */
+/** Manager bonus/penalty filtering + real advances (Phase 22 intentional change). */
 
 import { screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AdvancesPage } from "@/features/advances/pages/AdvancesPage";
 import { compensationApi } from "@/features/compensation/api/compensation.api";
 import { AdjustmentsPage } from "@/features/compensation/pages/AdjustmentsPage";
+import { employeeApi } from "@/features/employees/api/employee.api";
+import { advancesApi } from "@/services/api/advances";
 import { branchesApi } from "@/services/api/branches";
+import { departmentsApi } from "@/services/api/departments";
 import { employeesApi } from "@/services/api/employees";
 
 import { authenticate, renderWithProviders, resetStores } from "./helpers";
 
 vi.mock("@/features/compensation/api/compensation.api", () => ({
-  compensationApi: { adjustments: vi.fn(), adjustmentAction: vi.fn(), createAdjustment: vi.fn() },
+  compensationApi: {
+    adjustments: vi.fn(),
+    adjustmentAction: vi.fn(),
+    createAdjustment: vi.fn(),
+    periods: vi.fn(),
+  },
 }));
 vi.mock("@/services/api/branches", () => ({ branchesApi: { list: vi.fn() } }));
 vi.mock("@/services/api/employees", () => ({ employeesApi: { list: vi.fn() } }));
+vi.mock("@/services/api/advances", () => ({
+  advancesApi: { list: vi.fn(), create: vi.fn(), update: vi.fn(), act: vi.fn(), markPaid: vi.fn() },
+}));
+vi.mock("@/services/api/departments", () => ({ departmentsApi: { list: vi.fn() } }));
+vi.mock("@/features/employees/api/employee.api", () => ({ employeeApi: { list: vi.fn() } }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -30,6 +44,10 @@ beforeEach(() => {
   vi.mocked(compensationApi.createAdjustment).mockResolvedValue({} as never);
   vi.mocked(branchesApi.list).mockResolvedValue({ count: 0, results: [] } as never);
   vi.mocked(employeesApi.list).mockResolvedValue({ count: 0, results: [] } as never);
+  vi.mocked(advancesApi.list).mockResolvedValue({ count: 0, results: [] } as never);
+  vi.mocked(compensationApi.periods).mockResolvedValue({ count: 0, results: [] } as never);
+  vi.mocked(departmentsApi.list).mockResolvedValue({ count: 0, results: [] } as never);
+  vi.mocked(employeeApi.list).mockResolvedValue({ count: 0, results: [] } as never);
 });
 
 describe("manager adjustments", () => {
@@ -44,9 +62,11 @@ describe("manager adjustments", () => {
     expect(compensationApi.adjustments).toHaveBeenCalledWith({ adjustment_type: "DEDUCTION" });
   });
 
-  it("does not mix unrelated adjustments into unimplemented advances", async () => {
-    renderWithProviders(<AdjustmentsPage />, { route: "/manager/advances" });
-    expect(await screen.findByText("Avanslar hozircha ulanmagan")).toBeInTheDocument();
+  it("renders the real advances module (not the old placeholder)", async () => {
+    renderWithProviders(<AdvancesPage />, { route: "/manager/advances" });
+    expect(await screen.findByText("Avans topilmadi")).toBeInTheDocument();
+    expect(screen.getByText("Avanslar", { selector: "h1" })).toBeInTheDocument();
+    expect(screen.queryByText("Avanslar hozircha ulanmagan")).not.toBeInTheDocument();
     expect(screen.queryByText("Bonuslar")).not.toBeInTheDocument();
   });
 });

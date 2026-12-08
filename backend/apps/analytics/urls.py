@@ -2,6 +2,11 @@
 
 from django.urls import path
 
+from apps.analytics.phase22_views import (
+    AdvancesAnalyticsView,
+    DayOffsAnalyticsView,
+    DepartmentsAnalyticsView,
+)
 from apps.analytics.views import (
     AttendanceView,
     BranchComparisonView,
@@ -27,4 +32,7 @@ urlpatterns = [
         "employees/<uuid:employee_id>/", EmployeeAnalyticsView.as_view(), name="analytics-employee"
     ),
     path("trends/", TrendsView.as_view(), name="analytics-trends"),
+    path("departments/", DepartmentsAnalyticsView.as_view(), name="analytics-departments"),
+    path("day-offs/", DayOffsAnalyticsView.as_view(), name="analytics-day-offs"),
+    path("advances/", AdvancesAnalyticsView.as_view(), name="analytics-advances"),
 ]

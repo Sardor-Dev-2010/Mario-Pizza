@@ -446,8 +446,14 @@ def test_calculate_cross_midnight_hours(
 
 
 def test_get_session_calculations(
-    employee_with_membership, branch_with_geofence, shift, manager_with_membership
+    monkeypatch, employee_with_membership, branch_with_geofence, shift, manager_with_membership
 ):
+    # Wall-clock independence: record_break uses "now" as the session end until
+    # check-out, so this test only passed after 11:30 UTC. Pin now() past the
+    # break; all assertions below are unchanged.
+    frozen_now = timezone.now().replace(hour=12, minute=0, second=0, microsecond=0)
+    monkeypatch.setattr(timezone, "now", lambda: frozen_now)
+
     record = create_attendance_record(
         employee=employee_with_membership,
         branch=branch_with_geofence,

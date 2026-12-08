@@ -36,6 +36,10 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
     attendance = serializers.SerializerMethodField()
     branch = serializers.SerializerMethodField()
     department = serializers.SerializerMethodField()
+    department_id = serializers.SerializerMethodField()
+    department_name = serializers.SerializerMethodField()
+    branch_id = serializers.SerializerMethodField()
+    branch_name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -61,7 +65,11 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
             "schedule_end",
             "attendance",
             "branch",
+            "branch_id",
+            "branch_name",
             "department",
+            "department_id",
+            "department_name",
         )
         read_only_fields = fields
 
@@ -115,13 +123,39 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
         record = self._first_record(obj)
         return record.status if record else None
 
+    def _primary_membership(self, obj):
+        # Uses the prefetched membership cache when present (no per-row query).
+        for membership in obj.branch_memberships.all():
+            if membership.is_active:
+                return membership
+        return None
+
+    def _department(self, obj):
+        profile = getattr(obj, "employee_profile", None)
+        return profile.department if profile else None
+
     def get_branch(self, obj):
-        membership = obj.branch_memberships.filter(is_active=True).first()
+        membership = self._primary_membership(obj)
         return membership.branch.name if membership else None
 
+    def get_branch_id(self, obj):
+        membership = self._primary_membership(obj)
+        return str(membership.branch_id) if membership else None
+
+    def get_branch_name(self, obj):
+        return self.get_branch(obj)
+
     def get_department(self, obj):
-        # No department column exists; never infer it from title or branch.
-        return None
+        # Real Department relation only; never inferred from title or branch.
+        department = self._department(obj)
+        return department.name if department else None
+
+    def get_department_id(self, obj):
+        department = self._department(obj)
+        return str(department.pk) if department else None
+
+    def get_department_name(self, obj):
+        return self.get_department(obj)
 
 
 class EmployeeProfile360Serializer(serializers.ModelSerializer):
@@ -129,6 +163,10 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
     telegram_connected = serializers.BooleanField(source="telegram_id", read_only=True)
     profile = serializers.SerializerMethodField()
     memberships = serializers.SerializerMethodField()
+    department_id = serializers.SerializerMethodField()
+    department_name = serializers.SerializerMethodField()
+    branch_id = serializers.SerializerMethodField()
+    branch_name = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -145,8 +183,38 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
             "date_joined",
             "profile",
             "memberships",
+            "department_id",
+            "department_name",
+            "branch_id",
+            "branch_name",
         )
         read_only_fields = fields
+
+    def _department(self, obj):
+        profile = getattr(obj, "employee_profile", None)
+        return profile.department if profile else None
+
+    def _primary_membership(self, obj):
+        for membership in obj.branch_memberships.all():
+            if membership.is_active:
+                return membership
+        return None
+
+    def get_department_id(self, obj):
+        department = self._department(obj)
+        return str(department.pk) if department else None
+
+    def get_department_name(self, obj):
+        department = self._department(obj)
+        return department.name if department else None
+
+    def get_branch_id(self, obj):
+        membership = self._primary_membership(obj)
+        return str(membership.branch_id) if membership else None
+
+    def get_branch_name(self, obj):
+        membership = self._primary_membership(obj)
+        return membership.branch.name if membership else None
 
     def get_profile(self, obj):
         profile = getattr(obj, "employee_profile", None)
@@ -185,6 +253,8 @@ class EmployeeUpdate360Serializer(serializers.Serializer):
     phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
     position = serializers.CharField(max_length=120, required=False, allow_blank=False)
     notes = serializers.CharField(required=False, allow_blank=True)
+    # Explicit department assignment; null clears it. Never backfilled.
+    department_id = serializers.UUIDField(required=False, allow_null=True)
 
 
 class EmployeeStatusSerializer(serializers.Serializer):

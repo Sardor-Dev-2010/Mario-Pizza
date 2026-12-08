@@ -120,3 +120,69 @@ export interface AnalyticsParams {
   branch_id?: string;
   metric?: string;
 }
+
+/**Phase 22 module analytics contracts.*/
+export interface AnalyticsCountRow {
+  key: string;
+  label?: string;
+  count: number;
+  total?: string;
+  days?: number;
+  employees?: number;
+}
+
+export interface AnalyticsTrendPoint {
+  date: string;
+  count: number;
+  total?: string;
+}
+
+export interface DepartmentAnalyticsRow {
+  id: string;
+  name: string;
+  branch_name: string;
+  employee_count: number;
+  attendance_records: number;
+  worked_hours: string;
+  task_total: number;
+  task_completed: number;
+  task_completion_rate: number | null;
+}
+
+export interface DepartmentAnalytics {
+  rows: DepartmentAnalyticsRow[];
+  total_departments: number;
+  total_employees: number;
+  date_from: string;
+  date_to: string;
+}
+
+export interface DayOffAnalytics {
+  status_rows: AnalyticsCountRow[];
+  type_rows: AnalyticsCountRow[];
+  trend: AnalyticsTrendPoint[];
+  total_requests: number;
+  total_days: number;
+  approved_days: number;
+  pending_days: number;
+  employee_count: number;
+  date_from: string;
+  date_to: string;
+}
+
+export interface AdvanceAnalytics {
+  status_rows: AnalyticsCountRow[];
+  branch_rows: AnalyticsCountRow[];
+  department_rows: AnalyticsCountRow[];
+  period_rows: AnalyticsCountRow[];
+  trend: AnalyticsTrendPoint[];
+  total_advances: number;
+  total_amount: string;
+  payroll_linked_count: number;
+  payroll_deduction_total: string;
+  cash_paid_count: number;
+  cash_paid_total: string;
+  employee_count: number;
+  date_from: string;
+  date_to: string;
+}

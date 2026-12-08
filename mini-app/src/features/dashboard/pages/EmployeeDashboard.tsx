@@ -120,6 +120,23 @@ export function EmployeeDashboard() {
             )}
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Mening bo‘limim</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sub font-semibold">
+              {user?.department_name || "Bo‘lim biriktirilmagan"}
+            </p>
+            <p className="mt-1 text-label text-ink-600">
+              {user?.branch_name ?? summary.branch_name ?? "Filial tanlanmagan"}
+            </p>
+            <p className="mt-2 text-caption text-ink-600">
+              Bo‘limni menejer yoki biznes egasi biriktiradi.
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       <Card>

@@ -91,6 +91,15 @@ class EmployeeProfile(BaseModel):
         choices=EmploymentStatus.choices,
         default=EmploymentStatus.ACTIVE,
     )
+    # Explicit assignment only: never backfilled, cleared when the department
+    # row disappears. NULL means "no department", never inferred.
+    department = models.ForeignKey(
+        "departments.Department",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employee_profiles",
+    )
 
     class Meta:
         db_table = "accounts_employee_profile"

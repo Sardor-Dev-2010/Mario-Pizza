@@ -14,6 +14,9 @@ import type {
   TaskAnalytics,
   TrendRow,
   Workforce,
+  DepartmentAnalytics,
+  DayOffAnalytics,
+  AdvanceAnalytics,
 } from "../types";
 
 export const analyticsApi = {
@@ -34,4 +37,10 @@ export const analyticsApi = {
   employee: (id: string, params?: AnalyticsParams) =>
     api.get<EmployeeAnalytics>(endpoints.analytics.employee(id), { params }),
   trends: (params?: AnalyticsParams) => api.get<TrendRow[]>(endpoints.analytics.trends, { params }),
+  departments: (params?: AnalyticsParams) =>
+    api.get<DepartmentAnalytics>(endpoints.analytics.departments, { params }),
+  dayOffs: (params?: AnalyticsParams) =>
+    api.get<DayOffAnalytics>(endpoints.analytics.dayOffs, { params }),
+  advances: (params?: AnalyticsParams) =>
+    api.get<AdvanceAnalytics>(endpoints.analytics.advances, { params }),
 };

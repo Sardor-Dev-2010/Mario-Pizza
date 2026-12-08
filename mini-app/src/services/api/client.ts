@@ -107,6 +107,7 @@ export const api = {
     request<T>(path, "PATCH", { ...options, body }),
   put: <T>(path: string, body?: unknown, options?: RequestOptions) =>
     request<T>(path, "PUT", { ...options, body }),
+  delete: <T>(path: string, options?: RequestOptions) => request<T>(path, "DELETE", options),
 };
 
 export function errorMessage(error: unknown): string {

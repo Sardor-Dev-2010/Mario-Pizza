@@ -27,6 +27,11 @@ export interface User {
   is_active: boolean;
   must_change_password?: boolean;
   date_joined: string;
+  /** Present on /auth/me/: explicit department assignment (null = none). */
+  department_id?: string | null;
+  department_name?: string | null;
+  branch_id?: string | null;
+  branch_name?: string | null;
 }
 
 export interface BranchMembership {
@@ -63,6 +68,74 @@ export interface Branch {
 export interface BranchDetail extends Branch {
   geofences: Geofence[];
   policies: AttendancePolicy[];
+  created_at: string;
+  updated_at: string;
+}
+
+/**Phase 22: org unit bound to one branch or company-wide (branch = null). */
+export interface Department {
+  id: string;
+  name: string;
+  description: string;
+  branch: string | null;
+  branch_name: string | null;
+  is_active: boolean;
+  employee_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export type DayOffType = "REGULAR" | "PAID_LEAVE" | "UNPAID_LEAVE" | "SICK_LEAVE";
+export type DayOffStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+/**Phase 22: employee leave / day-off request (never mutates attendance). */
+export interface DayOff {
+  id: string;
+  employee: string;
+  employee_name: string;
+  branch: string;
+  branch_name: string;
+  department: string | null;
+  department_name: string | null;
+  start_date: string;
+  end_date: string;
+  day_off_type: DayOffType;
+  status: DayOffStatus;
+  reason: string;
+  created_by: string | null;
+  created_by_name: string | null;
+  reviewed_by: string | null;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type AdvanceStatus = "PENDING" | "APPROVED" | "REJECTED" | "PAID" | "CANCELLED";
+
+/**Phase 22: employee advance request with optional payroll-period link. */
+export interface Advance {
+  id: string;
+  employee: string;
+  employee_name: string;
+  branch: string;
+  branch_name: string;
+  department: string | null;
+  department_name: string | null;
+  amount: string;
+  currency: string;
+  advance_date: string;
+  description: string;
+  status: AdvanceStatus;
+  created_by: string | null;
+  created_by_name: string | null;
+  approved_by: string | null;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  payroll_period: string | null;
+  payroll_period_label: string | null;
+  has_payroll_deduction: boolean;
+  paid_at: string | null;
   created_at: string;
   updated_at: string;
 }

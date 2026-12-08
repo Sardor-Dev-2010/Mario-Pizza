@@ -104,6 +104,20 @@ export const navigation: NavItem[] = [
     roles: ["EMPLOYEE"],
   },
   {
+    label: "Dam olishlarim",
+    mobileLabel: "Dam olish",
+    path: "/day-offs",
+    icon: CalendarDays,
+    roles: ["EMPLOYEE"],
+  },
+  {
+    label: "Avanslarim",
+    mobileLabel: "Avans",
+    path: "/advances",
+    icon: Wallet,
+    roles: ["EMPLOYEE"],
+  },
+  {
     label: "Vazifalar",
     path: "/tasks",
     icon: ListTodo,

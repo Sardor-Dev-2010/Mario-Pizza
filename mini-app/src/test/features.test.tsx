@@ -173,7 +173,8 @@ describe("feature rendering", () => {
   it("renders the employee dashboard with live summary data", async () => {
     renderWithProviders(<EmployeeDashboard />);
     expect(await screen.findByText(/Assalomu alaykum/i)).toBeInTheDocument();
-    expect(screen.getByText("Toshkent")).toBeInTheDocument();
+    // The dashboard header and the "Mening bo‘limim" card both show the branch.
+    expect(screen.getAllByText("Toshkent").length).toBeGreaterThan(0);
     expect(screen.getByText("Ketganimni belgilash")).toBeInTheDocument();
     expect(attendanceApi.summary).toHaveBeenCalled();
   });

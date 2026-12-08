@@ -2,13 +2,57 @@
 
 from django.db import transaction
 
-from apps.accounts.models import BranchMembership, EmploymentStatus, Role, User
+from apps.accounts.models import BranchMembership, EmployeeProfile, EmploymentStatus, Role, User
 from apps.accounts.selectors import get_or_create_profile
 from apps.accounts.services.password_auth import assign_temporary_password, normalize_phone
 from apps.audit.services import record_audit_event
 from apps.branches.models import Branch
 from common.exceptions.domain import PermissionDeniedError, ValidationError
 from common.permissions.roles import is_business_owner
+
+# Sentinel: distinguishes "department_id not provided" from an explicit null
+# (which clears the assignment).
+_UNSET = object()
+
+
+def _employee_profile(employee: User) -> EmployeeProfile:
+    """Return the profile, preferring the instance cached by select_related.
+
+    ``get_employee_for_user`` loads ``employee_profile__department`` with
+    select_related; fetching a second instance here would leave the serializer
+    reading stale data after an update.
+    """
+    cached = getattr(employee, "employee_profile", None)
+    if cached is not None:
+        return cached
+    return get_or_create_profile(employee)
+
+
+def _assign_department(employee: User, department_id) -> str | None:
+    """Validate and persist an explicit department assignment. Returns audit text."""
+    from apps.departments.models import Department
+
+    profile = _employee_profile(employee)
+    if department_id is None:
+        new_department = None
+    else:
+        new_department = Department.objects.filter(pk=department_id, is_active=True).first()
+        if new_department is None:
+            raise ValidationError("Department not found or inactive.")
+        if (
+            new_department.branch_id is not None
+            and not BranchMembership.objects.filter(
+                user=employee, branch_id=new_department.branch_id, is_active=True
+            ).exists()
+        ):
+            raise ValidationError("Employee is not an active member of the department branch.")
+    current_id = profile.department_id
+    target_id = new_department.pk if new_department else None
+    if current_id == target_id:
+        return None
+    profile.department = new_department
+    profile.save(update_fields=["department", "updated_at"])
+    return new_department.name if new_department else "(cleared)"
 
 
 def _primary_branch(employee: User) -> Branch | None:
@@ -78,6 +122,7 @@ def update_employee(
     phone: str | None = None,
     position: str | None = None,
     notes: str | None = None,
+    department_id=_UNSET,
 ) -> User:
     """Update only explicitly allowed, non-privileged fields; audit every change."""
     assert_employee_edit(actor, employee)
@@ -96,7 +141,7 @@ def update_employee(
             changed["email"] = value or "(cleared)"
             employee.email = value
     if phone is not None or position is not None or notes is not None:
-        profile = get_or_create_profile(employee)
+        profile = _employee_profile(employee)
         if phone is not None:
             value = phone.strip()
             if value != profile.phone:
@@ -113,6 +158,11 @@ def update_employee(
             changed["notes"] = "(updated)"
             profile.notes = notes
         profile.save()
+
+    if department_id is not _UNSET:
+        department_label = _assign_department(employee, department_id)
+        if department_label is not None:
+            changed["department"] = department_label
 
     if changed:
         employee.save(update_fields=["full_name", "email"])

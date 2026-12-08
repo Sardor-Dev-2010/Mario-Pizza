@@ -97,7 +97,9 @@ def search_employees(user: User, params: dict) -> QuerySet[User]:
         "username": "username",
         "-username": "-username",
     }
-    qs = qs.select_related("employee_profile").prefetch_related("branch_memberships__branch")
+    qs = qs.select_related("employee_profile__department").prefetch_related(
+        "branch_memberships__branch"
+    )
     return qs.order_by(allowed_ordering.get(ordering, "full_name"), "pk").distinct()
 
 
@@ -105,7 +107,7 @@ def get_employee_for_user(user: User, employee_id: uuid.UUID) -> User | None:
     return (
         visible_employees(user)
         .filter(pk=employee_id)
-        .select_related("employee_profile")
+        .select_related("employee_profile__department")
         .prefetch_related("branch_memberships__branch")
         .first()
     )
