@@ -116,7 +116,7 @@ describe("departments page", () => {
     fireEvent.click(screen.getByRole("button", { name: /Yangi bo‘lim/ }));
     const branchSelect = screen.getByLabelText("Filial") as HTMLSelectElement;
     expect(branchSelect).not.toHaveTextContent("Butun kompaniya");
-    // Default selection is the manager's own branch, so saving stays in scope.
+    // Default selection is the manager‘s own branch, so saving stays in scope.
     expect(branchSelect.value).toBe("b-1");
   });
 

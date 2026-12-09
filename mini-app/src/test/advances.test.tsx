@@ -114,11 +114,11 @@ describe("advances management page", () => {
         expect.objectContaining({ status: "APPROVED" }),
       ),
     );
-    fireEvent.change(screen.getByLabelText("Filial bo'yicha"), { target: { value: "b-1" } });
+    fireEvent.change(screen.getByLabelText("Filial bo‘yicha"), { target: { value: "b-1" } });
     await waitFor(() =>
       expect(advancesApi.list).toHaveBeenCalledWith(expect.objectContaining({ branch_id: "b-1" })),
     );
-    fireEvent.change(screen.getByLabelText("Bo'lim bo'yicha"), { target: { value: "d-1" } });
+    fireEvent.change(screen.getByLabelText("Bo‘lim bo‘yicha"), { target: { value: "d-1" } });
     await waitFor(() =>
       expect(advancesApi.list).toHaveBeenCalledWith(
         expect.objectContaining({ department_id: "d-1" }),
@@ -161,7 +161,7 @@ describe("advances management page", () => {
     fireEvent.change(screen.getByLabelText("Summa"), { target: { value: "-100" } });
     fireEvent.change(screen.getByLabelText("Sana"), { target: { value: "2026-12-25" } });
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
-    expect(await screen.findByText("Summa noldan katta bo'lishi kerak.")).toBeInTheDocument();
+    expect(await screen.findByText("Summa noldan katta bo‘lishi kerak.")).toBeInTheDocument();
     expect(advancesApi.create).not.toHaveBeenCalled();
   });
 
@@ -173,7 +173,7 @@ describe("advances management page", () => {
     fireEvent.change(screen.getByLabelText("Summa"), { target: { value: "0" } });
     fireEvent.change(screen.getByLabelText("Sana"), { target: { value: "2026-12-25" } });
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
-    expect(await screen.findByText("Summa noldan katta bo'lishi kerak.")).toBeInTheDocument();
+    expect(await screen.findByText("Summa noldan katta bo‘lishi kerak.")).toBeInTheDocument();
     expect(advancesApi.create).not.toHaveBeenCalled();
   });
 
@@ -209,14 +209,14 @@ describe("advances management page", () => {
         description: "Kunlik avans",
       }),
     );
-    await waitFor(() => expect(toastMessages()).toContain("Avans so'rovi yuborildi"));
+    await waitFor(() => expect(toastMessages()).toContain("Avans so‘rovi yuborildi"));
   });
 
   it("edits only amount/date/description while pending", async () => {
     vi.mocked(advancesApi.update).mockResolvedValue(ADVANCE as never);
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.click(screen.getAllByRole("button", { name: "O'zgartirish" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "O‘zgartirish" })[0]);
     expect(screen.queryByLabelText("Xodim")).toBeNull(); // employee locked
     fireEvent.change(screen.getByLabelText("Summa"), { target: { value: "60000" } });
     fireEvent.click(screen.getByRole("button", { name: "Saqlash" }));
@@ -232,7 +232,7 @@ describe("advances management page", () => {
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Tasdiqlash" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash, Aziz Karimov/ });
     fireEvent.click(within(dialog).getByRole("button", { name: "Tasdiqlash" }));
     await waitFor(() => expect(advancesApi.act).toHaveBeenCalledWith("a-1", "approve"));
     await waitFor(() => expect(toastMessages()).toContain("Avans tasdiqlandi"));
@@ -243,7 +243,7 @@ describe("advances management page", () => {
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Rad etish" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Rad etish — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Rad etish, Aziz Karimov/ });
     fireEvent.click(within(dialog).getByRole("button", { name: "Rad etish" }));
     await waitFor(() => expect(advancesApi.act).toHaveBeenCalledWith("a-1", "reject"));
   });
@@ -253,7 +253,7 @@ describe("advances management page", () => {
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Bekor qilish" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Bekor qilish — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Bekor qilish, Aziz Karimov/ });
     const confirmButtons = within(dialog).getAllByRole("button", { name: "Bekor qilish" });
     fireEvent.click(confirmButtons[confirmButtons.length - 1]);
     await waitFor(() => expect(advancesApi.act).toHaveBeenCalledWith("a-1", "cancel"));
@@ -264,7 +264,7 @@ describe("advances management page", () => {
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Tasdiqlash" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash, Aziz Karimov/ });
     fireEvent.click(within(dialog).getByRole("button", { name: "Tasdiqlash" }));
     await waitFor(() => expect(toastMessages().some((m) => m.includes("Conflict"))).toBe(true));
   });
@@ -277,7 +277,7 @@ describe("advances management page", () => {
     await screen.findAllByText("Aziz Karimov");
     expect(screen.queryByRole("button", { name: "Tasdiqlash" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rad etish" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "O'zgartirish" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "O‘zgartirish" })).toBeNull();
     unmount();
 
     vi.mocked(advancesApi.list).mockResolvedValue(
@@ -287,7 +287,7 @@ describe("advances management page", () => {
     );
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
-    expect(screen.queryByRole("button", { name: "To'langan deb belgilash" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "To‘langan deb belgilash" })).toBeNull();
   });
 });
 
@@ -303,11 +303,11 @@ describe("mark-paid payroll link", () => {
     mockApproved();
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.click(screen.getAllByRole("button", { name: "To'langan deb belgilash" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "To‘langan deb belgilash" })[0]);
     const dialog = await screen.findByRole("dialog", {
-      name: /To'langan deb belgilash — Aziz Karimov/,
+      name: /To‘langan deb belgilash, Aziz Karimov/,
     });
-    fireEvent.click(within(dialog).getByRole("button", { name: "To'langan deb belgilash" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "To‘langan deb belgilash" }));
     await waitFor(() => expect(advancesApi.markPaid).toHaveBeenCalledWith("a-1", {}));
   });
 
@@ -349,9 +349,9 @@ describe("mark-paid payroll link", () => {
     );
     renderWithProviders(<AdvancesPage />, { route: "/owner/advances" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.click(screen.getAllByRole("button", { name: "To'langan deb belgilash" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "To‘langan deb belgilash" })[0]);
     const dialog = await screen.findByRole("dialog", {
-      name: /To'langan deb belgilash — Aziz Karimov/,
+      name: /To‘langan deb belgilash, Aziz Karimov/,
     });
     const select = within(dialog).getByLabelText("Payroll davr (ixtiyoriy)");
     // wait for periods query
@@ -368,12 +368,12 @@ describe("mark-paid payroll link", () => {
       options.find((o) => (o as HTMLOptionElement).value === "p-other-branch"),
     ).toBeUndefined();
     fireEvent.change(select, { target: { value: "p1" } });
-    fireEvent.click(within(dialog).getByRole("button", { name: "To'langan deb belgilash" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "To‘langan deb belgilash" }));
     await waitFor(() =>
       expect(advancesApi.markPaid).toHaveBeenCalledWith("a-1", { payroll_period_id: "p1" }),
     );
     await waitFor(() =>
-      expect(toastMessages()).toContain("Avans to'landi va payroll chegirmasi yaratildi"),
+      expect(toastMessages()).toContain("Avans to‘landi va payroll chegirmasi yaratildi"),
     );
   });
 });
@@ -388,7 +388,7 @@ describe("my advances page", () => {
     );
     renderWithProviders(<MyAdvancesPage />, { route: "/employee/advances" });
     expect(await screen.findAllByText(/50\s*000/)).not.toHaveLength(0);
-    expect(screen.getAllByText("To'langan").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("To‘langan").length).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: "Tasdiqlash" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rad etish" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Yangi avans/ })).toBeNull(); // no create for employees
@@ -403,14 +403,14 @@ describe("my advances page", () => {
     expect(await screen.findByText("Avansni bekor qilish")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ha, bekor qilish" }));
     await waitFor(() => expect(advancesApi.act).toHaveBeenCalledWith("a-1", "cancel"));
-    await waitFor(() => expect(toastMessages()).toContain("Avans so'rovi bekor qilindi"));
+    await waitFor(() => expect(toastMessages()).toContain("Avans so‘rovi bekor qilindi"));
   });
 
   it("shows empty state", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     vi.mocked(advancesApi.list).mockResolvedValue(paginated([]) as never);
     renderWithProviders(<MyAdvancesPage />, { route: "/employee/advances" });
-    expect(await screen.findByText("Hali avanslar yo'q")).toBeInTheDocument();
+    expect(await screen.findByText("Hali avanslar yo‘q")).toBeInTheDocument();
   });
 
   it("filters own advances", async () => {

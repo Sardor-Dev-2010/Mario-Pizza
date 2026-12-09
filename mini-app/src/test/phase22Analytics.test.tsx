@@ -73,7 +73,7 @@ const ADVANCES = {
   ],
   branch_rows: [{ key: "Markaziy", count: 3, total: "3000.00" }],
   department_rows: [{ key: "Kechki", count: 2, total: "2000.00" }],
-  period_rows: [{ key: "2026-12-01 — 2026-12-31", count: 1, total: "750.00" }],
+  period_rows: [{ key: "2026-12-01 dan 2026-12-31 gacha", count: 1, total: "750.00" }],
   trend: [{ date: "2026-12-05", count: 3, total: "3000.00" }],
   total_advances: 3,
   total_amount: "3000.00",

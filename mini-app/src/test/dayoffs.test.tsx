@@ -33,7 +33,7 @@ const REQUEST: DayOff = {
   end_date: "2026-12-22",
   day_off_type: "PAID_LEAVE",
   status: "PENDING",
-  reason: "Ta'til",
+  reason: "Ta‘til",
   created_by: "u-1",
   created_by_name: "Aziz Karimov",
   reviewed_by: null,
@@ -69,8 +69,8 @@ describe("day-offs management page", () => {
   it("renders scoped requests with employee, dates, type and status", async () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     expect(await screen.findAllByText("Aziz Karimov")).not.toHaveLength(0);
-    expect(screen.getAllByText("2026-12-20 — 2026-12-22").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Pullik ta'til").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("2026-12-20 dan 2026-12-22 gacha").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Pullik ta‘til").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Kutilmoqda").length).toBeGreaterThan(0);
     expect(dayOffsApi.list).toHaveBeenCalled();
   });
@@ -78,7 +78,7 @@ describe("day-offs management page", () => {
   it("debounces search into the list request", async () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.change(screen.getByLabelText("Dam olish so'rovlarini qidirish"), {
+    fireEvent.change(screen.getByLabelText("Dam olish so‘rovlarini qidirish"), {
       target: { value: "kasallik" },
     });
     await waitFor(
@@ -109,13 +109,13 @@ describe("day-offs management page", () => {
   it("shows empty state when the scope has no requests", async () => {
     vi.mocked(dayOffsApi.list).mockResolvedValue(paginated([]) as never);
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
-    expect(await screen.findByText("Dam olish so'rovi topilmadi")).toBeInTheDocument();
+    expect(await screen.findByText("Dam olish so‘rovi topilmadi")).toBeInTheDocument();
   });
 
   it("validates dates before creating a request", async () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.click(screen.getByRole("button", { name: /Yangi so'rov/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
     expect(await screen.findByText("Boshlanish va tugash sanalari majburiy.")).toBeInTheDocument();
     expect(dayOffsApi.create).not.toHaveBeenCalled();
@@ -124,12 +124,12 @@ describe("day-offs management page", () => {
   it("rejects an inverted date range", async () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.click(screen.getByRole("button", { name: /Yangi so'rov/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.change(screen.getByLabelText("Boshlanish"), { target: { value: "2026-12-20" } });
     fireEvent.change(screen.getByLabelText("Tugash"), { target: { value: "2026-12-10" } });
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
     expect(
-      await screen.findByText("Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas."),
+      await screen.findByText("Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas."),
     ).toBeInTheDocument();
     expect(dayOffsApi.create).not.toHaveBeenCalled();
   });
@@ -138,7 +138,7 @@ describe("day-offs management page", () => {
     vi.mocked(dayOffsApi.create).mockResolvedValue(REQUEST as never);
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
-    fireEvent.click(screen.getByRole("button", { name: /Yangi so'rov/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.change(screen.getByLabelText("Xodim"), { target: { value: "u-1" } });
     fireEvent.change(screen.getByLabelText("Boshlanish"), { target: { value: "2026-12-25" } });
     fireEvent.change(screen.getByLabelText("Tugash"), { target: { value: "2026-12-26" } });
@@ -147,7 +147,7 @@ describe("day-offs management page", () => {
     expect(dayOffsApi.create).toHaveBeenCalledWith(
       expect.objectContaining({ employee: "u-1", start_date: "2026-12-25" }),
     );
-    await waitFor(() => expect(toastMessages()).toContain("Dam olish so'rovi yuborildi"));
+    await waitFor(() => expect(toastMessages()).toContain("Dam olish so‘rovi yuborildi"));
   });
 
   it("approves a pending request after explicit confirmation", async () => {
@@ -155,7 +155,7 @@ describe("day-offs management page", () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Tasdiqlash" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash, Aziz Karimov/ });
     fireEvent.click(within(dialog).getByRole("button", { name: "Tasdiqlash" }));
     await waitFor(() => expect(dayOffsApi.act).toHaveBeenCalledWith("do-1", "approve"));
     await waitFor(() => expect(toastMessages()).toContain("Dam olish tasdiqlandi"));
@@ -166,7 +166,7 @@ describe("day-offs management page", () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Rad etish" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Rad etish — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Rad etish, Aziz Karimov/ });
     fireEvent.click(within(dialog).getByRole("button", { name: "Rad etish" }));
     await waitFor(() => expect(dayOffsApi.act).toHaveBeenCalledWith("do-1", "reject"));
   });
@@ -176,7 +176,7 @@ describe("day-offs management page", () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     await screen.findAllByText("Aziz Karimov");
     fireEvent.click(screen.getAllByRole("button", { name: "Tasdiqlash" })[0]);
-    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash — Aziz Karimov/ });
+    const dialog = await screen.findByRole("dialog", { name: /Tasdiqlash, Aziz Karimov/ });
     fireEvent.click(within(dialog).getByRole("button", { name: "Tasdiqlash" }));
     await waitFor(() => expect(toastMessages().some((m) => m.includes("Overlap"))).toBe(true));
   });
@@ -200,7 +200,7 @@ describe("day-offs management page", () => {
     await screen.findAllByText("Aziz Karimov");
     expect(screen.queryByRole("button", { name: "Tasdiqlash" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rad etish" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "O'zgartirish" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "O‘zgartirish" })).toBeNull();
   });
 
   it("surfaces list errors with a retry action", async () => {
@@ -211,10 +211,10 @@ describe("day-offs management page", () => {
 });
 
 describe("my day-offs page", () => {
-  it("lists the employee's own requests with status", async () => {
+  it("lists the employee‘s own requests with status", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    expect(await screen.findAllByText("2026-12-20 — 2026-12-22")).not.toHaveLength(0);
+    expect(await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha")).not.toHaveLength(0);
     expect(screen.getAllByText("Kutilmoqda").length).toBeGreaterThan(0);
     // Employee view never offers review controls.
     expect(screen.queryByRole("button", { name: "Tasdiqlash" })).toBeNull();
@@ -224,8 +224,8 @@ describe("my day-offs page", () => {
   it("validates dates before submitting a self request", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 — 2026-12-22");
-    fireEvent.click(screen.getByRole("button", { name: /Yangi so'rov/ }));
+    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
+    fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
     expect(await screen.findByText("Boshlanish va tugash sanalari majburiy.")).toBeInTheDocument();
     expect(dayOffsApi.create).not.toHaveBeenCalled();
@@ -235,8 +235,8 @@ describe("my day-offs page", () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     vi.mocked(dayOffsApi.create).mockResolvedValue(REQUEST as never);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 — 2026-12-22");
-    fireEvent.click(screen.getByRole("button", { name: /Yangi so'rov/ }));
+    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
+    fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.change(screen.getByLabelText("Boshlanish"), { target: { value: "2026-12-28" } });
     fireEvent.change(screen.getByLabelText("Tugash"), { target: { value: "2026-12-29" } });
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
@@ -244,32 +244,32 @@ describe("my day-offs page", () => {
     expect(dayOffsApi.create).toHaveBeenCalledWith(
       expect.not.objectContaining({ employee: expect.anything() }),
     );
-    await waitFor(() => expect(toastMessages()).toContain("Dam olish so'rovi yuborildi"));
+    await waitFor(() => expect(toastMessages()).toContain("Dam olish so‘rovi yuborildi"));
   });
 
   it("cancels an own request after confirmation", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     vi.mocked(dayOffsApi.act).mockResolvedValue({ ...REQUEST, status: "CANCELLED" } as never);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 — 2026-12-22");
+    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
     fireEvent.click(screen.getAllByRole("button", { name: "Bekor qilish" })[0]);
-    expect(await screen.findByText("So'rovni bekor qilish")).toBeInTheDocument();
+    expect(await screen.findByText("So‘rovni bekor qilish")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ha, bekor qilish" }));
     await waitFor(() => expect(dayOffsApi.act).toHaveBeenCalledWith("do-1", "cancel"));
-    await waitFor(() => expect(toastMessages()).toContain("So'rov bekor qilindi"));
+    await waitFor(() => expect(toastMessages()).toContain("So‘rov bekor qilindi"));
   });
 
   it("shows empty state when the employee has no requests", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     vi.mocked(dayOffsApi.list).mockResolvedValue(paginated([]) as never);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    expect(await screen.findByText("Hali so'rovlar yo'q")).toBeInTheDocument();
+    expect(await screen.findByText("Hali so‘rovlar yo‘q")).toBeInTheDocument();
   });
 
   it("filters own requests by status", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 — 2026-12-22");
+    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
     fireEvent.change(screen.getByLabelText("Holat"), { target: { value: "APPROVED" } });
     await waitFor(() =>
       expect(dayOffsApi.list).toHaveBeenCalledWith(expect.objectContaining({ status: "APPROVED" })),

@@ -19,8 +19,6 @@ import type { Advance } from "@/types/api";
 import { AdvanceStatusBadge } from "../components/advanceBadges";
 import { ADVANCE_STATUS_LABELS } from "../components/advanceLabels";
 
-import { humanizedCopy } from "@/utils/copy";
-
 export function MyAdvancesPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useState<AdvanceParams>({
@@ -39,7 +37,7 @@ export function MyAdvancesPage() {
   const cancelAdvance = useMutation({
     mutationFn: (id: string) => advancesApi.act(id, "cancel"),
     onSuccess: () => {
-      toast.success(humanizedCopy.requestCancelled);
+      toast.success("Avans so‘rovi bekor qilindi");
       void queryClient.invalidateQueries({ queryKey: ["advances"] });
       setCancelling(null);
     },

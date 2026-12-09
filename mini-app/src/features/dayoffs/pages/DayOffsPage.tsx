@@ -107,7 +107,7 @@ export function DayOffsPage() {
       return editing ? dayOffsApi.update(editing.id, payload) : dayOffsApi.create(payload);
     },
     onSuccess: () => {
-      toast.success(editing ? humanizedCopy.requestSent : humanizedCopy.requestSent);
+      toast.success(editing ? "So‘rov yangilandi" : "Dam olish so‘rovi yuborildi");
       invalidate();
       closeDialogs();
     },

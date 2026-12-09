@@ -66,7 +66,7 @@ export function MyDayOffsPage() {
         reason: form.reason.trim(),
       }),
     onSuccess: () => {
-      toast.success(humanizedCopy.requestSent);
+      toast.success("Dam olish so‘rovi yuborildi");
       invalidate();
       closeDialog();
     },

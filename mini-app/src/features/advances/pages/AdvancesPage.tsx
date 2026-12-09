@@ -133,7 +133,7 @@ export function AdvancesPage() {
       return editing ? advancesApi.update(editing.id, payload) : advancesApi.create(payload);
     },
     onSuccess: () => {
-      toast.success(editing ? "Avans yangilandi" : humanizedCopy.requestSent);
+      toast.success(editing ? "Avans yangilandi" : "Avans so‘rovi yuborildi");
       invalidate();
       closeDialogs();
     },
