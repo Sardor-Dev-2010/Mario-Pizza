@@ -1,0 +1,6 @@
+uid=1_0 RootWebArea "Mario Pizza WorkTime" url="http://127.0.0.1:4173/login"
+  uid=1_1 main
+    uid=1_2 "MARIO PIZZA"
+    uid=1_3 heading "WorkTime ga kirish" level="1"
+    uid=1_4 "Bu sahifa faqat Telegram Mini App ichida ishlaydi. Ilovani Mario Pizza WorkTime boti orqali oching."
+  uid=1_5 generic live="polite" relevant="additions text"

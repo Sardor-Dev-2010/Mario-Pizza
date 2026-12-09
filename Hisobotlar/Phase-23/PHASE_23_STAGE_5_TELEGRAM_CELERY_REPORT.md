@@ -207,3 +207,13 @@ Task `SUCCESS`; no pending events required sending. Beat schedule registered + s
 - `backend/bot/main.py`
 - `backend/tests/api/test_phase23_notifications.py`
 - `mini-app/DESIGN.md` **not changed**
+
+## 6. 2026-12-09 yangilanish
+
+Ushbu hisobot keyingi bosqichlar bilan to‘ldirildi; yakuniy holat `PHASE_23_FINAL_REPORT.md` da.
+
+- Telegram: foydalanuvchi **polling rejimini** tanladi. Yangi `python manage.py runbot` buyrug‘i `delete_webhook` + `start_polling` ishlatadi. Incoming webhook endi talab qilinmaydi va hisobotlarda “webhook” deb da’vo qilinmaydi.
+- Face: `apps/faceverification` fail-closed infratuzilmasi qo‘shildi. Yozma huquqiy matn foydalanuvchidan olinmaguncha production Face yoqilmaydi.
+- Dizayn: Hallmark polish bilan barcha em dash va to‘g‘ri apostrof muammolari tuzatildi; sloplint 0/0/0, Impeccable detector `[]`.
+- Recruitment va analytics: OWNER real API’ga ulandi; `face_verified`, `gps_verified`, `manual_review`, `attendance_trend` haqiqiy aggregate’lardan keladi.
+- Testlar: backend 403, frontend 142. `DESIGN.md` SHA o‘zgarmadi.
