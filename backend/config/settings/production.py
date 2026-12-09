@@ -15,6 +15,10 @@ DEBUG = False
 # Fail fast: no fallback secret in production.
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
+# The operator supplies the written consent text through this path.
+# No legal wording is embedded in source or inferred by the application.
+FACE_CONSENT_TEXT_PATH = os.environ.get("FACE_CONSENT_TEXT_PATH", "")
+
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")  # noqa: F405
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("ALLOWED_HOSTS must be set in production.")

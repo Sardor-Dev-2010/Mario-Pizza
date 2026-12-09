@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.departments.apps.DepartmentsConfig",
     "apps.dayoffs.apps.DayoffsConfig",
     "apps.advances.apps.AdvancesConfig",
+    "apps.faceverification.apps.FaceVerificationConfig",
 ]
 
 MIDDLEWARE = [
@@ -202,6 +203,7 @@ TELEGRAM_WEBAPP_URL = os.environ.get(
     "TELEGRAM_WEBAPP_URL", os.environ.get("MINI_APP_URL", "http://localhost:5173")
 )
 TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
+FACE_CONSENT_TEXT_PATH = os.environ.get("FACE_CONSENT_TEXT_PATH", "")
 
 LOGGING = {
     "version": 1,
