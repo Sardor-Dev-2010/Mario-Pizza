@@ -41,8 +41,8 @@ def create_dispatcher() -> Dispatcher:
 
 
 async def _run_webhook(bot: Bot, dp: Dispatcher, webhook_url: str) -> None:
-    from aiohttp import web
     from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+    from aiohttp import web
 
     secret = os.environ.get("TELEGRAM_WEBHOOK_SECRET") or None
     app = web.Application()
@@ -71,6 +71,7 @@ async def main() -> None:
         if webhook_url:
             await _run_webhook(bot, dp, webhook_url)
         else:
+            await bot.delete_webhook(drop_pending_updates=False)
             await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
     except asyncio.CancelledError:
         logger.info("Telegram bot stopped")
