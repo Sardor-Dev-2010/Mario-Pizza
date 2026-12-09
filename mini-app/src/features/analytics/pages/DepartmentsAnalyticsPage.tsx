@@ -20,8 +20,8 @@ export function DepartmentsAnalyticsPage() {
   return (
     <section className="space-y-5">
       <PageHeader
-        title="Bo'limlar analitikasi"
-        description="Bo'limlar bo'yicha xodimlar, davomat, ishlangan soatlar va vazifa natijalari."
+        title="Bo‘limlar analitikasi"
+        description="Bo‘limlar bo‘yicha xodimlar, davomat, ishlangan soatlar va vazifa natijalari."
       />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <LoadingState label="Analitika yuklanmoqda…" />}
@@ -29,7 +29,7 @@ export function DepartmentsAnalyticsPage() {
       {data && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <AnalyticsKpiCard label="Bo'limlar" value={data.total_departments} />
+            <AnalyticsKpiCard label="Bo‘limlar" value={data.total_departments} />
             <AnalyticsKpiCard label="Xodimlar" value={data.total_employees} />
             <StatCard
               label="Jami ishlangan soat"
@@ -48,14 +48,14 @@ export function DepartmentsAnalyticsPage() {
           {!data.rows.length ? (
             <EmptyState
               bare
-              title="Bo'lim ma'lumoti yo'q"
-              description="Tanlangan filial va davr bo'yicha bo'lim topilmadi."
+              title="Bo‘lim ma‘lumoti yo'q"
+              description="Tanlangan filial va davr bo‘yicha bo‘lim topilmadi."
             />
           ) : (
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Bo'limlar bo'yicha samaradorlik</CardTitle>
+                  <CardTitle>Bo‘limlar bo‘yicha samaradorlik</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <BranchPerformanceChart
@@ -72,7 +72,7 @@ export function DepartmentsAnalyticsPage() {
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Xodimlar bo'limlar bo'yicha</CardTitle>
+                  <CardTitle>Xodimlar bo‘limlar bo‘yicha</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <AttendanceDonutChart
@@ -81,20 +81,20 @@ export function DepartmentsAnalyticsPage() {
                       label: row.name,
                       value: row.employee_count,
                     }))}
-                    title="Bo'limlar bo'yicha xodimlar"
+                    title="Bo‘limlar bo‘yicha xodimlar"
                     totalLabel="Jami xodimlar"
                   />
                 </CardContent>
               </Card>
               <Card>
                 <CardHeader>
-                  <CardTitle>Bo'limlar ro'yxati</CardTitle>
+                  <CardTitle>Bo‘limlar ro‘yxati</CardTitle>
                 </CardHeader>
                 <CardContent className="overflow-x-auto">
                   <table className="w-full min-w-[680px] text-left text-base">
                     <thead>
                       <tr className="border-b border-fog text-caption text-ink-600">
-                        <th className="py-2">Bo'lim</th>
+                        <th className="py-2">Bo‘lim</th>
                         <th className="py-2">Filial</th>
                         <th className="py-2">Xodimlar</th>
                         <th className="py-2">Davomat</th>

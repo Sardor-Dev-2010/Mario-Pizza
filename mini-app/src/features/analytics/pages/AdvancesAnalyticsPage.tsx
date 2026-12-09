@@ -23,7 +23,7 @@ export function AdvancesAnalyticsPage() {
     <section className="space-y-5">
       <PageHeader
         title="Avanslar analitikasi"
-        description="Avans jami, holatlar bo'yicha taqsimot, filiallar va payroll davrlari bilan bog'liqlik."
+        description="Avans jami, holatlar bo‘yicha taqsimot, filiallar va payroll davrlari bilan bog'liqlik."
       />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <LoadingState label="Analitika yuklanmoqda…" />}
@@ -48,14 +48,14 @@ export function AdvancesAnalyticsPage() {
           {!data.total_advances ? (
             <EmptyState
               bare
-              title="Ma'lumot yo'q"
+              title="Ma‘lumot yo'q"
               description="Tanlangan davrda avans topilmadi."
             />
           ) : (
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Holatlar bo'yicha avanslar</CardTitle>
+                  <CardTitle>Holatlar bo‘yicha avanslar</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <TaskStatusChart
@@ -72,7 +72,7 @@ export function AdvancesAnalyticsPage() {
               <div className="grid gap-3 lg:grid-cols-2">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Filiallar bo'yicha taqsimot</CardTitle>
+                    <CardTitle>Filiallar bo‘yicha taqsimot</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <AttendanceDonutChart
@@ -81,7 +81,7 @@ export function AdvancesAnalyticsPage() {
                         label: row.key,
                         value: row.count,
                       }))}
-                      title="Avanslar filiallar bo'yicha"
+                      title="Avanslar filiallar bo‘yicha"
                       totalLabel="Jami avanslar"
                     />
                   </CardContent>
@@ -93,7 +93,7 @@ export function AdvancesAnalyticsPage() {
                   <CardContent>
                     <TrendChart
                       rows={data.trend.map((point) => ({ day: point.date, value: point.count }))}
-                      title="Avanslar sana bo'yicha"
+                      title="Avanslar sana bo‘yicha"
                     />
                   </CardContent>
                 </Card>
@@ -131,7 +131,7 @@ export function AdvancesAnalyticsPage() {
               {data.period_rows.length > 0 && (
                 <Card>
                   <CardHeader>
-                    <CardTitle>Payroll davrlari bo'yicha chegirmalar</CardTitle>
+                    <CardTitle>Payroll davrlari bo‘yicha chegirmalar</CardTitle>
                   </CardHeader>
                   <CardContent className="overflow-x-auto">
                     <table className="w-full min-w-[400px] text-left text-base">

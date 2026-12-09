@@ -28,6 +28,8 @@ const tabs: { id: Tab; label: string }[] = [
   { id: "productivity", label: "Unumdorlik" },
 ];
 
+import { humanizedCopy } from "@/utils/copy";
+
 export function ReportsPage() {
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const bounds = monthBounds();
@@ -102,7 +104,7 @@ export function ReportsPage() {
             const rows =
               (activeQuery.data as { rows?: Record<string, unknown>[] } | undefined)?.rows ?? [];
             if (!rows.length) {
-              toast.error("Eksport uchun ma'lumot yo'q.");
+              toast.error(humanizedCopy.exportNoData);
               return;
             }
             const keys = Object.keys(rows[0]);

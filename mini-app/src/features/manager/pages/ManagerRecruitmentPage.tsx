@@ -25,6 +25,8 @@ interface Candidate {
 
 const STATUSES = ["NEW", "REVIEWING", "INTERVIEW", "APPROVED", "REJECTED", "HIRED"];
 
+import { humanizedCopy } from "@/utils/copy";
+
 export function ManagerRecruitmentPage() {
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const [open, setOpen] = useState(false);
@@ -45,7 +47,7 @@ export function ManagerRecruitmentPage() {
         ...(activeBranch ? { branch: activeBranch } : {}),
       }),
     onSuccess: () => {
-      toast.success("Nomzod qo'shildi");
+      toast.success(humanizedCopy.addCandidate + " qo‘shildi");
       invalidate();
       setForm({ full_name: "", phone: "", position: "", status: "NEW" });
       setOpen(false);
@@ -67,7 +69,7 @@ export function ManagerRecruitmentPage() {
       <PageHeader title="Ishga qabul qilish" description="Faqat o'z filialingizdagi nomzodlar." />
       <div className="flex justify-end">
         <Button onClick={() => setOpen(true)}>
-          <Plus size={18} /> Nomzod qo'shish
+          <Plus size={18} /> Nomzod qo‘shish
         </Button>
       </div>
       <Dialog open={open} onClose={() => setOpen(false)} title="Yangi nomzod">
@@ -136,7 +138,10 @@ export function ManagerRecruitmentPage() {
           {list.isPending && <LoadingState label="Nomzodlar yuklanmoqda…" />}
           {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
           {list.data && list.data.results.length === 0 && (
-            <EmptyState title="Nomzod yo'q" description="Birinchi nomzodni qo'shing." />
+            <EmptyState
+              title={humanizedCopy.noCandidate}
+              description="Birinchi nomzodni qo‘shing."
+            />
           )}
           {list.data && list.data.results.length > 0 && (
             <ul className="divide-y divide-fog">

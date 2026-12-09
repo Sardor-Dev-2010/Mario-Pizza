@@ -1,3 +1,4 @@
+import { humanizedCopy } from "@/utils/copy";
 /**TanStack Query hooks for tasks.*/
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -73,7 +74,7 @@ export function useUpdateTask(id: string) {
     mutationFn: (payload: Partial<Parameters<typeof tasksApi.create>[0]>) =>
       tasksApi.update(id, payload),
     onSuccess: () => {
-      toast.success("Vazifa yangilandi");
+      toast.success(humanizedCopy.taskUpdated);
       invalidate();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -118,7 +119,7 @@ export function useAddChecklist(id: string) {
   return useMutation({
     mutationFn: (title: string) => tasksApi.addChecklist(id, { title, is_required: true }),
     onSuccess: () => {
-      toast.success("Tekshiruv bandi qo'shildi");
+      toast.success(humanizedCopy.checklistAdded);
       invalidate();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -142,7 +143,7 @@ export function useAddComment(id: string) {
   return useMutation({
     mutationFn: (message: string) => tasksApi.addComment(id, message),
     onSuccess: () => {
-      toast.success("Izoh qo'shildi");
+      toast.success(humanizedCopy.commentAdded);
       invalidate();
     },
     onError: (error) => toast.error(errorMessage(error)),

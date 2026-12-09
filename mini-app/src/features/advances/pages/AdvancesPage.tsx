@@ -46,16 +46,18 @@ const ACTION_LABELS: Record<ReviewAction, string> = {
   approve: "Tasdiqlash",
   reject: "Rad etish",
   cancel: "Bekor qilish",
-  "mark-paid": "To'langan deb belgilash",
+  "mark-paid": "To‘langan deb belgilash",
 };
 
 const CONFIRM_DESCRIPTIONS: Record<ReviewAction, string> = {
   approve: "Avansni tasdiqlaysizmi?",
-  reject: "Avans so'rovini rad etasizmi?",
-  cancel: "Avans so'rovini bekor qilasizmi?",
+  reject: "Avans so‘rovini rad etasizmi?",
+  cancel: "Avans so‘rovini bekor qilasizmi?",
   "mark-paid":
     "Avansni to'langan deb belgilaysizmi? Payroll davr tanlangan bo'lsa, bitta chegirma yozuvi yaratiladi.",
 };
+
+import { humanizedCopy } from "@/utils/copy";
 
 export function AdvancesPage() {
   const role = useAuthStore((s) => s.user?.role);
@@ -131,7 +133,7 @@ export function AdvancesPage() {
       return editing ? advancesApi.update(editing.id, payload) : advancesApi.create(payload);
     },
     onSuccess: () => {
-      toast.success(editing ? "Avans yangilandi" : "Avans so'rovi yuborildi");
+      toast.success(editing ? "Avans yangilandi" : humanizedCopy.requestSent);
       invalidate();
       closeDialogs();
     },
@@ -261,7 +263,7 @@ export function AdvancesPage() {
             {row.payroll_period_label ?? "Payroll chegirmasi"}
           </span>
         ) : (
-          <span className="text-caption text-off">—</span>
+          <span className="text-caption text-off">yo‘q</span>
         ),
     },
     {
@@ -287,7 +289,7 @@ export function AdvancesPage() {
                 className="text-label text-ink-600 hover:underline"
                 onClick={() => openEdit(row)}
               >
-                O'zgartirish
+                {humanizedCopy.edit}
               </button>
               <button
                 className="text-label text-ink-600 hover:underline"
@@ -306,7 +308,7 @@ export function AdvancesPage() {
                   setActing({ row, action: "mark-paid" });
                 }}
               >
-                To'langan deb belgilash
+                To‘langan deb belgilash
               </button>
               <button
                 className="text-label text-ink-600 hover:underline"
@@ -325,7 +327,7 @@ export function AdvancesPage() {
     <section className="space-y-5">
       <PageHeader
         title="Avanslar"
-        description="Xodimlar avans so'rovlari, tasdiqlash va to'lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
+        description="Xodimlar avans so‘rovlari, tasdiqlash va to'lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
         actions={
           <>
             <Button onClick={openCreate} type="button">
@@ -350,7 +352,7 @@ export function AdvancesPage() {
           />
         </div>
         <div>
-          <Label htmlFor="advance-branch">Filial bo'yicha</Label>
+          <Label htmlFor="advance-branch">Filial bo‘yicha</Label>
           <Select
             id="advance-branch"
             value={params.branch_id ?? ""}
@@ -372,7 +374,7 @@ export function AdvancesPage() {
           </Select>
         </div>
         <div>
-          <Label htmlFor="advance-department">Bo'lim bo'yicha</Label>
+          <Label htmlFor="advance-department">Bo‘lim bo‘yicha</Label>
           <Select
             id="advance-department"
             value={params.department_id ?? ""}
@@ -579,7 +581,7 @@ export function AdvancesPage() {
         onConfirm={() => {
           if (acting) actMutation.mutate(acting);
         }}
-        title={acting ? `${ACTION_LABELS[acting.action]} — ${acting.row.employee_name}` : ""}
+        title={acting ? `${ACTION_LABELS[acting.action]}, ${acting.row.employee_name}` : ""}
         description={
           acting
             ? `${acting.row.advance_date} · ${Number(acting.row.amount).toLocaleString("uz-UZ")} ${acting.row.currency}. ${CONFIRM_DESCRIPTIONS[acting.action]}`
@@ -596,10 +598,10 @@ export function AdvancesPage() {
               value={payrollPeriodId}
               onChange={(event) => setPayrollPeriodId(event.target.value)}
             >
-              <option value="">Faqat naqd / payrollga bog'lamaslik</option>
+              <option value="">Faqat naqd / payrollga bog‘lamaslik</option>
               {markPaidPeriods.map((period) => (
                 <option key={period.id} value={period.id}>
-                  {period.period_start} — {period.period_end}
+                  {humanizedCopy.range(period.period_start, period.period_end)}
                   {period.branch_name ? ` · ${period.branch_name}` : ""}
                 </option>
               ))}

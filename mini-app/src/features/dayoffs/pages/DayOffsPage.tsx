@@ -47,6 +47,8 @@ const ACTION_LABELS: Record<"approve" | "reject" | "cancel", string> = {
   cancel: "Bekor qilish",
 };
 
+import { humanizedCopy } from "@/utils/copy";
+
 export function DayOffsPage() {
   const role = useAuthStore((s) => s.user?.role);
   const isManager = role === "MANAGER";
@@ -105,7 +107,7 @@ export function DayOffsPage() {
       return editing ? dayOffsApi.update(editing.id, payload) : dayOffsApi.create(payload);
     },
     onSuccess: () => {
-      toast.success(editing ? "So'rov yangilandi" : "Dam olish so'rovi yuborildi");
+      toast.success(editing ? humanizedCopy.requestSent : humanizedCopy.requestSent);
       invalidate();
       closeDialogs();
     },
@@ -120,8 +122,8 @@ export function DayOffsPage() {
         variables.action === "approve"
           ? "Dam olish tasdiqlandi"
           : variables.action === "reject"
-            ? "So'rov rad etildi"
-            : "So'rov bekor qilindi",
+            ? "So‘rov rad etildi"
+            : "So‘rov bekor qilindi",
       );
       invalidate();
       setActing(null);
@@ -205,9 +207,7 @@ export function DayOffsPage() {
       key: "dates",
       header: "Sanalar",
       cell: (row) => (
-        <span className="tabular-nums">
-          {row.start_date} — {row.end_date}
-        </span>
+        <span className="tabular-nums">{humanizedCopy.range(row.start_date, row.end_date)}</span>
       ),
     },
     {
@@ -243,7 +243,7 @@ export function DayOffsPage() {
                 className="text-label text-ink-600 hover:underline"
                 onClick={() => openEdit(row)}
               >
-                O'zgartirish
+                {humanizedCopy.edit}
               </button>
             </>
           )}
@@ -263,12 +263,12 @@ export function DayOffsPage() {
   return (
     <section className="space-y-5">
       <PageHeader
-        title="Dam olish so'rovlari"
-        description="Xodimlarining dam olish va ta'til so'rovlari, tasdiqlash va rad etish."
+        title="Dam olish so‘rovlari"
+        description="Xodimlarining dam olish va ta‘til so‘rovlari, tasdiqlash va rad etish."
         actions={
           <>
             <Button onClick={openCreate} type="button">
-              <Plus size={18} /> Yangi so'rov
+              <Plus size={18} /> Yangi so‘rov
             </Button>
             <AnalyticsLink module="day-offs" />
           </>
@@ -285,11 +285,11 @@ export function DayOffsPage() {
               setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
             }
             placeholder="Xodim ismi yoki sabab"
-            aria-label="Dam olish so'rovlarini qidirish"
+            aria-label="Dam olish so‘rovlarini qidirish"
           />
         </div>
         <div>
-          <Label htmlFor="dayoff-branch">Filial bo'yicha</Label>
+          <Label htmlFor="dayoff-branch">Filial bo‘yicha</Label>
           <Select
             id="dayoff-branch"
             value={params.branch_id ?? ""}
@@ -311,7 +311,7 @@ export function DayOffsPage() {
           </Select>
         </div>
         <div>
-          <Label htmlFor="dayoff-department">Bo'lim bo'yicha</Label>
+          <Label htmlFor="dayoff-department">Bo‘lim bo‘yicha</Label>
           <Select
             id="dayoff-department"
             value={params.department_id ?? ""}
@@ -408,14 +408,14 @@ export function DayOffsPage() {
         </div>
       </div>
 
-      {dayOffs.isPending && <LoadingState label="So'rovlar yuklanmoqda…" />}
+      {dayOffs.isPending && <LoadingState label="So‘rovlar yuklanmoqda…" />}
       {dayOffs.isError && (
         <ErrorState error={dayOffs.error} onRetry={() => void dayOffs.refetch()} />
       )}
       {!dayOffs.isPending && !dayOffs.isError && !rows.length && (
         <EmptyState
-          title="Dam olish so'rovi topilmadi"
-          description="Filtrlarni o'zgartirib ko'ring yoki yangi so'rov yarating."
+          title="Dam olish so‘rovi topilmadi"
+          description="Filtrlarni o'zgartirib ko'ring yoki yangi so‘rov yarating."
           icon={<CalendarDays size={32} strokeWidth={1.75} />}
         />
       )}
@@ -449,7 +449,7 @@ export function DayOffsPage() {
       <Dialog
         open={createOpen || Boolean(editing)}
         onClose={closeDialogs}
-        title={editing ? "So'rovni o'zgartirish" : "Yangi dam olish so'rovi"}
+        title={editing ? "So‘rovni o'zgartirish" : "Yangi dam olish so‘rovi"}
       >
         <div className="space-y-3">
           {!isManager && (
@@ -542,10 +542,10 @@ export function DayOffsPage() {
         onConfirm={() => {
           if (acting) actMutation.mutate(acting);
         }}
-        title={acting ? `${ACTION_LABELS[acting.action]} — ${acting.row.employee_name}` : ""}
+        title={acting ? `${ACTION_LABELS[acting.action]}, ${acting.row.employee_name}` : ""}
         description={
           acting
-            ? `${acting.row.start_date} — ${acting.row.end_date} sanalari uchun so'rovni ${ACTION_LABELS[acting.action].toLowerCase()}ni tasdiqlaysizmi?`
+            ? `${humanizedCopy.range(acting.row.start_date, acting.row.end_date)} sanalari uchun so‘rovni ${ACTION_LABELS[acting.action].toLowerCase()}ni tasdiqlaysizmi?`
             : ""
         }
         confirmLabel={acting ? ACTION_LABELS[acting.action] : ""}

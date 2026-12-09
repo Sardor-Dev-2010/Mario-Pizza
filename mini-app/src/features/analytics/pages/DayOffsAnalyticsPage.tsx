@@ -26,7 +26,7 @@ export function DayOffsAnalyticsPage() {
     <section className="space-y-5">
       <PageHeader
         title="Dam olish analitikasi"
-        description="So'rov holatlari, so'ralgan kunlar, turlar bo'yicha taqsimot va sana tendensiyasi."
+        description="So‘rov holatlari, so'ralgan kunlar, turlar bo‘yicha taqsimot va sana tendensiyasi."
       />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <LoadingState label="Analitika yuklanmoqda…" />}
@@ -34,7 +34,7 @@ export function DayOffsAnalyticsPage() {
       {data && (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <AnalyticsKpiCard label="So'rovlar" value={data.total_requests} />
+            <AnalyticsKpiCard label="So‘rovlar" value={data.total_requests} />
             <AnalyticsKpiCard label="Jami kunlar" value={data.total_days} />
             <StatCard label="Tasdiqlangan kunlar" value={data.approved_days} tone="present" />
             <StatCard label="Kutilayotgan kunlar" value={data.pending_days} tone="absent" />
@@ -42,14 +42,14 @@ export function DayOffsAnalyticsPage() {
           {!data.total_requests ? (
             <EmptyState
               bare
-              title="Ma'lumot yo'q"
-              description="Tanlangan davrda dam olish so'rovi topilmadi."
+              title="Ma‘lumot yo'q"
+              description="Tanlangan davrda dam olish so‘rovi topilmadi."
             />
           ) : (
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Holatlar bo'yicha so'rovlar</CardTitle>
+                  <CardTitle>Holatlar bo‘yicha so‘rovlar</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <TaskStatusChart
@@ -81,7 +81,7 @@ export function DayOffsAnalyticsPage() {
                           value: row.count,
                         }))}
                       title="Dam olish turlari"
-                      totalLabel="Jami so'rovlar"
+                      totalLabel="Jami so‘rovlar"
                     />
                   </CardContent>
                 </Card>
@@ -92,7 +92,7 @@ export function DayOffsAnalyticsPage() {
                   <CardContent>
                     <TrendChart
                       rows={data.trend.map((point) => ({ day: point.date, value: point.count }))}
-                      title="Boshlanish sanasi bo'yicha so'rovlar"
+                      title="Boshlanish sanasi bo‘yicha so‘rovlar"
                     />
                   </CardContent>
                 </Card>
@@ -106,7 +106,7 @@ export function DayOffsAnalyticsPage() {
                     <thead>
                       <tr className="border-b border-fog text-caption text-ink-600">
                         <th className="py-2">Holat</th>
-                        <th className="py-2">So'rovlar</th>
+                        <th className="py-2">So‘rovlar</th>
                         <th className="py-2">Kunlar</th>
                         <th className="py-2">Xodimlar</th>
                       </tr>

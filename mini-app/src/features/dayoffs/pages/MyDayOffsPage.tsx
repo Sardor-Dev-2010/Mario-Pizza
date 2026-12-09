@@ -33,6 +33,8 @@ const EMPTY_FORM: DayOffForm = {
   reason: "",
 };
 
+import { humanizedCopy } from "@/utils/copy";
+
 export function MyDayOffsPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useState<DayOffParams>({
@@ -64,7 +66,7 @@ export function MyDayOffsPage() {
         reason: form.reason.trim(),
       }),
     onSuccess: () => {
-      toast.success("Dam olish so'rovi yuborildi");
+      toast.success(humanizedCopy.requestSent);
       invalidate();
       closeDialog();
     },
@@ -74,7 +76,7 @@ export function MyDayOffsPage() {
   const cancelDayOff = useMutation({
     mutationFn: (id: string) => dayOffsApi.act(id, "cancel"),
     onSuccess: () => {
-      toast.success("So'rov bekor qilindi");
+      toast.success("So‘rov bekor qilindi");
       invalidate();
       setCancelling(null);
     },
@@ -110,7 +112,7 @@ export function MyDayOffsPage() {
     <section className="space-y-5">
       <PageHeader
         title="Mening dam olishlarim"
-        description="Dam olish va ta'til so'rovlaringiz, ularning holati va bekor qilish."
+        description="Dam olish va ta‘til so‘rovlaringiz, ularning holati va bekor qilish."
         actions={
           <Button
             type="button"
@@ -120,7 +122,7 @@ export function MyDayOffsPage() {
               setCreateOpen(true);
             }}
           >
-            <Plus size={18} /> Yangi so'rov
+            <Plus size={18} /> Yangi so‘rov
           </Button>
         }
       />
@@ -134,8 +136,8 @@ export function MyDayOffsPage() {
             onChange={(event) =>
               setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
             }
-            placeholder="Sabab bo'yicha"
-            aria-label="Dam olish so'rovlarini qidirish"
+            placeholder="Sabab bo‘yicha"
+            aria-label="Dam olish so‘rovlarini qidirish"
           />
         </div>
         <div>
@@ -186,17 +188,17 @@ export function MyDayOffsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>So'rovlarim</CardTitle>
+          <CardTitle>So‘rovlarim</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {dayOffs.isPending && <LoadingState label="So'rovlar yuklanmoqda…" />}
+          {dayOffs.isPending && <LoadingState label="So‘rovlar yuklanmoqda…" />}
           {dayOffs.isError && (
             <ErrorState error={dayOffs.error} onRetry={() => void dayOffs.refetch()} />
           )}
           {!dayOffs.isPending && !dayOffs.isError && !rows.length && (
             <EmptyState
-              title="Hali so'rovlar yo'q"
-              description="Yangi dam olish so'rovi yarating va tasdiqlanishini kuting."
+              title="Hali so‘rovlar yo‘q"
+              description="Yangi dam olish so‘rovi yarating va tasdiqlanishini kuting."
               icon={<CalendarDays size={32} strokeWidth={1.75} />}
             />
           )}
@@ -209,7 +211,7 @@ export function MyDayOffsPage() {
                 >
                   <div>
                     <p className="font-semibold">
-                      {row.start_date} — {row.end_date}
+                      {humanizedCopy.range(row.start_date, row.end_date)}
                     </p>
                     <p className="text-caption text-ink-600">
                       {DAY_OFF_TYPE_LABELS[row.day_off_type]}
@@ -255,7 +257,7 @@ export function MyDayOffsPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={createOpen} onClose={closeDialog} title="Yangi dam olish so'rovi">
+      <Dialog open={createOpen} onClose={closeDialog} title="Yangi dam olish so‘rovi">
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -291,7 +293,7 @@ export function MyDayOffsPage() {
               ))}
             </Select>
             <p className="mt-1 text-caption text-ink-600">
-              Tasdiqlangan ta'til turlari sizning ish haqi hisobingizga ta'sir qilishi mumkin.
+              Tasdiqlangan ta‘til turlari sizning ish haqi hisobingizga ta‘sir qilishi mumkin.
             </p>
           </div>
           <div>
@@ -321,8 +323,8 @@ export function MyDayOffsPage() {
         onConfirm={() => {
           if (cancelling) cancelDayOff.mutate(cancelling.id);
         }}
-        title="So'rovni bekor qilish"
-        description={`${cancelling?.start_date ?? ""} — ${cancelling?.end_date ?? ""} sanalari uchun so'rov bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.`}
+        title="So‘rovni bekor qilish"
+        description={`${humanizedCopy.range(cancelling?.start_date ?? "", cancelling?.end_date ?? "")} sanalari uchun so‘rov bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.`}
         confirmLabel="Ha, bekor qilish"
         destructive
       />

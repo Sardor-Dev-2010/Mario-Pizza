@@ -19,6 +19,8 @@ import type { Advance } from "@/types/api";
 import { AdvanceStatusBadge } from "../components/advanceBadges";
 import { ADVANCE_STATUS_LABELS } from "../components/advanceLabels";
 
+import { humanizedCopy } from "@/utils/copy";
+
 export function MyAdvancesPage() {
   const queryClient = useQueryClient();
   const [params, setParams] = useState<AdvanceParams>({
@@ -37,7 +39,7 @@ export function MyAdvancesPage() {
   const cancelAdvance = useMutation({
     mutationFn: (id: string) => advancesApi.act(id, "cancel"),
     onSuccess: () => {
-      toast.success("Avans so'rovi bekor qilindi");
+      toast.success(humanizedCopy.requestCancelled);
       void queryClient.invalidateQueries({ queryKey: ["advances"] });
       setCancelling(null);
     },
@@ -54,7 +56,7 @@ export function MyAdvancesPage() {
     <section className="space-y-5">
       <PageHeader
         title="Mening avanslarim"
-        description="Sizning avans so'rovlaringiz va ularning holati."
+        description="Sizning avans so‘rovlaringiz va ularning holati."
       />
 
       <div className="flex flex-wrap items-end gap-3">
@@ -136,7 +138,7 @@ export function MyAdvancesPage() {
           {!advances.isPending && !advances.isError && !rows.length && (
             <EmptyState
               title="Hali avanslar yo'q"
-              description="Avans so'rovlari yuborilganda shu yerda ko'rinadi."
+              description="Avans so‘rovlari yuborilganda shu yerda ko‘rinadi."
               icon={<Wallet size={32} strokeWidth={1.75} />}
             />
           )}
@@ -207,7 +209,7 @@ export function MyAdvancesPage() {
           if (cancelling) cancelAdvance.mutate(cancelling.id);
         }}
         title="Avansni bekor qilish"
-        description={`${cancelling?.advance_date ?? ""} · ${cancelling?.amount ?? ""} ${cancelling?.currency ?? ""} avans so'rovi bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.`}
+        description={`${cancelling?.advance_date ?? ""}, ${cancelling?.amount ?? ""} ${cancelling?.currency ?? ""} avans so‘rovi bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.`}
         confirmLabel="Ha, bekor qilish"
         destructive
       />
