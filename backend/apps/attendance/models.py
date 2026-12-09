@@ -26,6 +26,32 @@ class AttendanceEventStatus(models.TextChoices):
     REJECTED = "REJECTED", "Rad etilgan"
 
 
+class GPSStatus(models.TextChoices):
+    VERIFIED_INSIDE = "VERIFIED_INSIDE", "Geofence ichida"
+    OUTSIDE_GEOFENCE = "OUTSIDE_GEOFENCE", "Geofence tashqarisida"
+    LOW_ACCURACY = "LOW_ACCURACY", "Past aniqlik"
+    LOCATION_PERMISSION_DENIED = "LOCATION_PERMISSION_DENIED", "Joylashuv ruxsati yo'q"
+    LOCATION_UNAVAILABLE = "LOCATION_UNAVAILABLE", "Joylashuv mavjud emas"
+    LOCATION_REVIEW_REQUIRED = "LOCATION_REVIEW_REQUIRED", "Tekshiruv kerak"
+
+
+class VerificationStatus(models.TextChoices):
+    FACE_VERIFIED = "FACE_VERIFIED", "Yuz tasdiqlangan"
+    FACE_FAILED = "FACE_FAILED", "Yuz tasdiqlanmadi"
+    LIVENESS_FAILED = "LIVENESS_FAILED", "Liveness xatosi"
+    LOCATION_VERIFIED = "LOCATION_VERIFIED", "Joylashuv tasdiqlangan"
+    LOCATION_FAILED = "LOCATION_FAILED", "Joylashuv tasdiqlanmadi"
+    MANUAL_REVIEW = "MANUAL_REVIEW", "Manual tekshiruv"
+    VERIFIED = "VERIFIED", "Tasdiqlangan"
+
+
+class VerificationMethod(models.TextChoices):
+    GPS = "GPS", "GPS"
+    FACE_GPS = "FACE_GPS", "Face + GPS"
+    MANUAL = "MANUAL", "Manual"
+    TELEGRAM = "TELEGRAM", "Telegram"
+
+
 class ApprovalDecision(models.TextChoices):
     APPROVED = "APPROVED", "Tasdiqlash"
     REJECTED = "REJECTED", "Rad etish"
@@ -103,6 +129,11 @@ class AttendanceEvent(BaseModel):
     )
     gps_accuracy_meters = models.PositiveIntegerField(null=True, blank=True)
     gps_verified = models.BooleanField(default=False)
+    gps_status = models.CharField(
+        max_length=32,
+        choices=GPSStatus.choices,
+        default=GPSStatus.LOCATION_UNAVAILABLE,
+    )
     distance_meters = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     idempotency_key = models.CharField(max_length=64, unique=True)
 
@@ -122,6 +153,10 @@ class AttendanceEvent(BaseModel):
             models.CheckConstraint(
                 condition=Q(status__in=AttendanceEventStatus.values),
                 name="attendance_event_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(gps_status__in=GPSStatus.values),
+                name="attendance_gps_status_valid",
             ),
             models.CheckConstraint(
                 condition=Q(gps_verified=False)
@@ -170,6 +205,60 @@ class AttendanceApproval(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.approver.full_name}: {self.decision} on {self.event_id}"
+
+
+class AttendanceVerification(BaseModel):
+    """Unified per-event verification record. Never holds face image/template data."""
+
+    event = models.OneToOneField(
+        AttendanceEvent, on_delete=models.CASCADE, related_name="verification_record"
+    )
+    employee = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="attendance_verifications"
+    )
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.PROTECT, related_name="attendance_verifications"
+    )
+    verification_status = models.CharField(
+        max_length=32, choices=VerificationStatus.choices, default=VerificationStatus.MANUAL_REVIEW
+    )
+    verification_method = models.CharField(
+        max_length=24, choices=VerificationMethod.choices, default=VerificationMethod.GPS
+    )
+    face_verification_status = models.CharField(max_length=32, blank=True, default="NOT_RUN")
+    gps_verification_status = models.CharField(
+        max_length=32, choices=GPSStatus.choices, default=GPSStatus.LOCATION_UNAVAILABLE
+    )
+    reviewed_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="attendance_verification_reviews",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_reason = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "attendance_verification"
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(verification_status__in=VerificationStatus.values),
+                name="attendance_verification_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(gps_verification_status__in=GPSStatus.values),
+                name="attendance_verification_gps_valid",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["employee", "created_at"], name="attendance_verif_emp_idx"),
+            models.Index(fields=["branch", "verification_status"], name="attendance_verif_br_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.employee.full_name} {self.verification_status}"
 
 
 class BreakRecord(BaseModel):

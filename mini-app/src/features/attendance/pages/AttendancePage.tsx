@@ -17,6 +17,11 @@ import { CheckInPanel } from "../components/CheckInPanel";
 import { BreakControl } from "../components/BreakControl";
 import { AttendanceHistory } from "../components/AttendanceHistory";
 
+function money(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "Ma’lumot yo‘q";
+  return `${Number(value).toLocaleString("uz-UZ")} UZS`;
+}
+
 export function AttendancePage() {
   const { data: summary, isLoading, isError, error, refetch } = useAttendanceSummary();
   const user = useAuthStore((s) => s.user);
@@ -118,26 +123,57 @@ export function AttendancePage() {
       </Card>
 
       {calculations && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Hisoblangan natijalar</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                ["Ishlangan", formatMinutes(calculations.worked_minutes)],
-                ["Haqli tanaffus", formatMinutes(calculations.paid_break_minutes)],
-                ["Kechikish", formatMinutes(calculations.late_minutes)],
-                ["Tungi smena", formatMinutes(calculations.cross_midnight_minutes)],
-              ].map(([label, value]) => (
-                <div key={label}>
-                  <p className="text-label text-ink-600">{label}</p>
-                  <p className="mt-1 font-mono text-sub tabular-nums">{value}</p>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Hisoblangan natijalar</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  ["Ishlangan", formatMinutes(calculations.worked_minutes)],
+                  ["Haqli tanaffus", formatMinutes(calculations.paid_break_minutes)],
+                  ["Kechikish", formatMinutes(calculations.late_minutes)],
+                  ["Tungi smena", formatMinutes(calculations.cross_midnight_minutes)],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <p className="text-label text-ink-600">{label}</p>
+                    <p className="mt-1 font-mono text-sub tabular-nums">{value}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Kunlik tafsilot</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  ["Jami ish vaqti", formatMinutes(calculations.scheduled_minutes)],
+                  ["Xaqiqiy ish vaqti", formatMinutes(calculations.worked_minutes)],
+                  ["Kech qolish", formatMinutes(calculations.late_minutes)],
+                  ["Jarima summasi", money(calculations.penalty_total)],
+                  ["Bonus", money(calculations.bonus_total)],
+                  ["Berilgan avans", money(calculations.advance_given)],
+                  ["Jami", money(calculations.total)],
+                  ["Qolgan", money(calculations.remaining)],
+                ].map(([label, value]) => (
+                  <div key={label}>
+                    <p className="text-label text-ink-600">{label}</p>
+                    <p className="mt-1 text-sub tabular-nums">{value}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-caption text-ink-600">
+                Ma’lumot bo‘lmagan moliyaviy qiymatlar <strong>Ma’lumot yo‘q</strong> ko‘rsatiladi,
+                0 sifatida emas. Bu kunlik ko‘rsatkich tasdiqlangan davomat va moliyaviy yozuvlarga
+                tayanadi.
+              </p>
+            </CardContent>
+          </Card>
+        </>
       )}
 
       <Card>

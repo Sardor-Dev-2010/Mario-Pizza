@@ -17,6 +17,8 @@ from apps.accounts.services.password_auth import (
 from apps.accounts.services.tokens import issue_user_tokens
 from apps.audit.services import record_audit_event
 from apps.branches.selectors import get_active_branch_ids
+from apps.notifications.integrations import safe_create_notification
+from apps.notifications.models import NotificationType
 from common.exceptions.domain import DomainError, ValidationError
 from common.throttling import PasswordAuthThrottle
 
@@ -45,6 +47,7 @@ def _token_response(user, restricted: bool) -> dict:
         refresh = RefreshToken.for_user(user)
         access = refresh.access_token
         access["pwd_setup"] = True
+        access["pwd_version"] = user.password_version or 0
         access_token = str(access)
     else:
         access_token, refresh_token = issue_user_tokens(user)
@@ -161,6 +164,20 @@ class PasswordResetView(APIView):
             entity_id=str(employee.pk),
             payload={},
         )
+        membership = (
+            employee.branch_memberships.filter(is_active=True).select_related("branch").first()
+        )
+        if membership is not None:
+            safe_create_notification(
+                recipient=actor,
+                branch=membership.branch,
+                type=NotificationType.TEMPORARY_PASSWORD,
+                title="Vaqtinchalik parol yangilandi",
+                body=(
+                    "Yangi vaqtinchalik parol faqat bir marta ko‘rsatildi; "
+                    "72 soat ichida birinchi kirishni yakunlang. Uni hech kimga bermang."
+                ),
+            )
         return Response(
             {"temporary_password": raw, "detail": "Vaqtinchalik parol bir marta ko‘rsatildi."}
         )

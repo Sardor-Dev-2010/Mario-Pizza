@@ -15,6 +15,8 @@ import {
   EmployeeRoleDialog,
   EmployeeStatusDialog,
 } from "../components/EmployeeForms";
+import { EmployeePasswordResetDialog } from "../components/EmployeePasswordResetDialog";
+import { EmployeeFinancialSection } from "../components/EmployeeFinancialSection";
 import { useEmployeePermissions } from "../hooks/useEmployeePermissions";
 import { useAuthStore } from "@/stores/auth";
 import { EmployeeHistorySections } from "../components/EmployeeHistorySections";
@@ -26,6 +28,7 @@ export function EmployeeDetailPage() {
   const { employeeId = "" } = useParams();
   const profile = useEmployeeProfile(employeeId);
   const bounds = monthBounds();
+  const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [period, setPeriod] = useState({ date_from: bounds.from, date_to: todayIso() });
   const overview = useEmployeeOverview(employeeId, period);
   const permissions = useEmployeePermissions();
@@ -104,6 +107,13 @@ export function EmployeeDetailPage() {
         canEdit={permissions.canEdit}
         onEdit={() => setEditing(true)}
         onStatus={() => setStatusOpen(true)}
+        onResetPassword={() => setResetPasswordOpen(true)}
+      />
+      <EmployeePasswordResetDialog
+        employeeId={employeeId}
+        employeeName={employee.full_name}
+        open={resetPasswordOpen}
+        onClose={() => setResetPasswordOpen(false)}
       />
 
       {overview.isPending && <LoadingState label="Ko‘rsatkichlar hisoblanmoqda..." />}
@@ -113,6 +123,7 @@ export function EmployeeDetailPage() {
       {overview.data && <EmployeeOverviewCards overview={overview.data} />}
 
       <EmployeeHistorySections employeeId={employeeId} params={historyParams} />
+      {permissions.canEdit && <EmployeeFinancialSection employeeId={employeeId} />}
 
       {editing && (
         <EmployeeEditDialog employee={employee} open={editing} onClose={() => setEditing(false)} />

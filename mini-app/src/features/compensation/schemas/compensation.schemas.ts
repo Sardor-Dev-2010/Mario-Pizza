@@ -35,6 +35,7 @@ export const adjustmentSchema = z.object({
   adjustment_type: z.enum(["BONUS", "DEDUCTION"]),
   amount: z.string().refine((value) => Number(value) > 0, "Miqdor ijobiy bo‘lishi kerak"),
   reason: z.string().trim().min(3, "Sabab kamida 3 belgi bo‘lishi kerak").max(2000),
+  reason_code: z.string().trim().max(32).optional(),
   effective_date: z.string().min(1, "Sana kiritilishi shart"),
 });
 
@@ -48,6 +49,8 @@ export const policySchema = z.object({
   currency: z.enum(["UZS", "USD"]),
   monthly_proration: z.enum(["FULL_PERIOD", "CALENDAR_DAYS", "SCHEDULED_DAYS"]),
   minutes_per_hour: z.coerce.number().int().min(1).optional(),
+  working_days_per_month: z.coerce.number().int().min(1).optional(),
+  hours_per_day: z.coerce.number().int().min(1).optional(),
   overtime_enabled: z.boolean().optional(),
 });
 export type SalaryPayloadShape = z.input<typeof salarySchema>;

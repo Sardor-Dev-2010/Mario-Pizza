@@ -43,6 +43,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     role = models.CharField(max_length=16, choices=Role.choices, default=Role.EMPLOYEE)
     must_change_password = models.BooleanField(default=False)
     temporary_password_expires_at = models.DateTimeField(null=True, blank=True)
+    password_version = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
@@ -86,6 +87,8 @@ class EmployeeProfile(BaseModel):
     hire_date = models.DateField()
     notes = models.TextField(blank=True)
     phone = models.CharField(max_length=32, blank=True)
+    additional_phone = models.CharField(max_length=32, blank=True)
+    birth_date = models.DateField(null=True, blank=True)
     employment_status = models.CharField(
         max_length=16,
         choices=EmploymentStatus.choices,

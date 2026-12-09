@@ -5,6 +5,7 @@ export const endpoints = {
     telegram: "/auth/telegram/",
     passwordLogin: "/auth/password/login/",
     firstLoginChange: "/auth/password/first-login-change/",
+    passwordReset: (id: string) => `/auth/password/reset/${id}/`,
     devLogin: "/auth/dev-login/",
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",

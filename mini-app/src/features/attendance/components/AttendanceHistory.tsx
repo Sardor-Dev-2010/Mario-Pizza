@@ -1,5 +1,14 @@
 /**Employee attendance history table with detail drawer.*/
 
+const GPS_STATUS_LABELS: Record<string, string> = {
+  VERIFIED_INSIDE: "Geofence ichida",
+  OUTSIDE_GEOFENCE: "Geofence tashqarisida",
+  LOW_ACCURACY: "Past aniqlik",
+  LOCATION_PERMISSION_DENIED: "Joylashuv ruxsati yo'q",
+  LOCATION_UNAVAILABLE: "Joylashuv mavjud emas",
+  LOCATION_REVIEW_REQUIRED: "Tekshiruv kerak",
+};
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
@@ -90,7 +99,8 @@ export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
                     {new Date(event.occurred_at).toLocaleTimeString("uz-UZ")}
                   </span>
                   <span className="text-ink-600">
-                    {event.gps_verified ? "Joylashuv tasdiqlangan" : "Joylashuv tasdiqlanmagan"}
+                    {GPS_STATUS_LABELS[event.gps_status] ??
+                      (event.gps_verified ? "Joylashuv tasdiqlangan" : "Joylashuv tasdiqlanmagan")}
                   </span>
                 </li>
               ))}

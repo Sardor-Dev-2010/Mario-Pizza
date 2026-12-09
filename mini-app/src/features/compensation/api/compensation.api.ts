@@ -32,6 +32,7 @@ export interface AdjustmentPayload {
   amount: string;
   currency?: string;
   reason: string;
+  reason_code?: string;
   effective_date: string;
   payroll_period_id?: string;
 }
@@ -40,6 +41,8 @@ export interface PolicyPayload {
   currency: "UZS" | "USD";
   monthly_proration: "FULL_PERIOD" | "CALENDAR_DAYS" | "SCHEDULED_DAYS";
   minutes_per_hour?: number;
+  working_days_per_month?: number;
+  hours_per_day?: number;
   rounding_decimal_places?: number;
   overtime_enabled?: boolean;
   overtime_multiplier?: string;

@@ -11,7 +11,7 @@ from typing import Any
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.utils import timezone
 
 from apps.accounts.models import BranchMembership
@@ -23,7 +23,11 @@ from apps.attendance.models import (
     AttendanceEventType,
     AttendanceRecord,
     AttendanceRecordStatus,
+    AttendanceVerification,
     BreakRecord,
+    GPSStatus,
+    VerificationMethod,
+    VerificationStatus,
 )
 from apps.attendance.selectors import (
     get_active_break,
@@ -103,6 +107,7 @@ def submit_attendance_event(
     gps_accuracy_meters: int | None = None,
     gps_verified: bool = False,
     distance_meters: Decimal | None = None,
+    gps_status: str | None = None,
 ) -> AttendanceEvent:
     record = AttendanceRecord.objects.select_for_update().get(pk=record.pk)
     if event_type not in AttendanceEventType.values:
@@ -125,6 +130,10 @@ def submit_attendance_event(
     elif record.status != AttendanceRecordStatus.OPEN:
         raise ConflictError("Check-out requires an open session.")
 
+    if gps_status is None:
+        gps_status = (
+            GPSStatus.VERIFIED_INSIDE if gps_verified else GPSStatus.LOCATION_REVIEW_REQUIRED
+        )
     event = AttendanceEvent(
         record=record,
         event_type=event_type,
@@ -134,12 +143,35 @@ def submit_attendance_event(
         longitude=longitude,
         gps_accuracy_meters=gps_accuracy_meters,
         gps_verified=gps_verified,
+        gps_status=gps_status,
         distance_meters=distance_meters,
         idempotency_key=idempotency_key,
     )
     try:
         event.full_clean()
         event.save()
+        AttendanceVerification.objects.create(
+            event=event,
+            employee_id=record.employee_id,
+            branch_id=record.branch_id,
+            verification_status=(
+                VerificationStatus.VERIFIED if gps_verified else VerificationStatus.MANUAL_REVIEW
+            ),
+            verification_method=VerificationMethod.GPS,
+            face_verification_status="NOT_RUN",
+            gps_verification_status=gps_status,
+            review_reason="" if gps_verified else str(gps_status),
+        )
+        from apps.notifications.integrations import safe_create_notification
+        from apps.notifications.models import NotificationType
+
+        safe_create_notification(
+            recipient=record.employee,
+            branch=record.branch,
+            type=NotificationType.VERIFICATION if gps_verified else NotificationType.MANUAL_REVIEW,
+            title="Davomat tekshiruvi" if gps_verified else "Davomat tekshiruvi kerak",
+            body=f"{record.work_date} {event_type} {gps_status}",
+        )
     except (DjangoValidationError, IntegrityError) as exc:
         raise ConflictError("A pending event of this type already exists.") from exc
     return event
@@ -182,6 +214,33 @@ def approve_event(
     else:
         record.status = AttendanceRecordStatus.REVIEW
     record.save(update_fields=["status", "updated_at"])
+
+    verification, _created = AttendanceVerification.objects.get_or_create(
+        event=locked_event,
+        defaults={
+            "employee_id": record.employee_id,
+            "branch_id": record.branch_id,
+            "gps_verification_status": locked_event.gps_status,
+        },
+    )
+    if decision == ApprovalDecision.APPROVED:
+        verification.verification_status = VerificationStatus.VERIFIED
+    elif decision == ApprovalDecision.REJECTED:
+        verification.verification_status = VerificationStatus.LOCATION_FAILED
+    else:
+        verification.verification_status = VerificationStatus.MANUAL_REVIEW
+    verification.reviewed_by = approver
+    verification.reviewed_at = timezone.now()
+    verification.review_reason = note
+    verification.save(
+        update_fields=[
+            "verification_status",
+            "reviewed_by",
+            "reviewed_at",
+            "review_reason",
+            "updated_at",
+        ]
+    )
     record_audit_event(
         actor=approver,
         action=f"attendance.event.{decision.lower()}",
@@ -351,13 +410,79 @@ def calculate_cross_midnight_hours(record: AttendanceRecord) -> Decimal:
 
 
 def get_session_calculations(record: AttendanceRecord) -> dict:
-    """Return all calculations for a closed session."""
-    return {
+    """Return session minutes + video-style daily financial breakdown when data exists."""
+    scheduled_minutes = _shift_duration_minutes(record) if record.shift_id else Decimal("0.00")
+    base = {
         "worked_minutes": calculate_worked_minutes(record),
         "paid_break_minutes": calculate_paid_break_minutes(record),
         "late_minutes": calculate_late_minutes(record),
         "cross_midnight_minutes": calculate_cross_midnight_hours(record),
-        "scheduled_minutes": (
-            _shift_duration_minutes(record) if record.shift_id else Decimal("0.00")
+        "scheduled_minutes": scheduled_minutes,
+    }
+
+    from apps.advances.models import Advance, AdvanceStatus
+    from apps.compensation.models import (
+        AdjustmentStatus,
+        AdjustmentType,
+        CompensationAdjustment,
+        SalaryType,
+    )
+    from apps.compensation.selectors import active_salary, policy_for
+
+    adjustments = list(
+        CompensationAdjustment.objects.filter(
+            employee_id=record.employee_id,
+            branch_id=record.branch_id,
+            effective_date=record.work_date,
+            status=AdjustmentStatus.APPROVED,
+        )
+    )
+    bonus_total = sum(
+        (item.amount for item in adjustments if item.adjustment_type == AdjustmentType.BONUS),
+        Decimal("0"),
+    ).quantize(Decimal("0.01"))
+    penalty_total = sum(
+        (
+            item.amount
+            for item in adjustments
+            if item.adjustment_type == AdjustmentType.DEDUCTION and item.reason_code != "ADVANCE"
         ),
+        Decimal("0"),
+    ).quantize(Decimal("0.01"))
+    advance_given = (
+        Advance.objects.filter(
+            employee_id=record.employee_id,
+            branch_id=record.branch_id,
+            advance_date=record.work_date,
+            status__in=(AdvanceStatus.APPROVED, AdvanceStatus.PAID),
+        ).aggregate(total=Sum("amount"))["total"]
+        or Decimal("0")
+    ).quantize(Decimal("0.01"))
+
+    daily_base = None
+    policy = policy_for(record.branch)
+    salary = active_salary(record.employee, record.branch, record.work_date)
+    if salary is not None:
+        if salary.salary_type == SalaryType.MONTHLY and salary.base_salary is not None:
+            working_days = Decimal((policy.working_days_per_month if policy else 27) or 27)
+            daily_base = (salary.base_salary / working_days).quantize(Decimal("0.01"))
+        elif salary.salary_type == SalaryType.HOURLY and salary.hourly_rate is not None:
+            hours_per_day = Decimal((policy.hours_per_day if policy else 8) or 8)
+            daily_base = (salary.hourly_rate * hours_per_day).quantize(Decimal("0.01"))
+
+    if daily_base is None:
+        total = None
+        remaining = None
+    else:
+        total = (daily_base + bonus_total - penalty_total).quantize(Decimal("0.01"))
+        remaining = (total - advance_given).quantize(Decimal("0.01"))
+
+    return {
+        **base,
+        "daily_base": daily_base,
+        "bonus_total": bonus_total,
+        "penalty_total": penalty_total,
+        "advance_given": advance_given,
+        "total": total,
+        "remaining": remaining,
     }

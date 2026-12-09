@@ -86,6 +86,8 @@ const ownerRoutes = [
   { path: "departments", element: guarded(<DepartmentsPage />, ["OWNER"]) },
   { path: "day-offs", element: guarded(<DayOffsPage />, ["OWNER"]) },
   { path: "advances", element: guarded(<AdvancesPage />, ["OWNER"]) },
+  { path: "bonuses", element: guarded(<AdjustmentsPage />, ["OWNER"]) },
+  { path: "penalties", element: guarded(<AdjustmentsPage />, ["OWNER"]) },
   { path: "employees", element: guarded(<EmployeesPage />, ["OWNER"]) },
   { path: "employees/:employeeId", element: guarded(<EmployeeDetailPage />, ["OWNER"]) },
   { path: "managers", element: guarded(<EmployeesPage />, ["OWNER"]) },

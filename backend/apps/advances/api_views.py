@@ -41,6 +41,9 @@ from apps.compensation.models import (
     PayrollStatus,
 )
 from apps.compensation.selectors import policy_for
+from apps.compensation.services.ledger import append_adjustment_ledger, append_advance_ledger
+from apps.notifications.integrations import safe_create_notification
+from apps.notifications.models import NotificationType
 from common.api import paginated_response
 from common.exceptions.domain import (
     ConfigurationRequiredError,
@@ -253,6 +256,14 @@ class AdvanceListView(APIView):
         with transaction.atomic():
             advance.full_clean()
             advance.save()
+        append_advance_ledger(advance=advance, event_type="CREATED", actor=request.user)
+        safe_create_notification(
+            recipient=employee,
+            branch=branch,
+            type=NotificationType.ADVANCE,
+            title="Avans so'rovi yuborildi",
+            body=f"{advance.amount} {advance.currency}",
+        )
         record_audit_event(
             actor=request.user,
             action="advance.created",
@@ -396,6 +407,13 @@ class AdvanceActionView(APIView):
         advance.approved_at = timezone.now()
         advance.full_clean()
         advance.save(update_fields=["status", "approved_by", "approved_at", "updated_at"])
+        safe_create_notification(
+            recipient=advance.employee,
+            branch=advance.branch,
+            type=NotificationType.ADVANCE,
+            title="Avans tasdiqlandi",
+            body=f"{advance.amount} {advance.currency}",
+        )
         record_audit_event(
             actor=actor,
             action="advance.approved",
@@ -404,6 +422,7 @@ class AdvanceActionView(APIView):
             payload={"amount": str(advance.amount)},
             branch=advance.branch,
         )
+        append_advance_ledger(advance=advance, event_type="APPROVED", actor=actor)
 
     def _reject(self, actor, advance: Advance) -> None:
         if advance.status != AdvanceStatus.PENDING:
@@ -414,6 +433,13 @@ class AdvanceActionView(APIView):
         advance.approved_at = timezone.now()
         advance.full_clean()
         advance.save(update_fields=["status", "approved_by", "approved_at", "updated_at"])
+        safe_create_notification(
+            recipient=advance.employee,
+            branch=advance.branch,
+            type=NotificationType.ADVANCE,
+            title="Avans rad etildi",
+            body=f"{advance.amount} {advance.currency}",
+        )
         record_audit_event(
             actor=actor,
             action="advance.rejected",
@@ -422,6 +448,7 @@ class AdvanceActionView(APIView):
             payload={"amount": str(advance.amount)},
             branch=advance.branch,
         )
+        append_advance_ledger(advance=advance, event_type="REJECTED", actor=actor)
 
     def _cancel(self, actor, advance: Advance) -> None:
         if advance.status not in CANCELABLE_STATUSES:
@@ -432,6 +459,13 @@ class AdvanceActionView(APIView):
         advance.status = AdvanceStatus.CANCELLED
         advance.full_clean()
         advance.save(update_fields=["status", "updated_at"])
+        safe_create_notification(
+            recipient=advance.employee,
+            branch=advance.branch,
+            type=NotificationType.ADVANCE,
+            title="Avans bekor qilindi",
+            body=f"{advance.amount} {advance.currency}",
+        )
         record_audit_event(
             actor=actor,
             action="advance.cancelled",
@@ -440,6 +474,7 @@ class AdvanceActionView(APIView):
             payload={"previous_status": "cancelled_by_actor"},
             branch=advance.branch,
         )
+        append_advance_ledger(advance=advance, event_type="CANCELLED", actor=actor)
 
     def _mark_paid(self, actor, advance: Advance, request_data) -> None:
         """APPROVED → PAID. Optionally link one open payroll period → one deduction."""
@@ -483,6 +518,7 @@ class AdvanceActionView(APIView):
                 amount=advance.amount,
                 currency=advance.currency,
                 reason=f"Avans {advance.advance_date}: {reason}"[:2000],
+                reason_code="ADVANCE",
                 effective_date=advance.advance_date,
                 payroll_period=period,
                 status=AdjustmentStatus.APPROVED,
@@ -490,6 +526,8 @@ class AdvanceActionView(APIView):
                 approved_by=actor,
                 approved_at=timezone.now(),
             )
+            append_adjustment_ledger(adjustment=adjustment, event_type="CREATED", actor=actor)
+            append_adjustment_ledger(adjustment=adjustment, event_type="APPROVED", actor=actor)
             advance.payroll_adjustment = adjustment
             advance.payroll_period = period
 
@@ -505,6 +543,13 @@ class AdvanceActionView(APIView):
                 "updated_at",
             ]
         )
+        safe_create_notification(
+            recipient=advance.employee,
+            branch=advance.branch,
+            type=NotificationType.ADVANCE,
+            title="Avans to'langan",
+            body=f"{advance.amount} {advance.currency}",
+        )
         record_audit_event(
             actor=actor,
             action="advance.paid",
@@ -519,6 +564,7 @@ class AdvanceActionView(APIView):
             },
             branch=advance.branch,
         )
+        append_advance_ledger(advance=advance, event_type="PAID", actor=actor)
 
 
 class AdvanceApproveView(AdvanceActionView):

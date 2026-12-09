@@ -15,6 +15,15 @@ class NotificationType(models.TextChoices):
     TASK_REJECTED = "TASK_REJECTED", "Task rejected"
     TASK_COMPLETED = "TASK_COMPLETED", "Task completed"
     TASK_CANCELLED = "TASK_CANCELLED", "Task cancelled"
+    DAY_OFF = "DAY_OFF", "Day-off"
+    ADVANCE = "ADVANCE", "Advance"
+    BONUS = "BONUS", "Bonus"
+    PENALTY = "PENALTY", "Penalty"
+    PAYROLL = "PAYROLL", "Payroll"
+    VERIFICATION = "VERIFICATION", "Attendance verification"
+    MANUAL_REVIEW = "MANUAL_REVIEW", "Manual review required"
+    EMPLOYEE_CREATED = "EMPLOYEE_CREATED", "Employee created"
+    TEMPORARY_PASSWORD = "TEMPORARY_PASSWORD", "Temporary password"
     SYSTEM = "SYSTEM", "System"
 
 

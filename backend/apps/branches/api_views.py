@@ -10,13 +10,20 @@ from rest_framework.views import APIView
 from apps.audit.services import record_audit_event
 from apps.branches.api_serializers import (
     AttendancePolicySerializer,
+    AttendancePolicyWriteSerializer,
     BranchDetailSerializer,
     BranchListSerializer,
     BranchWriteSerializer,
     GeofenceSerializer,
+    GeofenceWriteSerializer,
 )
 from apps.branches.models import Branch
 from apps.branches.selectors import get_active_branch_ids
+from apps.branches.services import (
+    assert_branch_access,
+    create_geofence,
+    set_attendance_policy,
+)
 from common.api import paginated_response
 from common.permissions.roles import is_business_owner
 
@@ -129,6 +136,83 @@ class GeofenceListView(APIView):
         geofences = branch.geofences.filter(is_active=True).order_by("name")
         return Response(GeofenceSerializer(geofences, many=True).data)
 
+    @extend_schema(
+        request=GeofenceWriteSerializer, responses={201: GeofenceSerializer, 400: None, 403: None}
+    )
+    def post(self, request, branch_id):
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        assert_branch_access(request.user, branch, require_manager=True)
+        serializer = GeofenceWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        geofence = create_geofence(
+            actor=request.user,
+            branch=branch,
+            name=data["name"].strip(),
+            latitude=data["latitude"],
+            longitude=data["longitude"],
+            radius_meters=data["radius_meters"],
+        )
+        if not data.get("is_active", True):
+            geofence.is_active = False
+            geofence.save(update_fields=["is_active", "updated_at"])
+        record_audit_event(
+            actor=request.user,
+            action="geofence.created",
+            entity_type="Geofence",
+            entity_id=str(geofence.pk),
+            payload={"name": geofence.name, "branch_id": str(branch.pk)},
+            branch=branch,
+        )
+        return Response(GeofenceSerializer(geofence).data, status=status.HTTP_201_CREATED)
+
+
+class GeofenceDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=GeofenceWriteSerializer, responses={200: GeofenceSerializer, 400: None, 403: None}
+    )
+    def patch(self, request, branch_id, geofence_id):
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        assert_branch_access(request.user, branch, require_manager=True)
+        geofence = branch.geofences.filter(pk=geofence_id).first()
+        if geofence is None:
+            raise NotFound("Geofence not found.")
+        serializer = GeofenceWriteSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        for field in ("name", "latitude", "longitude", "radius_meters", "is_active"):
+            if field in data:
+                value = data[field]
+                if field == "name":
+                    value = value.strip()
+                setattr(geofence, field, value)
+        try:
+            geofence.full_clean()
+        except Exception as exc:  # convert Django validation into project error shape
+            from django.core.exceptions import ValidationError as DjangoValidationError
+
+            from common.exceptions.domain import ValidationError
+
+            if isinstance(exc, DjangoValidationError):
+                raise ValidationError(str(exc)) from exc
+            raise
+        geofence.save()
+        record_audit_event(
+            actor=request.user,
+            action="geofence.updated",
+            entity_type="Geofence",
+            entity_id=str(geofence.pk),
+            payload={"name": geofence.name},
+            branch=branch,
+        )
+        return Response(GeofenceSerializer(geofence).data)
+
 
 class AttendancePolicyListView(APIView):
     """Policy history of an authorized branch."""
@@ -148,3 +232,36 @@ class AttendancePolicyListView(APIView):
                 raise NotFound("Branch not found.")
         policies = branch.attendance_policies.all().order_by("-effective_from")[:50]
         return Response(AttendancePolicySerializer(policies, many=True).data)
+
+    @extend_schema(
+        request=AttendancePolicyWriteSerializer,
+        responses={201: AttendancePolicySerializer, 400: None, 403: None},
+    )
+    def post(self, request, branch_id):
+        branch = Branch.objects.filter(pk=branch_id).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        assert_branch_access(request.user, branch, require_manager=True)
+        serializer = AttendancePolicyWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        policy = set_attendance_policy(
+            actor=request.user,
+            branch=branch,
+            grace_period_minutes=data["grace_period_minutes"],
+            require_gps=data["require_gps"],
+            max_gps_accuracy_meters=data["max_gps_accuracy_meters"],
+            effective_from=data.get("effective_from"),
+        )
+        record_audit_event(
+            actor=request.user,
+            action="attendance.policy.updated",
+            entity_type="AttendancePolicy",
+            entity_id=str(policy.pk),
+            payload={
+                "require_gps": policy.require_gps,
+                "max_gps_accuracy_meters": policy.max_gps_accuracy_meters,
+            },
+            branch=branch,
+        )
+        return Response(AttendancePolicySerializer(policy).data, status=status.HTTP_201_CREATED)

@@ -57,9 +57,9 @@ class CheckInView(APIView):
         data = serializer.validated_data
 
         branch = data["_branch"]
-        latitude = float(data["latitude"])
-        longitude = float(data["longitude"])
-        accuracy = data["gps_accuracy_meters"]
+        latitude = float(data["latitude"]) if data.get("latitude") is not None else None
+        longitude = float(data["longitude"]) if data.get("longitude") is not None else None
+        accuracy = data.get("gps_accuracy_meters")
         idempotency_key = data["idempotency_key"]
         shift_id = data.get("shift_id")
         gps_verified = data.get("_gps_verified", False)
@@ -97,6 +97,7 @@ class CheckInView(APIView):
             gps_accuracy_meters=accuracy,
             gps_verified=gps_verified,
             distance_meters=distance_meters,
+            gps_status=data.get("_gps_status"),
         )
 
         return Response(
@@ -124,9 +125,9 @@ class CheckOutView(APIView):
         data = serializer.validated_data
 
         record = data["_record"]
-        latitude = float(data["latitude"])
-        longitude = float(data["longitude"])
-        accuracy = data["gps_accuracy_meters"]
+        latitude = float(data["latitude"]) if data.get("latitude") is not None else None
+        longitude = float(data["longitude"]) if data.get("longitude") is not None else None
+        accuracy = data.get("gps_accuracy_meters")
         idempotency_key = data["idempotency_key"]
         gps_verified = data.get("_gps_verified", False)
         distance_meters = data.get("_distance_meters")
@@ -153,6 +154,7 @@ class CheckOutView(APIView):
             gps_accuracy_meters=accuracy,
             gps_verified=gps_verified,
             distance_meters=distance_meters,
+            gps_status=data.get("_gps_status"),
         )
 
         return Response(

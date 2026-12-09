@@ -20,4 +20,9 @@ class PasswordSetupAwareJWTAuthentication(JWTAuthentication):
         user, token = result
         if request.path != FIRST_LOGIN_PATH and token.get("pwd_setup"):
             raise AuthenticationFailed("Avval doimiy parol o‘rnating.")
+        if token.get("pwd_setup"):
+            token_version = token.get("pwd_version", -1)
+            current_version = getattr(user, "password_version", 0) or 0
+            if token_version != current_version:
+                raise AuthenticationFailed("Vaqtinchalik parol yangilangan; qayta kiring.")
         return result

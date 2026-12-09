@@ -13,11 +13,13 @@ export function EmployeeProfileHeader({
   canEdit,
   onEdit,
   onStatus,
+  onResetPassword,
 }: {
   employee: EmployeeProfileData;
   canEdit: boolean;
   onEdit: () => void;
   onStatus: () => void;
+  onResetPassword: () => void;
 }) {
   return (
     <Card>
@@ -58,6 +60,13 @@ export function EmployeeProfileHeader({
               >
                 Holatni o‘zgartirish
               </button>
+              <button
+                type="button"
+                onClick={onResetPassword}
+                className="min-h-11 rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
+              >
+                Parolni qayta berish
+              </button>
             </div>
           )}
         </div>
@@ -92,6 +101,12 @@ export function EmployeeProfileHeader({
             icon={<ShieldCheck size={16} />}
           />
           {employee.profile.phone && <Info label="Telefon" value={employee.profile.phone} />}
+          {employee.profile.additional_phone && (
+            <Info label="Qo‘shimcha raqam" value={employee.profile.additional_phone} />
+          )}
+          {employee.profile.birth_date && (
+            <Info label="Tug‘ilgan sana" value={formatDate(employee.profile.birth_date)} />
+          )}
           {employee.email && <Info label="Email" value={employee.email} />}
         </dl>
       </CardContent>

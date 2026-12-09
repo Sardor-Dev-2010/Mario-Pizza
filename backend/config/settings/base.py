@@ -180,6 +180,20 @@ CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://redis:6
 CELERY_TIMEZONE = "UTC"
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_ACKS_LATE = True
+CELERY_BEAT_SCHEDULE = {
+    "send-pending-approval-notifications": {
+        "task": "apps.notifications.tasks.send_pending_approval_notifications",
+        "schedule": timedelta(minutes=10),
+    },
+    "send-shift-reminders": {
+        "task": "apps.notifications.tasks.send_shift_reminders",
+        "schedule": timedelta(minutes=5),
+    },
+    "send-attendance-status-notifications": {
+        "task": "apps.notifications.tasks.send_attendance_status_notifications",
+        "schedule": timedelta(minutes=5),
+    },
+}
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_AUTH_MAX_AGE_SECONDS = int(os.environ.get("TELEGRAM_AUTH_MAX_AGE_SECONDS", "300"))

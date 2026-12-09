@@ -61,7 +61,15 @@ def assign_temporary_password(*, user: User) -> str:
     user.set_password(raw)
     user.must_change_password = True
     user.temporary_password_expires_at = timezone.now() + TEMP_TTL
-    user.save(update_fields=["password", "must_change_password", "temporary_password_expires_at"])
+    user.password_version = (user.password_version or 0) + 1
+    user.save(
+        update_fields=[
+            "password",
+            "must_change_password",
+            "temporary_password_expires_at",
+            "password_version",
+        ]
+    )
     return raw
 
 
@@ -91,5 +99,13 @@ def complete_first_login(*, user: User, new_password: str, confirm_password: str
     user.set_password(new_password)
     user.must_change_password = False
     user.temporary_password_expires_at = None
-    user.save(update_fields=["password", "must_change_password", "temporary_password_expires_at"])
+    user.password_version = (user.password_version or 0) + 1
+    user.save(
+        update_fields=[
+            "password",
+            "must_change_password",
+            "temporary_password_expires_at",
+            "password_version",
+        ]
+    )
     return user

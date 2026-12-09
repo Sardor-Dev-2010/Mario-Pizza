@@ -12,6 +12,27 @@ class GeofenceSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class GeofenceWriteSerializer(serializers.Serializer):
+    """Create/update payload; branch scope comes from the URL, never the body."""
+
+    name = serializers.CharField(max_length=120)
+    latitude = serializers.DecimalField(max_digits=9, decimal_places=6, min_value=-90, max_value=90)
+    longitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, min_value=-180, max_value=180
+    )
+    radius_meters = serializers.IntegerField(min_value=1)
+    is_active = serializers.BooleanField(required=False, default=True)
+
+
+class AttendancePolicyWriteSerializer(serializers.Serializer):
+    """Create a new active policy version; old versions are preserved as history."""
+
+    grace_period_minutes = serializers.IntegerField(min_value=0, max_value=240, default=10)
+    require_gps = serializers.BooleanField(default=True)
+    max_gps_accuracy_meters = serializers.IntegerField(min_value=1, default=100)
+    effective_from = serializers.DateTimeField(required=False, allow_null=True, default=None)
+
+
 class AttendancePolicySerializer(serializers.ModelSerializer):
     class Meta:
         model = AttendancePolicy

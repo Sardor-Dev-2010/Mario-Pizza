@@ -134,11 +134,13 @@ export function useCreateEmployee() {
       password?: string;
       position?: string;
       phone?: string;
+      additional_phone?: string;
+      birth_date?: string;
       hire_date?: string;
       notes?: string;
     }) => employeeApi.create(payload),
     onSuccess: () => {
-      toast.success("Xodim yaratildi");
+      toast.success("Xodim muvaffaqiyatli qo‘shildi");
       invalidate();
     },
     onError: (error: unknown) => toast.error(errorMessage(error)),
@@ -164,6 +166,17 @@ export function useInviteEmployee() {
       employeeApi.invitation(id, branchId ? { branch_id: branchId } : undefined),
     onSuccess: () => {
       toast.success("Taklif yaratildi");
+      invalidate();
+    },
+    onError: (error: unknown) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useResetEmployeePassword() {
+  const invalidate = useEmployeeMutation();
+  return useMutation({
+    mutationFn: (id: string) => employeeApi.resetPassword(id),
+    onSuccess: () => {
       invalidate();
     },
     onError: (error: unknown) => toast.error(errorMessage(error)),

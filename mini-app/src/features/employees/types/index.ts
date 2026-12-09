@@ -50,6 +50,8 @@ export interface EmployeeProfileData {
     hire_date: string | null;
     notes: string;
     phone: string;
+    additional_phone: string;
+    birth_date: string | null;
     employment_status: EmploymentStatus;
   };
   memberships: {

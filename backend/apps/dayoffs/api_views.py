@@ -29,6 +29,8 @@ from apps.branches.models import Branch
 from apps.branches.selectors import get_manager_branch_ids
 from apps.dayoffs.models import DayOff, DayOffStatus, DayOffType
 from apps.dayoffs.serializers import DayOffSerializer, DayOffWriteSerializer
+from apps.notifications.integrations import safe_create_notification
+from apps.notifications.models import NotificationType
 from common.api import paginated_response
 from common.exceptions.domain import ConflictError, ValidationError
 from common.permissions.roles import is_business_owner
@@ -246,6 +248,13 @@ class DayOffListView(APIView):
         with transaction.atomic():
             day_off.full_clean()
             day_off.save()
+        safe_create_notification(
+            recipient=employee,
+            branch=branch,
+            type=NotificationType.DAY_OFF,
+            title="Dam olish so'rovi yuborildi",
+            body=f"{day_off.start_date} — {day_off.end_date}",
+        )
         record_audit_event(
             actor=request.user,
             action="dayoff.created",
@@ -423,6 +432,13 @@ class DayOffActionView(APIView):
         day_off.reviewed_at = timezone.now()
         day_off.full_clean()
         day_off.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
+        safe_create_notification(
+            recipient=day_off.employee,
+            branch=day_off.branch,
+            type=NotificationType.DAY_OFF,
+            title="Dam olish tasdiqlandi",
+            body=f"{day_off.start_date} — {day_off.end_date}",
+        )
         record_audit_event(
             actor=actor,
             action="dayoff.approved",
@@ -441,6 +457,13 @@ class DayOffActionView(APIView):
         day_off.reviewed_at = timezone.now()
         day_off.full_clean()
         day_off.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
+        safe_create_notification(
+            recipient=day_off.employee,
+            branch=day_off.branch,
+            type=NotificationType.DAY_OFF,
+            title="Dam olish rad etildi",
+            body=f"{day_off.start_date} — {day_off.end_date}",
+        )
         record_audit_event(
             actor=actor,
             action="dayoff.rejected",
@@ -459,6 +482,13 @@ class DayOffActionView(APIView):
         day_off.status = DayOffStatus.CANCELLED
         day_off.full_clean()
         day_off.save(update_fields=["status", "updated_at"])
+        safe_create_notification(
+            recipient=day_off.employee,
+            branch=day_off.branch,
+            type=NotificationType.DAY_OFF,
+            title="Dam olish bekor qilindi",
+            body=f"{day_off.start_date} — {day_off.end_date}",
+        )
         record_audit_event(
             actor=actor,
             action="dayoff.cancelled",

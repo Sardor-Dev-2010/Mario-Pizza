@@ -188,6 +188,13 @@ export interface AttendanceEvent {
   longitude: string | null;
   gps_accuracy_meters: number | null;
   gps_verified: boolean;
+  gps_status:
+    | "VERIFIED_INSIDE"
+    | "OUTSIDE_GEOFENCE"
+    | "LOW_ACCURACY"
+    | "LOCATION_PERMISSION_DENIED"
+    | "LOCATION_UNAVAILABLE"
+    | "LOCATION_REVIEW_REQUIRED";
   distance_meters: string | null;
   idempotency_key: string;
   created_at: string;
@@ -230,6 +237,12 @@ export interface SessionCalculations {
   late_minutes: string;
   cross_midnight_minutes: string;
   scheduled_minutes: string;
+  daily_base?: string | null;
+  bonus_total?: string;
+  penalty_total?: string;
+  advance_given?: string;
+  total?: string | null;
+  remaining?: string | null;
 }
 
 export interface AttendanceSummary {

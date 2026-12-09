@@ -147,6 +147,7 @@ def send_pending_approval_notifications(self):
                     title=title,
                     body=body,
                     channel="PUSH",
+                    send_telegram=True,
                 )
 
         return {"notifications_sent": len(pending_events)}

@@ -2,10 +2,12 @@
 
 Business apps never import this module: notifications are dispatched through
 services/Celery instead of calling Telegram directly.
+Supports webhook mode when TELEGRAM_WEBHOOK_URL is set; otherwise polling.
 """
 
 import asyncio
 import logging
+import os
 
 from aiogram import Bot, Dispatcher
 from django.conf import settings
@@ -16,6 +18,8 @@ from bot.handlers.profile import router as profile_router
 from bot.handlers.start import router as start_router
 
 logger = logging.getLogger(__name__)
+
+WEBHOOK_PATH = os.environ.get("TELEGRAM_WEBHOOK_PATH", "/telegram/webhook")
 
 
 def create_bot() -> Bot:
@@ -36,18 +40,43 @@ def create_dispatcher() -> Dispatcher:
     return dp
 
 
+async def _run_webhook(bot: Bot, dp: Dispatcher, webhook_url: str) -> None:
+    from aiohttp import web
+    from aiogram.webhook.aiohttp_server import SimpleRequestHandler, setup_application
+
+    secret = os.environ.get("TELEGRAM_WEBHOOK_SECRET") or None
+    app = web.Application()
+    SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=secret).register(
+        app, path=WEBHOOK_PATH
+    )
+    setup_application(app, dp, bot=bot)
+    await bot.set_webhook(webhook_url, secret_token=secret, drop_pending_updates=False)
+    logger.info("Telegram webhook configured")
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", "8000"))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    await asyncio.Event().wait()
+
+
 async def main() -> None:
-    """Start the bot polling with explicit lifecycle and error handling."""
+    """Start webhook or polling with explicit lifecycle and error handling."""
     bot = create_bot()
     dp = create_dispatcher()
     logger.info("Starting Telegram bot dispatcher")
+    webhook_url = os.environ.get("TELEGRAM_WEBHOOK_URL", "").strip()
     try:
-        await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
+        if webhook_url:
+            await _run_webhook(bot, dp, webhook_url)
+        else:
+            await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types())
     except asyncio.CancelledError:
-        logger.info("Telegram bot polling cancelled")
+        logger.info("Telegram bot stopped")
         raise
     except Exception:
-        logger.exception("Telegram bot polling failed")
+        logger.exception("Telegram bot failed")
         raise
     finally:
         await bot.session.close()

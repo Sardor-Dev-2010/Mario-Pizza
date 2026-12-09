@@ -154,6 +154,9 @@ export function AdjustmentTable({
   onAction: (id: string, action: string, payload?: object) => void;
 }) {
   const [rejecting, setRejecting] = useState<string | null>(null);
+  const [rejectNote, setRejectNote] = useState("");
+  const [reversing, setReversing] = useState<string | null>(null);
+  const [reversalReason, setReversalReason] = useState("");
   const columns: Column<AdjustmentRow>[] = [
     { key: "employee", header: "Xodim", cell: (row) => row.employee_name },
     {
@@ -170,7 +173,12 @@ export function AdjustmentTable({
     {
       key: "reason",
       header: "Sabab",
-      cell: (row) => <span className="line-clamp-2 max-w-xs">{row.reason}</span>,
+      cell: (row) => (
+        <span className="line-clamp-2 max-w-xs">
+          {row.reason}
+          {row.reason_code ? ` · ${row.reason_code}` : ""}
+        </span>
+      ),
     },
     { key: "date", header: "Sana", cell: (row) => formatDate(row.effective_date) },
     {
@@ -201,19 +209,35 @@ export function AdjustmentTable({
               </button>
               <button
                 className="text-label text-brand-600 hover:underline"
-                onClick={() => setRejecting(row.id)}
+                onClick={() => {
+                  setRejecting(row.id);
+                  setRejectNote("");
+                }}
               >
                 Rad etish
               </button>
             </>
           )}
-          {canApprove && row.status === "APPROVED" && !row.reverses && (
-            <button
-              className="text-label text-brand-600 hover:underline"
-              onClick={() => onAction(row.id, "reverse", { reason: "Correction" })}
-            >
-              Qaytarish
-            </button>
+          {canApprove && row.status === "APPROVED" && (
+            <>
+              <button
+                className="text-label text-brand-600 hover:underline"
+                onClick={() => onAction(row.id, "mark-paid", { note: "" })}
+              >
+                To‘langan
+              </button>
+              {!row.reverses && (
+                <button
+                  className="text-label text-brand-600 hover:underline"
+                  onClick={() => {
+                    setReversing(row.id);
+                    setReversalReason("");
+                  }}
+                >
+                  Qaytarish
+                </button>
+              )}
+            </>
           )}
         </div>
       ),
@@ -228,14 +252,40 @@ export function AdjustmentTable({
         open={Boolean(rejecting)}
         onClose={() => setRejecting(null)}
         onConfirm={() => {
-          if (rejecting) onAction(rejecting, "reject", { note: "" });
+          if (rejecting) onAction(rejecting, "reject", { note: rejectNote });
           setRejecting(null);
+          setRejectNote("");
         }}
         title="Rad etish"
         description="Ushbu tuzatish rad etiladi va maosh hisobiga kiritilmaydi."
         confirmLabel="Rad etish"
         destructive
-      />
+      >
+        <Textarea
+          aria-label="Rad etish sababi"
+          value={rejectNote}
+          onChange={(event) => setRejectNote(event.target.value)}
+          placeholder="Rad etish sababi"
+        />
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={Boolean(reversing)}
+        onClose={() => setReversing(null)}
+        onConfirm={() => {
+          if (reversing) onAction(reversing, "reverse", { reason: reversalReason || "Correction" });
+          setReversing(null);
+          setReversalReason("");
+        }}
+        title="Qaytarish / tuzatish"
+        description="Asl yozuv o‘chirilmaydi; yangi reversal (tuzatish) yozuvi yaratiladi."
+      >
+        <Textarea
+          aria-label="Qaytarish sababi"
+          value={reversalReason}
+          onChange={(event) => setReversalReason(event.target.value)}
+          placeholder="Qaytarish sababi"
+        />
+      </ConfirmDialog>
     </>
   );
 }
@@ -492,6 +542,7 @@ export function AdjustmentForm({
       adjustment_type: lockedAdjustmentType ?? "BONUS",
       amount: "",
       reason: "",
+      reason_code: "OTHER",
       effective_date: new Date().toISOString().slice(0, 10),
     },
   });
@@ -557,6 +608,35 @@ export function AdjustmentForm({
             <Label htmlFor="adj-date">Sana</Label>
             <Input id="adj-date" type="date" {...form.register("effective_date")} />
           </div>
+        </div>
+        <div>
+          <Label htmlFor="adj-reason-code">
+            {lockedAdjustmentType === "BONUS" ? "Bonus turi" : "Jarima turi"}
+          </Label>
+          <Select id="adj-reason-code" {...form.register("reason_code")}>
+            {(lockedAdjustmentType === "BONUS"
+              ? [
+                  ["PERFORMANCE", "Samaradorlik"],
+                  ["KPI", "KPI"],
+                  ["EXTRA_WORK", "Qo‘shimcha ish"],
+                  ["MANAGER_REWARD", "Menejer mukofoti"],
+                  ["OTHER", "Boshqa"],
+                ]
+              : [
+                  ["LATE", "Kech qolgani uchun"],
+                  ["OUTSIDE", "Tashqariga chiqqani uchun"],
+                  ["EARLY_LEAVE", "Erta ketgani uchun"],
+                  ["ATTENDANCE", "Davomat"],
+                  ["POLICY_VIOLATION", "Qoida buzilishi"],
+                  ["PROPERTY_DAMAGE", "Mulkka zarar"],
+                  ["OTHER", "Boshqa"],
+                ]
+            ).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Select>
         </div>
         <div>
           <Label htmlFor="adj-reason">Sabab</Label>
@@ -654,6 +734,8 @@ export function PolicyCard({
       currency: policy?.currency === "USD" ? "USD" : "UZS",
       monthly_proration: (policy?.monthly_proration as "FULL_PERIOD") ?? "FULL_PERIOD",
       minutes_per_hour: policy?.minutes_per_hour ?? 60,
+      working_days_per_month: policy?.working_days_per_month ?? 27,
+      hours_per_day: policy?.hours_per_day ?? 8,
       overtime_enabled: policy?.overtime_enabled ?? false,
     },
   });
@@ -696,12 +778,41 @@ export function PolicyCard({
                 </Select>
               </div>
             </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="policy-working-days">Ish kuni / oy</Label>
+                <Input
+                  id="policy-working-days"
+                  type="number"
+                  min={1}
+                  {...form.register("working_days_per_month")}
+                />
+              </div>
+              <div>
+                <Label htmlFor="policy-hours-day">Soat / ish kuni</Label>
+                <Input
+                  id="policy-hours-day"
+                  type="number"
+                  min={1}
+                  {...form.register("hours_per_day")}
+                />
+              </div>
+              <div>
+                <Label htmlFor="policy-minutes-hour">Daqiqa / soat</Label>
+                <Input
+                  id="policy-minutes-hour"
+                  type="number"
+                  min={1}
+                  {...form.register("minutes_per_hour")}
+                />
+              </div>
+            </div>
             <div className="flex items-center gap-2">
               <input
                 id="policy-overtime"
                 type="checkbox"
                 {...form.register("overtime_enabled")}
-                className="h-5 w-5 accent-red-500"
+                className="h-5 w-5 accent-indigo"
               />
               <Label htmlFor="policy-overtime">Qo‘shimcha ish vaqtini hisoblash</Label>
             </div>

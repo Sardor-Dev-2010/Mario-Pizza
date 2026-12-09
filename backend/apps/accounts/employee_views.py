@@ -139,6 +139,8 @@ class EmployeeDirectoryView(APIView):
             role=data.get("role"),  # ignored
             position=data.get("position"),
             phone=data.get("phone"),
+            additional_phone=data.get("additional_phone"),
+            birth_date=data.get("birth_date"),
             hire_date=data.get("hire_date"),
             notes=data.get("notes"),
         )

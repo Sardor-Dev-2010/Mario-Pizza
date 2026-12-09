@@ -46,6 +46,28 @@ export function CheckInPanel({
     );
   }
 
+  const submitWithoutLocation = async (
+    gpsStatus: "LOCATION_PERMISSION_DENIED" | "LOCATION_UNAVAILABLE",
+  ) => {
+    const idempotencyKey = idempotency.get();
+    if (isIn) {
+      await checkIn.mutateAsync({
+        branch_id: branchId,
+        gps_status: gpsStatus,
+        idempotency_key: idempotencyKey,
+        ...(shiftId ? { shift_id: shiftId } : {}),
+      });
+    } else {
+      await checkOut.mutateAsync({
+        attendance_id: attendanceId!,
+        gps_status: gpsStatus,
+        idempotency_key: idempotencyKey,
+      });
+    }
+    idempotency.release();
+    setConfirming(false);
+  };
+
   const submit = async () => {
     if (!geo.coordinates) return;
     const idempotencyKey = idempotency.get();
@@ -54,7 +76,7 @@ export function CheckInPanel({
         branch_id: branchId,
         latitude: geo.coordinates.latitude,
         longitude: geo.coordinates.longitude,
-        gps_accuracy_meters: Math.round(geo.coordinates.accuracy),
+        gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
         idempotency_key: idempotencyKey,
         ...(shiftId ? { shift_id: shiftId } : {}),
       });
@@ -63,7 +85,7 @@ export function CheckInPanel({
         attendance_id: attendanceId!,
         latitude: geo.coordinates.latitude,
         longitude: geo.coordinates.longitude,
-        gps_accuracy_meters: Math.round(geo.coordinates.accuracy),
+        gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
         idempotency_key: idempotencyKey,
       });
     }
@@ -114,6 +136,32 @@ export function CheckInPanel({
         >
           <ShieldAlert size={18} className="mt-0.5 shrink-0" />
           <span>{geo.error}</span>
+        </div>
+      )}
+      {geo.error && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={mutation.isPending || pending}
+            onClick={() => void geo.locate()}
+          >
+            Qayta urinish
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={mutation.isPending || pending}
+            onClick={() =>
+              void submitWithoutLocation(
+                geo.error?.toLowerCase().includes("ruxsati")
+                  ? "LOCATION_PERMISSION_DENIED"
+                  : "LOCATION_UNAVAILABLE",
+              )
+            }
+          >
+            Joylashuvsiz tekshiruvga yuborish
+          </Button>
         </div>
       )}
 

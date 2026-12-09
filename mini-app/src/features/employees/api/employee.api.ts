@@ -44,6 +44,8 @@ export const employeeApi = {
     }),
   activity: (id: string, limit = 50) =>
     api.get<EmployeeActivityItem[]>(endpoints.employees360.activity(id), { params: { limit } }),
+  resetPassword: (id: string) =>
+    api.post<{ temporary_password: string; detail: string }>(endpoints.auth.passwordReset(id)),
   create: (payload: {
     username: string;
     full_name: string;
@@ -52,6 +54,8 @@ export const employeeApi = {
     password?: string;
     position?: string;
     phone?: string;
+    additional_phone?: string;
+    birth_date?: string;
     hire_date?: string;
     notes?: string;
   }) =>

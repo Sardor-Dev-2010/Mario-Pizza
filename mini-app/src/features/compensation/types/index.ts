@@ -7,6 +7,8 @@ export interface CompensationPolicyData {
   currency: string;
   monthly_proration: string;
   minutes_per_hour: number;
+  working_days_per_month: number;
+  hours_per_day: number;
   rounding_decimal_places: number;
   rounding_mode: string;
   overtime_enabled: boolean;
@@ -40,6 +42,7 @@ export interface AdjustmentRow {
   amount: string;
   currency: string;
   reason: string;
+  reason_code: string;
   effective_date: string;
   payroll_period: string | null;
   status: string;

@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.compensation.models import (
     CompensationAdjustment,
+    CompensationLedgerEntry,
     CompensationPolicy,
     PayrollPeriod,
     PayrollRecord,
@@ -24,6 +25,8 @@ class CompensationPolicySerializer(serializers.ModelSerializer):
             "currency",
             "monthly_proration",
             "minutes_per_hour",
+            "working_days_per_month",
+            "hours_per_day",
             "rounding_decimal_places",
             "rounding_mode",
             "overtime_enabled",
@@ -40,6 +43,8 @@ class PolicyUpdateSerializer(serializers.Serializer):
         choices=("FULL_PERIOD", "CALENDAR_DAYS", "SCHEDULED_DAYS")
     )
     minutes_per_hour = serializers.IntegerField(min_value=1, required=False)
+    working_days_per_month = serializers.IntegerField(min_value=1, required=False)
+    hours_per_day = serializers.IntegerField(min_value=1, required=False)
     rounding_decimal_places = serializers.IntegerField(min_value=0, max_value=4, required=False)
     overtime_enabled = serializers.BooleanField(required=False)
     overtime_multiplier = serializers.DecimalField(
@@ -117,6 +122,7 @@ class AdjustmentSerializer(serializers.ModelSerializer):
             "amount",
             "currency",
             "reason",
+            "reason_code",
             "effective_date",
             "payroll_period",
             "status",
@@ -139,6 +145,7 @@ class AdjustmentCreateSerializer(serializers.Serializer):
     amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     currency = serializers.CharField(max_length=8, required=False, allow_blank=True, default="")
     reason = serializers.CharField(max_length=2000)
+    reason_code = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
     effective_date = serializers.DateField()
     payroll_period_id = serializers.UUIDField(required=False, allow_null=True)
 
@@ -228,3 +235,44 @@ class EmployeeCompensationSummarySerializer(serializers.Serializer):
     net_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     bonus_total = serializers.DecimalField(max_digits=14, decimal_places=2)
     deduction_total = serializers.DecimalField(max_digits=14, decimal_places=2)
+
+
+class CompensationLedgerSerializer(serializers.ModelSerializer):
+    employee_name = serializers.CharField(source="employee.full_name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    created_by_name = serializers.CharField(
+        source="created_by.full_name", read_only=True, allow_null=True
+    )
+    approved_by_name = serializers.CharField(
+        source="approved_by.full_name", read_only=True, allow_null=True
+    )
+
+    class Meta:
+        model = CompensationLedgerEntry
+        fields = (
+            "id",
+            "employee",
+            "employee_name",
+            "branch",
+            "branch_name",
+            "transaction_type",
+            "event_type",
+            "amount",
+            "currency",
+            "occurred_at",
+            "effective_date",
+            "source_type",
+            "source_id",
+            "related_source_id",
+            "status",
+            "created_by",
+            "created_by_name",
+            "approved_by",
+            "approved_by_name",
+            "approved_at",
+            "payroll_period",
+            "note",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields

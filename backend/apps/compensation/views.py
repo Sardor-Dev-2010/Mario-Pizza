@@ -28,6 +28,7 @@ from apps.compensation.selectors import (
 from apps.compensation.serializers import (
     AdjustmentCreateSerializer,
     AdjustmentSerializer,
+    CompensationLedgerSerializer,
     CompensationPolicySerializer,
     EmployeeCompensationSerializer,
     EmployeeCompensationSummarySerializer,
@@ -43,7 +44,9 @@ from apps.compensation.serializers import (
 )
 from apps.compensation.services.adjustments import (
     approve_adjustment,
+    cancel_adjustment,
     create_adjustment,
+    mark_adjustment_paid,
     reject_adjustment,
     reverse_adjustment,
     submit_adjustment,
@@ -67,7 +70,7 @@ from apps.compensation.services.salary import (
     update_salary,
 )
 from common.api import paginated_response
-from common.exceptions.domain import PermissionDeniedError
+from common.exceptions.domain import PermissionDeniedError, ValidationError
 from common.permissions.roles import is_business_owner
 
 
@@ -250,11 +253,15 @@ class AdjustmentListView(APIView):
         branch = Branch.objects.filter(pk=data["branch_id"]).first()
         if employee is None or branch is None:
             raise NotFound("Employee or branch not found.")
+        if not employee.branch_memberships.filter(branch=branch, is_active=True).exists():
+            raise ValidationError("Employee is not an active member of this branch.")
         period = None
         if data.get("payroll_period_id"):
             period = PayrollPeriod.objects.filter(pk=data["payroll_period_id"]).first()
             if period is None:
                 raise NotFound("Payroll period not found.")
+            if period.branch_id != branch.pk:
+                raise ValidationError("Payroll period belongs to another branch.")
         adjustment = create_adjustment(
             actor=request.user,
             employee=employee,
@@ -263,6 +270,7 @@ class AdjustmentListView(APIView):
             amount=data["amount"],
             currency=data.get("currency", ""),
             reason=data["reason"],
+            reason_code=data.get("reason_code", ""),
             effective_date=data["effective_date"],
             payroll_period=period,
         )
@@ -309,14 +317,101 @@ class AdjustmentActionView(APIView):
                 )
             elif action == "reject":
                 adjustment = reject_adjustment(actor=request.user, adjustment=adjustment, note=note)
+            elif action == "cancel":
+                adjustment = cancel_adjustment(actor=request.user, adjustment=adjustment, note=note)
             elif action == "reverse":
                 reason = serializer.validated_data.get("reason") or note
                 adjustment = reverse_adjustment(
                     actor=request.user, adjustment=adjustment, reason=reason
                 )
+            elif action == "mark-paid":
+                adjustment = mark_adjustment_paid(
+                    actor=request.user, adjustment=adjustment, note=note
+                )
             else:
                 raise NotFound("Unknown adjustment action.")
         return Response(AdjustmentSerializer(adjustment).data)
+
+
+class CompensationLedgerView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("employee_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("branch_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("transaction_type", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("event_type", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("status", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("source_type", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("source_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("date_from", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("date_to", str, location=OpenApiParameter.QUERY),
+        ],
+        responses={200: CompensationLedgerSerializer(many=True)},
+    )
+    def get(self, request):
+        from apps.branches.selectors import get_manager_branch_ids
+        from apps.compensation.models import CompensationLedgerEntry
+
+        if is_business_owner(request.user):
+            qs = CompensationLedgerEntry.objects.all()
+        elif request.user.role == Role.MANAGER:
+            qs = CompensationLedgerEntry.objects.filter(
+                branch_id__in=get_manager_branch_ids(request.user)
+            )
+        else:
+            qs = CompensationLedgerEntry.objects.filter(employee=request.user)
+
+        params = request.query_params
+        employee_id = params.get("employee_id", "").strip()
+        if employee_id:
+            qs = qs.filter(employee_id=employee_id)
+            if request.user.role == Role.MANAGER and not is_business_owner(request.user):
+                in_scope = User.objects.filter(
+                    pk=employee_id,
+                    branch_memberships__branch_id__in=get_manager_branch_ids(request.user),
+                    branch_memberships__is_active=True,
+                ).exists()
+                if not in_scope:
+                    raise PermissionDeniedError("Employee is outside your branch scope.")
+            elif request.user.role == Role.EMPLOYEE and not is_business_owner(request.user):
+                if employee_id != str(request.user.pk):
+                    raise PermissionDeniedError("Employees can only view their own ledger.")
+
+        branch_id = params.get("branch_id", "").strip()
+        if branch_id:
+            qs = qs.filter(branch_id=branch_id)
+            if request.user.role == Role.MANAGER and not is_business_owner(request.user):
+                from uuid import UUID
+
+                try:
+                    wanted = UUID(branch_id)
+                except ValueError as exc:
+                    raise ValidationError("Invalid branch_id.") from exc
+                if wanted not in get_manager_branch_ids(request.user):
+                    raise PermissionDeniedError("Branch is outside your scope.")
+
+        for key in ("transaction_type", "event_type", "status", "source_type", "source_id"):
+            value = params.get(key, "").strip()
+            if value:
+                qs = qs.filter(**{key: value})
+        if params.get("date_from"):
+            qs = qs.filter(occurred_at__date__gte=params["date_from"])
+        if params.get("date_to"):
+            qs = qs.filter(occurred_at__date__lte=params["date_to"])
+        ordered = qs.select_related(
+            "employee", "branch", "created_by", "approved_by", "payroll_period"
+        ).order_by("occurred_at", "created_at", "pk")
+        response = paginated_response(request, ordered, CompensationLedgerSerializer)
+        event_totals = list(
+            qs.values("transaction_type", "currency")
+            .annotate(count=Count("id"), event_amount_total=Sum("amount"))
+            .order_by("transaction_type", "currency")
+        )
+        if isinstance(response.data, dict):
+            response.data["event_totals"] = event_totals
+        return response
 
 
 class PayrollPeriodListView(APIView):
@@ -455,9 +550,18 @@ class EmployeeCompensationView(APIView):
         description="Employee's own payroll history only (or scoped by manager/admin).",
     )
     def get(self, request, employee_id):
-        if request.user.pk != employee_id and not (is_business_owner(request.user)):
+        if request.user.pk != employee_id and not is_business_owner(request.user):
             if request.user.role != Role.MANAGER:
                 raise PermissionDeniedError("You can only view your own compensation.")
+            from apps.branches.selectors import get_manager_branch_ids
+
+            in_scope = User.objects.filter(
+                pk=employee_id,
+                branch_memberships__branch_id__in=get_manager_branch_ids(request.user),
+                branch_memberships__is_active=True,
+            ).exists()
+            if not in_scope:
+                raise PermissionDeniedError("Employee is outside your branch scope.")
         qs = PayrollRecord.objects.filter(employee_id=employee_id).select_related("payroll_period")
         if request.query_params.get("date_from"):
             qs = qs.filter(payroll_period__period_start__gte=request.query_params["date_from"])

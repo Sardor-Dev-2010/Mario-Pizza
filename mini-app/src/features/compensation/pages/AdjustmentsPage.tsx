@@ -22,8 +22,8 @@ export function AdjustmentsPage() {
   const role = useAuthStore((s) => s.user?.role);
   const canManage = isManagerRole(role);
   const [creating, setCreating] = useState(false);
-  const isBonuses = location.pathname.endsWith("/manager/bonuses");
-  const isPenalties = location.pathname.endsWith("/manager/penalties");
+  const isBonuses = location.pathname.endsWith("/bonuses");
+  const isPenalties = location.pathname.endsWith("/penalties");
   const isAdvances = location.pathname.endsWith("/manager/advances");
   const adjustmentType = isBonuses ? "BONUS" : isPenalties ? "DEDUCTION" : undefined;
   const adjustments = useAdjustments(

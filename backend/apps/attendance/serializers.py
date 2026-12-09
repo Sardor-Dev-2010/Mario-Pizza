@@ -10,6 +10,7 @@ from apps.attendance.models import (
     AttendanceEvent,
     AttendanceRecord,
     BreakRecord,
+    GPSStatus,
 )
 from apps.branches.selectors import get_active_policy
 from common.exceptions.domain import ValidationError
@@ -19,17 +20,19 @@ class CheckInSerializer(serializers.Serializer):
     """Serializer for check-in request."""
 
     branch_id = serializers.UUIDField()
-    latitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=True)
-    longitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=True)
-    gps_accuracy_meters = serializers.IntegerField(min_value=1, max_value=1000, required=True)
+    latitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    longitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    gps_accuracy_meters = serializers.IntegerField(min_value=1, max_value=1000, required=False)
+    gps_status = serializers.ChoiceField(choices=GPSStatus.choices, required=False)
     idempotency_key = serializers.CharField(max_length=64, required=True)
     shift_id = serializers.UUIDField(required=False, allow_null=True)
 
     def validate(self, attrs):
         branch_id = attrs["branch_id"]
-        latitude = float(attrs["latitude"])
-        longitude = float(attrs["longitude"])
-        accuracy = attrs["gps_accuracy_meters"]
 
         from apps.branches.models import Branch
 
@@ -39,21 +42,8 @@ class CheckInSerializer(serializers.Serializer):
             raise ValidationError("Branch not found.") from exc
 
         policy = get_active_policy(branch)
-        if policy and policy.require_gps:
-            verified, distance = verify_gps_against_policy(
-                branch, latitude, longitude, accuracy, policy.require_gps
-            )
-            if not verified:
-                raise ValidationError(
-                    "GPS location is outside allowed geofence or accuracy insufficient."
-                )
-            attrs["_gps_verified"] = verified
-            attrs["_distance_meters"] = distance
-        else:
-            attrs["_gps_verified"] = True
-            attrs["_distance_meters"] = None
-
         attrs["_branch"] = branch
+        attrs.update(_verify_location(attrs, policy, branch))
         return attrs
 
 
@@ -61,16 +51,18 @@ class CheckOutSerializer(serializers.Serializer):
     """Serializer for check-out request."""
 
     attendance_id = serializers.UUIDField()
-    latitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=True)
-    longitude = serializers.DecimalField(max_digits=9, decimal_places=6, required=True)
-    gps_accuracy_meters = serializers.IntegerField(min_value=1, max_value=1000, required=True)
+    latitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    longitude = serializers.DecimalField(
+        max_digits=9, decimal_places=6, required=False, allow_null=True
+    )
+    gps_accuracy_meters = serializers.IntegerField(min_value=1, max_value=1000, required=False)
+    gps_status = serializers.ChoiceField(choices=GPSStatus.choices, required=False)
     idempotency_key = serializers.CharField(max_length=64, required=True)
 
     def validate(self, attrs):
         attendance_id = attrs["attendance_id"]
-        latitude = float(attrs["latitude"])
-        longitude = float(attrs["longitude"])
-        accuracy = attrs["gps_accuracy_meters"]
 
         try:
             record = AttendanceRecord.objects.select_related("branch").get(pk=attendance_id)
@@ -78,22 +70,53 @@ class CheckOutSerializer(serializers.Serializer):
             raise ValidationError("Attendance record not found.") from exc
 
         policy = get_active_policy(record.branch)
-        if policy and policy.require_gps:
-            verified, distance = verify_gps_against_policy(
-                record.branch, latitude, longitude, accuracy, policy.require_gps
-            )
-            if not verified:
-                raise ValidationError(
-                    "GPS location is outside allowed geofence or accuracy insufficient."
-                )
-            attrs["_gps_verified"] = verified
-            attrs["_distance_meters"] = distance
-        else:
-            attrs["_gps_verified"] = True
-            attrs["_distance_meters"] = None
-
         attrs["_record"] = record
+        attrs.update(_verify_location(attrs, policy, record.branch))
         return attrs
+
+
+def _verify_location(attrs, policy, branch) -> dict:
+    """Server-side GPS decision; client booleans are never trusted."""
+    requested_status = attrs.get("gps_status")
+    latitude_value = attrs.get("latitude")
+    longitude_value = attrs.get("longitude")
+    accuracy = attrs.get("gps_accuracy_meters")
+    has_coordinates = (
+        latitude_value is not None and longitude_value is not None and accuracy is not None
+    )
+
+    if requested_status in (GPSStatus.LOCATION_PERMISSION_DENIED, GPSStatus.LOCATION_UNAVAILABLE):
+        return {
+            "_gps_verified": False,
+            "_distance_meters": None,
+            "_gps_status": requested_status,
+        }
+
+    if policy and policy.require_gps:
+        if not has_coordinates:
+            return {
+                "_gps_verified": False,
+                "_distance_meters": None,
+                "_gps_status": GPSStatus.LOCATION_UNAVAILABLE,
+            }
+        latitude = float(latitude_value)
+        longitude = float(longitude_value)
+        verified, distance = verify_gps_against_policy(
+            branch, latitude, longitude, accuracy, policy.require_gps
+        )
+        if verified:
+            status = GPSStatus.VERIFIED_INSIDE
+        elif accuracy > policy.max_gps_accuracy_meters:
+            status = GPSStatus.LOW_ACCURACY
+        else:
+            status = GPSStatus.OUTSIDE_GEOFENCE
+        return {"_gps_verified": verified, "_distance_meters": distance, "_gps_status": status}
+
+    return {
+        "_gps_verified": True,
+        "_distance_meters": None,
+        "_gps_status": GPSStatus.VERIFIED_INSIDE,
+    }
 
 
 class AttendanceEventApprovalSerializer(serializers.Serializer):
@@ -156,6 +179,7 @@ class AttendanceEventSerializer(serializers.ModelSerializer):
             "longitude",
             "gps_accuracy_meters",
             "gps_verified",
+            "gps_status",
             "distance_meters",
             "idempotency_key",
             "created_at",
@@ -191,6 +215,18 @@ class SessionCalculationsSerializer(serializers.Serializer):
     late_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     cross_midnight_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     scheduled_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
+    daily_base = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True, required=False
+    )
+    bonus_total = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    penalty_total = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    advance_given = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    total = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True, required=False
+    )
+    remaining = serializers.DecimalField(
+        max_digits=14, decimal_places=2, allow_null=True, required=False
+    )
 
 
 class CheckInResponseSerializer(serializers.Serializer):

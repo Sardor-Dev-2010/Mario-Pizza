@@ -1,5 +1,7 @@
 """Domain operations for user notifications and delivery preferences."""
 
+import logging
+
 from django.db import transaction
 
 from apps.accounts.models import User
@@ -10,6 +12,18 @@ from apps.notifications.models import (
     NotificationPreference,
     NotificationType,
 )
+
+logger = logging.getLogger(__name__)
+
+
+def _enqueue_delivery(notification_id: str) -> None:
+    """Best-effort enqueue; never roll back or break an already committed event."""
+    try:
+        from apps.notifications.delivery import deliver_notification
+
+        deliver_notification.delay(notification_id)
+    except Exception:  # noqa: BLE001 - safe log, no payload/user data
+        logger.warning("Notification enqueue failed")
 
 
 def create_notification(
@@ -40,12 +54,11 @@ def create_notification(
     notification.save()
 
     if send_telegram and recipient.telegram_id:
-        from apps.notifications.delivery import deliver_notification
-
         # Respect per-user channel preference before enqueueing.
         pref = NotificationPreference.objects.filter(user=recipient, channel="PUSH").first()
         if pref is None or pref.is_enabled:
-            transaction.on_commit(lambda nid=str(notification.pk): deliver_notification.delay(nid))
+            nid = str(notification.pk)
+            transaction.on_commit(lambda: _enqueue_delivery(nid))
     return notification
 
 

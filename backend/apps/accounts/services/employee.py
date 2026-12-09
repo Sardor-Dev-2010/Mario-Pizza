@@ -269,6 +269,8 @@ def create_employee(
     role: str | None = None,  # always ignored -> EMPLOYEE
     position: str | None = None,
     phone: str | None = None,
+    additional_phone: str | None = None,
+    birth_date=None,
     hire_date=None,
     notes: str | None = None,
 ) -> User:
@@ -325,6 +327,12 @@ def create_employee(
     if phone:
         profile.phone = phone.strip()
         updates.append("phone")
+    if additional_phone:
+        profile.additional_phone = normalize_phone(additional_phone.strip())
+        updates.append("additional_phone")
+    if birth_date:
+        profile.birth_date = birth_date
+        updates.append("birth_date")
     if hire_date:
         profile.hire_date = hire_date
         updates.append("hire_date")
@@ -335,6 +343,16 @@ def create_employee(
         profile.save(update_fields=updates)
     membership = BranchMembership.objects.create(
         user=employee, branch=branch, role="MEMBER", is_active=True
+    )
+    from apps.notifications.integrations import safe_create_notification
+    from apps.notifications.models import NotificationType
+
+    safe_create_notification(
+        recipient=actor,
+        branch=branch,
+        type=NotificationType.EMPLOYEE_CREATED,
+        title="Yangi xodim qo'shildi",
+        body=employee.full_name,
     )
     record_audit_event(
         actor=actor,
@@ -356,4 +374,22 @@ def create_employee_with_temporary_password(**kwargs) -> tuple[User, str]:
     """Create an employee and return (employee, temporary_password) once."""
     employee = create_employee(**kwargs)
     raw = assign_temporary_password(user=employee)
+
+    # Never include `raw` in a notification, log, audit payload, or cache.
+    from apps.notifications.integrations import safe_create_notification
+    from apps.notifications.models import NotificationType
+
+    actor = kwargs.get("actor")
+    branch = Branch.objects.filter(pk=kwargs.get("branch_id"), is_active=True).first()
+    if actor is not None and branch is not None:
+        safe_create_notification(
+            recipient=actor,
+            branch=branch,
+            type=NotificationType.TEMPORARY_PASSWORD,
+            title="Vaqtinchalik parol yaratildi",
+            body=(
+                "Vaqtinchalik parol faqat bir marta ko‘rsatildi; "
+                "72 soat ichida birinchi kirishni yakunlang. Uni hech kimga bermang."
+            ),
+        )
     return employee, raw

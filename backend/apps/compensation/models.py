@@ -6,7 +6,9 @@ records are immutable after approval/closing; corrections use compensating entri
 
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 
+from common.exceptions.domain import ConflictError
 from common.models.base import BaseModel
 
 
@@ -45,6 +47,7 @@ class AdjustmentStatus(models.TextChoices):
     APPROVED = "APPROVED", "Tasdiqlangan"
     REJECTED = "REJECTED", "Rad etilgan"
     CANCELLED = "CANCELLED", "Bekor qilingan"
+    PAID = "PAID", "To'langan"
 
 
 class PayrollStatus(models.TextChoices):
@@ -68,6 +71,8 @@ class CompensationPolicy(BaseModel):
     currency = models.CharField(max_length=8, blank=True)
     monthly_proration = models.CharField(max_length=24, blank=True, choices=ProrationMethod.choices)
     minutes_per_hour = models.PositiveSmallIntegerField(default=60)
+    working_days_per_month = models.PositiveSmallIntegerField(default=27)
+    hours_per_day = models.PositiveSmallIntegerField(default=8)
     rounding_decimal_places = models.PositiveSmallIntegerField(default=2)
     rounding_mode = models.CharField(
         max_length=24, default=RoundingMode.HALF_UP, choices=RoundingMode.choices
@@ -179,6 +184,7 @@ class CompensationAdjustment(BaseModel):
     amount = models.DecimalField(max_digits=14, decimal_places=2)
     currency = models.CharField(max_length=8, blank=True)
     reason = models.TextField()
+    reason_code = models.CharField(max_length=32, blank=True, default="")
     effective_date = models.DateField()
     payroll_period = models.ForeignKey(
         "compensation.PayrollPeriod",
@@ -340,3 +346,86 @@ class PayrollRecord(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.employee.full_name} — {self.payroll_period_id} ({self.net_amount})"
+
+
+class CompensationLedgerQuerySet(models.QuerySet):
+    def delete(self):
+        raise ConflictError("Compensation ledger entries are append-only and cannot be deleted.")
+
+    def update(self, **kwargs):
+        raise ConflictError("Compensation ledger entries are append-only and cannot be updated.")
+
+
+class CompensationLedgerManager(models.Manager.from_queryset(CompensationLedgerQuerySet)):
+    pass
+
+
+class CompensationLedgerEntry(BaseModel):
+    """Append-only compensation event ledger. Corrections are new reversal events."""
+
+    employee = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="compensation_ledger_entries"
+    )
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.PROTECT, related_name="compensation_ledger_entries"
+    )
+    transaction_type = models.CharField(max_length=32)
+    event_type = models.CharField(max_length=32)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    currency = models.CharField(max_length=8)
+    occurred_at = models.DateTimeField(default=timezone.now)
+    effective_date = models.DateField()
+    source_type = models.CharField(max_length=64)
+    source_id = models.UUIDField()
+    related_source_id = models.UUIDField(null=True, blank=True)
+    status = models.CharField(max_length=24, blank=True, default="")
+    created_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="compensation_ledger_created",
+    )
+    approved_by = models.ForeignKey(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="compensation_ledger_approved",
+    )
+    approved_at = models.DateTimeField(null=True, blank=True)
+    payroll_period = models.ForeignKey(
+        PayrollPeriod,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="ledger_entries",
+    )
+    note = models.TextField(blank=True, default="")
+
+    objects = CompensationLedgerManager()
+
+    class Meta:
+        db_table = "compensation_ledger_entry"
+        ordering = ["occurred_at", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="comp_ledger_amount_positive"),
+            models.CheckConstraint(condition=~Q(currency=""), name="comp_ledger_currency_required"),
+        ]
+        indexes = [
+            models.Index(fields=["employee", "occurred_at"], name="comp_ledger_emp_time_idx"),
+            models.Index(fields=["branch", "event_type"], name="comp_ledger_branch_evt_idx"),
+            models.Index(
+                fields=["transaction_type", "occurred_at"], name="comp_ledger_type_time_idx"
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding and self.pk is not None:
+            raise ConflictError(
+                "Compensation ledger entries are append-only and cannot be updated."
+            )
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ConflictError("Compensation ledger entries are append-only and cannot be deleted.")

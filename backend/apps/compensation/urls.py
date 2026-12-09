@@ -6,6 +6,7 @@ from apps.compensation.views import (
     AdjustmentActionView,
     AdjustmentDetailView,
     AdjustmentListView,
+    CompensationLedgerView,
     CompensationReportView,
     EmployeeCompensationSummaryView,
     EmployeeCompensationView,
@@ -42,6 +43,7 @@ urlpatterns = [
         AdjustmentActionView.as_view(),
         name="compensation-adjustment-action",
     ),
+    path("ledger/", CompensationLedgerView.as_view(), name="compensation-ledger"),
     path("payroll-periods/", PayrollPeriodListView.as_view(), name="compensation-period-list"),
     path(
         "payroll-periods/<uuid:period_id>/",

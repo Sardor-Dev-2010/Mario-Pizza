@@ -224,6 +224,8 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
                 "hire_date": None,
                 "notes": "",
                 "phone": "",
+                "additional_phone": "",
+                "birth_date": None,
                 "employment_status": EmploymentStatus.ACTIVE,
             }
         return {
@@ -231,6 +233,8 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
             "hire_date": profile.hire_date,
             "notes": profile.notes,
             "phone": profile.phone,
+            "additional_phone": profile.additional_phone,
+            "birth_date": profile.birth_date,
             "employment_status": profile.employment_status,
         }
 
@@ -274,6 +278,8 @@ class EmployeeCreateSerializer(serializers.Serializer):
     role = serializers.CharField(required=False, allow_blank=True)
     position = serializers.CharField(max_length=120, required=False, allow_blank=True)
     phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
+    additional_phone = serializers.CharField(max_length=32, required=False, allow_blank=True)
+    birth_date = serializers.DateField(required=False, allow_null=True)
     hire_date = serializers.DateField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True)
 

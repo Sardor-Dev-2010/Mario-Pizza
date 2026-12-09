@@ -11,8 +11,12 @@ from apps.compensation.models import (
     AdjustmentType,
     CompensationAdjustment,
     PayrollPeriod,
+    PayrollStatus,
 )
 from apps.compensation.selectors import assert_compensation_access, policy_for
+from apps.compensation.services.ledger import append_adjustment_ledger
+from apps.notifications.integrations import safe_create_notification
+from apps.notifications.models import NotificationType
 from common.exceptions.domain import ConfigurationRequiredError, ConflictError, ValidationError
 
 
@@ -38,6 +42,7 @@ def create_adjustment(
     currency: str = "",
     reason: str,
     effective_date,
+    reason_code: str = "",
     payroll_period: PayrollPeriod | None = None,
 ) -> CompensationAdjustment:
     assert_compensation_access(actor, branch, level="manage")
@@ -55,6 +60,7 @@ def create_adjustment(
         adjustment_type=adjustment_type,
         amount=amount,
         reason=reason.strip(),
+        reason_code=reason_code.strip()[:32],
         effective_date=effective_date,
         status__in=(AdjustmentStatus.DRAFT, AdjustmentStatus.PENDING, AdjustmentStatus.APPROVED),
     ).exists()
@@ -68,6 +74,7 @@ def create_adjustment(
         amount=amount,
         currency=currency,
         reason=reason.strip(),
+        reason_code=reason_code.strip()[:32],
         effective_date=effective_date,
         payroll_period=payroll_period,
         status=AdjustmentStatus.DRAFT,
@@ -80,6 +87,18 @@ def create_adjustment(
         entity_id=str(adjustment.pk),
         payload={"type": adjustment_type, "amount": str(amount), "currency": currency},
         branch=branch,
+    )
+    append_adjustment_ledger(adjustment=adjustment, event_type="CREATED", actor=actor)
+    safe_create_notification(
+        recipient=adjustment.employee,
+        branch=adjustment.branch,
+        type=NotificationType.BONUS
+        if adjustment.adjustment_type == AdjustmentType.BONUS
+        else NotificationType.PENALTY,
+        title="Bonus yaratildi"
+        if adjustment.adjustment_type == AdjustmentType.BONUS
+        else "Jarima yaratildi",
+        body=f"{adjustment.amount} {adjustment.currency}",
     )
     return adjustment
 
@@ -98,6 +117,15 @@ def submit_adjustment(*, actor: User, adjustment: CompensationAdjustment) -> Com
         entity_type="CompensationAdjustment",
         entity_id=str(locked.pk),
         branch=locked.branch,
+    )
+    append_adjustment_ledger(adjustment=locked, event_type="PENDING", actor=actor)
+    is_bonus = locked.adjustment_type == AdjustmentType.BONUS
+    safe_create_notification(
+        recipient=locked.employee,
+        branch=locked.branch,
+        type=NotificationType.BONUS if is_bonus else NotificationType.PENALTY,
+        title="Bonus tekshiruvga yuborildi" if is_bonus else "Jarima tekshiruvga yuborildi",
+        body=f"{locked.amount} {locked.currency}",
     )
     return locked
 
@@ -124,6 +152,18 @@ def approve_adjustment(
         payload={"note": note[:500]},
         branch=locked.branch,
     )
+    append_adjustment_ledger(adjustment=locked, event_type="APPROVED", actor=actor, note=note)
+    safe_create_notification(
+        recipient=locked.employee,
+        branch=locked.branch,
+        type=NotificationType.BONUS
+        if locked.adjustment_type == AdjustmentType.BONUS
+        else NotificationType.PENALTY,
+        title="Bonus tasdiqlandi"
+        if locked.adjustment_type == AdjustmentType.BONUS
+        else "Jarima tasdiqlandi",
+        body=f"{locked.amount} {locked.currency}",
+    )
     return locked
 
 
@@ -146,6 +186,60 @@ def reject_adjustment(
         entity_id=str(locked.pk),
         payload={"note": note[:500]},
         branch=locked.branch,
+    )
+    append_adjustment_ledger(adjustment=locked, event_type="REJECTED", actor=actor, note=note)
+    safe_create_notification(
+        recipient=locked.employee,
+        branch=locked.branch,
+        type=NotificationType.BONUS
+        if locked.adjustment_type == AdjustmentType.BONUS
+        else NotificationType.PENALTY,
+        title="Bonus rad etildi"
+        if locked.adjustment_type == AdjustmentType.BONUS
+        else "Jarima rad etildi",
+        body=note or "Tekshiruv natijasi",
+    )
+    return locked
+
+
+@transaction.atomic
+def cancel_adjustment(
+    *, actor: User, adjustment: CompensationAdjustment, note: str = ""
+) -> CompensationAdjustment:
+    """Cancel an unpaid adjustment; paid entries require a correction/reversal, never deletion."""
+    assert_compensation_access(actor, adjustment.branch, level="manage")
+    locked = CompensationAdjustment.objects.select_for_update().get(pk=adjustment.pk)
+    if locked.status == AdjustmentStatus.CANCELLED:
+        return locked
+    if locked.status == AdjustmentStatus.PAID:
+        raise ConflictError("Paid adjustments cannot be cancelled; create a correction.")
+    if locked.status == AdjustmentStatus.REJECTED:
+        raise ConflictError("Rejected adjustments are already closed.")
+    if locked.status not in (
+        AdjustmentStatus.DRAFT,
+        AdjustmentStatus.PENDING,
+        AdjustmentStatus.APPROVED,
+    ):
+        raise ConflictError("Only unpaid adjustments can be cancelled.")
+
+    locked.status = AdjustmentStatus.CANCELLED
+    locked.save(update_fields=["status", "updated_at"])
+    record_audit_event(
+        actor=actor,
+        action="compensation.adjustment.cancelled",
+        entity_type="CompensationAdjustment",
+        entity_id=str(locked.pk),
+        payload={"note": note[:500]},
+        branch=locked.branch,
+    )
+    append_adjustment_ledger(adjustment=locked, event_type="CANCELLED", actor=actor, note=note)
+    is_bonus = locked.adjustment_type == AdjustmentType.BONUS
+    safe_create_notification(
+        recipient=locked.employee,
+        branch=locked.branch,
+        type=NotificationType.BONUS if is_bonus else NotificationType.PENALTY,
+        title="Bonus bekor qilindi" if is_bonus else "Jarima bekor qilindi",
+        body=f"{locked.amount} {locked.currency}",
     )
     return locked
 
@@ -180,6 +274,7 @@ def reverse_adjustment(
         amount=original.amount,
         currency=original.currency,
         reason=f"Reversal: {reason.strip()}"[:2000],
+        reason_code=original.reason_code,
         effective_date=original.effective_date,
         payroll_period=original.payroll_period,
         status=AdjustmentStatus.APPROVED,
@@ -196,4 +291,72 @@ def reverse_adjustment(
         payload={"reversal_id": str(reversal.pk), "reason": reason[:500]},
         branch=original.branch,
     )
+    append_adjustment_ledger(
+        adjustment=reversal,
+        event_type="REVERSED",
+        actor=actor,
+        note=reason,
+        related_source_id=original.pk,
+        reversal=True,
+    )
+    safe_create_notification(
+        recipient=original.employee,
+        branch=original.branch,
+        type=NotificationType.BONUS
+        if original.adjustment_type == AdjustmentType.BONUS
+        else NotificationType.PENALTY,
+        title="Moliyaviy yozuv qaytarildi",
+        body=reason[:1000],
+    )
     return reversal
+
+
+@transaction.atomic
+def mark_adjustment_paid(
+    *, actor: User, adjustment: CompensationAdjustment, note: str = ""
+) -> CompensationAdjustment:
+    """Mark an approved adjustment PAID safely.
+
+    Payroll-linked adjustments require an already CLOSED period, because payroll
+    was counted while it was APPROVED. Non-payroll adjustments represent a
+    separately paid item. No adjustment is edited except its status; audit +
+    ledger entries are append-only.
+    """
+    assert_compensation_access(actor, adjustment.branch, level="approve")
+    locked = CompensationAdjustment.objects.select_for_update().get(pk=adjustment.pk)
+    if locked.status != AdjustmentStatus.APPROVED:
+        raise ConflictError("Only approved adjustments can be marked paid.")
+
+    period = None
+    if locked.payroll_period_id:
+        period = (
+            PayrollPeriod.objects.select_for_update().filter(pk=locked.payroll_period_id).first()
+        )
+        if period is None:
+            raise ConflictError("Linked payroll period no longer exists.")
+        if period.status != PayrollStatus.CLOSED:
+            raise ConflictError(
+                "Payroll-linked adjustments can be marked paid only after payroll period is closed."
+            )
+
+    locked.status = AdjustmentStatus.PAID
+    locked.save(update_fields=["status", "updated_at"])
+    record_audit_event(
+        actor=actor,
+        action="compensation.adjustment.paid",
+        entity_type="CompensationAdjustment",
+        entity_id=str(locked.pk),
+        payload={"note": note[:500], "payroll_period_id": str(locked.payroll_period_id or "")},
+        branch=locked.branch,
+    )
+    append_adjustment_ledger(adjustment=locked, event_type="PAID", actor=actor, note=note)
+    safe_create_notification(
+        recipient=locked.employee,
+        branch=locked.branch,
+        type=NotificationType.BONUS
+        if locked.adjustment_type == AdjustmentType.BONUS
+        else NotificationType.PENALTY,
+        title="Moliyaviy yozuv to'langan",
+        body=f"{locked.amount} {locked.currency}",
+    )
+    return locked

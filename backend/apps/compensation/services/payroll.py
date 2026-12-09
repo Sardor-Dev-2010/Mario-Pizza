@@ -13,6 +13,7 @@ from apps.audit.services import record_audit_event
 from apps.branches.models import Branch
 from apps.compensation.models import (
     AdjustmentStatus,
+    AdjustmentType,
     CompensationAdjustment,
     PayrollPeriod,
     PayrollRecord,
@@ -27,6 +28,8 @@ from apps.compensation.services.calculator import (
     calculate_payroll_amounts,
     calendar_days_in_period,
 )
+from apps.notifications.integrations import safe_create_notification
+from apps.notifications.models import NotificationType
 from apps.scheduling.models import Shift
 from common.exceptions.domain import (
     ConfigurationRequiredError,
@@ -171,6 +174,57 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
         figures["calculation_details"]["deduction_ids"] = [
             str(item.pk) for item in adjustments if item.adjustment_type == "DEDUCTION"
         ]
+        penalty_reasons = {
+            "LATE",
+            "OUTSIDE",
+            "EARLY_LEAVE",
+            "ATTENDANCE",
+            "POLICY_VIOLATION",
+            "PROPERTY_DAMAGE",
+            "OTHER",
+        }
+        penalty_total = sum(
+            (
+                item.amount
+                for item in adjustments
+                if item.adjustment_type == AdjustmentType.DEDUCTION
+                and item.reason_code in penalty_reasons
+            ),
+            Decimal("0"),
+        )
+        advance_deduction_total = sum(
+            (
+                item.amount
+                for item in adjustments
+                if item.adjustment_type == AdjustmentType.DEDUCTION
+                and item.reason_code == "ADVANCE"
+            ),
+            Decimal("0"),
+        )
+        other_deduction_total = max(
+            Decimal("0"), deduction_total - penalty_total - advance_deduction_total
+        )
+        figures["calculation_details"]["penalty_total"] = str(
+            penalty_total.quantize(Decimal("0.01"))
+        )
+        figures["calculation_details"]["advance_deduction_total"] = str(
+            advance_deduction_total.quantize(Decimal("0.01"))
+        )
+        figures["calculation_details"]["other_deduction_total"] = str(
+            other_deduction_total.quantize(Decimal("0.01"))
+        )
+        figures["calculation_details"]["penalty_ids"] = [
+            str(item.pk)
+            for item in adjustments
+            if item.adjustment_type == AdjustmentType.DEDUCTION
+            and item.reason_code in penalty_reasons
+        ]
+        figures["calculation_details"]["advance_ids"] = [
+            str(item.pk)
+            for item in adjustments
+            if item.adjustment_type == AdjustmentType.DEDUCTION and item.reason_code == "ADVANCE"
+        ]
+        figures["calculation_details"]["bonus_total"] = str(bonus_total.quantize(Decimal("0.01")))
         PayrollRecord.objects.create(
             payroll_period=locked,
             employee=employee,
@@ -193,6 +247,19 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
     locked.status = PayrollStatus.CALCULATED
     locked.currency = policy.currency
     locked.save(update_fields=["status", "currency", "updated_at"])
+    for payroll_record in PayrollRecord.objects.filter(payroll_period=locked).select_related(
+        "employee"
+    ):
+        safe_create_notification(
+            recipient=payroll_record.employee,
+            branch=locked.branch,
+            type=NotificationType.PAYROLL,
+            title="Oylik hisob hisoblandi",
+            body=(
+                f"Jami {payroll_record.gross_amount} {payroll_record.currency}; "
+                f"Qo‘lga tegadi {payroll_record.net_amount} {payroll_record.currency}"
+            ),
+        )
     record_audit_event(
         actor=actor,
         action="compensation.payroll.calculated",
@@ -248,13 +315,24 @@ def submit_period(*, actor: User, period: PayrollPeriod) -> PayrollPeriod:
 def approve_period(*, actor: User, period: PayrollPeriod) -> PayrollPeriod:
     if period.created_by_id == actor.pk:
         raise ValidationError("You cannot approve payroll you created.")
-    return _transition(
+    result = _transition(
         actor=actor,
         period=period,
         expected=PayrollStatus.PENDING_APPROVAL,
         target=PayrollStatus.APPROVED,
         level="approve",
     )
+    for payroll_record in PayrollRecord.objects.filter(payroll_period=result).select_related(
+        "employee"
+    ):
+        safe_create_notification(
+            recipient=payroll_record.employee,
+            branch=result.branch,
+            type=NotificationType.PAYROLL,
+            title="Oylik tasdiqlandi",
+            body=f"Qo‘lga tegadi {payroll_record.net_amount} {payroll_record.currency}",
+        )
+    return result
 
 
 @transaction.atomic

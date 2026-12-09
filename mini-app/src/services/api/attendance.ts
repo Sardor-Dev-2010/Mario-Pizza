@@ -15,20 +15,30 @@ import type {
 import { api } from "./client";
 import { endpoints } from "./endpoints";
 
+export type AttendanceGPSStatus =
+  | "VERIFIED_INSIDE"
+  | "OUTSIDE_GEOFENCE"
+  | "LOW_ACCURACY"
+  | "LOCATION_PERMISSION_DENIED"
+  | "LOCATION_UNAVAILABLE"
+  | "LOCATION_REVIEW_REQUIRED";
+
 export interface CheckInRequest {
   branch_id: string;
-  latitude: number;
-  longitude: number;
-  gps_accuracy_meters: number;
+  latitude?: number;
+  longitude?: number;
+  gps_accuracy_meters?: number;
+  gps_status?: AttendanceGPSStatus;
   idempotency_key: string;
   shift_id?: string;
 }
 
 export interface CheckOutRequest {
   attendance_id: string;
-  latitude: number;
-  longitude: number;
-  gps_accuracy_meters: number;
+  latitude?: number;
+  longitude?: number;
+  gps_accuracy_meters?: number;
+  gps_status?: AttendanceGPSStatus;
   idempotency_key: string;
 }
 

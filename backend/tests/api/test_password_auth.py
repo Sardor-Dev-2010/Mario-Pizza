@@ -153,3 +153,86 @@ def test_telegram_regression_still_present():
 
 def test_normalize_phone():
     assert normalize_phone("998901234567") == "+998901234567"
+
+
+def test_reset_invalidates_old_restricted_jwt(manager, branch):
+    employee, raw = create_employee_with_temporary_password(
+        actor=manager, username="pwd_e4", full_name="E4", phone=PHONE, branch_id=branch.pk
+    )
+    client = APIClient()
+    login = client.post(
+        "/api/v1/auth/password/login/", {"phone_number": PHONE, "password": raw}, format="json"
+    )
+    assert login.status_code == 200
+    old_restricted = login.data["access"]
+
+    mgr = APIClient()
+    mgr.force_authenticate(user=manager)
+    reset = mgr.post(f"/api/v1/auth/password/reset/{employee.pk}/", format="json")
+    assert reset.status_code == 200
+    assert reset.data["temporary_password"] != raw
+
+    attempt = client.post(
+        "/api/v1/auth/password/first-login-change/",
+        {"new_password": "Str0ngPass!x", "confirm_password": "Str0ngPass!x"},
+        format="json",
+        HTTP_AUTHORIZATION=f"Bearer {old_restricted}",
+    )
+    assert attempt.status_code == 401
+    employee.refresh_from_db()
+    assert employee.must_change_password is True
+
+
+def test_complete_first_login_invalidates_old_restricted_jwt(manager, branch):
+    employee, raw = create_employee_with_temporary_password(
+        actor=manager, username="pwd_e5", full_name="E5", phone=PHONE, branch_id=branch.pk
+    )
+    client = APIClient()
+    login = client.post(
+        "/api/v1/auth/password/login/", {"phone_number": PHONE, "password": raw}, format="json"
+    )
+    token = login.data["access"]
+    done = client.post(
+        "/api/v1/auth/password/first-login-change/",
+        {"new_password": "Str0ngPass!x", "confirm_password": "Str0ngPass!x"},
+        format="json",
+        HTTP_AUTHORIZATION=f"Bearer {token}",
+    )
+    assert done.status_code == 200, done.data
+    # reuse old restricted token
+    again = client.post(
+        "/api/v1/auth/password/first-login-change/",
+        {"new_password": "An0therPass!x", "confirm_password": "An0therPass!x"},
+        format="json",
+        HTTP_AUTHORIZATION=f"Bearer {token}",
+    )
+    assert again.status_code == 401
+
+
+def test_video_onboarding_fields_and_temporary_password_once(manager, branch):
+    employee, raw = create_employee_with_temporary_password(
+        actor=manager,
+        username="pwd_video",
+        full_name="Aziz Karimov",
+        phone="998901112233",
+        additional_phone="998907776655",
+        birth_date="1990-05-15",
+        hire_date="2026-12-08",
+        branch_id=branch.pk,
+    )
+    employee.employee_profile.refresh_from_db()
+    profile = employee.employee_profile
+    assert profile.additional_phone == "+998907776655"
+    assert profile.birth_date.isoformat() == "1990-05-15"
+    assert employee.phone == "+998901112233"
+    assert employee.must_change_password is True
+    assert raw
+    # phone + temporary password login path
+    client = APIClient()
+    response = client.post(
+        "/api/v1/auth/password/login/",
+        {"phone_number": "998901112233", "password": raw},
+        format="json",
+    )
+    assert response.status_code == 200
+    assert response.data["restricted"] is True

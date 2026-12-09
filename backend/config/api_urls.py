@@ -7,6 +7,7 @@ registry in one place prevents business apps from depending on each other's URLs
 from django.urls import include, path
 
 from apps.accounts.views import MeView
+from apps.compensation.phase23_views import BonusListView, PenaltyListView
 from config.api_views import RateLimitedTokenLogoutView, RateLimitedTokenRefreshView
 
 urlpatterns: list = [
@@ -21,6 +22,8 @@ urlpatterns: list = [
     path("productivity/", include("apps.productivity.urls")),
     path("notifications/", include("apps.notifications.urls")),
     path("compensation/", include("apps.compensation.urls")),
+    path("bonuses/", BonusListView.as_view(), name="bonus-list"),
+    path("penalties/", PenaltyListView.as_view(), name="penalty-list"),
     path("", include("apps.tasks.urls")),
     path("analytics/", include("apps.analytics.urls")),
     path("departments/", include("apps.departments.urls")),
