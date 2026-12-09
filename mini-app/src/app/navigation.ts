@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Gauge,
   LayoutDashboard,
+  ScanFace,
   Settings2,
   Store,
   Users,
@@ -90,6 +91,12 @@ export const navigation: NavItem[] = [
     path: "/compensation/me",
     icon: Wallet,
     roles: ["EMPLOYEE"],
+  },
+  {
+    label: "Yuz tekshiruvi",
+    path: "/face",
+    icon: ScanFace,
+    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
   },
   {
     label: "Maosh boshqaruv",

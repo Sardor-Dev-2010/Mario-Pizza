@@ -32,6 +32,7 @@ import {
   EmployeeDetailPage,
   EmployeesPage,
   EmployeeDashboardPage as LegacyEmployeeDashboard,
+  FaceEnrollmentPage,
   LoginPage,
   ManagerDashboardPage as LegacyManagerDashboard,
   MyCompensationPage,
@@ -131,6 +132,7 @@ const ownerRoutes = [
   { path: "notifications", element: guarded(<NotificationsPage />, ["OWNER"]) },
   { path: "audit-logs", element: guarded(<OwnerAuditLogsPage />, ["OWNER"]) },
   { path: "recruitment", element: guarded(<OwnerRecruitmentPage />, ["OWNER"]) },
+  { path: "face", element: guarded(<FaceEnrollmentPage />, ["OWNER"]) },
   { path: "settings", element: guarded(<SettingsPage />, ["OWNER"]) },
 ];
 
@@ -152,6 +154,7 @@ const managerRoutes = [
   { path: "penalties", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
   { path: "advances", element: guarded(<AdvancesPage />, ["MANAGER"]) },
   { path: "recruitment", element: guarded(<ManagerRecruitmentPage />, ["MANAGER"]) },
+  { path: "face", element: guarded(<FaceEnrollmentPage />, ["MANAGER"]) },
   { path: "compensation/adjustments", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
   { path: "compensation/payroll", element: guarded(<PayrollPage />, ["MANAGER"]) },
   { path: "compensation/payroll/:periodId", element: guarded(<PayrollDetailPage />, ["MANAGER"]) },
@@ -175,6 +178,7 @@ const employeeRoutes = [
   { path: "tasks", element: guarded(<MyTasksPage />, ["EMPLOYEE"]) },
   { path: "day-offs", element: guarded(<MyDayOffsPage />, ["EMPLOYEE"]) },
   { path: "advances", element: guarded(<MyAdvancesPage />, ["EMPLOYEE"]) },
+  { path: "face", element: guarded(<FaceEnrollmentPage />, ["EMPLOYEE"]) },
   { path: "tasks/my", element: guarded(<MyTasksPage />, ["EMPLOYEE"]) },
   { path: "tasks/:taskId", element: guarded(<TaskDetailPage />, ["EMPLOYEE"]) },
   { path: "productivity", element: guarded(<ProductivityPage />, ["EMPLOYEE"]) },

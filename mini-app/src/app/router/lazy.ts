@@ -171,3 +171,8 @@ export const AdvancesAnalyticsPage = lazy(() =>
     default: m.AdvancesAnalyticsPage,
   })),
 );
+export const FaceEnrollmentPage = lazy(() =>
+  import("@/features/faceverification/pages/FaceEnrollmentPage").then((m) => ({
+    default: m.FaceEnrollmentPage,
+  })),
+);

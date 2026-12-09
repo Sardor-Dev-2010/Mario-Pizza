@@ -31,4 +31,5 @@ urlpatterns: list = [
     path("", include("apps.advances.urls")),
     path("", include("apps.audit.urls")),
     path("", include("apps.recruitment.urls")),
+    path("", include("apps.faceverification.urls")),
 ]

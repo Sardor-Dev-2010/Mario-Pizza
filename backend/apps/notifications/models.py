@@ -24,6 +24,8 @@ class NotificationType(models.TextChoices):
     MANUAL_REVIEW = "MANUAL_REVIEW", "Manual review required"
     EMPLOYEE_CREATED = "EMPLOYEE_CREATED", "Employee created"
     TEMPORARY_PASSWORD = "TEMPORARY_PASSWORD", "Temporary password"
+    FACE_ENROLLMENT = "FACE_ENROLLMENT", "Face enrollment"
+    FACE_VERIFICATION = "FACE_VERIFICATION", "Face verification"
     SYSTEM = "SYSTEM", "System"
 
 

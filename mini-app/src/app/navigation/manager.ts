@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   ListTodo,
   MinusCircle,
+  ScanFace,
   Settings2,
   UserPlus,
   Users,
@@ -29,6 +30,7 @@ export const MANAGER_NAVIGATION = [
   { to: "/manager/day-offs", label: "Dam olish", icon: CalendarDays },
   { to: "/manager/departments", label: "Bo‘limlar", icon: Folders },
   { to: "/manager/recruitment", label: "Ishga qabul qilish", icon: UserPlus },
+  { to: "/manager/face", label: "Yuz tekshiruvi", icon: ScanFace },
   { to: "/manager/reports", label: "Hisobotlar", icon: BarChart3 },
   { to: "/manager/settings", label: "Sozlamalar", icon: Settings2 },
 ] as const;
