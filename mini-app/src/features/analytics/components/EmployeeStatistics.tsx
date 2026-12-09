@@ -13,7 +13,7 @@ import { employeeApi } from "@/features/employees/api/employee.api";
 import type { EmployeeDirectoryRow } from "@/features/employees/types";
 import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
-import { formatDateTime, todayIso, EMPTY_TEXT } from "@/utils/format";
+import { formatDateTime, formatRange, todayIso, EMPTY_TEXT } from "@/utils/format";
 
 const ATTENDANCE_STATUSES = [
   { value: "", label: "Barchasi" },
@@ -29,7 +29,7 @@ function schedule(row: EmployeeDirectoryRow): string {
   if (!row.schedule_start) return EMPTY_TEXT;
   const start = formatDateTime(row.schedule_start);
   const end = row.schedule_end ? formatDateTime(row.schedule_end) : "";
-  return end ? `${start} — ${end}` : start;
+  return end ? formatRange(start, end) : start;
 }
 
 function downloadCsv(rows: EmployeeDirectoryRow[]) {

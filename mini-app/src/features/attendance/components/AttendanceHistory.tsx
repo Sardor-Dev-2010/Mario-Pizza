@@ -4,7 +4,7 @@ const GPS_STATUS_LABELS: Record<string, string> = {
   VERIFIED_INSIDE: "Geofence ichida",
   OUTSIDE_GEOFENCE: "Geofence tashqarisida",
   LOW_ACCURACY: "Past aniqlik",
-  LOCATION_PERMISSION_DENIED: "Joylashuv ruxsati yo'q",
+  LOCATION_PERMISSION_DENIED: "Joylashuv ruxsati yo‘q",
   LOCATION_UNAVAILABLE: "Joylashuv mavjud emas",
   LOCATION_REVIEW_REQUIRED: "Tekshiruv kerak",
 };

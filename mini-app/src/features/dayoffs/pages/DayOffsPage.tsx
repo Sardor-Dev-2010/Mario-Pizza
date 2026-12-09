@@ -169,7 +169,7 @@ export function DayOffsPage() {
       return;
     }
     if (form.end_date < form.start_date) {
-      setFormError("Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas.");
+      setFormError("Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.");
       return;
     }
     if (!isManager && !form.employee) {
@@ -198,7 +198,7 @@ export function DayOffsPage() {
         <div>
           <span className="font-semibold">{row.employee_name}</span>
           <p className="truncate text-caption text-ink-600">
-            {row.department_name ?? "Bo'lumsiz"} · {row.branch_name}
+            {row.department_name ?? "Bo‘lumsiz"} · {row.branch_name}
           </p>
         </div>
       ),
@@ -415,7 +415,7 @@ export function DayOffsPage() {
       {!dayOffs.isPending && !dayOffs.isError && !rows.length && (
         <EmptyState
           title="Dam olish so‘rovi topilmadi"
-          description="Filtrlarni o'zgartirib ko'ring yoki yangi so‘rov yarating."
+          description="Filtrlarni o‘zgartirib ko‘ring yoki yangi so‘rov yarating."
           icon={<CalendarDays size={32} strokeWidth={1.75} />}
         />
       )}
@@ -449,7 +449,7 @@ export function DayOffsPage() {
       <Dialog
         open={createOpen || Boolean(editing)}
         onClose={closeDialogs}
-        title={editing ? "So‘rovni o'zgartirish" : "Yangi dam olish so‘rovi"}
+        title={editing ? "So‘rovni o‘zgartirish" : "Yangi dam olish so‘rovi"}
       >
         <div className="space-y-3">
           {!isManager && (

@@ -1,4 +1,4 @@
-/**Manager navigation items — isolated module.*/
+/**Manager navigation items, isolated module.*/
 
 import {
   BarChart3,

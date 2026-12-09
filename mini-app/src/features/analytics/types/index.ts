@@ -153,6 +153,10 @@ export interface DepartmentAnalytics {
   rows: DepartmentAnalyticsRow[];
   total_departments: number;
   total_employees: number;
+  face_verified: number;
+  gps_verified: number;
+  manual_review: number;
+  attendance_trend: AnalyticsTrendPoint[];
   date_from: string;
   date_to: string;
 }

@@ -68,7 +68,7 @@ export function MyAdvancesPage() {
             onChange={(event) =>
               setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
             }
-            placeholder="Sabab bo'yicha"
+            placeholder="Sabab bo‘yicha"
             aria-label="Avanslarni qidirish"
           />
         </div>
@@ -137,7 +137,7 @@ export function MyAdvancesPage() {
           )}
           {!advances.isPending && !advances.isError && !rows.length && (
             <EmptyState
-              title="Hali avanslar yo'q"
+              title="Hali avanslar yo‘q"
               description="Avans so‘rovlari yuborilganda shu yerda ko‘rinadi."
               icon={<Wallet size={32} strokeWidth={1.75} />}
             />
@@ -209,7 +209,7 @@ export function MyAdvancesPage() {
           if (cancelling) cancelAdvance.mutate(cancelling.id);
         }}
         title="Avansni bekor qilish"
-        description={`${cancelling?.advance_date ?? ""}, ${cancelling?.amount ?? ""} ${cancelling?.currency ?? ""} avans so‘rovi bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.`}
+        description={`${cancelling?.advance_date ?? ""}, ${cancelling?.amount ?? ""} ${cancelling?.currency ?? ""} avans so‘rovi bekor qilinadi. Bu amalni ortga qaytarib bo‘lmaydi.`}
         confirmLabel="Ha, bekor qilish"
         destructive
       />

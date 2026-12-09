@@ -15,7 +15,13 @@ from django.db.models.functions import TruncDate
 from apps.accounts.models import EmployeeProfile, Role
 from apps.accounts.services.employee_metrics import calculate_employee_overview
 from apps.advances.models import Advance, AdvanceStatus
-from apps.attendance.models import AttendanceRecord, AttendanceRecordStatus
+from apps.attendance.models import (
+    AttendanceRecord,
+    AttendanceRecordStatus,
+    AttendanceVerification,
+    GPSStatus,
+    VerificationStatus,
+)
 from apps.dayoffs.models import DayOff, DayOffStatus, DayOffType
 from apps.departments.models import Department
 from apps.tasks.models import TaskAssignment, TaskStatus
@@ -108,10 +114,37 @@ def departments(user, start: date, end: date, branch_ids: set) -> dict:
             }
         )
     rows.sort(key=lambda row: (-row["employee_count"], row["name"]))
+
+    verifications = AttendanceVerification.objects.filter(
+        event__record__branch_id__in=branch_ids,
+        event__occurred_at__date__gte=start,
+        event__occurred_at__date__lte=end,
+    )
+    attendance_trend = [
+        {"date": row["day"], "count": row["count"]}
+        for row in AttendanceRecord.objects.filter(
+            branch_id__in=branch_ids,
+            work_date__gte=start,
+            work_date__lte=end,
+            status=AttendanceRecordStatus.CLOSED,
+        )
+        .annotate(day=TruncDate("work_date"))
+        .values("day")
+        .annotate(count=Count("id"))
+        .order_by("day")
+    ]
     return {
         "rows": rows,
         "total_departments": len(rows),
         "total_employees": total_employees,
+        "face_verified": verifications.filter(face_verification_status="VERIFIED").count(),
+        "gps_verified": verifications.filter(
+            gps_verification_status=GPSStatus.VERIFIED_INSIDE
+        ).count(),
+        "manual_review": verifications.filter(
+            verification_status=VerificationStatus.MANUAL_REVIEW
+        ).count(),
+        "attendance_trend": attendance_trend,
         "date_from": start,
         "date_to": end,
     }

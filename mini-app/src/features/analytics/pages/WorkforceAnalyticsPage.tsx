@@ -18,7 +18,7 @@ export function WorkforceAnalyticsPage() {
   ];
   return (
     <section className="space-y-5">
-      <PageHeader title="Xodimlar analitikasi" description="Faol a'zolik va ish holati kesimi." />
+      <PageHeader title="Xodimlar analitikasi" description="Faol a‘zolik va ish holati kesimi." />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <LoadingState />}
       {isError && <ErrorState error={error} onRetry={() => void refetch()} />}

@@ -45,11 +45,24 @@ export function DepartmentsAnalyticsPage() {
               tone="present"
             />
           </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard label="Yuz tasdiqlangan" value={data.face_verified ?? 0} tone="present" />
+            <StatCard
+              label="Joylashuv tasdiqlangan"
+              value={data.gps_verified ?? 0}
+              tone="present"
+            />
+            <StatCard label="Qo‘lda tekshirish" value={data.manual_review ?? 0} tone="late" />
+            <StatCard
+              label="Davomat kunlari"
+              value={(data.attendance_trend ?? []).reduce((sum, point) => sum + point.count, 0)}
+            />
+          </div>
 
           {!data.rows.length ? (
             <EmptyState
               bare
-              title="Bo‘lim ma‘lumoti yo'q"
+              title="Bo‘lim ma‘lumoti yo‘q"
               description="Tanlangan filial va davr bo‘yicha bo‘lim topilmadi."
             />
           ) : (

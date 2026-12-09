@@ -256,3 +256,13 @@ def test_analytics_respect_date_range(setup):
         f"{(TODAY - timedelta(days=400)).isoformat()}&date_to={TODAY.isoformat()}"
     )
     assert too_long.status_code == 403
+
+
+def test_department_analytics_exposes_verification_fields(setup):
+    own, other, owner, manager, employee, foreign_employee = setup
+    response = api(manager).get("/api/v1/analytics/departments/")
+    assert response.status_code == 200
+    assert response.data["face_verified"] == 0
+    assert response.data["gps_verified"] == 0
+    assert response.data["manual_review"] == 0
+    assert isinstance(response.data["attendance_trend"], list)

@@ -88,7 +88,7 @@ export function EmployeeFinancialSection({ employeeId }: { employeeId: string })
               </ul>
             ) : (
               <EmptyState
-                title="Avans yo'q"
+                title="Avans yo‘q"
                 description="Berilgan avanslar shu yerda ko‘rinadi."
                 bare
               />

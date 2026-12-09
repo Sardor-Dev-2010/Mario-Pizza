@@ -66,7 +66,7 @@ export function ManagerRecruitmentPage() {
 
   return (
     <section className="space-y-5">
-      <PageHeader title="Ishga qabul qilish" description="Faqat o'z filialingizdagi nomzodlar." />
+      <PageHeader title="Ishga qabul qilish" description="Faqat o‘z filialingizdagi nomzodlar." />
       <div className="flex justify-end">
         <Button onClick={() => setOpen(true)}>
           <Plus size={18} /> Nomzod qo‘shish

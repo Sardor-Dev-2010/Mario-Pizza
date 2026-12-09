@@ -48,7 +48,7 @@ describe("manager recruitment", () => {
 
   it("creates a candidate for the backend-validated active branch", async () => {
     renderWithProviders(<ManagerRecruitmentPage />, { route: "/manager/recruitment" });
-    fireEvent.click(await screen.findByRole("button", { name: /Nomzod qo'shish/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Nomzod qo‘shish/i }));
     fireEvent.change(screen.getByLabelText("Ism"), { target: { value: "Ali" } });
     fireEvent.change(screen.getByLabelText("Telefon"), { target: { value: "+998901234567" } });
     fireEvent.change(screen.getByLabelText("Lavozim"), { target: { value: "Ofitsiant" } });

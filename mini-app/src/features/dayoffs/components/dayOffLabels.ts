@@ -11,7 +11,7 @@ export const DAY_OFF_STATUS_LABELS: Record<DayOffStatus, string> = {
 
 export const DAY_OFF_TYPE_LABELS: Record<DayOffType, string> = {
   REGULAR: "Oddiy dam olish",
-  PAID_LEAVE: "Pullik ta'til",
-  UNPAID_LEAVE: "Pulliksiz ta'til",
+  PAID_LEAVE: "Pullik ta‘til",
+  UNPAID_LEAVE: "Pulliksiz ta‘til",
   SICK_LEAVE: "Kasallik varaqasi",
 };

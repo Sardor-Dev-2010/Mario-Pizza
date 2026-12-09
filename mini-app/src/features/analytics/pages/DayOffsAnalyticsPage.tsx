@@ -26,7 +26,7 @@ export function DayOffsAnalyticsPage() {
     <section className="space-y-5">
       <PageHeader
         title="Dam olish analitikasi"
-        description="So‘rov holatlari, so'ralgan kunlar, turlar bo‘yicha taqsimot va sana tendensiyasi."
+        description="So‘rov holatlari, so‘ralgan kunlar, turlar bo‘yicha taqsimot va sana tendensiyasi."
       />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <LoadingState label="Analitika yuklanmoqda…" />}
@@ -42,7 +42,7 @@ export function DayOffsAnalyticsPage() {
           {!data.total_requests ? (
             <EmptyState
               bare
-              title="Ma‘lumot yo'q"
+              title="Ma‘lumot yo‘q"
               description="Tanlangan davrda dam olish so‘rovi topilmadi."
             />
           ) : (

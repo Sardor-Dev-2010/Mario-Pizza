@@ -22,6 +22,10 @@ class DepartmentAnalyticsSerializer(serializers.Serializer):
     rows = serializers.ListField(child=serializers.DictField())
     total_departments = serializers.IntegerField()
     total_employees = serializers.IntegerField()
+    face_verified = serializers.IntegerField()
+    gps_verified = serializers.IntegerField()
+    manual_review = serializers.IntegerField()
+    attendance_trend = TrendPointSerializer(many=True)
     date_from = serializers.DateField()
     date_to = serializers.DateField()
 

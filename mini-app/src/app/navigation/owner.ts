@@ -1,4 +1,4 @@
-/**Owner navigation items — isolated from other panels.*/
+/**Owner navigation items, isolated from other panels.*/
 
 import {
   BarChart3,

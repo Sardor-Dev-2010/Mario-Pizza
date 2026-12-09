@@ -54,7 +54,7 @@ const CONFIRM_DESCRIPTIONS: Record<ReviewAction, string> = {
   reject: "Avans so‘rovini rad etasizmi?",
   cancel: "Avans so‘rovini bekor qilasizmi?",
   "mark-paid":
-    "Avansni to'langan deb belgilaysizmi? Payroll davr tanlangan bo'lsa, bitta chegirma yozuvi yaratiladi.",
+    "Avansni to‘langan deb belgilaysizmi? Payroll davr tanlangan bo‘lsa, bitta chegirma yozuvi yaratiladi.",
 };
 
 import { humanizedCopy } from "@/utils/copy";
@@ -157,8 +157,8 @@ export function AdvancesPage() {
             : variables.action === "cancel"
               ? "Avans bekor qilindi"
               : payrollPeriodId
-                ? "Avans to'landi va payroll chegirmasi yaratildi"
-                : "Avans to'langan deb belgilandi",
+                ? "Avans to‘landi va payroll chegirmasi yaratildi"
+                : "Avans to‘langan deb belgilandi",
       );
       invalidate();
       setActing(null);
@@ -209,7 +209,7 @@ export function AdvancesPage() {
     }
     const amount = Number(form.amount);
     if (!form.amount.trim() || !Number.isFinite(amount) || amount <= 0) {
-      setFormError("Summa noldan katta bo'lishi kerak.");
+      setFormError("Summa noldan katta bo‘lishi kerak.");
       return;
     }
     if (!form.advance_date) {
@@ -234,7 +234,7 @@ export function AdvancesPage() {
         <div>
           <span className="font-semibold">{row.employee_name}</span>
           <p className="truncate text-caption text-ink-600">
-            {row.department_name ?? "Bo'lumsiz"} · {row.branch_name}
+            {row.department_name ?? "Bo‘lumsiz"} · {row.branch_name}
           </p>
         </div>
       ),
@@ -327,7 +327,7 @@ export function AdvancesPage() {
     <section className="space-y-5">
       <PageHeader
         title="Avanslar"
-        description="Xodimlar avans so‘rovlari, tasdiqlash va to'lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
+        description="Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
         actions={
           <>
             <Button onClick={openCreate} type="button">
@@ -456,7 +456,7 @@ export function AdvancesPage() {
       {!advances.isPending && !advances.isError && !rows.length && (
         <EmptyState
           title="Avans topilmadi"
-          description="Filtrlarni o'zgartirib ko'ring yoki yangi avans yarating."
+          description="Filtrlarni o‘zgartirib ko‘ring yoki yangi avans yarating."
           icon={<Wallet size={32} strokeWidth={1.75} />}
         />
       )}
@@ -491,7 +491,7 @@ export function AdvancesPage() {
       <Dialog
         open={createOpen || Boolean(editing)}
         onClose={closeDialogs}
-        title={editing ? "Avansni o'zgartirish" : "Yangi avans"}
+        title={editing ? "Avansni o‘zgartirish" : "Yangi avans"}
       >
         <div className="space-y-3">
           {!editing && (

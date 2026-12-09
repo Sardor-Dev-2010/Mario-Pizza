@@ -1,4 +1,4 @@
-/**OWNER audit history — real append-only AuditLog API, OWNER-only.*/
+/**OWNER audit history, real append-only AuditLog API, OWNER-only.*/
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";

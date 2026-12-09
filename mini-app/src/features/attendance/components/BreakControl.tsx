@@ -115,7 +115,7 @@ export function BreakControl({ attendanceId }: { attendanceId: string }) {
           setConfirmStart(false);
         }}
         title="Tanaffus boshlash"
-        description="Tanaffus faqat ruxsatli menejer tomonidan boshlanadi. Ish vaqti hisobiga ta'siri haqli/haqsiz turga bog'liq."
+        description="Tanaffus faqat ruxsatli menejer tomonidan boshlanadi. Ish vaqti hisobiga ta‘siri haqli/haqsiz turga bog‘liq."
         confirmLabel="Boshlash"
       >
         <div className="mt-3 flex items-center gap-2">

@@ -23,7 +23,7 @@ export function AdvancesAnalyticsPage() {
     <section className="space-y-5">
       <PageHeader
         title="Avanslar analitikasi"
-        description="Avans jami, holatlar bo‘yicha taqsimot, filiallar va payroll davrlari bilan bog'liqlik."
+        description="Avans jami, holatlar bo‘yicha taqsimot, filiallar va payroll davrlari bilan bog‘liqlik."
       />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <LoadingState label="Analitika yuklanmoqda…" />}
@@ -38,17 +38,17 @@ export function AdvancesAnalyticsPage() {
               value={`${data.payroll_deduction_total}`}
               tone="present"
             />
-            <StatCard label="Naqd to'langan" value={`${data.cash_paid_total}`} tone="absent" />
+            <StatCard label="Naqd to‘langan" value={`${data.cash_paid_total}`} tone="absent" />
           </div>
           <p className="max-w-[80ch] text-base text-ink-600">
-            Payroll chegirmasi sifatida faqat payroll davri bilan bog'langan va to'langan avanslar
-            ko'rsatiladi ({data.payroll_linked_count} ta). Naqd to'langan ({data.cash_paid_count}{" "}
+            Payroll chegirmasi sifatida faqat payroll davri bilan bog‘langan va to‘langan avanslar
+            ko‘rsatiladi ({data.payroll_linked_count} ta). Naqd to‘langan ({data.cash_paid_count}{" "}
             ta) va tasdiqlanmagan avanslar maosh hisobiga kiritilmaydi.
           </p>
           {!data.total_advances ? (
             <EmptyState
               bare
-              title="Ma‘lumot yo'q"
+              title="Ma‘lumot yo‘q"
               description="Tanlangan davrda avans topilmadi."
             />
           ) : (

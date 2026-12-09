@@ -95,7 +95,7 @@ export function MyDayOffsPage() {
       return;
     }
     if (form.end_date < form.start_date) {
-      setFormError("Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas.");
+      setFormError("Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.");
       return;
     }
     setFormError(null);
@@ -324,7 +324,7 @@ export function MyDayOffsPage() {
           if (cancelling) cancelDayOff.mutate(cancelling.id);
         }}
         title="So‘rovni bekor qilish"
-        description={`${humanizedCopy.range(cancelling?.start_date ?? "", cancelling?.end_date ?? "")} sanalari uchun so‘rov bekor qilinadi. Bu amalni ortga qaytarib bo'lmaydi.`}
+        description={`${humanizedCopy.range(cancelling?.start_date ?? "", cancelling?.end_date ?? "")} sanalari uchun so‘rov bekor qilinadi. Bu amalni ortga qaytarib bo‘lmaydi.`}
         confirmLabel="Ha, bekor qilish"
         destructive
       />
