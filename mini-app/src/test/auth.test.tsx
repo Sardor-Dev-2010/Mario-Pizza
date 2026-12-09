@@ -59,6 +59,23 @@ describe("authentication", () => {
     expect(screen.queryByLabelText("Parol")).not.toBeInTheDocument();
   });
 
+  it("offers phone + password only for an explicitly enabled local test mode", () => {
+    contextMock.mockReturnValue({
+      isTelegram: false,
+      initDataRaw: null,
+      safeArea: { top: 0, right: 0, bottom: 0, left: 0 },
+      theme: { background: null, text: null, button: null },
+    });
+    vi.stubEnv("VITE_LOCAL_TEST_MODE", "true");
+    renderWithProviders(<LoginPage />);
+
+    expect(screen.getByLabelText("Telefon raqami")).toBeInTheDocument();
+    expect(screen.getByLabelText("Parol")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Kirish/i })).toBeInTheDocument();
+    expect(screen.queryByText(/faqat Telegram Mini App ichida ishlaydi/i)).toBeNull();
+    vi.unstubAllEnvs();
+  });
+
   it("disables login until a complete phone number is entered", () => {
     renderWithProviders(<LoginPage />);
     const button = screen.getByRole("button", { name: /Kirish/i });

@@ -19,6 +19,32 @@ class LivenessStatus(models.TextChoices):
     NOT_RUN = "NOT_RUN", "Not run"
 
 
+class ConsentStatus(models.TextChoices):
+    GRANTED = "GRANTED", "Granted"
+    WITHDRAWN = "WITHDRAWN", "Withdrawn"
+
+
+class ConsentMethod(models.TextChoices):
+    ELECTRONIC = "ELECTRONIC", "Electronic"
+    WRITTEN = "WRITTEN", "Written"
+
+
+class BiometricConsent(BaseModel):
+    employee = models.OneToOneField(
+        "accounts.User", on_delete=models.PROTECT, related_name="biometric_consent"
+    )
+    consent_version = models.CharField(max_length=64)
+    consent_status = models.CharField(
+        max_length=24, choices=ConsentStatus.choices, default=ConsentStatus.GRANTED
+    )
+    consent_text_hash = models.CharField(max_length=64)
+    consented_at = models.DateTimeField(null=True, blank=True)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
+    consent_method = models.CharField(
+        max_length=16, choices=ConsentMethod.choices, default=ConsentMethod.ELECTRONIC
+    )
+
+
 class VerificationStatus(models.TextChoices):
     NOT_RUN = "NOT_RUN", "Not run"
     VERIFIED = "VERIFIED", "Verified"

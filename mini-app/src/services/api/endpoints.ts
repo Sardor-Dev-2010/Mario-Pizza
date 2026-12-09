@@ -11,6 +11,12 @@ export const endpoints = {
     logout: "/auth/logout/",
     me: "/auth/me/",
   },
+  face: {
+    consent: "/face/consent/",
+    consentWithdraw: "/face/consent/withdraw/",
+    enrollment: "/face/enrollment/",
+    verify: "/face/verify/",
+  },
   attendance: {
     summary: "/attendance/summary/",
     records: "/attendance/records/",

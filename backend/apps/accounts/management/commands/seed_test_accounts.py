@@ -137,11 +137,13 @@ class Command(BaseCommand):
         )
 
         AttendanceRecord.objects.get_or_create(
-            employee=employee,
-            branch=branches[0],
-            work_date=date.today(),
             idempotency_key="seed-attendance-employee-today",
-            defaults={"status": AttendanceRecordStatus.CLOSED},
+            defaults={
+                "employee": employee,
+                "branch": branches[0],
+                "work_date": date.today(),
+                "status": AttendanceRecordStatus.CLOSED,
+            },
         )
 
         Task.objects.get_or_create(

@@ -23,7 +23,7 @@ Videodan olingan qo‘shimcha faktlar (spec uchun):
 - Maosh jadval ustunlari: "Maosh (Baza emas)", "Ish kun", "Ishlangan soat", "Jami ish haqqi (Hisoblangan)", "Oylik jarima va uning asosi".
 
 | 10 | Plan | **Tasdiqlangan**. 0-bosqichdan boshlanadi, har bosqichdan keyin hisobot va tasdiq. |
-| 11 | Face model | **dlib/CC0 + MediaPipe**. dlib modellari tijoriy foydalanishga ruxsatli, MediaPipe faqat kadr sifati/geometriya uchun; spoof-resistant da’vo yo‘q. |
+| 11 | Face model | **On-prem, har bir model alohida tekshiriladi.** dlib library BSL-1.0; dlib-models repo CC0 hamma individual modelni tozalamaydi; `shape_predictor_68_face_landmarks.dat` iBUG 300-W restrictions sababli commercial use blocked pending permission; MediaPipe source Apache-2.0 lekin asset licenses alohida; hozir `MockFaceAdapter`; spoof-resistant da’vo yo‘q. |
 | 12 | Celery | **Production’da ham tuzatishga ruxsat**. `packaging` qo‘shilib, worker/beat qayta ishga tushiriladi va `inspect ping` tasdiqlanadi. |
 | 13 | Telegram rasm | **Barcha ruxsatli oluvchilar**: OWNER va tegishli MANAGER telegram_id. EMPLOYEE ga faqat status/review havolasi. |
 | 14 | 27 kun / 8 soat | **Filial policy maydonlari** sifatida saqlanadi, migratsiya qo‘shiladi. |

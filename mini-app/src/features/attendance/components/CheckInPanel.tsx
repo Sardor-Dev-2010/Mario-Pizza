@@ -1,15 +1,26 @@
-/**Signature check-in/out panel: GPS permission, confirmation, pending state.*/
+/**Signature check-in/out panel: employee face check-in, GPS, confirmation, pending state.*/
 
-import { AlertCircle, CheckCircle2, Clock3, LocateFixed, MapPin, ShieldAlert } from "lucide-react";
-import { useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  Clock3,
+  LocateFixed,
+  MapPin,
+  ScanFace,
+  ShieldAlert,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
-import { useGeolocation } from "@/hooks";
+import { FaceScanner } from "@/features/faceverification/components/FaceScanner";
+import { faceApi } from "@/services/api/faceverification";
+import { useGeolocation, type Coordinates } from "@/hooks";
 import { useIdempotencyKey } from "@/hooks/useIdempotencyKey";
 import { useCheckIn, useCheckOut } from "../hooks/useAttendance";
 import { formatDistance, formatTime } from "@/utils/format";
+import type { AttendanceGPSStatus } from "@/services/api/attendance";
 
 interface Props {
   mode: "in" | "out";
@@ -18,6 +29,21 @@ interface Props {
   shiftId?: string | null;
   pending?: boolean;
   branchName?: string | null;
+}
+
+function noLocationStatus(error: string | null): AttendanceGPSStatus {
+  return error?.toLowerCase().includes("ruxsati")
+    ? "LOCATION_PERMISSION_DENIED"
+    : "LOCATION_UNAVAILABLE";
+}
+
+function locationPayload(coordinates: Coordinates | null) {
+  if (!coordinates) return {};
+  return {
+    latitude: coordinates.latitude,
+    longitude: coordinates.longitude,
+    gps_accuracy_meters: Math.max(1, Math.round(coordinates.accuracy)),
+  };
 }
 
 export function CheckInPanel({
@@ -29,6 +55,8 @@ export function CheckInPanel({
   branchName,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const [faceConsentActive, setFaceConsentActive] = useState<boolean | null>(null);
+  const [faceMessage, setFaceMessage] = useState<string | null>(null);
   const idempotency = useIdempotencyKey();
   const geo = useGeolocation();
   const checkIn = useCheckIn();
@@ -38,6 +66,25 @@ export function CheckInPanel({
   const isIn = mode === "in";
   const label = isIn ? "Kelganimni belgilash" : "Ketganimni belgilash";
 
+  useEffect(() => {
+    if (!isIn) return;
+    let active = true;
+    void Promise.resolve(faceApi.getConsent())
+      .then((consent) => {
+        if (active) {
+          setFaceConsentActive(
+            Boolean(consent?.consent_status === "GRANTED" && consent.consent_active),
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setFaceConsentActive(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isIn]);
+
   if (!branchId || (!isIn && !attendanceId)) {
     return (
       <section className="rounded-card border border-fog bg-card p-5 shadow-1 md:p-[22px]">
@@ -46,49 +93,96 @@ export function CheckInPanel({
     );
   }
 
-  const submitWithoutLocation = async (
-    gpsStatus: "LOCATION_PERMISSION_DENIED" | "LOCATION_UNAVAILABLE",
-  ) => {
+  const checkInLocation = (coordinates: Coordinates | null, gpsStatus?: AttendanceGPSStatus) => ({
+    ...(coordinates
+      ? locationPayload(coordinates)
+      : { gps_status: gpsStatus ?? noLocationStatus(geo.error) }),
+  });
+
+  const beginCheckIn = async () => {
+    if (faceConsentActive === false) return;
+    await geo.locate();
+    setConfirming(true);
+  };
+
+  const submitCheckInWithFace = async (frame: string) => {
+    if (!branchId) return;
     const idempotencyKey = idempotency.get();
-    if (isIn) {
-      await checkIn.mutateAsync({
-        branch_id: branchId,
-        gps_status: gpsStatus,
-        idempotency_key: idempotencyKey,
-        ...(shiftId ? { shift_id: shiftId } : {}),
-      });
-    } else {
-      await checkOut.mutateAsync({
-        attendance_id: attendanceId!,
-        gps_status: gpsStatus,
-        idempotency_key: idempotencyKey,
-      });
+    setFaceMessage(null);
+    const coordinates = await geo.locate();
+    const result = await checkIn.mutateAsync({
+      branch_id: branchId,
+      idempotency_key: idempotencyKey,
+      ...checkInLocation(coordinates),
+      ...(shiftId ? { shift_id: shiftId } : {}),
+    });
+
+    const eventId = result?.event?.id;
+    if (eventId) {
+      try {
+        const verification = await faceApi.verify(eventId, frame);
+        if (verification.status === "VERIFIED") {
+          setFaceMessage("Yuz tekshiruvi muvaffaqiyatli. Davomat menejer tasdig‘ini kutmoqda.");
+        } else {
+          setFaceMessage(
+            verification.reason ||
+              "Yuz tekshiruvi aniqlanmadi. Qo‘lda tekshiruv uchun menejerga yuborildi.",
+          );
+        }
+      } catch {
+        setFaceMessage(
+          "Yuz tekshiruvi natijasi olinmadi. Davomat yozuvi qo‘lda tekshiruv kutmoqda.",
+        );
+      }
     }
     idempotency.release();
     setConfirming(false);
   };
 
-  const submit = async () => {
-    if (!geo.coordinates) return;
+  const submitCheckInWithoutFace = async () => {
+    if (!branchId) return;
     const idempotencyKey = idempotency.get();
-    if (isIn) {
+    try {
+      const coordinates = await geo.locate();
       await checkIn.mutateAsync({
         branch_id: branchId,
-        latitude: geo.coordinates.latitude,
-        longitude: geo.coordinates.longitude,
-        gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
         idempotency_key: idempotencyKey,
+        ...checkInLocation(coordinates),
         ...(shiftId ? { shift_id: shiftId } : {}),
       });
-    } else {
-      await checkOut.mutateAsync({
-        attendance_id: attendanceId!,
-        latitude: geo.coordinates.latitude,
-        longitude: geo.coordinates.longitude,
-        gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
-        idempotency_key: idempotencyKey,
-      });
+      setFaceMessage("Qo‘lda tekshiruv so‘raldi. Vakolatli menejer tekshiruvi kutilmoqda.");
+      idempotency.release();
+      setConfirming(false);
+    } catch {
+      setFaceMessage("Kelish yozuvi yuborilmadi. Qaytadan urinib ko‘ring.");
     }
+  };
+
+  const submitWithoutLocation = async (
+    gpsStatus: "LOCATION_PERMISSION_DENIED" | "LOCATION_UNAVAILABLE",
+  ) => {
+    const idempotencyKey = idempotency.get();
+    if (isIn) return;
+    await checkOut.mutateAsync({
+      attendance_id: attendanceId!,
+      gps_status: gpsStatus,
+      idempotency_key: idempotencyKey,
+    });
+    idempotency.release();
+    setConfirming(false);
+  };
+
+  const submit = async () => {
+    if (isIn) return;
+    if (!geo.coordinates) return;
+    const idempotencyKey = idempotency.get();
+    await checkOut.mutateAsync({
+      attendance_id: attendanceId!,
+      latitude: geo.coordinates.latitude,
+      longitude: geo.coordinates.longitude,
+      gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
+      idempotency_key: idempotencyKey,
+    });
     idempotency.release();
     setConfirming(false);
   };
@@ -128,6 +222,13 @@ export function CheckInPanel({
         Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida
         so‘raymiz va doimiy kuzatmaymiz.
       </p>
+      {isIn && (
+        <p className="mt-2 max-w-[70ch] text-label text-ink-600">
+          Xodim o‘z yuzini kamera oldiga qo‘yib, kelganini tekshirish uchun kadr yuboradi. Kadr
+          saqlanmaydi. Biometrik rozilik bo‘lmasa yoki tekshiruv muvaffaqiyatsiz bo‘lsa, qo‘lda
+          tekshiruvni so‘rash mumkin.
+        </p>
+      )}
 
       {geo.error && (
         <div
@@ -138,7 +239,7 @@ export function CheckInPanel({
           <span>{geo.error}</span>
         </div>
       )}
-      {geo.error && (
+      {geo.error && !isIn && (
         <div className="mt-3 flex flex-wrap gap-2">
           <Button
             type="button"
@@ -164,12 +265,43 @@ export function CheckInPanel({
           </Button>
         </div>
       )}
+      {geo.error && isIn && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" onClick={() => void geo.locate()}>
+            Joylashuvni qayta olish
+          </Button>
+        </div>
+      )}
 
-      <div className="mt-5">
+      <div className="mt-5 space-y-3">
         {pending ? (
           <Button variant="secondary" className="w-full" disabled>
             <Clock3 size={18} /> Tasdiqlash kutilmoqda
           </Button>
+        ) : isIn ? (
+          <>
+            {faceConsentActive === false && (
+              <p className="rounded-input border border-fog bg-mist p-3 text-label text-ink-600">
+                Biometrik rozilik yo‘q. Yuzni skanerlash o‘rniga qo‘lda tekshiruvni so‘rash mumkin.
+              </p>
+            )}
+            <Button
+              className="w-full"
+              disabled={checkIn.isPending || faceConsentActive === false}
+              onClick={() => void beginCheckIn()}
+            >
+              <ScanFace size={18} aria-hidden="true" /> {label}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled={checkIn.isPending}
+              onClick={() => void submitCheckInWithoutFace()}
+            >
+              Qo‘lda tekshiruvni so‘rash
+            </Button>
+          </>
         ) : (
           <Button
             className="w-full"
@@ -197,6 +329,17 @@ export function CheckInPanel({
           <CheckCircle2 size={16} /> Yozuv yuborildi. Menejer tasdiqlagach holat yangilanadi.
         </div>
       )}
+      {faceMessage && (
+        <p className="mt-3 text-label text-ink-600" role="status">
+          {faceMessage}
+        </p>
+      )}
+      {checkIn.isError && isIn && (
+        <p className="mt-3 flex items-center gap-2 text-label text-brand-600" role="alert">
+          <AlertCircle size={16} /> Kelish yozuvi yuborilmadi. Qaytadan urinib ko‘ring yoki qo‘lda
+          tekshiruvni so‘rang.
+        </p>
+      )}
 
       <Dialog open={confirming} onClose={() => setConfirming(false)} title="Joylashuvni tasdiqlang">
         <div className="space-y-3">
@@ -212,22 +355,59 @@ export function CheckInPanel({
               </dd>
             </dl>
           )}
-          <p className="text-base text-ink-600">
-            Ushbu koordinatalar serverga yuboriladi va filial geofensi bilan tekshiriladi. Masofa
-            hisobi serverda amalga oshiriladi.
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setConfirming(false)}>
-              Bekor qilish
-            </Button>
-            <Button onClick={() => void submit()} disabled={mutation.isPending}>
-              <CheckCircle2 size={18} /> {mutation.isPending ? "Yuborilmoqda…" : "Yuborish"}
-            </Button>
-          </div>
-          {mutation.isError && (
-            <p className="flex items-center gap-2 text-label text-brand-600" role="alert">
-              <AlertCircle size={16} /> Yuborish amalga oshmadi. Qaytadan urinib ko‘ring.
-            </p>
+          {isIn ? (
+            <>
+              <p className="text-base text-ink-600">
+                Koordinatalar filial chegarasi bilan serverda tekshiriladi. Kelish uchun faqat
+                sizning yuzingizni skanerlab, kadr yuboring. Kadr saqlanmaydi.
+              </p>
+              {faceConsentActive === false ? (
+                <p className="rounded-input border border-fog bg-mist p-3 text-label text-ink-600">
+                  Biometrik rozilik yo‘q. Qo‘lda tekshiruvni so‘rash mumkin.
+                </p>
+              ) : (
+                <FaceScanner label="Yuzni skanerlash" onFrame={submitCheckInWithFace} />
+              )}
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
+                  Bekor qilish
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={checkIn.isPending}
+                  onClick={() => void submitCheckInWithoutFace()}
+                >
+                  Qo‘lda tekshiruvni so‘rash
+                </Button>
+              </div>
+              {checkIn.isError && (
+                <p className="flex items-center gap-2 text-label text-brand-600" role="alert">
+                  <AlertCircle size={16} /> Kelish yuborilmadi. Qaytadan urinib ko‘ring yoki qo‘lda
+                  tekshiruvni so‘rang.
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-base text-ink-600">
+                Ushbu koordinatalar serverga yuboriladi va filial geofensi bilan tekshiriladi.
+                Masofa hisobi serverda amalga oshiriladi.
+              </p>
+              <div className="flex justify-end gap-2">
+                <Button variant="secondary" onClick={() => setConfirming(false)}>
+                  Bekor qilish
+                </Button>
+                <Button onClick={() => void submit()} disabled={mutation.isPending}>
+                  <CheckCircle2 size={18} /> {mutation.isPending ? "Yuborilmoqda…" : "Yuborish"}
+                </Button>
+              </div>
+              {mutation.isError && (
+                <p className="flex items-center gap-2 text-label text-brand-600" role="alert">
+                  <AlertCircle size={16} /> Yuborish amalga oshmadi. Qaytadan urinib ko‘ring.
+                </p>
+              )}
+            </>
           )}
         </div>
       </Dialog>

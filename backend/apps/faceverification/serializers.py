@@ -31,3 +31,33 @@ class FaceVerificationSerializer(serializers.ModelSerializer):
 class FaceVerifyInputSerializer(serializers.Serializer):
     event_id = serializers.UUIDField()
     frame = serializers.CharField(write_only=True)
+
+
+class BiometricConsentGrantSerializer(serializers.Serializer):
+    consent_given = serializers.BooleanField(required=True)
+
+    def validate_consent_given(self, value: bool) -> bool:
+        if not value:
+            raise serializers.ValidationError(
+                "Biometrik ma’lumotlar bo‘yicha alohida rozilik shart."
+            )
+        return value
+
+
+class BiometricConsentSerializer(serializers.Serializer):
+    employee_id = serializers.UUIDField()
+    consent_version = serializers.CharField(allow_blank=True)
+    consent_status = serializers.CharField()
+    consent_text_hash = serializers.CharField(allow_blank=True)
+    consented_at = serializers.DateTimeField(allow_null=True)
+    withdrawn_at = serializers.DateTimeField(allow_null=True)
+    consent_method = serializers.CharField(allow_blank=True)
+    created_at = serializers.DateTimeField(allow_null=True)
+    updated_at = serializers.DateTimeField(allow_null=True)
+    consent_active = serializers.BooleanField()
+    has_template = serializers.BooleanField()
+    consent_text = serializers.CharField()
+    retention_text = serializers.CharField(allow_blank=True)
+    refusal_text = serializers.CharField(allow_blank=True)
+    manual_fallback = serializers.CharField()
+    deletion_explanation = serializers.CharField()

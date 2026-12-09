@@ -30,6 +30,21 @@ vi.mock("@/features/attendance/hooks/useAttendance", () => ({
   useBreakActions: vi.fn(),
 }));
 
+vi.mock("@/services/api/faceverification", () => ({
+  faceApi: {
+    getConsent: vi.fn().mockResolvedValue({ consent_status: "GRANTED", consent_active: true }),
+    verify: vi.fn().mockResolvedValue({ status: "VERIFIED", reason: "" }),
+  },
+}));
+
+vi.mock("@/features/faceverification/components/FaceScanner", () => ({
+  FaceScanner: ({ label, onFrame }: { label: string; onFrame: (frame: string) => void }) => (
+    <button type="button" onClick={() => void onFrame("employee-frame")}>
+      {label}
+    </button>
+  ),
+}));
+
 beforeEach(() => {
   vi.clearAllMocks();
   locate.mockResolvedValue({ latitude: 41.2995, longitude: 69.2401, accuracy: 25 });
@@ -44,8 +59,8 @@ beforeEach(() => {
 });
 
 describe("check-in panel", () => {
-  it("requires an explicit confirmation before submitting", async () => {
-    const mutateAsync = vi.fn().mockResolvedValue({});
+  it("requires explicit confirmation and an employee face scan before check-in", async () => {
+    const mutateAsync = vi.fn().mockResolvedValue({ event: { id: "event-1" } });
     vi.mocked(useCheckIn).mockReturnValue({
       mutateAsync,
       isPending: false,
@@ -57,7 +72,11 @@ describe("check-in panel", () => {
     await waitFor(() => expect(locate).toHaveBeenCalled());
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(mutateAsync).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /^Yuborish$/i }));
+
+    // `Yuborish` is intentionally absent for check-in: explicit GPS confirmation alone
+    // cannot submit; the employee must scan their own face.
+    expect(screen.queryByRole("button", { name: /^Yuborish$/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Yuzni skanerlash" }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
     expect(mutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -76,6 +95,19 @@ describe("check-in panel", () => {
     } as unknown as ReturnType<typeof useCheckIn>);
     renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} />);
     expect(screen.getByRole("button", { name: /Kelganimni belgilash/i })).toBeDisabled();
+  });
+
+  it("keeps a manual check-in rejection inside the check-in component", async () => {
+    const mutateAsync = vi.fn().mockRejectedValue(new Error("network"));
+    vi.mocked(useCheckIn).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as unknown as ReturnType<typeof useCheckIn>);
+    renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Qo‘lda tekshiruvni so‘rash" }));
+
+    expect(await screen.findByText(/Kelish yozuvi yuborilmadi/i)).toBeInTheDocument();
   });
 
   it("shows a pending-approval state and does not allow resubmission", () => {

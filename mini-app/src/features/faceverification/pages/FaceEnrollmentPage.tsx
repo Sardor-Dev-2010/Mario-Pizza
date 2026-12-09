@@ -7,7 +7,7 @@ export function FaceEnrollmentPage() {
     <section className="space-y-5">
       <PageHeader
         title="Yuz tekshiruvi"
-        description="Rozilik matni operator tomonidan kiritilgach yuz namunasini yuklang. Kadr xotiraga yozilmaydi."
+        description="Biometrik rozilik, saqlash va o‘chirish shartlari bilan tanishing. Kadr faqat siz tasdiqlagandan keyin yuboriladi va saqlanmaydi."
       />
       <FaceEnrollmentPanel />
     </section>

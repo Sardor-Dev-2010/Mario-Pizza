@@ -39,6 +39,8 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const inflight = useRef(false);
+  const localTestMode = import.meta.env.DEV && import.meta.env.VITE_LOCAL_TEST_MODE === "true";
+  const loginAvailable = inTelegram || localTestMode;
 
   useEffect(() => {
     if (status === "authenticated" && !useAuthStore.getState().mustChangePassword) {
@@ -98,8 +100,9 @@ export function LoginPage() {
     }
   };
 
-  // The web app is intentionally closed outside the official Telegram Mini App.
-  if (!inTelegram) {
+  // The web app is intentionally closed outside the official Telegram Mini App,
+  // except for an explicitly enabled local development test surface.
+  if (!loginAvailable) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
         <Card className="w-full max-w-md">

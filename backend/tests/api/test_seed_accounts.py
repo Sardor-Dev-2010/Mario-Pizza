@@ -1,5 +1,7 @@
 """Seeded test accounts: real login + RBAC + branch isolation checks."""
 
+from datetime import timedelta
+
 import pytest
 from django.core.management import call_command
 from rest_framework.test import APIClient
@@ -74,3 +76,30 @@ def test_logout_and_refresh():
     assert refresh.status_code == 200
     client.credentials(HTTP_AUTHORIZATION=f"Bearer {refresh.data['access']}")
     assert client.get("/api/v1/auth/me/").status_code == 200
+
+
+def test_seed_reuses_global_attendance_idempotency_key_without_modifying_existing_record():
+    from apps.attendance.models import AttendanceRecord
+
+    seeded = AttendanceRecord.objects.get(idempotency_key="seed-attendance-employee-today")
+    original_work_date = seeded.work_date - timedelta(days=1)
+    seeded.work_date = original_work_date
+    seeded.save(update_fields=["work_date", "updated_at"])
+
+    call_command("seed_test_accounts", verbosity=0)
+
+    seeded.refresh_from_db()
+    assert seeded.work_date == original_work_date
+    assert (
+        AttendanceRecord.objects.filter(idempotency_key="seed-attendance-employee-today").count()
+        == 1
+    )
+
+
+def test_production_settings_module_requires_explicit_confirmation(settings):
+    from apps.accounts.management.commands.seed_test_accounts import is_safe_environment
+
+    settings.SETTINGS_MODULE = "config.settings.production"
+    assert is_safe_environment() is False
+    settings.SETTINGS_MODULE = "config.settings.development"
+    assert is_safe_environment() is True

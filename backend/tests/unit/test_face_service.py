@@ -41,3 +41,21 @@ def test_missing_consent_blocks_verification(settings, tmp_path, attendance_even
     result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
     assert result.status == "REJECTED"
     assert "consent" in result.reason.lower()
+
+
+def test_consent_version_change_requires_reenrollment(settings, tmp_path, attendance_event):
+    from apps.faceverification.services import enroll_employee, grant_consent
+
+    consent_path = tmp_path / "consent.txt"
+    consent_path.write_text("Rozilik matni v1", encoding="utf-8")
+    settings.FACE_CONSENT_TEXT_PATH = str(consent_path)
+    employee = attendance_event.record.employee
+    grant_consent(employee=employee)
+    enroll_employee(employee=employee, frame=b"frame")
+
+    consent_path.write_text("Rozilik matni v2", encoding="utf-8")
+    grant_consent(employee=employee)
+    result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    assert result.status == "REJECTED"
+    assert result.reason == "no verified enrollment"

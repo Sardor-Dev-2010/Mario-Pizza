@@ -10,7 +10,7 @@ Holat: **PARTIAL**. Bajarilgan ishlar pastida aniq dalillar bilan yozilgan. Baja
   - spec: `docs/superpowers/specs/2026-12-09-phase23-complete-polish-face-polling-design.md`
   - plan: `docs/superpowers/plans/2026-12-09-phase23-complete-polish-face-polling.md`
 - Telegram bot foydalanuvchi tanlovi bo‘yicha **polling rejimida**. Incoming webhook yo‘q va bu talab sifatida qabul qilinmagan.
-- Face uchun yozma huquqiy matnni foydalanuvchi beradi. Hali olinmadi.
+- Face uchun yozma huquqiy matnni foydalanuvchi bergan; matn `docs/legal/BIOMETRIC_CONSENT_UZ.md` da saqlangan; huquqiy tekshiruv va production tasdiq kutilmoqda.
 
 ## 2. Bajarilgan va tasdiqlangan
 
@@ -32,7 +32,7 @@ Holat: **PARTIAL**. Bajarilgan ishlar pastida aniq dalillar bilan yozilgan. Baja
 - API: `/api/v1/face/enrollment/`, `/api/v1/face/enrollment/<id>/`, `/api/v1/face/verify/`; boshqa xodimga 403.
 - Bildirishnoma turlari: `FACE_ENROLLMENT`, `FACE_VERIFICATION`; migration `notifications.0005`.
 - Frontend: `/owner/face`, `/manager/face`, `/employee/face`, navigatsiya va test.
-- **FACE PARTIAL**: yozma huquqiy matn va litsenziya tasdiqi kelguncha real enrollment/verification ishga tushirilmaydi; spoof-resistance yoki qonuniylik da’vo qilinmaydi.
+- **FACE PARTIAL / LOCAL TEST**: consent + scanner + check-in flow local testga tayyor; huquqiy tasdiq, real biometric adapter/model litsenziyasi va production tekshiruv kutilmoqda; spoof-resistance yoki qonuniylik da’vo qilinmaydi.
 
 ### 2.3 Telegram polling
 
@@ -107,7 +107,7 @@ Izohlar:
 
 ## 7. PARTIAL sabablari
 
-1. Face huquqiy matni foydalanuvchidan olinmadi.
+1. Face huquqiy matni huquqshunos tasdig‘i olinmadi; foydalanuvchi bergan loyiha matni saqlangan.
 2. Face litsenziya/model assetlari tasdiqlanmadi; real biometric adapter ishga tushirilmadi.
 3. Incoming Telegram webhook foydalanuvchi tanlovi bo‘yicha polling foydasiga rad etildi.
 4. Backup/restore/retention va to‘liq browser accessibility/screen-reader/CWV tasdiqlari olinmadi.
@@ -126,3 +126,40 @@ Izohlar:
 - `2239ba0` Telegram polling
 - `86d35d1` recruitment + analytics
 - Keyingi commit: yakuniy hisobot va evidence.
+
+---
+
+## PHASE23 biometric consent + scanner extension (2026-12-09)
+
+### Qo‘shilgan
+
+- `BiometricConsent` + migration `faceverification.0002`; `employee`, `consent_version`, `consent_status`, `consent_text_hash`, `consented_at`, `withdrawn_at`, `consent_method`, `created_at`, `updated_at`.
+- `grant_consent`, `withdraw_consent`, `delete_biometric_data`, consent-version check, enrollment gating, append-only audit, idempotent erasure. Attendance/payroll saqlanadi.
+- API: `GET/POST /api/v1/face/consent/`, `POST /api/v1/face/consent/withdraw/`; consent text, retention/deletion, refusal, manual fallback.
+- `FaceScanner`; `CheckInPanel` check-in uchun employee-facing o‘z yuzi scan; explicit location + scan; separate manual check-in; raw frame faqat in-memory; check-out o‘zgarmagan.
+- Frontend `FaceEnrollmentPanel`: unchecked explicit checkbox, consent source, retention, refusal/withdrawal, manual fallback.
+- Local test mode `VITE_LOCAL_TEST_MODE=true` faqat Vite `DEV`; `FACE_CONSENT_TEXT_PATH` development; `docs/local/LOCAL_TEST_ACCOUNTS.md`; existing `seed_test_accounts`. 3 accounts OWNER/MANAGER/EMPLOYEE. Local `MockFaceAdapter`, real face matching emas.
+- Legal: `docs/legal/BIOMETRIC_CONSENT_UZ.md`, `BIOMETRIC_RETENTION_POLICY.md`, `BIOMETRIC_REFUSAL_PROCESS.md`.
+- Compliance: `docs/compliance/THIRD_PARTY_LICENSES.md`, `MODEL_LICENSE_INVENTORY.md`, `THIRD_PARTY_NOTICES.md`, `BIOMETRIC_COMPLIANCE_REPORT.md`.
+- Restricted model check `apps.faceverification.licensing.find_restricted_models`; `shape_predictor_68_face_landmarks.dat` commercial blocked pending permission.
+- `Hisobotlar/Phase-23/DECISIONS.md` Face model note corrected re dlib/CC0 va shape68 restriction.
+
+### Verification actually run
+
+```text
+Backend pytest:                 419 passed
+Backend ruff check/format:      PASS
+Backend manage.py check:        PASS
+makemigrations --check:         no changes
+OpenAPI spectacular --validate: errors 0; warnings 208 non-error (pre-existing + no errors)
+Frontend vitest:                149 passed (29 files)
+Frontend typecheck/lint:        PASS
+Frontend Prettier:              PASS
+Vite production build:          PASS (warnings retained: Rollup comments/chunk size/session import; no failure)
+DESIGN.md SHA-256:              unchanged 865ab7445ed3f15ce07143a5fea19cfc72b54b9157ab4d3a765114d42cf5238a
+Restricted model scan:          no findings
+```
+
+### Blocked / not verified
+
+Legal approval; production readiness; real face adapter + accuracy/liveness/anti-spoof; exact model asset source/version/checksum/license; full native/transitive legal scan; production encryption/data location/backups/replicas/caches/object storage; actual replica/cache/backup erasure; production retention schedule; production test; production migration + polling; production deploy. No production test employee or production data was created/deleted. No test was deleted/weakened; obsolete check-in test was replaced with a stricter face-required test. Payroll formulas unchanged. No invented metric/testimonial/logo/legal claim. No `legally compliant` / `fully compliant`.
