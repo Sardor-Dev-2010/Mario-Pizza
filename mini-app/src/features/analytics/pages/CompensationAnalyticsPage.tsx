@@ -1,3 +1,4 @@
+import { EMPTY_TEXT } from "@/utils/format";
 /**Compensation analytics page: aggregates only, role-gated by backend.*/
 
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { PermissionDeniedState } from "@/components/ui/feedback";
 function Money({ value }: { value: string | null }) {
   return (
     <span className="font-mono tabular-nums">
-      {value === null ? "—" : Number(value).toLocaleString("uz-UZ")}
+      {value === null ? EMPTY_TEXT : Number(value).toLocaleString("uz-UZ")}
     </span>
   );
 }

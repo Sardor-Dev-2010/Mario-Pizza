@@ -18,7 +18,7 @@ import { EmployeeStatistics } from "@/features/analytics/components/EmployeeStat
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { reportsApi } from "@/services/api/reports";
-import { monthBounds, todayIso } from "@/utils/format";
+import { monthBounds, todayIso, EMPTY_TEXT } from "@/utils/format";
 
 export function OwnerDashboardPage() {
   const bounds = monthBounds();
@@ -65,7 +65,7 @@ export function OwnerDashboardPage() {
     return <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />;
 
   const money = (value: string | null | undefined) =>
-    value === null || value === undefined ? "—" : Number(value).toLocaleString("uz-UZ");
+    value === null || value === undefined ? EMPTY_TEXT : Number(value).toLocaleString("uz-UZ");
   const todayRows = today.data?.rows ?? [];
   const todayPresent = todayRows.reduce((sum, row) => sum + row.present, 0);
   const todayLate = todayRows.reduce((sum, row) => sum + row.late, 0);
@@ -99,13 +99,15 @@ export function OwnerDashboardPage() {
         <StatCard label="Kutilmoqda" value={todayPending} />
         <StatCard
           label="Tasdiqlash foizi"
-          value={overview.data?.approval_rate === null ? "—" : `${overview.data?.approval_rate}%`}
+          value={
+            overview.data?.approval_rate === null ? EMPTY_TEXT : `${overview.data?.approval_rate}%`
+          }
         />
         <StatCard
           label="Vazifa bajarilishi"
           value={
             tasks.data?.completion_rate === null || tasks.data?.completion_rate === undefined
-              ? "—"
+              ? EMPTY_TEXT
               : `${tasks.data.completion_rate}%`
           }
         />

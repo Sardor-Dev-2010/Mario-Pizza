@@ -21,7 +21,7 @@ import { attendanceKeys, useAttendanceRecords } from "../hooks/useAttendance";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AttendanceRecord } from "@/types/api";
 import { asRows } from "@/hooks";
-import { formatDate } from "@/utils/format";
+import { formatDate, EMPTY_TEXT } from "@/utils/format";
 
 export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
 
   const columns: Column<AttendanceRecord>[] = [
     { key: "date", header: "Sana", cell: (row) => formatDate(row.work_date) },
-    { key: "branch", header: "Filial", cell: (row) => row.branch_name ?? "—" },
+    { key: "branch", header: "Filial", cell: (row) => row.branch_name ?? EMPTY_TEXT },
     {
       key: "status",
       header: "Holat",

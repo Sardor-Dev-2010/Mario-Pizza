@@ -7,7 +7,7 @@ import { DataTable, type Column } from "@/components/data-display";
 import { AttendanceStatusBadge, RoleBadge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth";
-import { formatDate, formatMinutes, initials } from "@/utils/format";
+import { formatDate, formatMinutes, initials, EMPTY_TEXT } from "@/utils/format";
 
 import type { EmployeeDirectoryRow } from "../types";
 
@@ -53,7 +53,7 @@ export function EmployeeTable({
     {
       key: "branch",
       header: "Filial",
-      cell: (row) => row.branches.map((branch) => branch.name).join(", ") || "—",
+      cell: (row) => row.branches.map((branch) => branch.name).join(", ") || EMPTY_TEXT,
     },
     {
       key: "status",
@@ -84,7 +84,7 @@ export function EmployeeTable({
         row.latest_attendance_status ? (
           <AttendanceStatusBadge status={row.latest_attendance_status as never} />
         ) : (
-          "—"
+          EMPTY_TEXT
         ),
     },
     {

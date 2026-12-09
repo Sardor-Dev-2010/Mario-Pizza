@@ -13,7 +13,7 @@ import { employeeApi } from "@/features/employees/api/employee.api";
 import type { EmployeeDirectoryRow } from "@/features/employees/types";
 import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
-import { formatDateTime, todayIso } from "@/utils/format";
+import { formatDateTime, todayIso, EMPTY_TEXT } from "@/utils/format";
 
 const ATTENDANCE_STATUSES = [
   { value: "", label: "Barchasi" },
@@ -26,7 +26,7 @@ const ATTENDANCE_STATUSES = [
 ];
 
 function schedule(row: EmployeeDirectoryRow): string {
-  if (!row.schedule_start) return "—";
+  if (!row.schedule_start) return EMPTY_TEXT;
   const start = formatDateTime(row.schedule_start);
   const end = row.schedule_end ? formatDateTime(row.schedule_end) : "";
   return end ? `${start} — ${end}` : start;
@@ -114,24 +114,24 @@ export function EmployeeStatistics() {
       header: "Ism va familiya",
       cell: (row) => <span className="font-semibold text-ink">{row.full_name}</span>,
     },
-    { key: "branch", header: "Filial", cell: (row) => row.branch ?? "—" },
-    { key: "department", header: "Bo‘lim", cell: (row) => row.department ?? "—" },
-    { key: "position", header: "Lavozim", cell: (row) => row.position || "—" },
+    { key: "branch", header: "Filial", cell: (row) => row.branch ?? EMPTY_TEXT },
+    { key: "department", header: "Bo‘lim", cell: (row) => row.department ?? EMPTY_TEXT },
+    { key: "position", header: "Lavozim", cell: (row) => row.position || EMPTY_TEXT },
     { key: "schedule", header: "Ish vaqti", cell: schedule },
     {
       key: "check_in",
       header: "Keldi",
-      cell: (row) => (row.check_in ? formatDateTime(row.check_in) : "—"),
+      cell: (row) => (row.check_in ? formatDateTime(row.check_in) : EMPTY_TEXT),
     },
     {
       key: "check_out",
       header: "Ketdi",
-      cell: (row) => (row.check_out ? formatDateTime(row.check_out) : "—"),
+      cell: (row) => (row.check_out ? formatDateTime(row.check_out) : EMPTY_TEXT),
     },
     {
       key: "attendance",
       header: "Davomat",
-      cell: (row) => row.attendance ?? row.latest_attendance_status ?? "—",
+      cell: (row) => row.attendance ?? row.latest_attendance_status ?? EMPTY_TEXT,
     },
   ];
 

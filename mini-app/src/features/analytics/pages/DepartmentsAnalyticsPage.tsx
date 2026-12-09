@@ -1,3 +1,4 @@
+import { EMPTY_TEXT } from "@/utils/format";
 /**Department analytics: headcount, attendance, worked hours and task performance.*/
 
 import { PageHeader } from "@/components/data-display";
@@ -113,7 +114,7 @@ export function DepartmentsAnalyticsPage() {
                           <td className="py-2 tabular-nums">
                             {row.task_completed}/{row.task_total} (
                             {row.task_completion_rate === null
-                              ? "—"
+                              ? EMPTY_TEXT
                               : `${row.task_completion_rate}%`}
                             )
                           </td>

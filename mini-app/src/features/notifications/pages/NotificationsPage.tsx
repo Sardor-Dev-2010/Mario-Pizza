@@ -13,7 +13,7 @@ import { errorMessage } from "@/services/api/client";
 import { notificationsApi } from "@/services/api/notifications";
 import { toast } from "@/stores/ui";
 import type { NotificationChannel } from "@/types/api";
-import { formatDateTime } from "@/utils/format";
+import { formatDateTime, EMPTY_TEXT } from "@/utils/format";
 import { cn } from "@/utils/cn";
 
 const channels: NotificationChannel[] = ["IN_APP", "PUSH", "EMAIL", "SMS"];
@@ -103,7 +103,7 @@ export function NotificationsPage() {
                       <p className="font-semibold text-ink">{row.title}</p>
                       {!row.read_at && <StatusBadge tone="brand">Yangi</StatusBadge>}
                     </div>
-                    <p className="mt-1 text-base text-ink-600">{row.body || "—"}</p>
+                    <p className="mt-1 text-base text-ink-600">{row.body || EMPTY_TEXT}</p>
                     <p className="mt-1 font-mono text-caption text-ink-600">
                       {formatDateTime(row.created_at)} · {row.type_label}
                     </p>

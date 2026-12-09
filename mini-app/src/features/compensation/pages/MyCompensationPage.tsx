@@ -5,7 +5,7 @@ import { useAuthStore } from "@/stores/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { formatDate, formatMinutes } from "@/utils/format";
+import { formatDate, formatMinutes, EMPTY_TEXT, formatRange } from "@/utils/format";
 
 import { Money } from "../components/CompensationComponents";
 import { useMyCompensationHistory, useMyCompensationSummary } from "../hooks/compensation.queries";
@@ -21,7 +21,10 @@ export function MyCompensationPage() {
       key: "period",
       header: "Davr",
       cell: (row) =>
-        `${formatDate(row.calculation_details?.period_start as string)} — ${formatDate(row.calculation_details?.period_end as string)}`,
+        formatRange(
+          formatDate(row.calculation_details?.period_start as string),
+          formatDate(row.calculation_details?.period_end as string),
+        ),
     },
     {
       key: "worked",
@@ -67,7 +70,7 @@ export function MyCompensationPage() {
             ) : summary.data ? (
               <Money value={summary.data.net_amount} currency="UZS" />
             ) : (
-              "—"
+              EMPTY_TEXT
             )}
           </CardContent>
         </Card>
@@ -76,7 +79,7 @@ export function MyCompensationPage() {
             <CardTitle>Mukofotlar</CardTitle>
           </CardHeader>
           <CardContent>
-            {summary.data ? <Money value={summary.data.bonus_total} currency="UZS" /> : "—"}
+            {summary.data ? <Money value={summary.data.bonus_total} currency="UZS" /> : EMPTY_TEXT}
           </CardContent>
         </Card>
         <Card>
@@ -84,7 +87,11 @@ export function MyCompensationPage() {
             <CardTitle>Chegirmalar</CardTitle>
           </CardHeader>
           <CardContent>
-            {summary.data ? <Money value={summary.data.deduction_total} currency="UZS" /> : "—"}
+            {summary.data ? (
+              <Money value={summary.data.deduction_total} currency="UZS" />
+            ) : (
+              EMPTY_TEXT
+            )}
           </CardContent>
         </Card>
       </div>

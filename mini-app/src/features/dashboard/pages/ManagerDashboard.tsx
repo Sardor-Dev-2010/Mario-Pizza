@@ -21,12 +21,12 @@ import {
   WorkforceChart,
 } from "@/features/analytics/components/AnalyticsShared";
 import { EmployeeStatistics } from "@/features/analytics/components/EmployeeStatistics";
-import { monthBounds, todayIso } from "@/utils/format";
+import { monthBounds, todayIso, EMPTY_TEXT } from "@/utils/format";
 import { usePendingEvents } from "@/features/attendance/hooks/useAttendance";
 import { formatMinutes } from "@/utils/format";
 
 function money(value: string | number | null | undefined): string {
-  return value == null ? "—" : Number(value).toLocaleString("uz-UZ");
+  return value == null ? EMPTY_TEXT : Number(value).toLocaleString("uz-UZ");
 }
 
 function resultCount(data: { count: number } | unknown[] | undefined): number {

@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { AttendanceStatusBadge } from "@/components/ui/badge";
-import { formatDate, formatMinutes, formatTime } from "@/utils/format";
+import { formatDate, formatMinutes, formatTime, EMPTY_TEXT, formatRange } from "@/utils/format";
 
 import {
   useEmployeeActivity,
@@ -64,7 +64,9 @@ export function EmployeeHistorySections({
       key: "shift",
       header: "Smena",
       cell: (row) =>
-        row.shift_start ? `${formatTime(row.shift_start)}–${formatTime(row.shift_end)}` : "—",
+        row.shift_start
+          ? formatRange(formatTime(row.shift_start), formatTime(row.shift_end))
+          : EMPTY_TEXT,
     },
     { key: "in", header: "Kelish", cell: (row) => formatTime(row.check_in) },
     { key: "out", header: "Ketish", cell: (row) => formatTime(row.check_out) },
@@ -98,7 +100,7 @@ export function EmployeeHistorySections({
     {
       key: "time",
       header: "Vaqt",
-      cell: (row) => `${formatTime(row.start)}–${formatTime(row.end)}`,
+      cell: (row) => formatRange(formatTime(row.start), formatTime(row.end)),
     },
     { key: "branch", header: "Filial", cell: (row) => row.branch_name },
     {
@@ -126,7 +128,7 @@ export function EmployeeHistorySections({
     {
       key: "period",
       header: "Davr",
-      cell: (row) => `${formatDate(row.period_start)} — ${formatDate(row.period_end)}`,
+      cell: (row) => formatRange(formatDate(row.period_start), formatDate(row.period_end)),
     },
     {
       key: "value",

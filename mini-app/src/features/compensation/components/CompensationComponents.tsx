@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/feedback";
-import { formatDate, formatMinutes } from "@/utils/format";
+import { formatDate, formatMinutes, EMPTY_TEXT, formatRange } from "@/utils/format";
 
 import {
   useActivateSalary,
@@ -71,16 +71,16 @@ export function SummaryCards({ report }: { report?: CompensationSummary }) {
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <StatCard
         label="Jami maosh"
-        value={totals ? <Money value={totals.net_amount} currency="UZS" /> : "—"}
+        value={totals ? <Money value={totals.net_amount} currency="UZS" /> : EMPTY_TEXT}
       />
       <StatCard label="Xodimlar" value={totals?.employees ?? 0} />
       <StatCard
         label="Mukofotlar"
-        value={totals ? <Money value={totals.bonus_total} currency="UZS" /> : "—"}
+        value={totals ? <Money value={totals.bonus_total} currency="UZS" /> : EMPTY_TEXT}
       />
       <StatCard
         label="Chegirmalar"
-        value={totals ? <Money value={totals.deduction_total} currency="UZS" /> : "—"}
+        value={totals ? <Money value={totals.deduction_total} currency="UZS" /> : EMPTY_TEXT}
         tone="late"
         neutral={String(report?.totals.deduction_total ?? "0") === "0"}
       />
@@ -130,7 +130,7 @@ export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
             Faollashtirish
           </button>
         ) : (
-          "—"
+          EMPTY_TEXT
         ),
     },
   ];
@@ -308,7 +308,7 @@ export function PayrollPeriodTable({
     {
       key: "range",
       header: "Davr",
-      cell: (row) => `${formatDate(row.period_start)} — ${formatDate(row.period_end)}`,
+      cell: (row) => formatRange(formatDate(row.period_start), formatDate(row.period_end)),
     },
     { key: "status", header: "Holat", cell: (row) => <PayrollStatusBadge status={row.status} /> },
     { key: "records", header: "Xodimlar", cell: (row) => row.record_count, numeric: true },

@@ -10,7 +10,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/data-display";
-import { formatDateTime, formatDistance } from "@/utils/format";
+import { formatDateTime, formatDistance, EMPTY_TEXT } from "@/utils/format";
 import type { ApprovalDecision, AttendanceEvent } from "@/types/api";
 import { useDecision, usePendingEvents } from "../hooks/useAttendance";
 
@@ -59,7 +59,7 @@ export function ApprovalsPage() {
             <CardContent>
               <div className="space-y-2 text-base">
                 <p>
-                  <span className="text-ink-600">Filial:</span> {event.branch_name ?? "—"}
+                  <span className="text-ink-600">Filial:</span> {event.branch_name ?? EMPTY_TEXT}
                 </p>
                 <p>
                   <span className="text-ink-600">Hodisa:</span>{" "}

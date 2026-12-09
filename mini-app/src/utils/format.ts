@@ -1,7 +1,16 @@
 /**Date/time and number formatting. Technical values use mono in the UI layer.*/
 
+export const EMPTY_TEXT = "yo‘q";
+
+export function formatRange(from: string, to: string): string {
+  if (!from && !to) return EMPTY_TEXT;
+  if (!to) return from;
+  if (!from) return to;
+  return `${from} dan ${to} gacha`;
+}
+
 export function formatTime(value: string | null | undefined, timeZone?: string): string {
-  if (!value) return "—";
+  if (!value) return EMPTY_TEXT;
   try {
     return new Intl.DateTimeFormat("uz-UZ", {
       hour: "2-digit",
@@ -10,14 +19,14 @@ export function formatTime(value: string | null | undefined, timeZone?: string):
       timeZone,
     }).format(new Date(value));
   } catch {
-    return "—";
+    return EMPTY_TEXT;
   }
 }
 
 export function formatDate(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return EMPTY_TEXT;
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
-  if (Number.isNaN(date.getTime())) return "—";
+  if (Number.isNaN(date.getTime())) return EMPTY_TEXT;
   return new Intl.DateTimeFormat("uz-UZ", {
     day: "2-digit",
     month: "2-digit",
@@ -26,7 +35,7 @@ export function formatDate(value: string | null | undefined): string {
 }
 
 export function formatDateTime(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return EMPTY_TEXT;
   return `${formatDate(value)} ${formatTime(value)}`;
 }
 
@@ -41,9 +50,9 @@ export function formatMinutes(value: string | number | null | undefined): string
 }
 
 export function formatDistance(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return EMPTY_TEXT;
   const meters = Number(value);
-  if (!Number.isFinite(meters)) return "—";
+  if (!Number.isFinite(meters)) return EMPTY_TEXT;
   return `${Math.round(meters)} m`;
 }
 

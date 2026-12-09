@@ -12,7 +12,7 @@ import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
-import { formatDistance } from "@/utils/format";
+import { formatDistance, EMPTY_TEXT } from "@/utils/format";
 import type { Branch } from "@/types/api";
 
 export function BranchesPage() {
@@ -148,7 +148,7 @@ export function BranchesPage() {
                 <span className="text-ink-600">Nomi:</span> {detail.data.name}
               </p>
               <p>
-                <span className="text-ink-600">Manzil:</span> {detail.data.address || "—"}
+                <span className="text-ink-600">Manzil:</span> {detail.data.address || EMPTY_TEXT}
               </p>
               <p>
                 <span className="text-ink-600">Vaqt mintaqasi:</span>{" "}

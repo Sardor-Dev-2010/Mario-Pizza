@@ -1,3 +1,4 @@
+import { EMPTY_TEXT } from "@/utils/format";
 /**Task analytics page: workflow-derived operational metrics.*/
 
 import { PageHeader } from "@/components/data-display";
@@ -26,7 +27,7 @@ export function TaskAnalyticsPage() {
             <RateCard label="Bajarish foizi" value={data.completion_rate} />
             <RateCard label="Vaqtida bajarish" value={data.on_time_rate} />
             <StatCard label="Muddati o‘tgan" value={data.overdue_tasks} tone="absent" />
-            <StatCard label="O‘rtacha davomiylik" value={data.average_completion ?? "—"} />
+            <StatCard label="O‘rtacha davomiylik" value={data.average_completion ?? EMPTY_TEXT} />
           </div>
           <Card>
             <CardHeader>

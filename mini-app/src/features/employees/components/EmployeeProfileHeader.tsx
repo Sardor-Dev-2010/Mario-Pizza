@@ -4,7 +4,7 @@ import { CalendarDays, Clock3, ShieldCheck, UserRound } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
 import { RoleBadge, StatusBadge } from "@/components/ui/badge";
-import { formatDate, formatMinutes, initials } from "@/utils/format";
+import { formatDate, formatMinutes, initials, EMPTY_TEXT } from "@/utils/format";
 
 import type { EmployeeOverview, EmployeeProfileData } from "../types";
 
@@ -74,7 +74,7 @@ export function EmployeeProfileHeader({
         <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Info
             label="Lavozim"
-            value={employee.profile.position || "—"}
+            value={employee.profile.position || EMPTY_TEXT}
             icon={<UserRound size={16} />}
           />
           <Info
@@ -83,7 +83,7 @@ export function EmployeeProfileHeader({
               employee.memberships
                 .filter((m) => m.is_active)
                 .map((m) => m.branch_name)
-                .join(", ") || "—"
+                .join(", ") || EMPTY_TEXT
             }
           />
           <Info

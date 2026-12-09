@@ -1,3 +1,5 @@
+import { formatRange } from "@/utils/format";
+
 export const humanizedCopy = {
   additionalPhone: "Qo‘shimcha raqam",
   birthDate: "Tug‘ilgan sana",
@@ -14,5 +16,5 @@ export const humanizedCopy = {
   checklistAdded: "Tekshiruv bandi qo‘shildi",
   commentAdded: "Izoh qo‘shildi",
   exportNoData: "Eksport qilish uchun ma’lumot yo‘q",
-  range: (from: string, to: string) => `${from} dan ${to} gacha`,
+  range: formatRange,
 } as const;

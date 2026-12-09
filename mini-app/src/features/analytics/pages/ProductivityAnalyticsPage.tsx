@@ -1,3 +1,4 @@
+import { EMPTY_TEXT } from "@/utils/format";
 /**Productivity analytics page: existing metrics only.*/
 
 import { PageHeader } from "@/components/data-display";
@@ -26,7 +27,7 @@ export function ProductivityAnalyticsPage() {
     { key: "name", header: "Ko‘rsatkich", cell: (r) => r.name },
     { key: "employees", header: "Xodimlar", cell: (r) => r.employees, numeric: true },
     { key: "records", header: "Natijalar", cell: (r) => r.records, numeric: true },
-    { key: "avg", header: "O‘rtacha", cell: (r) => r.avg ?? "—", numeric: true },
+    { key: "avg", header: "O‘rtacha", cell: (r) => r.avg ?? EMPTY_TEXT, numeric: true },
   ];
   const rows: Row[] = (data?.metric_rows ?? []).map((row, i) => ({
     id: String(i),

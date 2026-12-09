@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/data-display";
 import { useAuthStore } from "@/stores/auth";
 import { getTelegramContext } from "@/services/telegram";
 import { NotificationPreferencesCard } from "../components/NotificationPreferencesCard";
-import { formatDateTime } from "@/utils/format";
+import { formatDateTime, EMPTY_TEXT } from "@/utils/format";
 import { initials } from "@/utils/format";
 
 export function SettingsPage() {
@@ -62,11 +62,11 @@ export function SettingsPage() {
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-600">Telegram</dt>
-                <dd className="font-mono text-label">{user?.telegram_username || "—"}</dd>
+                <dd className="font-mono text-label">{user?.telegram_username || EMPTY_TEXT}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-600">Email</dt>
-                <dd>{user?.email || "—"}</dd>
+                <dd>{user?.email || EMPTY_TEXT}</dd>
               </div>
               <div className="flex justify-between gap-3">
                 <dt className="text-ink-600">Filiallar</dt>

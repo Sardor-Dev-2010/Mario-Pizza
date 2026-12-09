@@ -1,3 +1,4 @@
+import { EMPTY_TEXT } from "@/utils/format";
 /**Branch comparison page.*/
 
 import { PageHeader } from "@/components/data-display";
@@ -24,7 +25,7 @@ export function BranchComparisonPage() {
     {
       key: "rate",
       header: "Davomat %",
-      cell: (r) => (r.attendance_rate == null ? "—" : `${r.attendance_rate}%`),
+      cell: (r) => (r.attendance_rate == null ? EMPTY_TEXT : `${r.attendance_rate}%`),
       numeric: true,
     },
     { key: "late", header: "Kechikishlar", cell: (r) => r.late ?? 0, numeric: true },
