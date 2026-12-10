@@ -48,7 +48,7 @@ export function TaskDetailPage() {
     return <ErrorState error={task.error} onRetry={() => void task.refetch()} />;
 
   const detail = task.data;
-  const isAssignee = detail.assignments.some((a) => a.employee === user?.id);
+  const isAssignee = (detail.assignments ?? []).some((a) => a.employee === user?.id);
   const canManage = isManagerRole(role);
   const canAct = (name: string) => {
     if (name === "verify" || name === "reject" || name === "publish" || name === "cancel")

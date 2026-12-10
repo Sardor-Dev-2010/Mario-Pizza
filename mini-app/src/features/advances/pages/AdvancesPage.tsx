@@ -59,7 +59,7 @@ const CONFIRM_DESCRIPTIONS: Record<ReviewAction, string> = {
 
 import { humanizedCopy } from "@/utils/copy";
 
-export function AdvancesPage() {
+export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) {
   const role = useAuthStore((s) => s.user?.role);
   const isManager = role === "MANAGER";
   const queryClient = useQueryClient();
@@ -325,18 +325,36 @@ export function AdvancesPage() {
 
   return (
     <section className="space-y-5">
-      <PageHeader
-        title="Avanslar"
-        description="Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
-        actions={
-          <>
+      {embedded ? (
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-sub text-ink md:text-[20px]">Avanslar</h2>
+            <p className="text-caption text-ink-600">
+              Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan
+              bitta chegirma sifatida hisoblanadi.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <Button onClick={openCreate} type="button">
               <Plus size={18} /> Yangi avans
             </Button>
             <AnalyticsLink module="advances" />
-          </>
-        }
-      />
+          </div>
+        </div>
+      ) : (
+        <PageHeader
+          title="Avanslar"
+          description="Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
+          actions={
+            <>
+              <Button onClick={openCreate} type="button">
+                <Plus size={18} /> Yangi avans
+              </Button>
+              <AnalyticsLink module="advances" />
+            </>
+          }
+        />
+      )}
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="relative min-w-56 flex-1">

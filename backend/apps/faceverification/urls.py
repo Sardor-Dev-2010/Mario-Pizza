@@ -4,6 +4,7 @@ from apps.faceverification.api_views import (
     FaceConsentView,
     FaceConsentWithdrawView,
     FaceEnrollmentView,
+    FaceStatusView,
     FaceVerificationView,
 )
 
@@ -16,5 +17,6 @@ urlpatterns = [
         FaceEnrollmentView.as_view(),
         name="face-enrollment-detail",
     ),
+    path("face/status/", FaceStatusView.as_view(), name="face-status"),
     path("face/verify/", FaceVerificationView.as_view(), name="face-verify"),
 ]

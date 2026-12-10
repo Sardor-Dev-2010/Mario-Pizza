@@ -16,6 +16,7 @@ export const endpoints = {
     consentWithdraw: "/face/consent/withdraw/",
     enrollment: "/face/enrollment/",
     verify: "/face/verify/",
+    status: "/face/status/",
   },
   attendance: {
     summary: "/attendance/summary/",

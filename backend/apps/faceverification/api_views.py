@@ -5,6 +5,7 @@ import binascii
 from pathlib import Path
 
 from django.conf import settings
+from django.db import models
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -12,11 +13,19 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 from apps.accounts.services.employee import assert_employee_view
 from apps.attendance.models import AttendanceEvent
+from apps.faceverification.adapters import MockFaceAdapter
 from apps.faceverification.consent import load_consent_text
-from apps.faceverification.models import BiometricConsent, FaceEnrollment
+from apps.faceverification.models import (
+    BiometricConsent,
+    ConsentStatus,
+    EnrollmentStatus,
+    FaceEnrollment,
+    FaceVerificationResult,
+    VerificationStatus,
+)
 from apps.faceverification.serializers import (
     BiometricConsentGrantSerializer,
     BiometricConsentSerializer,
@@ -32,6 +41,7 @@ from apps.faceverification.services import (
     verify_attendance_face,
     withdraw_consent,
 )
+from common.permissions.permissions import IsOwner
 
 
 def _decode_frame(value: str) -> bytes:
@@ -151,3 +161,77 @@ class FaceVerificationView(APIView):
             raise PermissionDenied("Bu hodisaning yuz tekshiruvini ko‘ra olmaysiz.") from exc
         result = verify_attendance_face(event, _decode_frame(serializer.validated_data["frame"]))
         return Response(FaceVerificationSerializer(result).data)
+
+
+class FaceStatusView(APIView):
+    """OWNER-only live Face ID monitoring snapshot. No biometric data is exposed."""
+
+    permission_classes = [IsAuthenticated, IsOwner]
+
+    def get(self, request):
+        from django.utils import timezone
+
+        employees = User.objects.filter(role=Role.EMPLOYEE, is_active=True)
+        employee_ids = list(employees.values_list("pk", flat=True))
+        total_employees = len(employee_ids)
+
+        verified_enrollments = FaceEnrollment.objects.filter(
+            employee_id__in=employee_ids,
+            status=EnrollmentStatus.VERIFIED,
+        ).exclude(template_reference="")
+        enrolled_count = verified_enrollments.count()
+
+        consent_granted_qs = BiometricConsent.objects.filter(
+            employee_id__in=employee_ids, consent_status=ConsentStatus.GRANTED
+        )
+        consent_granted_count = consent_granted_qs.count()
+        consent_active_count = sum(1 for employee in employees if has_active_consent(employee))
+
+        try:
+            consent_text_loaded = bool(load_consent_text())
+        except Exception:  # noqa: BLE001 - monitoring must not fail closed silently
+            consent_text_loaded = False
+
+        now = timezone.now()
+        today_start = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
+        results = FaceVerificationResult.objects.select_related(
+            "event__record__employee", "enrollment"
+        ).order_by("-created_at")
+        results_today = results.filter(created_at__gte=today_start)
+
+        def _status_counts(queryset) -> dict:
+            counts = {value: 0 for value, _label in VerificationStatus.choices}
+            rows = queryset.order_by().values("status").annotate(count=models.Count("pk"))
+            for row in rows:
+                counts[row["status"]] = row["count"]
+            return counts
+
+        today_counts = _status_counts(results_today)
+        last = results.first()
+        recent = [
+            {
+                "employee_name": result.event.record.employee.full_name,
+                "status": result.status,
+                "liveness_status": result.liveness_status,
+                "reason": result.reason,
+                "created_at": result.created_at,
+            }
+            for result in results[:8]
+        ]
+
+        return Response(
+            {
+                "service_online": True,
+                "adapter": type(MockFaceAdapter()).__name__,
+                "consent_text_loaded": consent_text_loaded,
+                "checked_at": now,
+                "total_employees": total_employees,
+                "enrolled_count": enrolled_count,
+                "consent_granted_count": consent_granted_count,
+                "consent_active_count": consent_active_count,
+                "today": today_counts,
+                "total_results": results.count(),
+                "last_verification_at": last.created_at if last else None,
+                "recent": recent,
+            }
+        )

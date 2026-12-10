@@ -100,7 +100,8 @@ export function SettingsPage() {
                 <Clock3 size={18} className="mt-0.5 text-ink-600" />
                 <dd className="flex-1 text-base text-ink-600">
                   Kirish telefon + parol orqali; Telegram Mini App rasmiy initData tasdiqlashidan
-                  foydalanadi. Tokenlar sessionStorage’da, tab/WebView yopilganda tozalanadi.
+                  foydalanadi. Refresh token sessiyani yangi tab va qayta kirishda tiklash uchun
+                  saqlanadi; faqat chiqish yoki sessiya tugashi tokenlarni tozalaydi.
                 </dd>
               </div>
             </dl>

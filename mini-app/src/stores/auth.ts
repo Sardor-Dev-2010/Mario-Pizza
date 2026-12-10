@@ -5,6 +5,8 @@ import { create } from "zustand";
 import { authApi } from "@/services/api/auth";
 import {
   clearTokens,
+  getAccess,
+  getRefresh,
   restoreTokens,
   setExpirationHandler,
   setTokens,
@@ -77,18 +79,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     set({ status: "loading" });
     try {
+      if (!getAccess()) {
+        const { coordinateRefresh } = await import("@/services/api/session");
+        const refreshed = await coordinateRefresh();
+        if (!refreshed) throw new Error("Sessiyani tiklab bo‘lmadi.");
+      }
       const me = await authApi.me();
       set({ user: me.user, branchIds: me.branch_ids, status: "authenticated" });
       return true;
     } catch {
-      clearTokens();
+      // Keep shared tokens if another tab concurrently rotated them; only clear
+      // when nothing usable remains in shared storage.
+      if (!getRefresh()) clearTokens();
       set({ user: null, branchIds: [], status: "unauthenticated" });
       return false;
     }
   },
 
   logout: async () => {
-    const { getRefresh } = await import("@/services/api/session");
     const refresh = getRefresh();
     try {
       if (refresh) await authApi.logout(refresh);

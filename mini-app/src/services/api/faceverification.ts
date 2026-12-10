@@ -45,4 +45,26 @@ export const faceApi = {
   enroll: (frame: string) => api.post<FaceEnrollmentStatus>(endpoints.face.enrollment, { frame }),
   verify: (eventId: string, frame: string) =>
     api.post<FaceVerificationStatus>(endpoints.face.verify, { event_id: eventId, frame }),
+  getStatus: () => api.get<FaceMonitoringStatus>(endpoints.face.status),
 };
+
+export interface FaceMonitoringStatus {
+  service_online: boolean;
+  adapter: string;
+  consent_text_loaded: boolean;
+  checked_at: string;
+  total_employees: number;
+  enrolled_count: number;
+  consent_granted_count: number;
+  consent_active_count: number;
+  today: { NOT_RUN: number; VERIFIED: number; INCONCLUSIVE: number; REJECTED: number };
+  total_results: number;
+  last_verification_at: string | null;
+  recent: Array<{
+    employee_name: string;
+    status: string;
+    liveness_status: string;
+    reason: string;
+    created_at: string;
+  }>;
+}

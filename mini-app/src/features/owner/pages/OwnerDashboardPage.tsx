@@ -81,52 +81,29 @@ export function OwnerDashboardPage() {
   const totalBranches = asRows(branchDirectory.data).length;
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <PageHeader
         title="Biznes ko‘rinishi"
         description="Barcha filiallar bo‘yicha tasdiqlangan operatsion ma’lumotlar."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Jami filiallar" value={totalBranches} />
-        <StatCard label="Faol filiallar" value={activeBranches.length} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Jami xodimlar" value={overview.data?.employees ?? 0} />
-        <StatCard label="Faol menejerlar" value={managers.data?.count ?? 0} />
         <StatCard label="Faol xodimlar" value={overview.data?.active_employees ?? 0} />
         <StatCard label="Bugungi davomat" value={todayPresent} />
-        <StatCard label="Kechikkanlar" value={todayLate} />
-        <StatCard label="Ishga kelmagan" value={todayAbsent} />
-        <StatCard label="Kutilmoqda" value={todayPending} />
         <StatCard
           label="Tasdiqlash foizi"
           value={
             overview.data?.approval_rate === null ? EMPTY_TEXT : `${overview.data?.approval_rate}%`
           }
         />
-        <StatCard
-          label="Vazifa bajarilishi"
-          value={
-            tasks.data?.completion_rate === null || tasks.data?.completion_rate === undefined
-              ? EMPTY_TEXT
-              : `${tasks.data.completion_rate}%`
-          }
-        />
+        <StatCard label="Kechikkanlar" value={todayLate} />
+        <StatCard label="Ishga kelmagan" value={todayAbsent} />
+        <StatCard label="Kutilmoqda" value={todayPending} />
         <StatCard label="Muddati o‘tgan vazifa" value={overview.data?.overdue_tasks ?? 0} />
-        <StatCard label="Yangi xodimlar" value={workforce.data?.new_hires ?? 0} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Xodimlar statistikasi</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <AttendanceDonutChart
-              rows={donutRows}
-              unavailableLabels={["Dam olish kunidagilar", "Ish vaqti hali kelmagan"]}
-            />
-          </CardContent>
-        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Davomat tendensiyasi</CardTitle>
@@ -143,62 +120,101 @@ export function OwnerDashboardPage() {
             <TaskStatusChart rows={tasks.data?.status_rows ?? []} title="Vazifa holatlari" />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Xodimlar holati</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <WorkforceChart rows={workforce.data?.by_employment_status ?? []} />
-          </CardContent>
-        </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Moliyaviy ko‘rinish</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="Tasdiqlangan jami" value={money(payroll.data?.gross)} />
-            <StatCard label="To‘lanadigan" value={money(payroll.data?.net)} />
-            <StatCard label="Mukofotlar" value={money(payroll.data?.bonuses)} />
-            <StatCard label="Chegirmalar" value={money(payroll.data?.deductions)} />
+      <details className="rounded-card border border-fog bg-card p-4 shadow-1">
+        <summary className="cursor-pointer text-sub font-semibold text-ink">
+          Batafsil ko‘rsatkichlar va filiallar
+        </summary>
+        <div className="mt-4 space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard label="Jami filiallar" value={totalBranches} />
+            <StatCard label="Faol filiallar" value={activeBranches.length} />
+            <StatCard label="Faol menejerlar" value={managers.data?.count ?? 0} />
+            <StatCard
+              label="Vazifa bajarilishi"
+              value={
+                tasks.data?.completion_rate === null || tasks.data?.completion_rate === undefined
+                  ? EMPTY_TEXT
+                  : `${tasks.data.completion_rate}%`
+              }
+            />
+            <StatCard label="Yangi xodimlar" value={workforce.data?.new_hires ?? 0} />
           </div>
-          <p className="mt-3 text-caption text-ink-600">
-            Faqat APPROVED va CLOSED payroll davrlari. Tushum, sof foyda va rentabellik uchun
-            ma’lumot mavjud emas.
-          </p>
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Filiallar bo‘yicha taqqoslash</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {branches.data?.length ? (
-            <>
-              <BranchPerformanceChart rows={branches.data} />
-              <ul className="mt-4 divide-y divide-line">
-                {branches.data.map((branch) => (
-                  <li key={branch.branch_id} className="flex flex-wrap justify-between gap-2 py-3">
-                    <span className="font-semibold text-ink">{branch.branch_name}</span>
-                    <span className="flex gap-4 font-mono text-label text-ink-600">
-                      <span>{branch.employees} xodim</span>
-                      <span>{branch.attendance_records} davomat</span>
-                      <span>{branch.tasks} vazifa</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="text-base text-ink-600">Filial ma’lumoti yo‘q.</p>
-          )}
-        </CardContent>
-      </Card>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Xodimlar statistikasi</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <AttendanceDonutChart
+                  rows={donutRows}
+                  unavailableLabels={["Dam olish kunidagilar", "Ish vaqti hali kelmagan"]}
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Xodimlar holati</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <WorkforceChart rows={workforce.data?.by_employment_status ?? []} />
+              </CardContent>
+            </Card>
+          </div>
 
-      <EmployeeStatistics />
+          <Card>
+            <CardHeader>
+              <CardTitle>Moliyaviy ko‘rinish</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard label="Tasdiqlangan jami" value={money(payroll.data?.gross)} />
+                <StatCard label="To‘lanadigan" value={money(payroll.data?.net)} />
+                <StatCard label="Mukofotlar" value={money(payroll.data?.bonuses)} />
+                <StatCard label="Chegirmalar" value={money(payroll.data?.deductions)} />
+              </div>
+              <p className="mt-3 text-caption text-ink-600">
+                Faqat APPROVED va CLOSED payroll davrlari. Tushum, sof foyda va rentabellik uchun
+                ma’lumot mavjud emas.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Filiallar bo‘yicha taqqoslash</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {branches.data?.length ? (
+                <>
+                  <BranchPerformanceChart rows={branches.data} />
+                  <ul className="mt-4 divide-y divide-line">
+                    {branches.data.map((branch) => (
+                      <li
+                        key={branch.branch_id}
+                        className="flex flex-wrap justify-between gap-2 py-3"
+                      >
+                        <span className="font-semibold text-ink">{branch.branch_name}</span>
+                        <span className="flex gap-4 font-mono text-label text-ink-600">
+                          <span>{branch.employees} xodim</span>
+                          <span>{branch.attendance_records} davomat</span>
+                          <span>{branch.tasks} vazifa</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <p className="text-base text-ink-600">Filial ma’lumoti yo‘q.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <EmployeeStatistics />
+        </div>
+      </details>
     </section>
   );
 }

@@ -180,6 +180,7 @@ const employeeRoutes = [
   { path: "advances", element: guarded(<MyAdvancesPage />, ["EMPLOYEE"]) },
   { path: "face", element: guarded(<FaceEnrollmentPage />, ["EMPLOYEE"]) },
   { path: "tasks/my", element: guarded(<MyTasksPage />, ["EMPLOYEE"]) },
+  { path: "tasks/dashboard", element: guarded(<TaskDashboardPage />, ["EMPLOYEE"]) },
   { path: "tasks/:taskId", element: guarded(<TaskDetailPage />, ["EMPLOYEE"]) },
   { path: "productivity", element: guarded(<ProductivityPage />, ["EMPLOYEE"]) },
   { path: "compensation", element: guarded(<MyCompensationPage />, ["EMPLOYEE"]) },

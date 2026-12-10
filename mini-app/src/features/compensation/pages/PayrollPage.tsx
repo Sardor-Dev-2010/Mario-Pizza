@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/data-display";
+import { AdvancesPage } from "@/features/advances/pages/AdvancesPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
@@ -34,8 +35,8 @@ export function PayrollPage() {
   return (
     <section className="space-y-5">
       <PageHeader
-        title="Maosh hisoblash davrlari"
-        description="Hisoblash → yuborish → tasdiqlash → yopish. Yopilgan davr o‘zgarishga yopiq."
+        title="Ish haqi"
+        description="Maosh davrlari, hisoblash → tasdiqlash → yopish va avanslar bitta panelda. Yopilgan davr o‘zgarishga yopiq."
         actions={
           canManage ? <Button onClick={() => setCreating(true)}>Yangi davr</Button> : undefined
         }
@@ -67,6 +68,7 @@ export function PayrollPage() {
         onClose={() => setCreating(false)}
         branches={asRows(branches.data).map((branch) => ({ id: branch.id, name: branch.name }))}
       />
+      {isOwnerRole(role) ? <AdvancesPage embedded /> : null}
     </section>
   );
 }
