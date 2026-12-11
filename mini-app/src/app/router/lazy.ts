@@ -16,6 +16,9 @@ export const OnlineTrackingPage = lazy(() =>
     default: m.OnlineTrackingPage,
   })),
 );
+export const FinancePage = lazy(() =>
+  import("@/features/finance/pages/FinancePage").then((m) => ({ default: m.FinancePage })),
+);
 export const ApprovalsPage = lazy(() =>
   import("@/features/attendance/pages/ApprovalsPage").then((m) => ({ default: m.ApprovalsPage })),
 );
