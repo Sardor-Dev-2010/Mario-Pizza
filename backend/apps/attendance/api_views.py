@@ -225,3 +225,40 @@ class AttendanceSummaryView(APIView):
             "recent_attendance": recent,
         }
         return Response(AttendanceSummarySerializer(data).data)
+
+
+class OnlineTrackingView(APIView):
+    """Today's attendance/GPS events for manager+ panels. No live map or invented presence."""
+
+    permission_classes = [IsAuthenticated, IsManagerOrAbove]
+
+    def get(self, request):
+        records = (
+            _scoped_records(request.user)
+            .filter(work_date=timezone.localdate(), employee__is_active=True)
+            .select_related("employee", "branch")
+            .order_by("employee__full_name")
+        )
+        rows = []
+        for record in records:
+            event = AttendanceEvent.objects.filter(record=record).order_by("-occurred_at").first()
+            rows.append(
+                {
+                    "employee_id": str(record.employee_id),
+                    "full_name": record.employee.full_name,
+                    "branch_name": record.branch.name,
+                    "session_status": record.status,
+                    "open_session": record.status == AttendanceRecordStatus.OPEN,
+                    "latest_event": (
+                        {
+                            "event_type": event.event_type,
+                            "event_status": event.status,
+                            "gps_status": event.gps_status,
+                            "occurred_at": event.occurred_at,
+                        }
+                        if event
+                        else None
+                    ),
+                }
+            )
+        return Response({"checked_at": timezone.now(), "rows": rows})

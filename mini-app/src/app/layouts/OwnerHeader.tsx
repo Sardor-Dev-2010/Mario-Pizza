@@ -4,8 +4,10 @@ import { Bell, LogOut, Search, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { OWNER_NAVIGATION } from "@/app/navigation/owner";
+import { findNavLabel } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
+
+import { MobileNavDrawer } from "./MobileNavDrawer";
 
 export function OwnerHeader() {
   const location = useLocation();
@@ -13,18 +15,17 @@ export function OwnerHeader() {
   const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
   const [search, setSearch] = useState("");
-  const current = OWNER_NAVIGATION.find((item) => location.pathname.startsWith(item.to));
+  const currentLabel = findNavLabel("OWNER", location.pathname);
 
   return (
     <header className="border-b border-fog bg-white px-4 py-3 md:px-6">
       <div className="flex flex-wrap items-center gap-3">
+        <MobileNavDrawer role="OWNER" />
         <div className="min-w-0 flex-1">
           <nav aria-label="Breadcrumb" className="text-caption text-ink-600">
-            OWNER / {current?.label ?? "Panel"}
+            OWNER / {currentLabel}
           </nav>
-          <p className="truncate text-label font-semibold text-ink">
-            {current?.label ?? "Boshqaruv"}
-          </p>
+          <p className="truncate text-label font-semibold text-ink">{currentLabel}</p>
         </div>
         <label className="relative hidden sm:block">
           <Search size={16} className="absolute left-3 top-3 text-ink-400" />

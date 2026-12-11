@@ -1,18 +1,21 @@
-/**Responsive navigation shell: sidebar, tablet rail, mobile bottom bar.*/
+/**Responsive navigation shell: grouped desktop sidebar + mobile drawer.*/
 
 import { ChevronDown, LogOut } from "lucide-react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
-import { itemsForRole, mobileTabPaths, navigation } from "@/app/navigation";
+import { navSectionsForRole } from "@/app/navigation";
 import { Button } from "@/components/ui/button";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
 import { toast } from "@/stores/ui";
+import type { UserRole } from "@/types/api";
 import { cn } from "@/utils/cn";
 import { formatDate, initials } from "@/utils/format";
+
+import { MobileNavDrawer } from "./MobileNavDrawer";
 
 export function AppShell({
   children,
@@ -26,7 +29,6 @@ export function AppShell({
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const setBranch = useBranchStore((s) => s.setBranch);
   const navigate = useNavigate();
-  const location = useLocation();
 
   const { data: branches } = useQuery({
     queryKey: ["branches", "list"],
@@ -34,7 +36,8 @@ export function AppShell({
     enabled: Boolean(user),
   });
   const branchList = asRows(branches);
-  const items = itemsForRole(user?.role ?? "EMPLOYEE");
+  const role: UserRole = user?.role ?? "EMPLOYEE";
+  const sections = navSectionsForRole(role);
 
   return (
     <div className="flex min-h-dvh flex-col bg-background md:flex-row">
@@ -45,7 +48,7 @@ export function AppShell({
         Asosiy mazmunga o‘tish
       </a>
 
-      <aside className="hidden w-[248px] shrink-0 border-r border-fog bg-ice md:flex md:min-h-dvh md:w-[72px] md:flex-col lg:w-[248px]">
+      <aside className="hidden w-[248px] shrink-0 border-r border-fog bg-ice md:flex md:h-dvh md:min-h-dvh md:w-[72px] md:flex-col lg:w-[248px]">
         <div className="px-5 py-5">
           <span className="wordmark hidden lg:inline">MARIO PIZZA</span>
           <span className="wordmark lg:hidden" aria-label="Mario Pizza">
@@ -55,9 +58,16 @@ export function AppShell({
             WorkTime{panel ? ` · ${panel}` : ""}
           </p>
         </div>
-        <nav aria-label="Asosiy menyu" className="flex-1 space-y-1 px-3">
-          {items.map((item) => (
-            <NavItemLink key={item.path} item={item} />
+        <nav aria-label="Asosiy menyu" className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
+          {sections.map((group) => (
+            <div key={group.section} className="pt-2">
+              <p className="px-3 pb-1 text-caption font-semibold text-ink-600">{group.section}</p>
+              <div className="space-y-1">
+                {group.items.map((item) => (
+                  <NavItemLink key={`${group.section}-${item.path}-${item.label}`} item={item} />
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
         <div className="border-t border-fog p-3">
@@ -86,9 +96,7 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 border-b border-fog bg-white px-4 py-3 md:px-6">
           <div className="mx-auto flex max-w-page items-center justify-between gap-3">
-            <div className="flex items-center gap-2 md:hidden">
-              <span className="wordmark">MARIO PIZZA</span>
-            </div>
+            <MobileNavDrawer role={role} />
             <BranchSelect branches={branchList} active={activeBranch} onChange={setBranch} />
             <span className="hidden text-label text-ink-600 sm:block">
               {formatDate(new Date().toISOString())}
@@ -96,46 +104,9 @@ export function AppShell({
           </div>
         </header>
 
-        <main
-          id="main"
-          className="mx-auto w-full max-w-page flex-1 px-4 pb-28 pt-5 md:px-6 md:pb-8"
-        >
+        <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 pb-8 pt-5 md:px-6">
           {children}
         </main>
-
-        <nav
-          aria-label="Mobil menyu"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-fog bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-        >
-          <div className="mx-auto grid max-w-page grid-cols-5">
-            {mobileTabPaths.map((path) => {
-              const item = navigation.find(
-                (nav) => nav.path === path && nav.roles.includes(user?.role ?? "EMPLOYEE"),
-              );
-              if (!item) return <span key={path} />;
-              const Icon = item.icon;
-              const active =
-                location.pathname === path || (path !== "/" && location.pathname.startsWith(path));
-              return (
-                <NavLink
-                  key={path}
-                  to={path}
-                  className={cn(
-                    "flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-caption",
-                    active ? "text-indigo" : "text-ink-600",
-                  )}
-                  aria-current={active ? "page" : undefined}
-                  title={item.label}
-                >
-                  <Icon size={20} strokeWidth={1.75} />
-                  <span className="max-w-full truncate text-center">
-                    {item.mobileLabel ?? item.label}
-                  </span>
-                </NavLink>
-              );
-            })}
-          </div>
-        </nav>
       </div>
     </div>
   );
@@ -145,7 +116,7 @@ function NavItemLink({
   item,
   compact = false,
 }: {
-  item: (typeof navigation)[number];
+  item: ReturnType<typeof navSectionsForRole>[number]["items"][number];
   compact?: boolean;
 }) {
   return (

@@ -7,6 +7,7 @@ from apps.attendance.api_views import (
     AttendanceRecordListView,
     AttendanceRejectView,
     AttendanceSummaryView,
+    OnlineTrackingView,
     PendingEventsListView,
 )
 from apps.attendance.reports import (
@@ -27,6 +28,7 @@ from apps.attendance.views import (
 
 urlpatterns = [
     path("attendance/summary/", AttendanceSummaryView.as_view(), name="attendance_summary"),
+    path("attendance/online/", OnlineTrackingView.as_view(), name="attendance_online"),
     path("attendance/records/", AttendanceRecordListView.as_view(), name="attendance_record_list"),
     path(
         "attendance/records/<uuid:record_id>/",

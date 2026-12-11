@@ -20,6 +20,7 @@ export const endpoints = {
   },
   attendance: {
     summary: "/attendance/summary/",
+    online: "/attendance/online/",
     records: "/attendance/records/",
     record: (id: string) => `/attendance/records/${id}/`,
     pendingEvents: "/attendance/events/pending/",

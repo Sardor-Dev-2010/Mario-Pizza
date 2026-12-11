@@ -48,8 +48,28 @@ export interface GeoResult {
   accuracy: number;
 }
 
+export interface OnlineTrackingRow {
+  employee_id: string;
+  full_name: string;
+  branch_name: string;
+  session_status: string;
+  open_session: boolean;
+  latest_event: {
+    event_type: string;
+    event_status: string;
+    gps_status: AttendanceGPSStatus;
+    occurred_at: string;
+  } | null;
+}
+
+export interface OnlineTrackingResponse {
+  checked_at: string;
+  rows: OnlineTrackingRow[];
+}
+
 export const attendanceApi = {
   summary: () => api.get<AttendanceSummary>(endpoints.attendance.summary),
+  online: () => api.get<OnlineTrackingResponse>(endpoints.attendance.online),
   records: (params?: ApiListParams) =>
     api.get<Paginated<AttendanceRecord> | AttendanceRecord[]>(endpoints.attendance.records, {
       params,

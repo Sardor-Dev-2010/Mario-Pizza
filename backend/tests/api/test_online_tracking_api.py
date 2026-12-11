@@ -1,0 +1,100 @@
+"""Online tracking read endpoint: manager scope, real events, employee denial."""
+
+import pytest
+from django.utils import timezone
+from rest_framework.test import APIClient
+
+from apps.accounts.models import Role, User
+from apps.attendance.models import (
+    AttendanceEvent,
+    AttendanceEventStatus,
+    AttendanceEventType,
+    AttendanceRecord,
+    AttendanceRecordStatus,
+    GPSStatus,
+)
+from apps.branches.models import Branch
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def api_client() -> APIClient:
+    return APIClient()
+
+
+@pytest.fixture
+def branch() -> Branch:
+    return Branch.objects.create(name="Online Branch")
+
+
+@pytest.fixture
+def employee(branch) -> User:
+    return User.objects.create_user(
+        username="online_emp", full_name="Online Employee", role=Role.EMPLOYEE
+    )
+
+
+@pytest.fixture
+def owner() -> User:
+    return User.objects.create_user(
+        username="online_owner", full_name="Online Owner", role=Role.OWNER
+    )
+
+
+def _record(employee, branch, key):
+    return AttendanceRecord.objects.create(
+        employee=employee,
+        branch=branch,
+        work_date=timezone.localdate(),
+        status=AttendanceRecordStatus.OPEN,
+        idempotency_key=key,
+    )
+
+
+def test_employee_cannot_view_online_tracking(api_client, employee):
+    api_client.force_authenticate(employee)
+    assert api_client.get("/api/v1/attendance/online/").status_code == 403
+
+
+def test_online_tracking_uses_latest_real_event(api_client, owner, employee, branch):
+    record = _record(employee, branch, "online-record")
+    AttendanceEvent.objects.create(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        status=AttendanceEventStatus.APPROVED,
+        occurred_at=timezone.now() - timezone.timedelta(hours=2),
+        gps_status=GPSStatus.VERIFIED_INSIDE,
+        idempotency_key="online-event-old",
+    )
+    AttendanceEvent.objects.create(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        status=AttendanceEventStatus.PENDING,
+        occurred_at=timezone.now(),
+        gps_status=GPSStatus.LOCATION_REVIEW_REQUIRED,
+        idempotency_key="online-event-new",
+    )
+    api_client.force_authenticate(owner)
+    response = api_client.get("/api/v1/attendance/online/")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data["rows"]) == 1
+    row = data["rows"][0]
+    assert row["full_name"] == employee.full_name
+    assert row["open_session"] is True
+    assert row["latest_event"]["event_type"] == "CHECK_OUT"
+    assert row["latest_event"]["gps_status"] == "LOCATION_REVIEW_REQUIRED"
+    # No raw coordinates or map data are exposed.
+    assert "latitude" not in row and "longitude" not in response.content.decode()
+
+
+def test_online_tracking_hides_other_days(api_client, owner, employee, branch):
+    record = _record(employee, branch, "online-record-old-day")
+    AttendanceRecord.objects.filter(pk=record.pk).update(
+        work_date=timezone.localdate() - timezone.timedelta(days=1)
+    )
+    api_client.force_authenticate(owner)
+    response = api_client.get("/api/v1/attendance/online/")
+    assert response.status_code == 200
+    assert response.json()["rows"] == []

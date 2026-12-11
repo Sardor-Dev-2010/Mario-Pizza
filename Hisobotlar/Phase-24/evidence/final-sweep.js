@@ -37,6 +37,8 @@ async (page) => {
         await page.waitForTimeout(400);
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+        const menuButton = await page.getByRole('button', { name: 'Menyuni ochish' }).count();
+        const bottomNav = await page.locator('nav[aria-label*="mobil"], nav[aria-label="Mobil menyu"]').count();
         const shot = `${panel}-${route.replace(/\//g, '_')}-${viewport.tag}.png`.replace(/[^a-zA-Z0-9_.-]/g, '_');
         await page.screenshot({ path: evidence + shot, fullPage: false });
         results.push({
@@ -44,6 +46,8 @@ async (page) => {
           url: page.url(), h1,
           horizontalOverflowPx: overflow > 4 ? overflow : 0,
           scrollHeight,
+          menuButton,
+          bottomNav,
           errorAlerts: errorAlerts.slice(0, 3).map((t) => t.slice(0, 150)),
           consoleErrors: [...consoleErrors].slice(0, 3),
           badResponses: [...badResponses].slice(0, 4),
@@ -56,8 +60,8 @@ async (page) => {
     return results;
   }
 
-  const ownerRoutes = ['dashboard','branches','employees','managers','attendance','schedules','payroll','advances','tasks','recruitment','face','departments','day-offs','bonuses','penalties','reports','audit-logs','notifications','settings','compensation','compensation/salaries','compensation/adjustments','compensation/payroll','compensation/payroll','analytics','analytics/workforce','analytics/attendance','analytics/compensation','analytics/advances','analytics/branches','analytics/tasks','analytics/productivity','analytics/departments','analytics/day-offs','approvals','shifts','productivity','tasks/dashboard'];
-  const managerRoutes = ['dashboard','attendance','approvals','schedules','employees','branches','departments','day-offs','productivity','payroll','advances','bonuses','penalties','tasks','tasks/dashboard','reports','notifications','settings','face','recruitment','compensation','compensation/adjustments','compensation/payroll','analytics','analytics/advances','analytics/branches','analytics/departments','analytics/day-offs','shifts','attendance'];
+  const ownerRoutes = ['dashboard','online','branches','employees','managers','attendance','schedules','payroll','advances','tasks','recruitment','face','departments','day-offs','bonuses','penalties','reports','audit-logs','notifications','settings','compensation','compensation/salaries','compensation/adjustments','compensation/payroll','compensation/payroll','analytics','analytics/workforce','analytics/attendance','analytics/compensation','analytics/advances','analytics/branches','analytics/tasks','analytics/productivity','analytics/departments','analytics/day-offs','approvals','shifts','productivity','tasks/dashboard'];
+  const managerRoutes = ['dashboard','online','attendance','approvals','schedules','employees','branches','departments','day-offs','productivity','payroll','advances','bonuses','penalties','tasks','tasks/dashboard','reports','notifications','settings','face','recruitment','compensation','compensation/adjustments','compensation/payroll','analytics','analytics/advances','analytics/branches','analytics/departments','analytics/day-offs','shifts','attendance'];
   const employeeRoutes = ['home','attendance','schedules','tasks','tasks/my','day-offs','advances','face','productivity','compensation','payroll','notifications','settings','shifts','tasks/dashboard','attendance','my'];
 
   const output = [];

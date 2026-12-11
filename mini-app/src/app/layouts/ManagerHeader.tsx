@@ -5,7 +5,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { MANAGER_NAVIGATION } from "@/app/navigation/manager";
+import { findNavLabel } from "@/app/navigation";
+
+import { MobileNavDrawer } from "./MobileNavDrawer";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
 import { branchesApi } from "@/services/api/branches";
@@ -20,14 +22,15 @@ export function ManagerHeader() {
   const branches = useQuery({ queryKey: ["branches", "list"], queryFn: () => branchesApi.list() });
   const branchName = asRows(branches.data).find((b) => b.id === branchId)?.name ?? "Filial";
   const [search, setSearch] = useState("");
-  const current = MANAGER_NAVIGATION.find((item) => location.pathname.startsWith(item.to));
+  const currentLabel = findNavLabel("MANAGER", location.pathname);
 
   return (
     <header className="border-b border-fog bg-white px-4 py-3 md:px-6">
       <div className="flex flex-wrap items-center gap-3">
+        <MobileNavDrawer role="MANAGER" />
         <div className="min-w-0 flex-1">
           <nav aria-label="Breadcrumb" className="text-caption text-ink-600">
-            MANAGER / {current?.label ?? "Panel"}
+            MANAGER / {currentLabel}
           </nav>
           <p className="truncate text-label font-semibold text-ink">{branchName}</p>
         </div>

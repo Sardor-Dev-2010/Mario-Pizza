@@ -11,6 +11,11 @@ export const DashboardPage = lazy(() =>
 export const AttendancePage = lazy(() =>
   import("@/features/attendance/pages/AttendancePage").then((m) => ({ default: m.AttendancePage })),
 );
+export const OnlineTrackingPage = lazy(() =>
+  import("@/features/attendance/pages/OnlineTrackingPage").then((m) => ({
+    default: m.OnlineTrackingPage,
+  })),
+);
 export const ApprovalsPage = lazy(() =>
   import("@/features/attendance/pages/ApprovalsPage").then((m) => ({ default: m.ApprovalsPage })),
 );

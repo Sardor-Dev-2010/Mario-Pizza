@@ -1,8 +1,9 @@
 /**Employee directory page with server-side search, filters, sorting and pagination.*/
 
 import { UserRound } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,13 +17,21 @@ import { EmployeeOnboardingDialog } from "../components/EmployeeOnboardingDialog
 import { EmployeeTable } from "../components/EmployeeTable";
 import type { EmployeeDirectoryParams } from "../types";
 
-export function EmployeesPage() {
+export function EmployeesPage({ initialRole }: { initialRole?: string } = {}) {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get("search")?.trim() ?? "";
   const [params, setParams] = useState<EmployeeDirectoryParams>({
     page: 1,
     page_size: 20,
     ordering: "full_name",
+    role: initialRole,
+    search: urlSearch || undefined,
   });
+
+  useEffect(() => {
+    if (urlSearch) setParams((previous) => ({ ...previous, search: urlSearch, page: 1 }));
+  }, [urlSearch]);
   const debouncedSearch = useDebounced(params.search ?? "", 300);
   const queryParams = { ...params, search: debouncedSearch || undefined };
   const directory = useEmployeeDirectory(queryParams);
