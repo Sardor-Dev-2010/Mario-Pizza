@@ -75,6 +75,7 @@ export function ShiftsPage() {
   const allBranches = useQuery({
     queryKey: ["branches", "list"],
     queryFn: () => branchesApi.list({ is_active: true }),
+    enabled: isManager,
   });
 
   if (shifts.isLoading) return <LoadingState label="Smenalar yuklanmoqda…" />;
@@ -161,14 +162,16 @@ export function ShiftsPage() {
         </div>
       )}
 
-      <CreateShiftDialog
-        open={creating}
-        onClose={() => setCreating(false)}
-        employees={asRows(employees.data)}
-        templates={templates.data ?? []}
-        branches={asRows(allBranches.data)}
-        defaultBranch={activeBranch}
-      />
+      {isManager && (
+        <CreateShiftDialog
+          open={creating}
+          onClose={() => setCreating(false)}
+          employees={asRows(employees.data)}
+          templates={templates.data ?? []}
+          branches={asRows(allBranches.data)}
+          defaultBranch={activeBranch}
+        />
+      )}
     </section>
   );
 }

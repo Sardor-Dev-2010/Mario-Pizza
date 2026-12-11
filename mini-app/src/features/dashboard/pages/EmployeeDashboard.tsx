@@ -1,7 +1,8 @@
-/**Employee home: greeting, current shift, check-in panel, productivity and activity.*/
+/**Employee home: greeting, current state, check-in action, today's shift, tasks and history.*/
 
-import { Bell, CalendarDays, Timer } from "lucide-react";
+import { Bell, CalendarDays, Clock3, Timer } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
 import { AttendanceStatusBadge } from "@/components/ui/badge";
@@ -10,11 +11,13 @@ import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
 import { AttendanceHistory } from "@/features/attendance/components/AttendanceHistory";
 import { useAttendanceSummary } from "@/features/attendance/hooks/useAttendance";
+import { TaskStatusBadge } from "@/features/tasks/components/TaskComponents";
+import { useMyTasks } from "@/features/tasks/hooks/tasks.queries";
 import { asRows } from "@/hooks";
 import { productivityApi } from "@/services/api/productivity";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { formatMinutes, formatTime } from "@/utils/format";
+import { formatDateTime, formatLongDate, formatMinutes, formatTime } from "@/utils/format";
 
 export function EmployeeDashboard() {
   const user = useAuthStore((s) => s.user);
@@ -25,6 +28,7 @@ export function EmployeeDashboard() {
     queryFn: () => productivityApi.results({ page_size: 5 }),
     enabled: Boolean(user),
   });
+  const tasks = useMyTasks({ page_size: 20 });
 
   if (isLoading) return <LoadingState label="Bosh sahifa yuklanmoqda…" />;
   if (isError || !summary) return <ErrorState error={error} onRetry={() => void refetch()} />;
@@ -32,15 +36,20 @@ export function EmployeeDashboard() {
   const branchId = (summary.branch_id ?? activeBranch) as string | null;
   const results = asRows(productivity.data);
   const canCheckOut = summary.status === "OPEN";
+  const taskRows = tasks.data?.results ?? [];
+  const activeTasks = taskRows.filter((task) =>
+    ["OPEN", "IN_PROGRESS", "SUBMITTED"].includes(task.status),
+  );
+  const upcomingTasks = activeTasks.slice(0, 3);
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <PageHeader
         title={`Assalomu alaykum, ${user?.full_name?.split(" ")[0] ?? ""}`}
-        description={`Bugun: ${new Intl.DateTimeFormat("uz-UZ", { day: "numeric", month: "long" }).format(new Date())} · ${summary.branch_name ?? "Filial tanlanmagan"}`}
+        description={`Bugun: ${formatLongDate()} · ${summary.branch_name ?? "Filial tanlanmagan"}`}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         <StatCard
           label="Joriy holat"
           value={
@@ -50,18 +59,15 @@ export function EmployeeDashboard() {
           }
           icon={<Timer size={16} />}
         />
-        <StatCard label="Ishlangan vaqt" value={formatMinutes(summary.worked_minutes)} />
-        <StatCard
-          label="Keyingi smenalar"
-          value={summary.upcoming_shifts}
-          icon={<CalendarDays size={16} />}
-        />
-        <StatCard
-          label="O‘qilmagan"
-          value={summary.unread_notifications}
-          icon={<Bell size={16} />}
-          tone={summary.unread_notifications ? "brand" : "neutral"}
-        />
+        <Link
+          to="/employee/notifications"
+          className="rounded-card border border-fog bg-card p-4 shadow-1 transition-colors hover:bg-ice"
+        >
+          <p className="text-label text-ink-600">O‘qilmagan xabar</p>
+          <p className="mt-1 flex items-center gap-2 text-stat tabular-nums text-ink">
+            <Bell size={18} aria-hidden="true" /> {summary.unread_notifications}
+          </p>
+        </Link>
       </div>
 
       <CheckInPanel
@@ -73,29 +79,89 @@ export function EmployeeDashboard() {
         branchName={summary.branch_name}
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Bugungi smena</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {summary.shift_start ? (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <p className="text-label text-ink-600">Boshlanishi</p>
-                  <p className="font-mono text-sub">{formatTime(summary.shift_start)}</p>
-                </div>
-                <div>
-                  <p className="text-label text-ink-600">Tugashi</p>
-                  <p className="font-mono text-sub">{formatTime(summary.shift_end)}</p>
-                </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Bugungi smena</CardTitle>
+          <span className="text-caption text-ink-600">
+            Keyingi smenalar: {summary.upcoming_shifts}
+          </span>
+        </CardHeader>
+        <CardContent>
+          {summary.shift_start ? (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-label text-ink-600">Boshlanishi</p>
+                <p className="font-mono text-sub">{formatTime(summary.shift_start)}</p>
               </div>
-            ) : (
-              <p className="text-base text-ink-600">Bugun smena rejalashtirilmagan.</p>
-            )}
-          </CardContent>
-        </Card>
+              <div>
+                <p className="text-label text-ink-600">Tugashi</p>
+                <p className="font-mono text-sub">{formatTime(summary.shift_end)}</p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-base text-ink-600">Bugun smena rejalashtirilmagan.</p>
+          )}
+        </CardContent>
+      </Card>
 
+      <div className="grid grid-cols-2 gap-3">
+        <StatCard
+          label="Ishlangan vaqt"
+          value={formatMinutes(summary.worked_minutes)}
+          icon={<Clock3 size={16} />}
+        />
+        <StatCard label="Kechikish" value={formatMinutes(summary.late_minutes)} />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Bugungi vazifalar</CardTitle>
+          <Link to="/employee/tasks/my" className="text-label text-indigo hover:underline">
+            Barchasi
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {tasks.isLoading ? (
+            <p className="text-base text-ink-600">Vazifalar yuklanmoqda…</p>
+          ) : upcomingTasks.length ? (
+            <ul className="divide-y divide-fog">
+              {upcomingTasks.map((task) => (
+                <li
+                  key={task.id}
+                  className="flex items-center justify-between gap-3 py-2 first:pt-0"
+                >
+                  <Link
+                    to={`/employee/tasks/${task.id}`}
+                    className="min-w-0 truncate text-label font-semibold text-ink hover:underline"
+                  >
+                    {task.title}
+                  </Link>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <TaskStatusBadge status={task.status} />
+                    <span className="hidden text-caption text-ink-600 sm:inline">
+                      {formatDateTime(task.due_at)}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-base text-ink-600">Bugun uchun faol vazifa yo‘q.</p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Oxirgi davomat</CardTitle>
+          <CalendarDays size={18} className="text-ink-600" aria-hidden="true" />
+        </CardHeader>
+        <CardContent>
+          <AttendanceHistory limit={5} />
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Unumdorlik</CardTitle>
@@ -138,15 +204,6 @@ export function EmployeeDashboard() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Oxirgi davomat</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <AttendanceHistory limit={5} />
-        </CardContent>
-      </Card>
     </section>
   );
 }

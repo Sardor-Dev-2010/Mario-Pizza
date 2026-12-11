@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { isManagerRole, isOwnerRole, type UserRole } from "@/types/api";
 import { panelForRole } from "@/app/guards/panel";
-import { itemsForRole } from "@/app/navigation";
+import { itemsForRole, navSectionsForRole } from "@/app/navigation";
 import { queryClient } from "@/app/providers/queryClient";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
 import { useAuthStore } from "@/stores/auth";
@@ -94,6 +94,36 @@ describe("role navigation", () => {
     const employeePaths = itemsForRole("EMPLOYEE").map((item) => item.path);
     expect(employeePaths).toContain("/employee/tasks/my");
     expect(employeePaths).not.toContain("/employee/employees");
+  });
+
+  it("groups the employee menu by daily use without touching admin menus", () => {
+    const groups = navSectionsForRole("EMPLOYEE");
+    expect(groups.map((group) => group.section)).toEqual([
+      "Asosiy",
+      "Ish vaqti",
+      "Mening ishlarim",
+      "Moliya",
+      "So‘rovlar",
+      "Profil",
+    ]);
+    expect(groups.find((g) => g.section === "Ish vaqti")?.items.map((i) => i.label)).toEqual([
+      "Davomatim",
+      "Smenalarim",
+      "Filiallar",
+    ]);
+    expect(groups.find((g) => g.section === "Mening ishlarim")?.items.map((i) => i.label)).toEqual([
+      "Vazifalarim",
+      "Unumdorlik",
+    ]);
+    expect(groups.find((g) => g.section === "Profil")?.items.map((i) => i.label)).toEqual([
+      "Shaxsiy ma’lumotlar",
+      "Yuz tekshiruvi",
+      "Bildirishnomalar",
+      "Sozlamalar",
+    ]);
+    // Admin panels keep their original grouping.
+    expect(navSectionsForRole("OWNER")[0].section).toBe("Asosiy");
+    expect(navSectionsForRole("OWNER").some((g) => g.section === "Ish vaqti")).toBe(false);
   });
 });
 

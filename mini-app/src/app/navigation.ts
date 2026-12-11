@@ -18,6 +18,7 @@ import {
   Settings2,
   Store,
   UserPlus,
+  UserRound,
   Users,
   Wallet,
 } from "lucide-react";
@@ -43,7 +44,11 @@ export type NavSection =
   | "Vazifalar"
   | "Analitika"
   | "Hisobotlar"
-  | "Tizim";
+  | "Tizim"
+  | "Ish vaqti"
+  | "Mening ishlarim"
+  | "So‘rovlar"
+  | "Profil";
 
 export const NAV_SECTION_ORDER: NavSection[] = [
   "Asosiy",
@@ -284,6 +289,13 @@ export const navigation: NavItem[] = [
     section: "Tizim",
   },
   {
+    label: "Shaxsiy ma’lumotlar",
+    path: "/profile",
+    icon: UserRound,
+    roles: ["EMPLOYEE"],
+    section: "Profil",
+  },
+  {
     label: "Yuz tekshiruvi",
     path: "/face",
     icon: ScanFace,
@@ -324,7 +336,54 @@ export interface NavSectionGroup {
   items: NavItem[];
 }
 
+/**Employee menu is grouped by daily use, not by the shared admin sections.*/
+const EMPLOYEE_SECTION_ORDER: NavSection[] = [
+  "Asosiy",
+  "Ish vaqti",
+  "Mening ishlarim",
+  "Moliya",
+  "So‘rovlar",
+  "Profil",
+];
+
+const EMPLOYEE_SECTION_BY_PATH: Record<string, NavSection> = {
+  "/dashboard": "Asosiy",
+  "/attendance": "Ish vaqti",
+  "/shifts": "Ish vaqti",
+  "/branches": "Ish vaqti",
+  "/tasks/my": "Mening ishlarim",
+  "/productivity": "Mening ishlarim",
+  "/compensation/me": "Moliya",
+  "/advances": "Moliya",
+  "/day-offs": "So‘rovlar",
+  "/profile": "Profil",
+  "/face": "Profil",
+  "/notifications": "Profil",
+  "/settings": "Profil",
+};
+
+const EMPLOYEE_LABELS: Record<string, string> = {
+  "/shifts": "Smenalarim",
+  "/compensation/me": "Maoshim",
+};
+
+function employeeSections(): NavSectionGroup[] {
+  const items = itemsForRole("EMPLOYEE").map((item) => {
+    const suffix = item.path.replace("/employee", "");
+    return {
+      ...item,
+      section: EMPLOYEE_SECTION_BY_PATH[suffix] ?? item.section,
+      label: EMPLOYEE_LABELS[suffix] ?? item.label,
+    };
+  });
+  return EMPLOYEE_SECTION_ORDER.map((section) => ({
+    section,
+    items: items.filter((item) => item.section === section),
+  })).filter((group) => group.items.length > 0);
+}
+
 export function navSectionsForRole(role: UserRole): NavSectionGroup[] {
+  if (role === "EMPLOYEE") return employeeSections();
   const items = itemsForRole(role);
   return NAV_SECTION_ORDER.map((section) => ({
     section,

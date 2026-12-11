@@ -2,6 +2,28 @@
 
 export const EMPTY_TEXT = "yo‘q";
 
+const UZ_MONTHS = [
+  "yanvar",
+  "fevral",
+  "mart",
+  "aprel",
+  "may",
+  "iyun",
+  "iyul",
+  "avgust",
+  "sentabr",
+  "oktabr",
+  "noyabr",
+  "dekabr",
+];
+
+/**Uzbek long date, e.g. `11-dekabr, 2026-yil`. Uses fixed month names, not ICU. */
+export function formatLongDate(value: string | Date = new Date()): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return EMPTY_TEXT;
+  return `${date.getDate()}-${UZ_MONTHS[date.getMonth()]}, ${date.getFullYear()}-yil`;
+}
+
 export function formatRange(from: string, to: string): string {
   if (!from && !to) return EMPTY_TEXT;
   if (!to) return from;
