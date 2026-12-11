@@ -12,14 +12,18 @@ from apps.analytics.views import (
     BranchComparisonView,
     CompensationView,
     EmployeeAnalyticsView,
+    FinanceXlsxView,
     OverviewView,
     ProductivityView,
+    SendFinanceReportView,
     TasksView,
     TrendsView,
     WorkforceView,
 )
 
 urlpatterns = [
+    path("finance/xlsx/", FinanceXlsxView.as_view(), name="finance-xlsx"),
+    path("finance/send-telegram/", SendFinanceReportView.as_view(), name="finance-send-telegram"),
     path("", OverviewView.as_view(), name="analytics-overview"),
     path("overview/", OverviewView.as_view(), name="analytics-overview-explicit"),
     path("workforce/", WorkforceView.as_view(), name="analytics-workforce"),

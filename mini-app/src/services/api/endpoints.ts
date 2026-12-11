@@ -18,6 +18,10 @@ export const endpoints = {
     verify: "/face/verify/",
     status: "/face/status/",
   },
+  finance: {
+    xlsx: "/analytics/finance/xlsx/",
+    sendTelegram: "/analytics/finance/send-telegram/",
+  },
   attendance: {
     summary: "/attendance/summary/",
     online: "/attendance/online/",

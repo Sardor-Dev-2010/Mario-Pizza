@@ -85,8 +85,10 @@ def test_online_tracking_uses_latest_real_event(api_client, owner, employee, bra
     assert row["open_session"] is True
     assert row["latest_event"]["event_type"] == "CHECK_OUT"
     assert row["latest_event"]["gps_status"] == "LOCATION_REVIEW_REQUIRED"
-    # No raw coordinates or map data are exposed.
-    assert "latitude" not in row and "longitude" not in response.content.decode()
+    # Coordinates are present as nulls because this test event has no GPS point;
+    # only authenticated manager+ callers receive this endpoint at all.
+    assert "latitude" in row["latest_event"] and "longitude" in row["latest_event"]
+    assert row["latest_event"]["latitude"] is None
 
 
 def test_online_tracking_hides_other_days(api_client, owner, employee, branch):

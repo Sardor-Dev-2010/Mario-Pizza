@@ -58,6 +58,8 @@ export interface OnlineTrackingRow {
     event_type: string;
     event_status: string;
     gps_status: AttendanceGPSStatus;
+    latitude: number | null;
+    longitude: number | null;
     occurred_at: string;
   } | null;
 }

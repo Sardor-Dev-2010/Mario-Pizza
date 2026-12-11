@@ -11,8 +11,11 @@ import { panelForRole } from "@/app/guards/panel";
 import { compensationApi } from "@/features/compensation/api/compensation.api";
 import { ADVANCE_STATUS_LABELS } from "@/features/advances/components/advanceLabels";
 import { advancesApi } from "@/services/api/advances";
+import { financeApi } from "@/services/api/finance";
+import { toast } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 
 type FinanceType = "MAOSH" | "JARIMA" | "BONUS" | "AVANS";
 
@@ -51,6 +54,27 @@ export function FinancePage() {
   const role = useAuthStore((s) => s.user?.role);
   const panel = panelForRole(role);
   const [filter, setFilter] = useState<FinanceType | "HAMMASI">("HAMMASI");
+
+  const download = async () => {
+    try {
+      const blob = await financeApi.downloadXlsx();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "moliya-hisoboti.xlsx";
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success("Excel hisobot yuklab olindi.");
+    } catch {
+      toast.error("Excel hisobot yuklab olinmadi.");
+    }
+  };
+
+  const sendReport = useMutation({
+    mutationFn: () => financeApi.sendToTelegram(),
+    onSuccess: () => toast.success("Hisobot Telegramga yuborish uchun navbatga qo‘yildi."),
+    onError: () => toast.error("Hisobot yuborilmadi. Telegram chat ID sini tekshiring."),
+  });
 
   const records = useQuery({
     queryKey: ["finance", "payroll-records"],
@@ -117,6 +141,25 @@ export function FinancePage() {
       <PageHeader
         title="Moliya"
         description="Maosh, avans, jarima va bonus bitta bo‘limda: barcha hisoblar va o‘zgarishlar tarixi saqlanadi."
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void download()}
+              className="flex min-h-11 items-center gap-2 rounded-btn border border-fog bg-white px-4 text-label font-semibold text-ink hover:bg-mist"
+            >
+              Excel yuklab olish
+            </button>
+            <button
+              type="button"
+              onClick={() => sendReport.mutate()}
+              disabled={sendReport.isPending}
+              className="flex min-h-11 items-center gap-2 rounded-btn bg-indigo px-4 text-label font-semibold text-white disabled:bg-fog disabled:text-ink-600"
+            >
+              {sendReport.isPending ? "Yuborilmoqda…" : "Telegramga yuborish"}
+            </button>
+          </div>
+        }
       />
 
       <div className="grid gap-3 md:grid-cols-2">

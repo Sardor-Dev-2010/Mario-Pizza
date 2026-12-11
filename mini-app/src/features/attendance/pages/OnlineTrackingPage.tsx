@@ -10,6 +10,8 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { attendanceApi, type AttendanceGPSStatus } from "@/services/api/attendance";
 import { formatDateTime } from "@/utils/format";
 
+import { LiveGpsMap } from "../components/LiveGpsMap";
+
 const GPS_LABELS: Record<AttendanceGPSStatus, string> = {
   VERIFIED_INSIDE: "Ofis hududida",
   OUTSIDE_GEOFENCE: "Hududdan tashqarida",
@@ -65,6 +67,9 @@ export function OnlineTrackingPage() {
               description="Xodimlar kelganida yoki ketganida GPS holati shu yerda paydo bo‘ladi."
               icon={<MapPinned size={32} strokeWidth={1.75} />}
             />
+          )}
+          {tracking.data && tracking.data.rows.length > 0 && (
+            <LiveGpsMap rows={tracking.data.rows} />
           )}
           {tracking.data && tracking.data.rows.length > 0 && (
             <div className="overflow-x-auto">

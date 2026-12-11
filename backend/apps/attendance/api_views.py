@@ -254,6 +254,12 @@ class OnlineTrackingView(APIView):
                             "event_type": event.event_type,
                             "event_status": event.status,
                             "gps_status": event.gps_status,
+                            "latitude": float(event.latitude)
+                            if event.latitude is not None
+                            else None,
+                            "longitude": (
+                                float(event.longitude) if event.longitude is not None else None
+                            ),
                             "occurred_at": event.occurred_at,
                         }
                         if event
