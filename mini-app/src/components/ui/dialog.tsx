@@ -20,30 +20,41 @@ export function Dialog({
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      triggerRef.current = document.activeElement as HTMLElement | null;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
+
+  function handleClose() {
+    onClose();
+    // Return focus to the button that opened the dialog so keyboard flow continues.
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  }
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={handleClose}
       onClick={(event) => {
-        if (event.target === ref.current) onClose();
+        if (event.target === ref.current) handleClose();
       }}
       aria-label={title}
       className={cn(
-        "w-[calc(100%-32px)] max-w-md rounded-card border border-fog bg-card p-5 text-ink shadow-2 backdrop:bg-ink/40",
+        "max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-md overflow-y-auto overscroll-contain rounded-card border border-fog bg-card p-5 text-ink shadow-2 backdrop:bg-ink/40",
         className,
       )}
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 border-b border-fog bg-card px-5 py-4">
         <h2 className="text-sub">{title}</h2>
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label="Yopish">
+        <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Yopish">
           <X size={20} />
         </Button>
       </div>
