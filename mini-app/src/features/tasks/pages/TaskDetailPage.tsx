@@ -89,29 +89,43 @@ export function TaskDetailPage() {
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
             {canAct("start") && detail.status === "OPEN" && (
-              <Button onClick={() => void action.mutateAsync({ id: taskId, action: "start" })}>
+              <Button
+                disabled={action.isPending}
+                onClick={() => void action.mutateAsync({ id: taskId, action: "start" })}
+              >
                 Boshlash
               </Button>
             )}
             {canAct("submit") &&
               (detail.status === "IN_PROGRESS" || detail.status === "REJECTED") && (
-                <Button onClick={() => void action.mutateAsync({ id: taskId, action: "submit" })}>
+                <Button
+                  disabled={action.isPending}
+                  onClick={() => void action.mutateAsync({ id: taskId, action: "submit" })}
+                >
                   Tekshirishga yuborish
                 </Button>
               )}
             {canAct("verify") && detail.status === "SUBMITTED" && (
-              <Button onClick={() => void action.mutateAsync({ id: taskId, action: "verify" })}>
+              <Button
+                disabled={action.isPending}
+                onClick={() => void action.mutateAsync({ id: taskId, action: "verify" })}
+              >
                 Tasdiqlash
               </Button>
             )}
             {canAct("reject") && detail.status === "SUBMITTED" && (
-              <Button variant="secondary" onClick={() => setRejecting(true)}>
+              <Button
+                variant="secondary"
+                disabled={action.isPending}
+                onClick={() => setRejecting(true)}
+              >
                 Rad etish
               </Button>
             )}
             {canAct("cancel") && !["COMPLETED", "CANCELLED"].includes(detail.status) && (
               <Button
                 variant="ghost"
+                disabled={action.isPending}
                 onClick={() => void action.mutateAsync({ id: taskId, action: "cancel" })}
               >
                 Bekor qilish

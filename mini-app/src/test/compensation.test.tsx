@@ -137,6 +137,7 @@ beforeEach(() => {
   vi.mocked(compensationApi.records).mockResolvedValue(paginated([]) as never);
   vi.mocked(compensationApi.employeeSummary).mockResolvedValue({
     count: 1,
+    gross_amount: "3200000",
     net_amount: "3100000",
     bonus_total: "100000",
     deduction_total: "0",
@@ -215,5 +216,26 @@ describe("employee self-service", () => {
     expect(await screen.findByText("Mening maoshim")).toBeInTheDocument();
     expect(compensationApi.employeeSummary).toHaveBeenCalledWith(mockUser.id);
     expect(screen.queryByRole("button", { name: "Tasdiqlash" })).not.toBeInTheDocument();
+  });
+
+  it("distinguishes no payroll calculation from a real zero", async () => {
+    authenticate({ ...mockUser, role: "EMPLOYEE" });
+    vi.mocked(compensationApi.employeeSummary).mockResolvedValue({
+      count: 0,
+      gross_amount: "0",
+      net_amount: "0",
+      bonus_total: "0",
+      deduction_total: "0",
+    } as never);
+    renderWithProviders(<MyCompensationPage />);
+    expect(await screen.findByText("Hali hisob-kitob qilinmagan")).toBeInTheDocument();
+    expect(screen.queryByText("Jami hisoblangan")).not.toBeInTheDocument();
+  });
+
+  it("shows gross and net separately when payroll exists", async () => {
+    authenticate({ ...mockUser, role: "EMPLOYEE" });
+    renderWithProviders(<MyCompensationPage />);
+    expect(await screen.findByText("Jami hisoblangan")).toBeInTheDocument();
+    expect(screen.getByText("To‘lanadigan")).toBeInTheDocument();
   });
 });

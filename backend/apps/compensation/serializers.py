@@ -232,6 +232,7 @@ class EmployeeCompensationSerializer(serializers.Serializer):
 
 class EmployeeCompensationSummarySerializer(serializers.Serializer):
     count = serializers.IntegerField()
+    gross_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     net_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     bonus_total = serializers.DecimalField(max_digits=14, decimal_places=2)
     deduction_total = serializers.DecimalField(max_digits=14, decimal_places=2)

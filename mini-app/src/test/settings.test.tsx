@@ -75,4 +75,16 @@ describe("role-panel links", () => {
       "/manager/payroll",
     );
   });
+
+  it("splits profile and settings content for employees without new routes", async () => {
+    authenticate({ role: "EMPLOYEE" });
+    const first = renderWithProviders(<SettingsPage />, { route: "/employee/profile" });
+    expect(await screen.findByText("Sessiya")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Telegram / Push bildirishnomalari")).not.toBeInTheDocument();
+    first.unmount();
+
+    renderWithProviders(<SettingsPage />, { route: "/employee/settings" });
+    expect(await screen.findByText("Bildirishnoma sozlamalari")).toBeInTheDocument();
+    expect(screen.queryByText("Sessiya")).not.toBeInTheDocument();
+  });
 });

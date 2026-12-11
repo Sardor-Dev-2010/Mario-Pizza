@@ -172,6 +172,23 @@ describe("task pages", () => {
     await waitFor(() => expect(tasksApi.completeChecklist).toHaveBeenCalledWith("task-1", "c-1"));
   });
 
+  it("does not send a duplicate submit request while pending", async () => {
+    let resolveAction: (value: unknown) => void = () => {};
+    vi.mocked(tasksApi.action).mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveAction = resolve;
+        }) as never,
+    );
+    renderWithProviders(<TaskDetailPage />);
+    const button = await screen.findByRole("button", { name: "Tekshirishga yuborish" });
+    fireEvent.click(button);
+    await waitFor(() => expect(button).toBeDisabled());
+    fireEvent.click(button);
+    expect(tasksApi.action).toHaveBeenCalledTimes(1);
+    resolveAction(detail);
+  });
+
   it("submits a comment", async () => {
     renderWithProviders(<TaskDetailPage />);
     const input = await screen.findByLabelText("Izoh");

@@ -105,6 +105,7 @@ export interface CompensationSummary {
 
 export interface EmployeeCompensationSummary {
   count: number;
+  gross_amount: string;
   net_amount: string;
   bonus_total: string;
   deduction_total: string;

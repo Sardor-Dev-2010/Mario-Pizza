@@ -582,6 +582,7 @@ class EmployeeCompensationSummaryView(APIView):
             raise PermissionDeniedError("You can only view your own compensation summary.")
         totals = PayrollRecord.objects.filter(employee_id=employee_id).aggregate(
             count=Count("id"),
+            gross=Sum("gross_amount"),
             net=Sum("net_amount"),
             bonuses=Sum("bonus_total"),
             deductions=Sum("deduction_total"),
@@ -590,6 +591,7 @@ class EmployeeCompensationSummaryView(APIView):
             EmployeeCompensationSummarySerializer(
                 {
                     "count": totals["count"] or 0,
+                    "gross_amount": totals["gross"] or 0,
                     "net_amount": totals["net"] or 0,
                     "bonus_total": totals["bonuses"] or 0,
                     "deduction_total": totals["deductions"] or 0,

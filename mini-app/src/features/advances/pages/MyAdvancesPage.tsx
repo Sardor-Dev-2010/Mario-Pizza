@@ -136,7 +136,7 @@ export function MyAdvancesPage() {
           {!advances.isPending && !advances.isError && !rows.length && (
             <EmptyState
               title="Hali avanslar yo‘q"
-              description="Avans so‘rovlari yuborilganda shu yerda ko‘rinadi."
+              description="Avans so‘rovlari yuborilganda shu yerda ko‘rinadi. Hozircha avans so‘rovi faqat menejer yoki biznes egasi tomonidan beriladi."
               icon={<Wallet size={32} strokeWidth={1.75} />}
             />
           )}
