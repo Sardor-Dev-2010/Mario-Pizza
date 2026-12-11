@@ -61,6 +61,19 @@ export function formatDateTime(value: string | null | undefined): string {
   return `${formatDate(value)} ${formatTime(value)}`;
 }
 
+/**One money renderer for the whole app; locale grouping comes from `uz-UZ`. */
+export function formatAmount(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") return EMPTY_TEXT;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return EMPTY_TEXT;
+  return amount.toLocaleString("uz-UZ");
+}
+
+export function formatMoney(value: string | number | null | undefined, currency = "UZS"): string {
+  const amount = formatAmount(value);
+  return amount === EMPTY_TEXT ? EMPTY_TEXT : `${amount} ${currency}`;
+}
+
 export function formatMinutes(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") return "0";
   const minutes = Number(value);

@@ -11,7 +11,7 @@ import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { attendanceApi } from "@/services/api/attendance";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { formatMinutes, formatTime } from "@/utils/format";
+import { formatAmount, formatMinutes, formatTime } from "@/utils/format";
 import { useAttendanceSummary } from "../hooks/useAttendance";
 import { CheckInPanel } from "../components/CheckInPanel";
 import { BreakControl } from "../components/BreakControl";
@@ -19,7 +19,7 @@ import { AttendanceHistory } from "../components/AttendanceHistory";
 
 function money(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") return "Ma’lumot yo‘q";
-  return `${Number(value).toLocaleString("uz-UZ")} UZS`;
+  return `${formatAmount(value)} UZS`;
 }
 
 export function AttendancePage() {

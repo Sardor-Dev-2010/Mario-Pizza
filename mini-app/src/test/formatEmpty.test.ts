@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_TEXT, formatLongDate, formatRange } from "@/utils/format";
+import { EMPTY_TEXT, formatAmount, formatLongDate, formatMoney, formatRange } from "@/utils/format";
 
 describe("format", () => {
   it("uses a human absent value", () => expect(EMPTY_TEXT).toBe("yo‘q"));
@@ -13,5 +13,12 @@ describe("format", () => {
   });
   it("falls back for invalid dates", () => {
     expect(formatLongDate("not-a-date")).toBe(EMPTY_TEXT);
+  });
+  it("formats money through one util", () => {
+    expect(formatAmount("3100000")).toBe("3\u00a0100\u00a0000");
+    expect(formatMoney("3100000")).toBe("3\u00a0100\u00a0000 UZS");
+    expect(formatMoney(50000, "USD")).toBe("50\u00a0000 USD");
+    expect(formatMoney(null)).toBe(EMPTY_TEXT);
+    expect(formatMoney("not-a-number")).toBe(EMPTY_TEXT);
   });
 });

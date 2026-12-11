@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/feedback";
-import { formatDate, formatMinutes, EMPTY_TEXT, formatRange } from "@/utils/format";
+import { formatAmount, formatDate, formatMinutes, EMPTY_TEXT, formatRange } from "@/utils/format";
 
 import {
   useActivateSalary,
@@ -42,8 +42,7 @@ import type {
 export function Money({ value, currency }: { value: string; currency: string }) {
   return (
     <span className="font-mono tabular-nums">
-      {Number(value).toLocaleString("uz-UZ")}{" "}
-      <span className="text-caption text-ink-600">{currency}</span>
+      {formatAmount(value)} <span className="text-caption text-ink-600">{currency}</span>
     </span>
   );
 }

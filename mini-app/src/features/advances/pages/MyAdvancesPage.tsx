@@ -15,6 +15,7 @@ import { advancesApi, type AdvanceParams } from "@/services/api/advances";
 import { errorMessage } from "@/services/api/client";
 import { toast } from "@/stores/ui";
 import type { Advance } from "@/types/api";
+import { formatMoney } from "@/utils/format";
 
 import { AdvanceStatusBadge } from "../components/advanceBadges";
 import { ADVANCE_STATUS_LABELS } from "../components/advanceLabels";
@@ -149,7 +150,7 @@ export function MyAdvancesPage() {
                 >
                   <div>
                     <p className="font-semibold tabular-nums">
-                      {Number(row.amount).toLocaleString("uz-UZ")} {row.currency}
+                      {formatMoney(row.amount, row.currency)}
                     </p>
                     <p className="text-caption text-ink-600">
                       {row.advance_date}

@@ -116,7 +116,10 @@ export function EmployeeDashboard() {
       <Card>
         <CardHeader>
           <CardTitle>Bugungi vazifalar</CardTitle>
-          <Link to="/employee/tasks/my" className="text-label text-indigo hover:underline">
+          <Link
+            to="/employee/tasks/my"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn text-label text-indigo hover:underline md:min-h-6 md:min-w-0"
+          >
             Barchasi
           </Link>
         </CardHeader>
