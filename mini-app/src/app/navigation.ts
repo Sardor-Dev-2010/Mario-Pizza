@@ -107,13 +107,6 @@ export const navigation: NavItem[] = [
     section: "Davomat",
   },
   {
-    label: "Ish jadvali",
-    path: "/schedules",
-    icon: CalendarDays,
-    roles: MANAGER_AND_OWNER,
-    section: "Davomat",
-  },
-  {
     label: "Xodimlar",
     path: "/employees",
     icon: Users,

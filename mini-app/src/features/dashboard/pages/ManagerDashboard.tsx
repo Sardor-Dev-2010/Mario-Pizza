@@ -121,13 +121,13 @@ export function ManagerDashboard() {
   ];
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
       <PageHeader
         title="Boshqaruv paneli"
         description="Filialingizning davomat holati va istisnolari."
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label="Bugungi davomat"
           value={present}
@@ -149,24 +149,6 @@ export function ManagerDashboard() {
           neutral={absent === 0}
         />
         <StatCard label="Jami ish vaqti" value={formatMinutes(hours)} icon={<Users size={16} />} />
-        <StatCard label="Jami xodimlar" value={employees.data?.count ?? 0} />
-        <StatCard label="Faol xodimlar" value={activeEmployees.data?.count ?? 0} />
-        <StatCard
-          label="Bugungi vazifalar"
-          value={(taskStats.data?.status_rows ?? []).reduce((sum, row) => sum + row.count, 0)}
-        />
-        <StatCard
-          label="Bajarilgan vazifalar"
-          value={taskStats.data?.status_rows?.find((r) => r.status === "COMPLETED")?.count ?? 0}
-        />
-        <StatCard label="Muddati o‘tgan vazifalar" value={taskStats.data?.overdue_tasks ?? 0} />
-        <StatCard label="Oylik ish haqi" value={money(payroll.data?.gross)} />
-        <StatCard label="Sof ish haqi" value={money(payroll.data?.net)} />
-        <StatCard label="Bonuslar" value={money(payroll.data?.bonuses)} />
-        <StatCard label="Kesimlar" value={money(payroll.data?.deductions)} />
-        <StatCard label="Payroll xodimlari" value={payroll.data?.employees ?? 0} />
-        <StatCard label="Faol smenalar" value={resultCount(shifts.data)} />
-        <StatCard label="Filiallar soni" value={branchStats.data?.length ?? 0} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -190,129 +172,166 @@ export function ManagerDashboard() {
             <AttendanceTrendChart rows={attendanceTrend.data?.rows ?? []} />
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Vazifalar holati</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <TaskStatusChart rows={taskStats.data?.status_rows ?? []} title="Vazifa holatlari" />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Xodimlar holati</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <WorkforceChart rows={workforce.data?.by_employment_status ?? []} />
-          </CardContent>
-        </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Filiallar bo‘yicha samaradorlik</CardTitle>
+          <CardTitle>Bugungi davomat</CardTitle>
         </CardHeader>
         <CardContent>
-          {branchStats.isPending && <p className="text-label text-ink-600">Yuklanmoqda…</p>}
-          {branchStats.isError && (
-            <p className="text-label text-brand-600">Filiallar ko‘rsatkichi yuklanmadi.</p>
-          )}
-          {branchStats.data?.length === 0 && (
-            <p className="text-label text-ink-600">Ma’lumot yo‘q.</p>
-          )}
-          {branchStats.data && branchStats.data.length > 0 && (
-            <BranchPerformanceChart rows={branchStats.data} />
-          )}
-          {branchStats.data && branchStats.data.length > 0 && (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-label">
-                <thead className="border-b border-fog text-ink-600">
-                  <tr>
-                    <th className="py-2 text-left font-semibold">Filial</th>
-                    <th className="py-2 text-right font-semibold">Xodimlar</th>
-                    <th className="py-2 text-right font-semibold">Davomat</th>
-                    <th className="py-2 text-right font-semibold">Vazifalar</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-fog">
-                  {branchStats.data.map((branch) => (
-                    <tr key={branch.branch_id}>
-                      <td className="py-2 text-ink">{branch.branch_name}</td>
-                      <td className="py-2 text-right tabular-nums">{branch.employees}</td>
-                      <td className="py-2 text-right tabular-nums">{branch.attendance_records}</td>
-                      <td className="py-2 text-right tabular-nums">{branch.tasks}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <DataTable
+            columns={columns}
+            rows={rows}
+            empty={
+              <EmptyState
+                title="Davomat ma’lumoti yo‘q"
+                description="Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang."
+              />
+            }
+          />
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Bugungi davomat</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DataTable
-              columns={columns}
-              rows={rows}
-              empty={
-                <EmptyState
-                  title="Davomat ma’lumoti yo‘q"
-                  description="Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang."
-                />
-              }
+      <details className="rounded-card border border-fog bg-card p-4 shadow-1">
+        <summary className="cursor-pointer text-sub font-semibold text-ink">
+          Batafsil ko‘rsatkichlar, vazifalar va faoliyat
+        </summary>
+        <div className="mt-4 space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatCard label="Jami xodimlar" value={employees.data?.count ?? 0} />
+            <StatCard label="Faol xodimlar" value={activeEmployees.data?.count ?? 0} />
+            <StatCard
+              label="Bugungi vazifalar"
+              value={(taskStats.data?.status_rows ?? []).reduce((sum, row) => sum + row.count, 0)}
             />
-          </CardContent>
-        </Card>
+            <StatCard
+              label="Bajarilgan vazifalar"
+              value={taskStats.data?.status_rows?.find((r) => r.status === "COMPLETED")?.count ?? 0}
+            />
+            <StatCard label="Muddati o‘tgan vazifalar" value={taskStats.data?.overdue_tasks ?? 0} />
+            <StatCard label="Oylik ish haqi" value={money(payroll.data?.gross)} />
+            <StatCard label="Sof ish haqi" value={money(payroll.data?.net)} />
+            <StatCard label="Bonuslar" value={money(payroll.data?.bonuses)} />
+            <StatCard label="Kesimlar" value={money(payroll.data?.deductions)} />
+            <StatCard label="Payroll xodimlari" value={payroll.data?.employees ?? 0} />
+            <StatCard label="Faol smenalar" value={resultCount(shifts.data)} />
+            <StatCard label="Filiallar soni" value={branchStats.data?.length ?? 0} />
+          </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Tasdiqlash navbati</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-stat tabular-nums text-ink">{pending.data?.length ?? 0}</p>
-            <p className="mt-1 text-base text-ink-600">kutilayotgan hodisa</p>
-            {(pending.data?.length ?? 0) > 0 && (
-              <ul className="mt-3 space-y-2">
-                {pending.data!.slice(0, 4).map((event) => (
-                  <li key={event.id} className="rounded-input bg-mist p-2 text-label">
-                    {event.employee_name} · {event.event_type === "CHECK_IN" ? "Kelish" : "Ketish"}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle>Vazifalar holati</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <TaskStatusChart
+                  rows={taskStats.data?.status_rows ?? []}
+                  title="Vazifa holatlari"
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Xodimlar holati</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <WorkforceChart rows={workforce.data?.by_employment_status ?? []} />
+              </CardContent>
+            </Card>
+          </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Oxirgi faoliyatlar</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {activity.isPending && <p className="text-label text-ink-600">Yuklanmoqda…</p>}
-          {activity.isError && <p className="text-label text-brand-600">Faoliyat yuklanmadi.</p>}
-          {activity.data && activity.data.results.length === 0 && (
-            <p className="text-label text-ink-600">Yozuv yo‘q.</p>
-          )}
-          {activity.data && activity.data.results.length > 0 && (
-            <ul className="divide-y divide-fog">
-              {activity.data.results.map((row) => (
-                <li key={row.id} className="flex justify-between py-2 text-label">
-                  <span className="text-ink">{row.action}</span>
-                  <span className="text-ink-600">{row.created_at}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </CardContent>
-      </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Filiallar bo‘yicha samaradorlik</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {branchStats.isPending && <p className="text-label text-ink-600">Yuklanmoqda…</p>}
+              {branchStats.isError && (
+                <p className="text-label text-brand-600">Filiallar ko‘rsatkichi yuklanmadi.</p>
+              )}
+              {branchStats.data?.length === 0 && (
+                <p className="text-label text-ink-600">Ma’lumot yo‘q.</p>
+              )}
+              {branchStats.data && branchStats.data.length > 0 && (
+                <>
+                  <BranchPerformanceChart rows={branchStats.data} />
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full text-label">
+                      <thead className="border-b border-fog text-ink-600">
+                        <tr>
+                          <th className="py-2 text-left font-semibold">Filial</th>
+                          <th className="py-2 text-right font-semibold">Xodimlar</th>
+                          <th className="py-2 text-right font-semibold">Davomat</th>
+                          <th className="py-2 text-right font-semibold">Vazifalar</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-fog">
+                        {branchStats.data.map((branch) => (
+                          <tr key={branch.branch_id}>
+                            <td className="py-2 text-ink">{branch.branch_name}</td>
+                            <td className="py-2 text-right tabular-nums">{branch.employees}</td>
+                            <td className="py-2 text-right tabular-nums">
+                              {branch.attendance_records}
+                            </td>
+                            <td className="py-2 text-right tabular-nums">{branch.tasks}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
 
-      <EmployeeStatistics />
+          <Card>
+            <CardHeader>
+              <CardTitle>Tasdiqlash navbati</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-stat tabular-nums text-ink">{pending.data?.length ?? 0}</p>
+              <p className="mt-1 text-base text-ink-600">kutilayotgan hodisa</p>
+              {(pending.data?.length ?? 0) > 0 && (
+                <ul className="mt-3 space-y-2">
+                  {pending.data!.slice(0, 4).map((event) => (
+                    <li key={event.id} className="rounded-input bg-mist p-2 text-label">
+                      {event.employee_name} ·{" "}
+                      {event.event_type === "CHECK_IN" ? "Kelish" : "Ketish"}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Oxirgi faoliyatlar</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {activity.isPending && <p className="text-label text-ink-600">Yuklanmoqda…</p>}
+              {activity.isError && (
+                <p className="text-label text-brand-600">Faoliyat yuklanmadi.</p>
+              )}
+              {activity.data && activity.data.results.length === 0 && (
+                <p className="text-label text-ink-600">Yozuv yo‘q.</p>
+              )}
+              {activity.data && activity.data.results.length > 0 && (
+                <ul className="divide-y divide-fog">
+                  {activity.data.results.map((row) => (
+                    <li key={row.id} className="flex justify-between py-2 text-label">
+                      <span className="text-ink">{row.action}</span>
+                      <span className="text-ink-600">{row.created_at}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          <EmployeeStatistics />
+        </div>
+      </details>
     </section>
   );
 }

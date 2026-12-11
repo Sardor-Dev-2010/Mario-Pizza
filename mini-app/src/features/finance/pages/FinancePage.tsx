@@ -51,8 +51,10 @@ function parseDate(value: string | null | undefined): string {
 }
 
 export function FinancePage() {
-  const role = useAuthStore((s) => s.user?.role);
+  const user = useAuthStore((s) => s.user);
+  const role = user?.role;
   const panel = panelForRole(role);
+  const canSendTelegram = Boolean(user?.telegram_id);
   const [filter, setFilter] = useState<FinanceType | "HAMMASI">("HAMMASI");
 
   const download = async () => {
@@ -150,14 +152,20 @@ export function FinancePage() {
             >
               Excel yuklab olish
             </button>
-            <button
-              type="button"
-              onClick={() => sendReport.mutate()}
-              disabled={sendReport.isPending}
-              className="flex min-h-11 items-center gap-2 rounded-btn bg-indigo px-4 text-label font-semibold text-white disabled:bg-fog disabled:text-ink-600"
-            >
-              {sendReport.isPending ? "Yuborilmoqda…" : "Telegramga yuborish"}
-            </button>
+            <div className="flex flex-col justify-center gap-1">
+              <button
+                type="button"
+                onClick={() => sendReport.mutate()}
+                disabled={sendReport.isPending || !canSendTelegram}
+                title={canSendTelegram ? undefined : "Bu profilingizda Telegram chat ID yo‘q."}
+                className="flex min-h-11 items-center gap-2 rounded-btn bg-indigo px-4 text-label font-semibold text-white disabled:bg-fog disabled:text-ink-600"
+              >
+                {sendReport.isPending ? "Yuborilmoqda…" : "Telegramga yuborish"}
+              </button>
+              {!canSendTelegram ? (
+                <span className="text-caption text-ink-600">Telegram chat ID mavjud emas</span>
+              ) : null}
+            </div>
           </div>
         }
       />

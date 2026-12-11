@@ -3,6 +3,7 @@
 import os
 
 from config.settings.base import *  # noqa: F403
+from config.settings.base import BASE_DIR
 
 DEBUG = True
 ALLOWED_HOSTS = ["*"]
