@@ -87,3 +87,18 @@ describe("branch detail", () => {
     expect(screen.getByText("Asosiy")).toBeInTheDocument();
   });
 });
+
+describe("branch creation visibility", () => {
+  it("hides the create action from employees", async () => {
+    renderWithProviders(<BranchesPage />, { route: "/employee/branches" });
+    await screen.findAllByText("Markaziy");
+    expect(screen.queryByRole("button", { name: /Yangi filial/ })).not.toBeInTheDocument();
+  });
+
+  it("shows the create action to owners", async () => {
+    authenticate({ role: "OWNER" }, ["b-1"]);
+    renderWithProviders(<BranchesPage />, { route: "/owner/branches" });
+    await screen.findAllByText("Markaziy");
+    expect(screen.getByRole("button", { name: /Yangi filial/ })).toBeInTheDocument();
+  });
+});

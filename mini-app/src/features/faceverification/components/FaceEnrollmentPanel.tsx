@@ -3,7 +3,17 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LegalText } from "@/components/ui/legal-text";
 import { faceApi, type BiometricConsent } from "@/services/api/faceverification";
+
+const FACE_STATUS_LABELS: Record<string, string> = {
+  NOT_RUN: "Tekshirilmagan",
+  DISABLED: "O‘chirilgan",
+  PENDING: "Kutilmoqda",
+  VERIFIED: "Tasdiqlangan",
+  REJECTED: "Rad etilgan",
+  ACTIVE: "Faol",
+};
 
 function toBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -117,12 +127,16 @@ export function FaceEnrollmentPanel() {
             Hujjat holati: loyiha — huquqiy tekshiruv va tasdiqlash talab qilinadi.
           </p>
           <div
-            className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-input border border-fog bg-mist p-4 text-label text-ink-600"
+            className="max-h-72 overflow-y-auto rounded-input border border-fog bg-mist p-4"
             aria-label="Biometrik rozilik matni"
           >
-            {consentLoading
-              ? "Rozilik matni yuklanmoqda…"
-              : (consent?.consent_text ?? "Rozilik matni mavjud emas.")}
+            {consentLoading ? (
+              "Rozilik matni yuklanmoqda…"
+            ) : consent?.consent_text ? (
+              <LegalText text={consent.consent_text} />
+            ) : (
+              "Rozilik matni mavjud emas."
+            )}
           </div>
 
           <div className="space-y-2 rounded-input border border-fog p-3">
@@ -213,7 +227,7 @@ export function FaceEnrollmentPanel() {
         <p role="status" className="text-label text-ink-600">
           {message}
         </p>
-        <p className="text-caption text-ink-600">Holat: {status}</p>
+        <p className="text-caption text-ink-600">Holat: {FACE_STATUS_LABELS[status] ?? status}</p>
       </CardContent>
     </Card>
   );

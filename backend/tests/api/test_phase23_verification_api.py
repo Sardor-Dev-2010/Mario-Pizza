@@ -233,6 +233,18 @@ def test_branch_detail_always_returns_geofences_and_policies(setup):
     assert response.data["policies"][0]["require_gps"] is False
 
 
+def test_employee_cannot_create_branch(setup):
+    _own, _other, _owner, _manager, _fm, employee = setup
+    response = api(employee).post("/api/v1/branches/", {"name": "Xodim filiali"}, format="json")
+    assert response.status_code == 403
+
+
+def test_employee_branch_scope_is_membership_only(setup):
+    own, other, _owner, _manager, _fm, employee = setup
+    assert api(employee).get(f"/api/v1/branches/{own.pk}/").status_code == 200
+    assert api(employee).get(f"/api/v1/branches/{other.pk}/").status_code == 404
+
+
 def test_check_in_accepts_six_decimal_gps(setup):
     """Frontend rounds browser GPS to the Decimal(9, 6) contract before sending."""
     own, _o, _owner, _m, _fm, employee = setup

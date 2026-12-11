@@ -12,6 +12,7 @@ import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
+import { useAuthStore } from "@/stores/auth";
 import { formatDistance, EMPTY_TEXT } from "@/utils/format";
 import type { Branch } from "@/types/api";
 
@@ -20,6 +21,9 @@ export function BranchesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState({ name: "", timezone: "Asia/Tashkent", address: "" });
   const queryClient = useQueryClient();
+  // Employees never manage branches; backend rejects non-owners as well.
+  const role = useAuthStore((s) => s.user?.role);
+  const canCreateBranch = role !== "EMPLOYEE";
   const create = useMutation({
     mutationFn: () => branchesApi.create(form),
     onSuccess: () => {
@@ -82,46 +86,50 @@ export function BranchesPage() {
 
   return (
     <section className="space-y-5">
-      <div className="flex justify-end">
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus size={18} /> Yangi filial
-        </Button>
-      </div>
-      <Dialog open={createOpen} onClose={() => setCreateOpen(false)} title="Yangi filial">
-        <div className="space-y-3">
-          <div>
-            <Label htmlFor="branch-name">Nomi</Label>
-            <Input
-              id="branch-name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label htmlFor="branch-tz">Vaqt mintaqasi</Label>
-            <Input
-              id="branch-tz"
-              value={form.timezone}
-              onChange={(e) => setForm({ ...form, timezone: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label htmlFor="branch-addr">Manzil</Label>
-            <Input
-              id="branch-addr"
-              value={form.address}
-              onChange={(e) => setForm({ ...form, address: e.target.value })}
-            />
-          </div>
-          <Button
-            className="w-full"
-            disabled={create.isPending || !form.name.trim()}
-            onClick={() => create.mutate()}
-          >
-            {create.isPending ? "Saqlanmoqda…" : "Yaratish"}
+      {canCreateBranch && (
+        <div className="flex justify-end">
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus size={18} /> Yangi filial
           </Button>
         </div>
-      </Dialog>
+      )}
+      {canCreateBranch && (
+        <Dialog open={createOpen} onClose={() => setCreateOpen(false)} title="Yangi filial">
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="branch-name">Nomi</Label>
+              <Input
+                id="branch-name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label htmlFor="branch-tz">Vaqt mintaqasi</Label>
+              <Input
+                id="branch-tz"
+                value={form.timezone}
+                onChange={(e) => setForm({ ...form, timezone: e.target.value })}
+              />
+            </div>
+            <div>
+              <Label htmlFor="branch-addr">Manzil</Label>
+              <Input
+                id="branch-addr"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+            </div>
+            <Button
+              className="w-full"
+              disabled={create.isPending || !form.name.trim()}
+              onClick={() => create.mutate()}
+            >
+              {create.isPending ? "Saqlanmoqda…" : "Yaratish"}
+            </Button>
+          </div>
+        </Dialog>
+      )}
       <PageHeader
         title="Filiallar"
         description="Ruxsat doirasidagi filiallar, geofenslar va davomat siyosati."
