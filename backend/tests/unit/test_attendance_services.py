@@ -176,6 +176,33 @@ def test_submit_check_in_event(employee_with_membership, branch_with_geofence, s
     assert record.status == AttendanceRecordStatus.PENDING
 
 
+def test_submit_check_in_normalizes_float_gps(
+    employee_with_membership, branch_with_geofence
+):
+    """Raw browser floats must not trip the Decimal(9, 6) model validation."""
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.now().date(),
+        idempotency_key="test-key-gps",
+    )
+
+    event = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=timezone.now(),
+        idempotency_key="test-key-gps:in",
+        latitude=41.340109123456789,
+        longitude=69.323981987654,
+        gps_accuracy_meters=25,
+        gps_verified=True,
+        distance_meters=Decimal("0.05"),
+    )
+
+    assert event.latitude == Decimal("41.340109")
+    assert event.longitude == Decimal("69.323982")
+
+
 def test_submit_check_out_requires_open_session(employee_with_membership, branch_with_geofence):
     record = create_attendance_record(
         employee=employee_with_membership,

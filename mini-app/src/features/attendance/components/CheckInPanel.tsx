@@ -20,6 +20,7 @@ import { useGeolocation, type Coordinates } from "@/hooks";
 import { useIdempotencyKey } from "@/hooks/useIdempotencyKey";
 import { useCheckIn, useCheckOut } from "../hooks/useAttendance";
 import { formatDistance, formatTime } from "@/utils/format";
+import { toBackendCoordinate } from "@/utils/geo";
 import type { AttendanceGPSStatus } from "@/services/api/attendance";
 
 interface Props {
@@ -40,8 +41,8 @@ function noLocationStatus(error: string | null): AttendanceGPSStatus {
 function locationPayload(coordinates: Coordinates | null) {
   if (!coordinates) return {};
   return {
-    latitude: coordinates.latitude,
-    longitude: coordinates.longitude,
+    latitude: toBackendCoordinate(coordinates.latitude),
+    longitude: toBackendCoordinate(coordinates.longitude),
     gps_accuracy_meters: Math.max(1, Math.round(coordinates.accuracy)),
   };
 }
@@ -178,8 +179,8 @@ export function CheckInPanel({
     const idempotencyKey = idempotency.get();
     await checkOut.mutateAsync({
       attendance_id: attendanceId!,
-      latitude: geo.coordinates.latitude,
-      longitude: geo.coordinates.longitude,
+      latitude: toBackendCoordinate(geo.coordinates.latitude),
+      longitude: toBackendCoordinate(geo.coordinates.longitude),
       gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
       idempotency_key: idempotencyKey,
     });

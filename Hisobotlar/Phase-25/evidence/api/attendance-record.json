@@ -1,0 +1,9 @@
+{
+  "recordStatus": "REJECTED",
+  "eventType": "CHECK_IN",
+  "eventStatus": "REJECTED",
+  "latitude": "41.340109",
+  "longitude": "69.323982",
+  "gpsAccuracy": 25,
+  "gpsStatus": "VERIFIED_INSIDE"
+}

@@ -9,11 +9,18 @@ import { useCheckIn, useCheckOut } from "@/features/attendance/hooks/useAttendan
 import { renderWithProviders } from "./helpers";
 
 const locate = vi.fn();
+const geoMock = vi.hoisted(() => ({
+  coordinates: { latitude: 41.2995, longitude: 69.2401, accuracy: 25 } as {
+    latitude: number;
+    longitude: number;
+    accuracy: number;
+  } | null,
+}));
 
 vi.mock("@/hooks", () => ({
   useGeolocation: () => ({
     status: "ready",
-    coordinates: { latitude: 41.2995, longitude: 69.2401, accuracy: 25 },
+    coordinates: geoMock.coordinates,
     error: null,
     locate,
   }),
@@ -47,6 +54,7 @@ vi.mock("@/features/faceverification/components/FaceScanner", () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  geoMock.coordinates = { latitude: 41.2995, longitude: 69.2401, accuracy: 25 };
   locate.mockResolvedValue({ latitude: 41.2995, longitude: 69.2401, accuracy: 25 });
   vi.mocked(useCheckIn).mockReturnValue({
     mutateAsync: vi.fn().mockResolvedValue({}),
@@ -88,6 +96,33 @@ describe("check-in panel", () => {
     );
   });
 
+  it("rounds raw GPS precision to the backend's six decimals", async () => {
+    const mutateAsync = vi.fn().mockResolvedValue({ event: { id: "event-1" } });
+    vi.mocked(useCheckIn).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as unknown as ReturnType<typeof useCheckIn>);
+    locate.mockResolvedValue({
+      latitude: 41.3401091234,
+      longitude: 69.3239819876,
+      accuracy: 12.7,
+    });
+    renderWithProviders(
+      <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Kelganimni belgilash/i }));
+    await waitFor(() => expect(locate).toHaveBeenCalled());
+    fireEvent.click(await screen.findByRole("button", { name: "Yuzni skanerlash" }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        latitude: 41.340109,
+        longitude: 69.323982,
+        gps_accuracy_meters: 13,
+      }),
+    );
+  });
+
   it("disables submission while a mutation is pending", () => {
     vi.mocked(useCheckIn).mockReturnValue({
       mutateAsync: vi.fn(),
@@ -116,18 +151,29 @@ describe("check-in panel", () => {
     expect(screen.getByRole("button", { name: /Tasdiqlash kutilmoqda/i })).toBeDisabled();
   });
 
-  it("uses the check-out endpoint for an open session", async () => {
+  it("uses the check-out endpoint with rounded GPS for an open session", async () => {
     const mutateAsync = vi.fn().mockResolvedValue({});
     vi.mocked(useCheckOut).mockReturnValue({
       mutateAsync,
       isPending: false,
     } as unknown as ReturnType<typeof useCheckOut>);
+    geoMock.coordinates = {
+      latitude: 41.3401091234,
+      longitude: 69.3239819876,
+      accuracy: 25,
+    };
     renderWithProviders(<CheckInPanel mode="out" branchId="b-1" attendanceId="a-1" />);
     fireEvent.click(screen.getByRole("button", { name: /Ketganimni belgilash/i }));
     await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /^Yuborish$/i }));
     await waitFor(() =>
-      expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ attendance_id: "a-1" })),
+      expect(mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          attendance_id: "a-1",
+          latitude: 41.340109,
+          longitude: 69.323982,
+        }),
+      ),
     );
   });
 });

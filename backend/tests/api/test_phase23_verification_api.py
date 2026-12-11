@@ -207,6 +207,76 @@ def test_owner_can_manage_all_branches(setup):
     assert response.status_code == 201
 
 
+def test_branch_detail_always_returns_geofences_and_policies(setup):
+    """The detail contract must include both collections so the UI never indexes None."""
+    own, _other, owner, _manager, _fm, employee = setup
+    response = api(owner).get(f"/api/v1/branches/{own.pk}/")
+    assert response.status_code == 200
+    assert response.data["geofences"] == []
+    assert response.data["policies"] == []
+
+    Geofence.objects.create(
+        branch=own,
+        name="Asosiy",
+        latitude=Decimal("41.3111"),
+        longitude=Decimal("69.2401"),
+        radius_meters=50,
+    )
+    AttendancePolicy.objects.create(
+        branch=own, grace_period_minutes=7, require_gps=False, max_gps_accuracy_meters=80
+    )
+    response = api(employee).get(f"/api/v1/branches/{own.pk}/")
+    assert response.status_code == 200
+    assert len(response.data["geofences"]) == 1
+    assert len(response.data["policies"]) == 1
+    assert response.data["policies"][0]["grace_period_minutes"] == 7
+    assert response.data["policies"][0]["require_gps"] is False
+
+
+def test_check_in_accepts_six_decimal_gps(setup):
+    """Frontend rounds browser GPS to the Decimal(9, 6) contract before sending."""
+    own, _o, _owner, _m, _fm, employee = setup
+    Geofence.objects.create(
+        branch=own,
+        name="P25",
+        latitude=Decimal("41.340109"),
+        longitude=Decimal("69.323982"),
+        radius_meters=200,
+    )
+    AttendancePolicy.objects.create(branch=own, require_gps=True, max_gps_accuracy_meters=100)
+    response = api(employee).post(
+        "/api/v1/attendance/check-in/",
+        {
+            "branch_id": str(own.pk),
+            "latitude": "41.340109",
+            "longitude": "69.323982",
+            "gps_accuracy_meters": 25,
+            "idempotency_key": "p25-six-decimals",
+        },
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    assert response.data["event"]["latitude"] is not None
+
+
+def test_check_in_rejects_more_than_six_gps_decimals(setup):
+    """Documents why the UI must round: raw browser values exceed the field precision."""
+    own, _o, _owner, _m, _fm, employee = setup
+    AttendancePolicy.objects.create(branch=own, require_gps=True, max_gps_accuracy_meters=100)
+    response = api(employee).post(
+        "/api/v1/attendance/check-in/",
+        {
+            "branch_id": str(own.pk),
+            "latitude": "41.3401091",
+            "longitude": "69.3239819",
+            "gps_accuracy_meters": 25,
+            "idempotency_key": "p25-seven-decimals",
+        },
+        format="json",
+    )
+    assert response.status_code == 400
+
+
 def test_attendance_event_creates_unified_verification_record(setup):
     own, _o, _owner, _m, _fm, employee = setup
     record = create_attendance_record(
@@ -317,3 +387,4 @@ def test_location_permission_denied_creates_review_without_coordinates(setup):
 
     event = AttendanceEvent.objects.get(idempotency_key="p23-permission:in")
     assert event.verification_record.verification_status == VerificationStatus.MANUAL_REVIEW
+

@@ -74,7 +74,7 @@ class BranchListSerializer(serializers.ModelSerializer):
 
 class BranchDetailSerializer(serializers.ModelSerializer):
     geofences = GeofenceSerializer(many=True, read_only=True)
-    policies = AttendancePolicySerializer(many=True, read_only=True)
+    policies = AttendancePolicySerializer(many=True, read_only=True, source="attendance_policies")
     employee_count = serializers.SerializerMethodField()
 
     class Meta:

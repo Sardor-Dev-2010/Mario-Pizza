@@ -1,6 +1,7 @@
 /**Centralized typed API client. No endpoint strings live in components.*/
 
 import { ApiError, normalizeDetail, type ApiListParams } from "@/types/api";
+import { localizeBackendMessage } from "@/utils/backendMessages";
 
 import { coordinateRefresh, getAccess } from "./session";
 
@@ -111,7 +112,10 @@ export const api = {
 };
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return normalizeDetail(error.detail) ?? error.message;
+  if (error instanceof ApiError) {
+    const detail = normalizeDetail(error.detail);
+    return detail ? localizeBackendMessage(detail) : error.message;
+  }
   return error instanceof Error ? error.message : "Noma’lum xatolik yuz berdi.";
 }
 

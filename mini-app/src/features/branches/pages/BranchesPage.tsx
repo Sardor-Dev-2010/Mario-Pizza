@@ -35,6 +35,9 @@ export function BranchesPage() {
     queryFn: () => branchesApi.detail(selected!),
     enabled: Boolean(selected),
   });
+  // The API contract returns both collections, but an older/partial deployment may omit one.
+  const geofences = detail.data?.geofences ?? [];
+  const policy = detail.data?.policies?.[0];
 
   const columns: Column<Branch>[] = [
     {
@@ -161,7 +164,7 @@ export function BranchesPage() {
             <div>
               <h3 className="text-label font-semibold text-ink-600">Geofenslar</h3>
               <ul className="mt-2 space-y-2">
-                {detail.data.geofences.map((gf) => (
+                {geofences.map((gf) => (
                   <li
                     key={gf.id}
                     className="flex items-center justify-between gap-2 rounded-input bg-mist p-3 text-label"
@@ -172,17 +175,15 @@ export function BranchesPage() {
                     <span className="font-mono">{formatDistance(String(gf.radius_meters))}</span>
                   </li>
                 ))}
-                {!detail.data.geofences.length && (
-                  <li className="text-base text-ink-600">Geofens yo‘q.</li>
-                )}
+                {!geofences.length && <li className="text-base text-ink-600">Geofens yo‘q.</li>}
               </ul>
             </div>
             <div>
               <h3 className="text-label font-semibold text-ink-600">Davomat siyosati</h3>
               <p className="mt-1 text-base text-ink-600">
-                {detail.data.policies[0]
-                  ? `Kechikish ${detail.data.policies[0].grace_period_minutes} daqiqa · GPS: ${detail.data.policies[0].require_gps ? "talab qilinadi" : "talab qilinmaydi"}`
-                  : "Siysat belgilanmagan."}
+                {policy
+                  ? `Kechikish ${policy.grace_period_minutes} daqiqa · GPS: ${policy.require_gps ? "talab qilinadi" : "talab qilinmaydi"}`
+                  : "Siyosat belgilanmagan."}
               </p>
             </div>
           </div>

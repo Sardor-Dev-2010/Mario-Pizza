@@ -95,6 +95,21 @@ def create_attendance_record(
     return record
 
 
+_COORDINATE_QUANTUM = Decimal("0.000001")
+
+
+def normalize_coordinate(value: Any) -> Decimal | None:
+    """Clamp GPS to the stored Decimal(9, 6) precision.
+
+    Browsers (and floats in general) carry binary tails such as 41.340109000000001,
+    which make model validation reject the value as "more than 6 decimals". The
+    stored column is 6 places, so rounding here is lossless for what is persisted.
+    """
+    if value is None:
+        return None
+    return Decimal(str(value)).quantize(_COORDINATE_QUANTUM)
+
+
 @transaction.atomic
 def submit_attendance_event(
     *,
@@ -130,6 +145,8 @@ def submit_attendance_event(
     elif record.status != AttendanceRecordStatus.OPEN:
         raise ConflictError("Check-out requires an open session.")
 
+    latitude = normalize_coordinate(latitude)
+    longitude = normalize_coordinate(longitude)
     if gps_status is None:
         gps_status = (
             GPSStatus.VERIFIED_INSIDE if gps_verified else GPSStatus.LOCATION_REVIEW_REQUIRED

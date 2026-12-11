@@ -13,9 +13,9 @@ import { useQuery } from "@tanstack/react-query";
 import { asRows } from "@/hooks";
 
 export function MyTasksPage() {
-  const [params, setParams] = useState<Record<string, string | undefined>>({
-    status: "IN_PROGRESS",
-  });
+  // Default to all assigned tasks: a status filter here used to hide newly
+  // assigned OPEN tasks from the employee.
+  const [params, setParams] = useState<Record<string, string | undefined>>({});
   const tasks = useMyTasks(params);
   const branches = useQuery({
     queryKey: ["branches", "list"],

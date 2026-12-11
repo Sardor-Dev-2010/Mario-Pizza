@@ -58,6 +58,7 @@ import {
   WorkforceAnalyticsPage,
 } from "./lazy";
 import { Suspended } from "./Suspended";
+import { ScheduleAlias } from "./ScheduleAlias";
 import { OwnerAuditLogsPage } from "@/features/owner/pages/OwnerAuditLogsPage";
 import { OwnerRecruitmentPage } from "@/features/owner/pages/OwnerRecruitmentPage";
 import { ManagerRecruitmentPage } from "@/features/manager/pages/ManagerRecruitmentPage";
@@ -98,7 +99,7 @@ const ownerRoutes = [
   { path: "online", element: guarded(<OnlineTrackingPage />, ["OWNER"]) },
   { path: "approvals", element: guarded(<ApprovalsPage />, ["OWNER"]) },
   { path: "shifts", element: guarded(<ShiftsPage />, ["OWNER"]) },
-  { path: "schedules", element: guarded(<ShiftsPage />, ["OWNER"]) },
+  { path: "schedules", element: guarded(<ScheduleAlias panel="owner" />, ["OWNER"]) },
   { path: "productivity", element: guarded(<ProductivityPage />, ["OWNER"]) },
   { path: "finance", element: guarded(<FinancePage />, ["OWNER"]) },
   { path: "compensation", element: guarded(<CompensationDashboardPage />, ["OWNER"]) },
@@ -146,7 +147,7 @@ const managerRoutes = [
   { path: "online", element: guarded(<OnlineTrackingPage />, ["MANAGER"]) },
   { path: "approvals", element: guarded(<ApprovalsPage />, ["MANAGER"]) },
   { path: "shifts", element: guarded(<ShiftsPage />, ["MANAGER"]) },
-  { path: "schedules", element: guarded(<ShiftsPage />, ["MANAGER"]) },
+  { path: "schedules", element: guarded(<ScheduleAlias panel="manager" />, ["MANAGER"]) },
   { path: "employees", element: guarded(<EmployeesPage />, ["MANAGER"]) },
   { path: "employees/:employeeId", element: guarded(<EmployeeDetailPage />, ["MANAGER"]) },
   { path: "branches", element: guarded(<BranchesPage />, ["MANAGER"]) },

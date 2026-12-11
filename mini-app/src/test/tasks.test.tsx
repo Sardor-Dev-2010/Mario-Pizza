@@ -139,6 +139,12 @@ describe("task pages", () => {
     expect(screen.getByLabelText("Holat")).toBeInTheDocument();
   });
 
+  it("requests all assigned tasks by default so new OPEN tasks stay visible", async () => {
+    renderWithProviders(<MyTasksPage />);
+    await screen.findAllByText("Clean kitchen");
+    expect(tasksApi.myTasks).toHaveBeenCalledWith({});
+  });
+
   it("renders manager dashboard and task table", async () => {
     renderWithProviders(<TaskManagementPage />);
     expect(await screen.findByText("Jami vazifalar")).toBeInTheDocument();
