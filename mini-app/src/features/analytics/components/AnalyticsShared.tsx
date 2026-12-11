@@ -109,7 +109,7 @@ export function StatusChart({
               borderRadius: 12,
             }}
           />
-          <Legend wrapperStyle={{ fontSize: 12, color: "var(--ink-600)" }} />
+          <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
           <Bar dataKey="count" name="Soni" fill="var(--indigo)" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
@@ -130,8 +130,13 @@ export function ChartTooltip() {
   );
 }
 
+/**Recharts colors legend text with the series color; use readable ink instead.*/
+function legendText(value: string) {
+  return <span className="text-ink-600">{value}</span>;
+}
+
 export function ChartLegend() {
-  return <Legend wrapperStyle={{ fontSize: 12, color: "var(--ink-600)" }} />;
+  return <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />;
 }
 
 export function AnalyticsKpiCard({ label, value }: { label: string; value: string | number }) {
@@ -264,7 +269,7 @@ export function AttendanceDonutChart({
               ))}
             </Pie>
             <ChartTooltip />
-            <Legend wrapperStyle={{ fontSize: 12, color: "var(--ink-600)" }} />
+            <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-x-0 top-8 flex flex-col items-center justify-center">

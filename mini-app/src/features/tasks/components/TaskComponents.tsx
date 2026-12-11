@@ -74,7 +74,7 @@ export function TaskTable({
       header: "Vazifa",
       cell: (row) => (
         <button
-          className="text-left font-semibold text-brand-600 hover:underline"
+          className="inline-flex min-h-6 items-center text-left font-semibold text-brand-600 hover:underline"
           onClick={() => onOpen(row.id)}
         >
           {row.title}
@@ -99,7 +99,7 @@ export function TaskTable({
               <div className="flex flex-wrap gap-2">
                 {row.status === "DRAFT" && (
                   <button
-                    className="text-label text-brand-600 hover:underline"
+                    className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
                     onClick={() => onAction(row.id, "publish")}
                   >
                     Ochish
@@ -107,7 +107,7 @@ export function TaskTable({
                 )}
                 {row.status === "SUBMITTED" && (
                   <button
-                    className="text-label text-brand-600 hover:underline"
+                    className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
                     onClick={() => onAction(row.id, "verify")}
                   >
                     Tasdiqlash

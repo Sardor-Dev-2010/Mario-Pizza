@@ -1,11 +1,12 @@
 /**Regression: ManagerHeader must handle paginated branch responses (no crash).*/
 
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ManagerLayout } from "@/app/layouts/ManagerLayout";
 import { branchesApi } from "@/services/api/branches";
+import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
 
 import { authenticate, renderWithProviders, resetStores } from "./helpers";
@@ -54,5 +55,21 @@ describe("manager layout", () => {
     await screen.findByText("Test Filial");
     fireEvent.click(screen.getByRole("button", { name: "Bildirishnomalar" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/manager/notifications");
+  });
+
+  it("logs out from the mobile drawer", async () => {
+    renderWithProviders(
+      <>
+        <ManagerLayout />
+        <LocationProbe />
+      </>,
+      { route: "/manager/dashboard" },
+    );
+    await screen.findByText("Test Filial");
+    fireEvent.click(screen.getByRole("button", { name: "Menyuni ochish" }));
+    const drawer = screen.getByRole("dialog", { name: /Manager menyusi/i });
+    fireEvent.click(within(drawer).getByRole("button", { name: "Chiqish" }));
+    await waitFor(() => expect(useAuthStore.getState().status).toBe("unauthenticated"));
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/login"));
   });
 });

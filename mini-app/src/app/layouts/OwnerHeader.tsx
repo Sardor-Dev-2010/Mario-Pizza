@@ -54,14 +54,15 @@ export function OwnerHeader() {
           type="button"
           aria-label="Profil va sozlamalar"
           onClick={() => navigate("/owner/settings")}
-          className="flex min-h-11 items-center gap-2 rounded-btn px-2 text-label text-ink-600 hover:bg-mist"
+          className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label text-ink-600 hover:bg-mist"
         >
           <UserRound size={18} /> <span className="hidden md:inline">{user?.full_name}</span>
         </button>
         <button
           type="button"
+          aria-label="Chiqish"
           onClick={() => void logout()}
-          className="flex min-h-11 items-center gap-2 rounded-btn px-2 text-label font-semibold text-red-500 hover:bg-mist"
+          className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label font-semibold text-red-500 hover:bg-mist"
         >
           <LogOut size={18} /> <span className="hidden md:inline">Chiqish</span>
         </button>

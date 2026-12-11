@@ -42,7 +42,7 @@ export function AttendancePage() {
   return (
     <section className="space-y-5">
       <PageHeader
-        title="Davomatim"
+        title={isManagerRole(user?.role) ? "Davomat" : "Davomatim"}
         description="Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang."
       />
 

@@ -38,7 +38,7 @@ export function EmployeeTable({
           <div className="min-w-0">
             <Link
               to={`/${panel}/employees/${row.employee_id}`}
-              className="font-semibold text-brand-600 hover:underline"
+              className="inline-flex min-h-6 items-center font-semibold text-brand-600 hover:underline"
             >
               {row.full_name}
             </Link>

@@ -1,10 +1,11 @@
 /**Mobile navigation drawer. Replaces the truncated bottom tab bar on phones.*/
 
-import { Menu, X } from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
 import { navSectionsForRole } from "@/app/navigation";
+import { useAuthStore } from "@/stores/auth";
 import type { UserRole } from "@/types/api";
 
 const PANEL_LABEL: Record<UserRole, string> = {
@@ -19,6 +20,9 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const location = useLocation();
+  const navigate = useNavigate();
+  const logout = useAuthStore((s) => s.logout);
+  const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
     setOpen(false);
@@ -134,6 +138,21 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
                 </div>
               ))}
             </nav>
+            <div className="border-t border-fog p-3">
+              <div className="flex items-center gap-2 px-2">
+                <span className="min-w-0 flex-1 truncate text-label text-ink-600">
+                  {user?.full_name ?? ""}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Chiqish"
+                  onClick={() => void logout().then(() => navigate("/login"))}
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-btn text-red-500 hover:bg-powder"
+                >
+                  <LogOut size={18} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </aside>
         </div>
       ) : null}

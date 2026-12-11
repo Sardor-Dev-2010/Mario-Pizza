@@ -234,7 +234,7 @@ export function DayOffsPage() {
                 Tasdiqlash
               </button>
               <button
-                className="text-label text-brand-600 hover:underline"
+                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
                 onClick={() => setActing({ row, action: "reject" })}
               >
                 Rad etish

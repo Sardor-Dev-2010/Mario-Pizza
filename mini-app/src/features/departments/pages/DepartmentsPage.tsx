@@ -167,14 +167,14 @@ export function DepartmentsPage() {
       cell: (row) => (
         <div className="flex justify-end gap-3">
           <button
-            className="text-label text-brand-600 hover:underline"
+            className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
             onClick={() => openEdit(row)}
           >
             O‘zgartirish
           </button>
           {row.is_active && (
             <button
-              className="text-label text-brand-600 hover:underline"
+              className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
               onClick={() => setDeleting(row)}
             >
               O‘chirish
