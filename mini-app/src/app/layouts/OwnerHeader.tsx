@@ -62,7 +62,7 @@ export function OwnerHeader() {
           type="button"
           aria-label="Chiqish"
           onClick={() => void logout()}
-          className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label font-semibold text-red-500 hover:bg-mist"
+          className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label font-semibold text-ink hover:bg-mist"
         >
           <LogOut size={18} /> <span className="hidden md:inline">Chiqish</span>
         </button>
