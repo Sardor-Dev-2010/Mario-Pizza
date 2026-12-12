@@ -1,0 +1,15 @@
+{
+  "workforce": { "total": 3, "active": 3, "inactive": 0, "memberships": 3, "newHires": 0 },
+  "attendance": {
+    "rows": [
+      { "status": "CLOSED", "count": 2, "employees": 1 },
+      { "status": "REJECTED", "count": 2, "employees": 1 }
+    ],
+    "checkIns": 1,
+    "checkOuts": 1,
+    "gps": 2,
+    "rate": 50.0
+  },
+  "novemberNewHires": 3,
+  "source": "independent ORM query via manage.py shell, manager e4970a53-ea50-4310-bb98-69ce40ae9810, get_manager_branch_ids, 2026-12-01..2026-12-31"
+}

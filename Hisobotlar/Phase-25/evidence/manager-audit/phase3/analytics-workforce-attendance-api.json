@@ -1,0 +1,34 @@
+{
+  "workforce": {
+    "total": 3,
+    "active": 3,
+    "inactive": 0,
+    "memberships": 3,
+    "newHires": 0,
+    "departures": null
+  },
+  "attendance": {
+    "rows": [
+      {
+        "status": "CLOSED",
+        "count": 2,
+        "employees": 1
+      },
+      {
+        "status": "REJECTED",
+        "count": 2,
+        "employees": 1
+      }
+    ],
+    "checkIns": 1,
+    "checkOuts": 1,
+    "gps": 2,
+    "rate": 50
+  },
+  "november": {
+    "from": "2026-11-01",
+    "to": "2026-11-30",
+    "total": 3,
+    "newHires": 3
+  }
+}
