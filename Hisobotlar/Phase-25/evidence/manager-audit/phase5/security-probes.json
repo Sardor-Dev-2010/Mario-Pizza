@@ -1,0 +1,10 @@
+{
+  "foreignEmployeeDetail": 200,
+  "foreignBranchEmployees": 200,
+  "foreignEventApprove": 404,
+  "foreignTaskPatch": 404,
+  "foreignDayOffApprove": 404,
+  "foreignAdvanceApprove": 404,
+  "branchCreate": 403,
+  "ownNotifications": 200
+}
