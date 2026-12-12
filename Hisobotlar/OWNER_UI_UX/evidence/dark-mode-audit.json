@@ -1,0 +1,62 @@
+{
+  "/owner/dashboard": {
+    "dark": true,
+    "bodyBg": "rgba(0, 0, 0, 0)",
+    "bad": [
+      "Biznes ko‘:1.0",
+      "Barcha fil:2.0",
+      "Jami xodim:1.8",
+      "Faol xodim:1.8",
+      "Bugungi da:1.8",
+      "Tasdiqlash:1.8"
+    ]
+  },
+  "/owner/finance": {
+    "dark": true,
+    "bodyBg": "rgba(0, 0, 0, 0)",
+    "bad": [
+      "Moliya:1.0",
+      "Maosh, ava:2.0",
+      "Telegram c:2.0",
+      "Hisobotlar:1.1",
+      "Hisobot to:1.1",
+      "Maosh, ava:1.8"
+    ]
+  },
+  "/owner/analytics": {
+    "dark": true,
+    "bodyBg": "rgba(0, 0, 0, 0)",
+    "bad": [
+      "Analitika:1.0",
+      "Real opera:2.0",
+      "Boshlanish:2.0",
+      "Tugash:2.0",
+      "Filial:2.0",
+      "Jami xodim:1.8"
+    ]
+  },
+  "/owner/settings": {
+    "dark": true,
+    "bodyBg": "rgba(0, 0, 0, 0)",
+    "bad": [
+      "Profil va :1.0",
+      "Shaxsiy ma:2.0",
+      "Bildirishn:1.1",
+      "Yoqilgan:1.8",
+      "Yoqilgan:1.8",
+      "Yoqilgan:1.8"
+    ]
+  },
+  "/owner/reports": {
+    "dark": true,
+    "bodyBg": "rgba(0, 0, 0, 0)",
+    "bad": [
+      "Hisobotlar:1.0",
+      "Davomat, k:2.0",
+      "Boshlanish:2.0",
+      "Tugash:2.0",
+      "Kechikish:1.8",
+      "Ish vaqti:1.8"
+    ]
+  }
+}

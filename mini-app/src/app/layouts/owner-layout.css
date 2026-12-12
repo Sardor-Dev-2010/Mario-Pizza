@@ -22,6 +22,14 @@
   scroll-margin-top: 6rem;
 }
 
+/* Tablet data tables: make the horizontal scroll affordance visible with
+   existing DESIGN.md tokens (no new color or decoration). */
+[data-panel="owner"] .overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--indigo) var(--fog);
+  overscroll-behavior-x: contain;
+}
+
 [data-panel="owner"] button,
 [data-panel="owner"] a {
   touch-action: manipulation;
