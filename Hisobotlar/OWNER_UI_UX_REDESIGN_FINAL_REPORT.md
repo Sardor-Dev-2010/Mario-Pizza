@@ -163,7 +163,7 @@ API va biznes logikaga tegilmadi. barcha 29 sahifa oldingidek ishlaydi; testlar 
 
 ## 20. Commit Hash
 
-Commit: `8a29765` — `design(owner): responsive layout refinements and accessible shell`
+Commit: `a894f4a` — `design(owner): responsive layout refinements and accessible shell`
 
 ## 21. Final Verdict
 
