@@ -1,0 +1,19 @@
+{
+  "http": 200,
+  "data": [
+    {
+      "branch_id": "9913b653-4f88-47f4-88da-6fbd2c0c26e8",
+      "branch_name": "TEST COMPANY — Markaziy",
+      "employees": 3,
+      "attendance_records": 4,
+      "present": 2,
+      "late": 0,
+      "absent": 2,
+      "attendance_rate": 50,
+      "worked_minutes": "1.04",
+      "worked_hours": "0.02",
+      "tasks": 3,
+      "task_completed": 1
+    }
+  ]
+}

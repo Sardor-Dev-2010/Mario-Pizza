@@ -1,0 +1,149 @@
+{
+  "advances": {
+    "http": 200,
+    "data": {
+      "status_rows": [
+        {
+          "key": "PENDING",
+          "count": 0,
+          "total": "0.00",
+          "employees": 0
+        },
+        {
+          "key": "APPROVED",
+          "count": 0,
+          "total": "0.00",
+          "employees": 0
+        },
+        {
+          "key": "REJECTED",
+          "count": 0,
+          "total": "0.00",
+          "employees": 0
+        },
+        {
+          "key": "PAID",
+          "count": 0,
+          "total": "0.00",
+          "employees": 0
+        },
+        {
+          "key": "CANCELLED",
+          "count": 0,
+          "total": "0.00",
+          "employees": 0
+        }
+      ],
+      "branch_rows": [],
+      "department_rows": [],
+      "period_rows": [],
+      "trend": [],
+      "total_advances": 0,
+      "total_amount": "0.00",
+      "payroll_linked_count": 0,
+      "payroll_deduction_total": "0.00",
+      "cash_paid_count": 0,
+      "cash_paid_total": "0.00",
+      "employee_count": 0,
+      "date_from": "2026-12-01",
+      "date_to": "2026-12-31"
+    }
+  },
+  "branches": {
+    "http": 404,
+    "data": {}
+  },
+  "departments": {
+    "http": 200,
+    "data": {
+      "rows": [],
+      "total_departments": 0,
+      "total_employees": 0,
+      "face_verified": 0,
+      "gps_verified": 4,
+      "manual_review": 0,
+      "attendance_trend": [
+        {
+          "date": "2026-12-07",
+          "count": 1
+        },
+        {
+          "date": "2026-12-11",
+          "count": 1
+        }
+      ],
+      "date_from": "2026-12-01",
+      "date_to": "2026-12-31"
+    }
+  },
+  "day-offs": {
+    "http": 200,
+    "data": {
+      "status_rows": [
+        {
+          "key": "PENDING",
+          "count": 0,
+          "days": 0,
+          "employees": 0
+        },
+        {
+          "key": "APPROVED",
+          "count": 0,
+          "days": 0,
+          "employees": 0
+        },
+        {
+          "key": "REJECTED",
+          "count": 0,
+          "days": 0,
+          "employees": 0
+        },
+        {
+          "key": "CANCELLED",
+          "count": 1,
+          "days": 2,
+          "employees": 1
+        }
+      ],
+      "type_rows": [
+        {
+          "key": "REGULAR",
+          "label": "Oddiy dam olish",
+          "count": 1,
+          "employees": 1
+        },
+        {
+          "key": "PAID_LEAVE",
+          "label": "Pullik ta'til",
+          "count": 0,
+          "employees": 0
+        },
+        {
+          "key": "UNPAID_LEAVE",
+          "label": "Pulliksiz ta'til",
+          "count": 0,
+          "employees": 0
+        },
+        {
+          "key": "SICK_LEAVE",
+          "label": "Kasallik varaqasi",
+          "count": 0,
+          "employees": 0
+        }
+      ],
+      "trend": [
+        {
+          "date": "2026-12-20",
+          "count": 1
+        }
+      ],
+      "total_requests": 1,
+      "total_days": 2,
+      "approved_days": 0,
+      "pending_days": 0,
+      "employee_count": 1,
+      "date_from": "2026-12-01",
+      "date_to": "2026-12-31"
+    }
+  }
+}

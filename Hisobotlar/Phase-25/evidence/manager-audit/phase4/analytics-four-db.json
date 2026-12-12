@@ -1,0 +1,52 @@
+{
+  "advances": {
+    "status_rows": [
+      { "key": "PENDING", "count": 0, "total": "0", "employees": 0 },
+      { "key": "APPROVED", "count": 0, "total": "0", "employees": 0 },
+      { "key": "REJECTED", "count": 0, "total": "0", "employees": 0 },
+      { "key": "PAID", "count": 0, "total": "0", "employees": 0 },
+      { "key": "CANCELLED", "count": 0, "total": "0", "employees": 0 }
+    ],
+    "total_advances": 0,
+    "total_amount": "0",
+    "payroll_linked_count": 0,
+    "cash_paid_count": 0
+  },
+  "dayoffs": {
+    "status_rows": [
+      { "key": "PENDING", "count": 0, "days": 0, "employees": 0 },
+      { "key": "APPROVED", "count": 0, "days": 0, "employees": 0 },
+      { "key": "REJECTED", "count": 0, "days": 0, "employees": 0 },
+      { "key": "CANCELLED", "count": 1, "days": 2, "employees": 1 }
+    ],
+    "total_requests": 1,
+    "total_days": 2,
+    "approved_days": 0,
+    "pending_days": 0
+  },
+  "branches": [
+    {
+      "branch_name": "TEST COMPANY — Markaziy",
+      "employees": 3,
+      "records": 4,
+      "present": 2,
+      "late": 0,
+      "absent": 2,
+      "rate": 50.0,
+      "worked_minutes": "1.04",
+      "worked_hours": "0.02",
+      "tasks": 3,
+      "task_completed": 1
+    }
+  ],
+  "departments": {
+    "departments_total": 0,
+    "profiles_total": 3,
+    "profiles_with_department": 0,
+    "face_verified": 0,
+    "gps_verified": 4,
+    "manual_review": 0,
+    "note": "gps_verified counts AttendanceVerification.gps_verification_status=VERIFIED_INSIDE by event.occurred_at date, matching the backend service exactly"
+  },
+  "source": "independent ORM queries via manage.py shell, manager e4970a53-ea50-4310-bb98-69ce40ae9810, get_manager_branch_ids, 2026-12-01..2026-12-31"
+}

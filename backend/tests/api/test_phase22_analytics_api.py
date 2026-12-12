@@ -266,3 +266,35 @@ def test_department_analytics_exposes_verification_fields(setup):
     assert response.data["gps_verified"] == 0
     assert response.data["manual_review"] == 0
     assert isinstance(response.data["attendance_trend"], list)
+
+
+@pytest.mark.parametrize(
+    "path",
+    ("advances", "branches/comparison", "departments", "day-offs"),
+)
+def test_manager_analytics_scope_and_date_filter_regression(setup, path):
+    """Phase 4: deep-verification endpoints stay branch-scoped and date-filtered."""
+    own, other, _owner, manager, _employee, _foreign = setup
+    base = f"/api/v1/analytics/{path}/"
+
+    response = api(manager).get(base)
+    assert response.status_code == 200
+
+    foreign = api(manager).get(f"{base}?branch_id={other.pk}")
+    assert foreign.status_code == 403
+
+    own_scoped = api(manager).get(f"{base}?branch_id={own.pk}")
+    assert own_scoped.status_code == 200
+
+    invalid = api(manager).get(f"{base}?branch_id=not-a-uuid")
+    assert invalid.status_code == 403
+
+    dated = api(manager).get(
+        f"{base}?date_from={(TODAY - timedelta(days=30)).isoformat()}"
+        f"&date_to={TODAY.isoformat()}"
+    )
+    assert dated.status_code == 200
+    payload = dated.json()
+    if isinstance(payload, dict):
+        assert payload.get("date_from") == (TODAY - timedelta(days=30)).isoformat()
+        assert payload.get("date_to") == TODAY.isoformat()

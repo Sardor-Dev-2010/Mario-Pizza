@@ -1,0 +1,22 @@
+{
+  "advances": {
+    "own": 200,
+    "foreign": 403,
+    "november": 200
+  },
+  "branches/comparison": {
+    "own": 200,
+    "foreign": 403,
+    "november": 200
+  },
+  "departments": {
+    "own": 200,
+    "foreign": 403,
+    "november": 200
+  },
+  "day-offs": {
+    "own": 200,
+    "foreign": 403,
+    "november": 200
+  }
+}
