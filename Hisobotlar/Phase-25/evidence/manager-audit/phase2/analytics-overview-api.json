@@ -1,0 +1,12 @@
+{
+  "http": 200,
+  "employees": 3,
+  "active": 3,
+  "records": 4,
+  "approval": 66.67,
+  "tasks": 3,
+  "completion": 50,
+  "overdue": 1,
+  "from": "2026-12-01",
+  "to": "2026-12-31"
+}
