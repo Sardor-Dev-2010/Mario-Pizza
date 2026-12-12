@@ -103,7 +103,7 @@ Boshqa hech qanday kod fayli o‘zgarishsiz qoldi.
 
 ## 10. Commit hash
 
-Commit qilingandan keyin qo‘shiladi.
+Commit: `da9ef9e` — `fix(owner): tablet scroll affordance and final QA report`
 
 ## 11. Yakuniy verdict
 
