@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 
+from django.db import transaction
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
@@ -46,7 +48,10 @@ from apps.accounts.services.employee import (
 )
 from apps.accounts.services.employee_metrics import calculate_employee_overview
 from apps.attendance.models import AttendanceRecord
+from apps.branches.models import Branch
 from apps.branches.selectors import get_active_branch_ids, get_manager_branch_ids
+from apps.compensation.services.adjustments import create_adjustment
+from apps.compensation.services.salary import create_salary
 from common.api import paginated_response
 from common.pagination.pagination import StandardPagination
 from common.permissions.roles import is_business_owner
@@ -129,21 +134,51 @@ class EmployeeDirectoryView(APIView):
         serializer = EmployeeCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        employee, temporary_password = create_employee_with_temporary_password(
-            actor=request.user,
-            full_name=data["full_name"],
-            username=data["username"],
-            branch_id=data["branch_id"],
-            email=data.get("email"),
-            password=data.get("password") or None,
-            role=data.get("role"),  # ignored
-            position=data.get("position"),
-            phone=data.get("phone"),
-            additional_phone=data.get("additional_phone"),
-            birth_date=data.get("birth_date"),
-            hire_date=data.get("hire_date"),
-            notes=data.get("notes"),
-        )
+        schedule = data.get("schedule")
+        salary = data.get("salary")
+        bonus = data.get("bonus")
+        # One transaction: if salary/schedule/bonus creation fails, the employee is rolled back too.
+        with transaction.atomic():
+            employee, temporary_password = create_employee_with_temporary_password(
+                actor=request.user,
+                full_name=data["full_name"],
+                username=data["username"],
+                branch_id=data["branch_id"],
+                email=data.get("email"),
+                password=data.get("password") or None,
+                role=data.get("role"),  # ignored
+                position=data.get("position"),
+                phone=data.get("phone"),
+                additional_phone=data.get("additional_phone"),
+                birth_date=data.get("birth_date"),
+                hire_date=data.get("hire_date"),
+                notes=data.get("notes"),
+                work_start=schedule["start"] if schedule else None,
+                work_end=schedule["end"] if schedule else None,
+                work_days=",".join(str(day) for day in schedule["weekdays"]) if schedule else None,
+            )
+            branch = Branch.objects.get(pk=data["branch_id"])
+            today = timezone.localdate()
+            if salary:
+                create_salary(
+                    actor=request.user,
+                    employee=employee,
+                    branch=branch,
+                    salary_type=(salary.get("salary_type") or "MONTHLY").upper(),
+                    base_salary=salary["base_salary"],
+                    currency=salary.get("currency", ""),
+                    effective_from=salary.get("effective_from") or data.get("hire_date") or today,
+                )
+            if bonus:
+                create_adjustment(
+                    actor=request.user,
+                    employee=employee,
+                    branch=branch,
+                    adjustment_type="BONUS",
+                    amount=bonus["amount"],
+                    reason=bonus.get("reason") or "Boshlang‘ich bonus",
+                    effective_date=today,
+                )
         return Response(
             {
                 **EmployeeDirectorySerializer(employee).data,

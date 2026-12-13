@@ -266,6 +266,26 @@ class EmployeeStatusSerializer(serializers.Serializer):
     reason = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
 
+class EmployeeSalaryInputSerializer(serializers.Serializer):
+    base_salary = serializers.DecimalField(max_digits=14, decimal_places=2)
+    currency = serializers.CharField(max_length=8, required=False, allow_blank=True)
+    salary_type = serializers.CharField(max_length=16, required=False, allow_blank=True)
+    effective_from = serializers.DateField(required=False)
+
+
+class EmployeeScheduleInputSerializer(serializers.Serializer):
+    start = serializers.TimeField()
+    end = serializers.TimeField()
+    weekdays = serializers.ListField(
+        child=serializers.IntegerField(min_value=1, max_value=7), allow_empty=False
+    )
+
+
+class EmployeeBonusInputSerializer(serializers.Serializer):
+    amount = serializers.DecimalField(max_digits=14, decimal_places=2)
+    reason = serializers.CharField(max_length=255, required=False, allow_blank=True)
+
+
 class EmployeeCreateSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=64)
     full_name = serializers.CharField(max_length=255)
@@ -282,6 +302,24 @@ class EmployeeCreateSerializer(serializers.Serializer):
     birth_date = serializers.DateField(required=False, allow_null=True)
     hire_date = serializers.DateField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True)
+    # Optional onboarding terms, created atomically with the employee.
+    salary = EmployeeSalaryInputSerializer(required=False)
+    schedule = EmployeeScheduleInputSerializer(required=False)
+    bonus = EmployeeBonusInputSerializer(required=False)
+
+    def validate(self, attrs):
+        schedule = attrs.get("schedule")
+        if schedule and schedule["start"] == schedule["end"]:
+            raise serializers.ValidationError(
+                {"schedule": "Ish vaqti boshlanishi va tugashi farq qilishi kerak."}
+            )
+        salary = attrs.get("salary")
+        if salary and salary["base_salary"] <= 0:
+            raise serializers.ValidationError({"salary": "Maosh noldan katta bo‘lishi kerak."})
+        bonus = attrs.get("bonus")
+        if bonus and bonus["amount"] <= 0:
+            raise serializers.ValidationError({"bonus": "Bonus noldan katta bo‘lishi kerak."})
+        return attrs
 
 
 class EmployeeRoleSerializer(serializers.Serializer):

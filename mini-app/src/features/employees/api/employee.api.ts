@@ -26,6 +26,23 @@ export interface EmployeeUpdatePayload {
   notes?: string;
 }
 
+export interface EmployeeCreatePayload {
+  username: string;
+  full_name: string;
+  branch_id: string;
+  email?: string;
+  password?: string;
+  position?: string;
+  phone?: string;
+  additional_phone?: string;
+  birth_date?: string;
+  hire_date?: string;
+  notes?: string;
+  salary?: { base_salary: string; salary_type?: string; currency?: string };
+  schedule?: { start: string; end: string; weekdays: number[] };
+  bonus?: { amount: string; reason?: string };
+}
+
 export const employeeApi = {
   list: (params?: EmployeeDirectoryParams) =>
     api.get<Paginated<EmployeeDirectoryRow>>(endpoints.employees360.list, { params }),
@@ -46,19 +63,7 @@ export const employeeApi = {
     api.get<EmployeeActivityItem[]>(endpoints.employees360.activity(id), { params: { limit } }),
   resetPassword: (id: string) =>
     api.post<{ temporary_password: string; detail: string }>(endpoints.auth.passwordReset(id)),
-  create: (payload: {
-    username: string;
-    full_name: string;
-    branch_id: string;
-    email?: string;
-    password?: string;
-    position?: string;
-    phone?: string;
-    additional_phone?: string;
-    birth_date?: string;
-    hire_date?: string;
-    notes?: string;
-  }) =>
+  create: (payload: EmployeeCreatePayload) =>
     api.post<EmployeeDirectoryRow & { temporary_password: string }>(
       endpoints.employees360.list,
       payload,

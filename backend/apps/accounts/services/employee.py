@@ -273,6 +273,9 @@ def create_employee(
     birth_date=None,
     hire_date=None,
     notes: str | None = None,
+    work_start=None,
+    work_end=None,
+    work_days: str | None = None,
 ) -> User:
     """Create an EMPLOYEE. Strict scoping; never privilege escalation.
 
@@ -333,6 +336,13 @@ def create_employee(
     if birth_date:
         profile.birth_date = birth_date
         updates.append("birth_date")
+    if work_start and work_end:
+        profile.work_start = work_start
+        profile.work_end = work_end
+        updates.extend(["work_start", "work_end"])
+    if work_days is not None:
+        profile.work_days = work_days
+        updates.append("work_days")
     if hire_date:
         profile.hire_date = hire_date
         updates.append("hire_date")

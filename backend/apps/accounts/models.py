@@ -89,6 +89,10 @@ class EmployeeProfile(BaseModel):
     phone = models.CharField(max_length=32, blank=True)
     additional_phone = models.CharField(max_length=32, blank=True)
     birth_date = models.DateField(null=True, blank=True)
+    # Default working pattern captured at onboarding; scheduling builds shifts from it.
+    work_start = models.TimeField(null=True, blank=True)
+    work_end = models.TimeField(null=True, blank=True)
+    work_days = models.CharField(max_length=20, blank=True)  # ISO weekdays: "1,2,3,4,5"
     employment_status = models.CharField(
         max_length=16,
         choices=EmploymentStatus.choices,

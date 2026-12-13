@@ -52,7 +52,9 @@ muvaffaqiyat (mavjud parol/taklif ekrani).
 ```
 
 - Bitta `transaction.atomic()`: `Employee` → `SalaryProfile` (compensation servisi) →
-  `ShiftTemplate`/jadval (scheduling) → `CompensationAdjustment` (bonus).
+  `EmployeeProfile.work_start/work_end/work_days` → `CompensationAdjustment` (bonus).
+  (Implementatsiyada smena shabloni o'rniga profil maydonlari tanlandi: `ShiftTemplate`
+  filial darajasida, xodimga bog'lanmaydi.)
 - Har bir entity mavjud servis funksiyalari orqali yaratiladi (biznes qoidalar takrorlanmaydi).
 - Ixtiyoriy `salary` yo'q bo'lsa xatti-harakat hozirgidek qoladi.
 - Filial siyosati to'liq bo'lmasa - aniq xato, hammasi rollback.

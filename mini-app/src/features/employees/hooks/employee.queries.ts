@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { errorMessage } from "@/services/api/client";
 import { toast } from "@/stores/ui";
 
-import { employeeApi } from "../api/employee.api";
+import { employeeApi, type EmployeeCreatePayload } from "../api/employee.api";
 import type { EmployeeDirectoryParams, EmployeeHistoryParams } from "../types";
 
 export const employeeKeys = {
@@ -126,19 +126,7 @@ export function useChangeStatus(id: string) {
 export function useCreateEmployee() {
   const invalidate = useEmployeeMutation();
   return useMutation({
-    mutationFn: (payload: {
-      username: string;
-      full_name: string;
-      branch_id: string;
-      email?: string;
-      password?: string;
-      position?: string;
-      phone?: string;
-      additional_phone?: string;
-      birth_date?: string;
-      hire_date?: string;
-      notes?: string;
-    }) => employeeApi.create(payload),
+    mutationFn: (payload: EmployeeCreatePayload) => employeeApi.create(payload),
     onSuccess: () => {
       toast.success("Xodim muvaffaqiyatli qo‘shildi");
       invalidate();
