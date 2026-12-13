@@ -8,12 +8,13 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { AnalyticsFilters, WorkforceChart } from "../components/AnalyticsShared";
 import { useAnalyticsFilters } from "../hooks/useAnalyticsFilters";
 import { useWorkforceAnalytics } from "../hooks/analytics.queries";
+import { statusLabel } from "@/utils/labels";
 
 export function WorkforceAnalyticsPage() {
   const [filters, setFilters] = useAnalyticsFilters();
   const { data, isLoading, isError, error, refetch } = useWorkforceAnalytics(filters);
   const columns: Column<{ employment_status: string; count: number }>[] = [
-    { key: "status", header: "Ish holati", cell: (r) => r.employment_status },
+    { key: "status", header: "Ish holati", cell: (r) => statusLabel(r.employment_status) },
     { key: "count", header: "Xodimlar", cell: (r) => r.count, numeric: true },
   ];
   return (

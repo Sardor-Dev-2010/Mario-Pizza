@@ -1,7 +1,10 @@
 /**Centralized route and navigation definitions for all three panels.*/
 
 import {
+  BadgeMinus,
+  BadgePlus,
   BarChart3,
+  Banknote,
   Bell,
   CalendarDays,
   ChartNoAxesCombined,
@@ -37,42 +40,89 @@ export interface NavItem {
 }
 
 export type NavSection =
-  | "Asosiy"
+  | "Nazorat"
+  | "Xodimlar"
   | "Davomat"
-  | "Tashkilot"
+  | "Jamoa"
+  | "Oylik"
   | "Moliya"
+  | "Ilova"
+  | "Xarita"
+  | "Rekruting"
   | "Vazifalar"
-  | "Analitika"
-  | "Hisobotlar"
-  | "Tizim"
+  | "Asosiy"
   | "Ish vaqti"
   | "Mening ishlarim"
   | "So‘rovlar"
   | "Profil";
 
+/**The ten product modules from the CRM walkthrough. Every route stays reachable.*/
 export const NAV_SECTION_ORDER: NavSection[] = [
-  "Asosiy",
+  "Nazorat",
+  "Xodimlar",
   "Davomat",
-  "Tashkilot",
+  "Jamoa",
+  "Oylik",
   "Moliya",
+  "Ilova",
+  "Xarita",
+  "Rekruting",
   "Vazifalar",
-  "Analitika",
-  "Hisobotlar",
-  "Tizim",
 ];
 
 const MANAGER_AND_OWNER: UserRole[] = ["MANAGER", "OWNER"];
+const ALL: UserRole[] = ["EMPLOYEE", "MANAGER", "OWNER"];
 
 export const navigation: NavItem[] = [
+  // 1 — Nazorat
   {
     label: "Bosh sahifa",
     mobileLabel: "Bosh",
     path: "/",
     icon: LayoutDashboard,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
+    roles: ALL,
     end: true,
-    section: "Asosiy",
+    section: "Nazorat",
   },
+  {
+    label: "Tasdiqlash",
+    path: "/approvals",
+    icon: CheckCheck,
+    roles: MANAGER_AND_OWNER,
+    section: "Nazorat",
+  },
+  {
+    label: "Audit tarixi",
+    path: "/audit-logs",
+    icon: History,
+    roles: ["OWNER"],
+    section: "Nazorat",
+  },
+
+  // 2 — Xodimlar
+  {
+    label: "Xodimlar",
+    path: "/employees",
+    icon: Users,
+    roles: MANAGER_AND_OWNER,
+    section: "Xodimlar",
+  },
+  {
+    label: "Filiallar",
+    path: "/branches",
+    icon: Store,
+    roles: ALL,
+    section: "Xodimlar",
+  },
+  {
+    label: "Bo‘limlar",
+    path: "/departments",
+    icon: Folders,
+    roles: MANAGER_AND_OWNER,
+    section: "Xodimlar",
+  },
+
+  // 3 — Davomat
   {
     label: "Davomatim",
     mobileLabel: "Davomat",
@@ -90,54 +140,137 @@ export const navigation: NavItem[] = [
     section: "Davomat",
   },
   {
-    label: "Onlayn kuzatuv",
-    path: "/online",
-    icon: MapPinned,
-    roles: MANAGER_AND_OWNER,
-    section: "Davomat",
-  },
-  {
-    label: "Tasdiqlash",
-    path: "/approvals",
-    icon: CheckCheck,
-    roles: MANAGER_AND_OWNER,
-    section: "Davomat",
-  },
-  {
     label: "Smenalar",
     mobileLabel: "Smena",
     path: "/shifts",
     icon: CalendarDays,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
+    roles: ALL,
     section: "Davomat",
   },
   {
-    label: "Xodimlar",
-    path: "/employees",
-    icon: Users,
+    label: "Yuz tekshiruvi",
+    path: "/face",
+    icon: ScanFace,
+    roles: ALL,
+    section: "Davomat",
+  },
+
+  // 4 — Jamoa
+  {
+    label: "Analitika",
+    path: "/analytics",
+    icon: ChartNoAxesCombined,
     roles: MANAGER_AND_OWNER,
-    section: "Tashkilot",
+    section: "Jamoa",
   },
   {
-    label: "Filiallar",
-    path: "/branches",
+    label: "Xodimlar analitikasi",
+    path: "/analytics/workforce",
+    icon: Users,
+    roles: ["OWNER"],
+    section: "Jamoa",
+  },
+  {
+    label: "Davomat analitikasi",
+    path: "/analytics/attendance",
+    icon: ClipboardList,
+    roles: ["OWNER"],
+    section: "Jamoa",
+  },
+  {
+    label: "Filiallar taqqoslama",
+    path: "/analytics/branches",
     icon: Store,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
-    section: "Tashkilot",
+    roles: MANAGER_AND_OWNER,
+    section: "Jamoa",
   },
   {
-    label: "Bo‘limlar",
-    path: "/departments",
+    label: "Bo‘limlar analitikasi",
+    path: "/analytics/departments",
     icon: Folders,
     roles: MANAGER_AND_OWNER,
-    section: "Tashkilot",
+    section: "Jamoa",
   },
   {
-    label: "Ishga qabul qilish",
-    path: "/recruitment",
-    icon: UserPlus,
+    label: "Unumdorlik",
+    path: "/productivity",
+    icon: Gauge,
+    roles: ALL,
+    section: "Jamoa",
+  },
+  {
+    label: "Unumdorlik analitikasi",
+    path: "/analytics/productivity",
+    icon: Gauge,
+    roles: ["OWNER"],
+    section: "Jamoa",
+  },
+  {
+    label: "Hisobotlar",
+    path: "/reports",
+    icon: BarChart3,
     roles: MANAGER_AND_OWNER,
-    section: "Tashkilot",
+    section: "Jamoa",
+  },
+
+  // 5 — Oylik
+  {
+    label: "Oylik hisobi",
+    path: "/compensation",
+    icon: Wallet,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Oylik hisoblash",
+    path: "/payroll",
+    icon: Coins,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Maoshlar",
+    path: "/compensation/salaries",
+    icon: Banknote,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Bonuslar",
+    path: "/bonuses",
+    icon: BadgePlus,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Jarimalar",
+    path: "/penalties",
+    icon: BadgeMinus,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Maosh analitikasi",
+    path: "/analytics/compensation",
+    icon: Wallet,
+    roles: ["OWNER"],
+    section: "Oylik",
+  },
+
+  // 6 — Moliya
+  {
+    label: "Moliya",
+    path: "/finance",
+    icon: Wallet,
+    roles: MANAGER_AND_OWNER,
+    section: "Moliya",
+  },
+  {
+    label: "Avanslar",
+    path: "/advances",
+    icon: Banknote,
+    roles: MANAGER_AND_OWNER,
+    section: "Moliya",
   },
   {
     label: "Mening maoshim",
@@ -147,17 +280,10 @@ export const navigation: NavItem[] = [
     section: "Moliya",
   },
   {
-    label: "Moliya",
-    path: "/finance",
-    icon: Wallet,
-    roles: MANAGER_AND_OWNER,
-    section: "Moliya",
-  },
-  {
     label: "Avanslarim",
     mobileLabel: "Avans",
     path: "/advances",
-    icon: Wallet,
+    icon: Banknote,
     roles: ["EMPLOYEE"],
     section: "Moliya",
   },
@@ -176,6 +302,58 @@ export const navigation: NavItem[] = [
     roles: ["EMPLOYEE"],
     section: "Moliya",
   },
+  {
+    label: "Avanslar analitikasi",
+    path: "/analytics/advances",
+    icon: Coins,
+    roles: MANAGER_AND_OWNER,
+    section: "Moliya",
+  },
+  {
+    label: "Dam olish analitikasi",
+    path: "/analytics/day-offs",
+    icon: CalendarDays,
+    roles: MANAGER_AND_OWNER,
+    section: "Moliya",
+  },
+
+  // 7 — Ilova
+  {
+    label: "Bildirishnomalar",
+    mobileLabel: "Xabar",
+    path: "/notifications",
+    icon: Bell,
+    roles: ALL,
+    section: "Ilova",
+  },
+  {
+    label: "Sozlamalar",
+    mobileLabel: "Sozlama",
+    path: "/settings",
+    icon: Settings2,
+    roles: ALL,
+    section: "Ilova",
+  },
+
+  // 8 — Xarita
+  {
+    label: "Onlayn kuzatuv",
+    path: "/online",
+    icon: MapPinned,
+    roles: MANAGER_AND_OWNER,
+    section: "Xarita",
+  },
+
+  // 9 — Rekruting
+  {
+    label: "Ishga qabul qilish",
+    path: "/recruitment",
+    icon: UserPlus,
+    roles: MANAGER_AND_OWNER,
+    section: "Rekruting",
+  },
+
+  // 10 — Vazifalar
   {
     label: "Vazifalarim",
     path: "/tasks/my",
@@ -198,125 +376,20 @@ export const navigation: NavItem[] = [
     section: "Vazifalar",
   },
   {
-    label: "Analitika",
-    path: "/analytics",
-    icon: ChartNoAxesCombined,
-    roles: MANAGER_AND_OWNER,
-    section: "Analitika",
-  },
-  {
-    label: "Xodimlar analitikasi",
-    path: "/analytics/workforce",
-    icon: Users,
-    roles: ["OWNER"],
-    section: "Analitika",
-  },
-  {
-    label: "Davomat analitikasi",
-    path: "/analytics/attendance",
-    icon: ClipboardList,
-    roles: ["OWNER"],
-    section: "Analitika",
-  },
-  {
-    label: "Maosh analitikasi",
-    path: "/analytics/compensation",
-    icon: Wallet,
-    roles: ["OWNER"],
-    section: "Analitika",
-  },
-  {
-    label: "Avanslar analitikasi",
-    path: "/analytics/advances",
-    icon: Coins,
-    roles: MANAGER_AND_OWNER,
-    section: "Analitika",
-  },
-  {
-    label: "Filiallar taqqoslama",
-    path: "/analytics/branches",
-    icon: Store,
-    roles: MANAGER_AND_OWNER,
-    section: "Analitika",
-  },
-  {
     label: "Vazifa analitikasi",
     path: "/analytics/tasks",
     icon: ListTodo,
     roles: ["OWNER"],
-    section: "Analitika",
+    section: "Vazifalar",
   },
-  {
-    label: "Unumdorlik analitikasi",
-    path: "/analytics/productivity",
-    icon: Gauge,
-    roles: ["OWNER"],
-    section: "Analitika",
-  },
-  {
-    label: "Bo‘limlar analitikasi",
-    path: "/analytics/departments",
-    icon: Folders,
-    roles: MANAGER_AND_OWNER,
-    section: "Analitika",
-  },
-  {
-    label: "Dam olish analitikasi",
-    path: "/analytics/day-offs",
-    icon: CalendarDays,
-    roles: MANAGER_AND_OWNER,
-    section: "Analitika",
-  },
-  {
-    label: "Hisobotlar",
-    path: "/reports",
-    icon: BarChart3,
-    roles: MANAGER_AND_OWNER,
-    section: "Hisobotlar",
-  },
-  {
-    label: "Audit tarixi",
-    path: "/audit-logs",
-    icon: History,
-    roles: ["OWNER"],
-    section: "Hisobotlar",
-  },
-  {
-    label: "Unumdorlik",
-    path: "/productivity",
-    icon: Gauge,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
-    section: "Tizim",
-  },
+
+  // Employee-only profile entry (mapped into the Ilova group for admins)
   {
     label: "Shaxsiy ma’lumotlar",
     path: "/profile",
     icon: UserRound,
     roles: ["EMPLOYEE"],
     section: "Profil",
-  },
-  {
-    label: "Yuz tekshiruvi",
-    path: "/face",
-    icon: ScanFace,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
-    section: "Tizim",
-  },
-  {
-    label: "Bildirishnomalar",
-    mobileLabel: "Xabar",
-    path: "/notifications",
-    icon: Bell,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
-    section: "Tizim",
-  },
-  {
-    label: "Sozlamalar",
-    mobileLabel: "Sozlama",
-    path: "/settings",
-    icon: Settings2,
-    roles: ["EMPLOYEE", "MANAGER", "OWNER"],
-    section: "Tizim",
   },
 ];
 
@@ -336,7 +409,7 @@ export interface NavSectionGroup {
   items: NavItem[];
 }
 
-/**Employee menu is grouped by daily use, not by the shared admin sections.*/
+/**Employee menu stays grouped by daily use; admins use the ten product modules.*/
 const EMPLOYEE_SECTION_ORDER: NavSection[] = [
   "Asosiy",
   "Ish vaqti",
@@ -351,14 +424,14 @@ const EMPLOYEE_SECTION_BY_PATH: Record<string, NavSection> = {
   "/attendance": "Ish vaqti",
   "/shifts": "Ish vaqti",
   "/branches": "Ish vaqti",
+  "/face": "Ish vaqti",
   "/tasks/my": "Mening ishlarim",
   "/productivity": "Mening ishlarim",
   "/compensation/me": "Moliya",
   "/advances": "Moliya",
+  "/notifications": "Moliya",
   "/day-offs": "So‘rovlar",
   "/profile": "Profil",
-  "/face": "Profil",
-  "/notifications": "Profil",
   "/settings": "Profil",
 };
 

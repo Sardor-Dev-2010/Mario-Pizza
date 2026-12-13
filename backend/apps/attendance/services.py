@@ -5,7 +5,7 @@ never the submitted coordinates or timestamps. A checkout only closes the sessio
 its event has been approved.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -415,9 +415,11 @@ def calculate_cross_midnight_hours(record: AttendanceRecord) -> Decimal:
     shift = record.shift
     if not getattr(shift.template, "crosses_midnight", False):
         return Decimal("0.00")
-    # Midnight boundary on the work date
-    midnight = datetime.combine(record.work_date, datetime.min.time()).replace(tzinfo=timezone.UTC)
-    # Only count time after midnight
+    from common.utils.dates import branch_local_midnight
+
+    # A night shift starts on the work date and crosses into the NEXT local day.
+    # Count only the minutes after that local midnight, in the branch timezone.
+    midnight = branch_local_midnight(record.branch, record.work_date + timedelta(days=1))
     if check_out <= midnight:
         return Decimal("0.00")
     cross_start = max(check_in, midnight)

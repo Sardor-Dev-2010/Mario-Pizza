@@ -40,10 +40,12 @@ export function DataTable<T extends object>({
   columns,
   rows,
   empty,
+  rowClassName,
 }: {
   columns: Column<T>[];
   rows: T[];
   empty?: ReactNode;
+  rowClassName?: (row: T) => string;
 }) {
   if (!rows.length && empty) return <>{empty}</>;
   return (
@@ -70,7 +72,10 @@ export function DataTable<T extends object>({
             {rows.map((row, index) => (
               <tr
                 key={rowKey(row, index)}
-                className="h-[52px] border-b border-fog last:border-0 hover:bg-ice"
+                className={cn(
+                  "h-[52px] border-b border-fog last:border-0 hover:bg-ice",
+                  rowClassName?.(row),
+                )}
               >
                 {columns.map((column) => (
                   <td
@@ -91,7 +96,7 @@ export function DataTable<T extends object>({
       </div>
       <div className="divide-y divide-line md:hidden">
         {rows.map((row, index) => (
-          <div key={rowKey(row, index)} className="space-y-1 p-4">
+          <div key={rowKey(row, index)} className={cn("space-y-1 p-4", rowClassName?.(row))}>
             {columns.map((column) => (
               <div key={column.key} className="flex items-start justify-between gap-3">
                 <span className="text-label text-ink-600">{column.header}</span>

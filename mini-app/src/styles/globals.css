@@ -52,21 +52,23 @@
   --soft-cream: var(--powder);
   --cream: var(--ice);
 
-  /* status system (default, in-palette, DESIGN.md §2.3) */
-  --st-present-fg: #ffffff;
-  --st-present-bg: var(--indigo);
-  --st-late-fg: var(--brand-700);
-  --st-late-bg: var(--powder);
-  --st-absent-fg: var(--ice);
-  --st-absent-bg: var(--ink);
+  /* status system — DESIGN.md §2.3 (in-palette) + §2.4 (approved semantic tones) */
+  --st-present-fg: #2f6b5a;
+  --st-present-bg: #e6f1ec;
+  --st-late-fg: #7a5412;
+  --st-late-bg: #f7ebcf;
+  --st-absent-fg: #a33a4b;
+  --st-absent-bg: #f8e6e9;
   --st-off-fg: var(--ink-600);
   --st-off-bg: var(--fog);
 
   /* semantic status tokens used by badges */
-  --ok: var(--st-present-bg);
+  --ok: var(--st-present-fg);
   --ok-bg: var(--st-present-bg);
   --late: var(--st-late-fg);
   --late-bg: var(--st-late-bg);
+  --absent: var(--st-absent-fg);
+  --absent-bg: var(--st-absent-bg);
   --off: var(--st-off-fg);
   --off-bg: var(--st-off-bg);
 
@@ -139,12 +141,25 @@
   --st-absent-bg: var(--ice);
   --st-off-fg: var(--dark-muted);
   --st-off-bg: var(--ink-700);
-  --ok: var(--st-present-bg);
+  --ok: var(--st-present-fg);
   --ok-bg: var(--st-present-bg);
   --late: var(--st-late-fg);
   --late-bg: var(--st-late-bg);
+  --absent: var(--st-absent-fg);
+  --absent-bg: var(--st-absent-bg);
   --off: var(--st-off-fg);
   --off-bg: var(--st-off-bg);
+}
+
+/* Row tints use the three approved status tones only (DESIGN.md §2.4). */
+.row-tint-present {
+  background-color: var(--st-present-bg);
+}
+.row-tint-late {
+  background-color: var(--st-late-bg);
+}
+.row-tint-absent {
+  background-color: var(--st-absent-bg);
 }
 
 html {

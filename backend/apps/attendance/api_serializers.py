@@ -38,14 +38,12 @@ class AttendanceRecordDetailSerializer(AttendanceRecordSerializer):
     events = AttendanceEventSerializer(many=True, read_only=True)
     breaks = BreakRecordSerializer(many=True, read_only=True)
     employee_name = serializers.CharField(source="employee.full_name", read_only=True)
-    branch_name = serializers.CharField(source="branch.name", read_only=True)
 
     class Meta(AttendanceRecordSerializer.Meta):
         fields = AttendanceRecordSerializer.Meta.fields + (
             "events",
             "breaks",
             "employee_name",
-            "branch_name",
         )
 
 

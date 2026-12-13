@@ -111,6 +111,7 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
     if locked.status in (PayrollStatus.APPROVED, PayrollStatus.PENDING_APPROVAL) and not force:
         raise ConflictError("Approved payroll cannot be recalculated without reopening.")
     existing = list(PayrollRecord.objects.filter(payroll_period=locked).select_related("employee"))
+    existing_by_employee = {row.employee_id: row for row in existing}
     if existing and locked.status == PayrollStatus.CALCULATED and not force:
         return locked  # idempotent retry: return without duplicating records
     if existing and locked.status == PayrollStatus.DRAFT and not force:
@@ -124,6 +125,8 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
         )
 
     if force and existing:
+        # A forced recalculation replaces the figures in place. Creating a new
+        # row would violate comp_one_record_per_employee_period.
         for record in PayrollRecord.objects.filter(payroll_period=locked).select_for_update():
             record.status = PayrollStatus.DRAFT
             record.save(update_fields=["status", "updated_at"])
@@ -131,6 +134,11 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
     employees = User.objects.filter(
         branch_memberships__branch=locked.branch, branch_memberships__is_active=True
     ).distinct()
+    included_ids = set(employees.values_list("pk", flat=True))
+    if force and existing:
+        stale = [row.pk for row in existing if row.employee_id not in included_ids]
+        if stale:
+            PayrollRecord.objects.filter(pk__in=stale).delete()
     calendar_days = calendar_days_in_period(locked.period_start, locked.period_end)
     workers = 0
 
@@ -225,23 +233,28 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
             if item.adjustment_type == AdjustmentType.DEDUCTION and item.reason_code == "ADVANCE"
         ]
         figures["calculation_details"]["bonus_total"] = str(bonus_total.quantize(Decimal("0.01")))
-        PayrollRecord.objects.create(
-            payroll_period=locked,
-            employee=employee,
-            branch=locked.branch,
-            salary_profile=salary,
-            worked_minutes=figures["worked_minutes"],
-            overtime_minutes=figures["overtime_minutes"],
-            bonus_total=figures["bonus_total"],
-            deduction_total=figures["deduction_total"],
-            gross_amount=figures["gross_amount"],
-            net_amount=figures["net_amount"],
-            currency=figures["currency"],
-            salary_snapshot=figures["salary_snapshot"],
-            calculation_details=figures["calculation_details"],
-            status=PayrollStatus.CALCULATED,
-            calculated_at=timezone.now(),
-        )
+        values = {
+            "branch": locked.branch,
+            "salary_profile": salary,
+            "worked_minutes": figures["worked_minutes"],
+            "overtime_minutes": figures["overtime_minutes"],
+            "bonus_total": figures["bonus_total"],
+            "deduction_total": figures["deduction_total"],
+            "gross_amount": figures["gross_amount"],
+            "net_amount": figures["net_amount"],
+            "currency": figures["currency"],
+            "salary_snapshot": figures["salary_snapshot"],
+            "calculation_details": figures["calculation_details"],
+            "status": PayrollStatus.CALCULATED,
+            "calculated_at": timezone.now(),
+        }
+        existing_record = existing_by_employee.get(employee.pk)
+        if existing_record is not None:
+            for field, value in values.items():
+                setattr(existing_record, field, value)
+            existing_record.save(update_fields=[*values, "updated_at"])
+        else:
+            PayrollRecord.objects.create(payroll_period=locked, employee=employee, **values)
         workers += 1
 
     locked.status = PayrollStatus.CALCULATED

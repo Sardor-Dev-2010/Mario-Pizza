@@ -59,7 +59,7 @@ def calculate_payroll_amounts(
     if salary.salary_type == SalaryType.HOURLY:
         payable_minutes = worked_minutes - overtime_minutes
         salary_amount = _quantize((payable_minutes / minutes_per_hour) * salary.hourly_rate, places)
-        formula = "hourly_rate * min(approved_worked, scheduled) / minutes_per_hour"
+        formula = "hourly_rate * (approved_worked - overtime_minutes) / minutes_per_hour"
     elif policy.monthly_proration == ProrationMethod.FULL_PERIOD:
         salary_amount = _quantize(salary.base_salary, places)
         formula = "monthly_base (full period)"

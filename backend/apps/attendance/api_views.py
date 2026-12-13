@@ -33,7 +33,8 @@ from apps.attendance.services import (
     calculate_late_minutes,
     calculate_worked_minutes,
 )
-from apps.branches.selectors import get_manager_branch_ids
+from apps.branches.models import Branch
+from apps.branches.selectors import get_active_branch_ids, get_manager_branch_ids
 from apps.notifications.models import Notification
 from apps.scheduling.models import Shift, ShiftStatus
 from common.api import paginated_response
@@ -161,8 +162,13 @@ class AttendanceSummaryView(APIView):
         ),
     )
     def get(self, request):
+        from common.utils.dates import branch_local_date
+
         user = request.user
-        today = timezone.now().date()
+        fallback_branch = (
+            Branch.objects.filter(id__in=get_active_branch_ids(user)).order_by("name").first()
+        )
+        today = branch_local_date(fallback_branch) if fallback_branch else timezone.localdate()
         record = (
             AttendanceRecord.objects.filter(employee=user, work_date=today)
             .exclude(status=AttendanceRecordStatus.REJECTED)
@@ -196,7 +202,9 @@ class AttendanceSummaryView(APIView):
             .exclude(pk=record.pk if record else None)
             .order_by("-work_date")[:5]
         )
-
+        # The branch on today's record is preferred. Before the first check-in
+        # there is no record, so the active membership is used instead.
+        resolved_branch = record.branch if record else fallback_branch
         data = {
             "has_record": record is not None,
             "record_id": record.pk if record else None,
@@ -218,8 +226,8 @@ class AttendanceSummaryView(APIView):
             "worked_minutes": calculate_worked_minutes(record) if record else "0.00",
             "late_minutes": calculate_late_minutes(record) if record else "0.00",
             "active_break": get_active_break(record) if record else None,
-            "branch_id": record.branch_id if record else None,
-            "branch_name": record.branch.name if record else None,
+            "branch_id": resolved_branch.pk if resolved_branch else None,
+            "branch_name": resolved_branch.name if resolved_branch else None,
             "unread_notifications": unread,
             "upcoming_shifts": upcoming.count(),
             "recent_attendance": recent,

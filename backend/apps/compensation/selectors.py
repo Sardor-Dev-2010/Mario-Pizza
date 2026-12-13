@@ -56,7 +56,9 @@ def visible_adjustments(user: User) -> QuerySet[CompensationAdjustment]:
 
 
 def visible_periods(user: User) -> QuerySet[PayrollPeriod]:
-    qs = PayrollPeriod.objects.select_related("branch", "created_by", "approved_by")
+    qs = PayrollPeriod.objects.select_related("branch", "created_by", "approved_by").order_by(
+        "-period_start", "-created_at"
+    )
     if is_business_owner(user):
         return qs
     if user.role == Role.MANAGER:

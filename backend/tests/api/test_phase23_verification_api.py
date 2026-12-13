@@ -399,4 +399,3 @@ def test_location_permission_denied_creates_review_without_coordinates(setup):
 
     event = AttendanceEvent.objects.get(idempotency_key="p23-permission:in")
     assert event.verification_record.verification_status == VerificationStatus.MANUAL_REVIEW
-

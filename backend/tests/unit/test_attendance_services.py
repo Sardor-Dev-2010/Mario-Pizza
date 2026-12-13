@@ -1,6 +1,7 @@
 """Stage 4: Attendance check-in/check-out with GPS geofence tests."""
 
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 import pytest
 from django.utils import timezone
@@ -176,9 +177,7 @@ def test_submit_check_in_event(employee_with_membership, branch_with_geofence, s
     assert record.status == AttendanceRecordStatus.PENDING
 
 
-def test_submit_check_in_normalizes_float_gps(
-    employee_with_membership, branch_with_geofence
-):
+def test_submit_check_in_normalizes_float_gps(employee_with_membership, branch_with_geofence):
     """Raw browser floats must not trip the Decimal(9, 6) model validation."""
     record = create_attendance_record(
         employee=employee_with_membership,
@@ -429,20 +428,27 @@ def test_calculate_cross_midnight_hours(
         is_active=True,
     )
 
+    tz = ZoneInfo("Asia/Tashkent")
+    local_today = timezone.localtime(timezone.now(), tz).date()
     record = create_attendance_record(
         employee=employee_with_membership,
         branch=branch_with_geofence,
-        work_date=timezone.now().date(),
+        work_date=local_today,
         idempotency_key="test-key-11",
     )
 
+    local_now = timezone.localtime(timezone.now(), tz)
+    # The fixture shift is a daytime shift; remove it so the night shift cannot
+    # collide with the DB exclusion constraint on overlapping scheduled shifts.
+    Shift.objects.filter(employee=employee_with_membership).delete()
     night_shift = Shift.objects.create(
         schedule=monthly_schedule,
         employee=employee_with_membership,
         template=cross_template,
-        start=timezone.now().replace(hour=22, minute=0, second=0, microsecond=0),
-        end=timezone.now().replace(hour=6, minute=0, second=0, microsecond=0)
-        + timezone.timedelta(days=1),
+        start=local_now.replace(hour=22, minute=0, second=0, microsecond=0),
+        end=(local_now + timezone.timedelta(days=1)).replace(
+            hour=6, minute=0, second=0, microsecond=0
+        ),
         status=ShiftStatus.SCHEDULED,
     )
     record.shift = night_shift
@@ -468,8 +474,8 @@ def test_calculate_cross_midnight_hours(
     approve_event(event=check_out, approver=manager_with_membership, decision="APPROVED")
 
     cross_midnight = calculate_cross_midnight_hours(record)
-    # Cross-midnight shift 22:00-06:00 = 480 minutes after midnight
-    assert cross_midnight == Decimal("480.00")
+    # Local shift 22:00-06:00: only 00:00-06:00 (360 minutes) is after midnight
+    assert cross_midnight == Decimal("360.00")
 
 
 def test_get_session_calculations(

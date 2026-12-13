@@ -75,7 +75,9 @@ class CheckInView(APIView):
             except Shift.DoesNotExist as exc:
                 raise ValidationError("Shift not found.") from exc
 
-        work_date = timezone.now().date()
+        from common.utils.dates import branch_local_date
+
+        work_date = branch_local_date(branch)
 
         # Create or get attendance record
         record = create_attendance_record(

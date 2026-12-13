@@ -14,9 +14,9 @@ import { cn } from "@/utils/cn";
 type Tone = "present" | "late" | "absent" | "off" | "info" | "brand";
 
 const toneClasses: Record<Tone, string> = {
-  present: "bg-ok-bg text-white",
+  present: "bg-present-bg text-present",
   late: "bg-late-bg text-late",
-  absent: "bg-mist text-brand-600",
+  absent: "bg-absent-bg text-absent",
   off: "bg-off-bg text-off",
   info: "bg-mist text-ink-600",
   brand: "bg-mist text-brand-600",

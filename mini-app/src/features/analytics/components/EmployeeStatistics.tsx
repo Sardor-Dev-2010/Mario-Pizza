@@ -13,7 +13,11 @@ import { employeeApi } from "@/features/employees/api/employee.api";
 import type { EmployeeDirectoryRow } from "@/features/employees/types";
 import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
-import { formatDateTime, formatRange, todayIso, EMPTY_TEXT } from "@/utils/format";
+import { formatDateTime, formatRange, todayIso } from "@/utils/format";
+import { statusLabel } from "@/utils/labels";
+
+/**Table cells use a neutral dash so a true 0 stays distinguishable from no data.*/
+const NO_VALUE = "—";
 
 const ATTENDANCE_STATUSES = [
   { value: "", label: "Barchasi" },
@@ -26,7 +30,7 @@ const ATTENDANCE_STATUSES = [
 ];
 
 function schedule(row: EmployeeDirectoryRow): string {
-  if (!row.schedule_start) return EMPTY_TEXT;
+  if (!row.schedule_start) return NO_VALUE;
   const start = formatDateTime(row.schedule_start);
   const end = row.schedule_end ? formatDateTime(row.schedule_end) : "";
   return end ? formatRange(start, end) : start;
@@ -114,24 +118,24 @@ export function EmployeeStatistics() {
       header: "Ism va familiya",
       cell: (row) => <span className="font-semibold text-ink">{row.full_name}</span>,
     },
-    { key: "branch", header: "Filial", cell: (row) => row.branch ?? EMPTY_TEXT },
-    { key: "department", header: "Bo‘lim", cell: (row) => row.department ?? EMPTY_TEXT },
-    { key: "position", header: "Lavozim", cell: (row) => row.position || EMPTY_TEXT },
+    { key: "branch", header: "Filial", cell: (row) => row.branch ?? NO_VALUE },
+    { key: "department", header: "Bo‘lim", cell: (row) => row.department ?? NO_VALUE },
+    { key: "position", header: "Lavozim", cell: (row) => row.position || NO_VALUE },
     { key: "schedule", header: "Ish vaqti", cell: schedule },
     {
       key: "check_in",
       header: "Keldi",
-      cell: (row) => (row.check_in ? formatDateTime(row.check_in) : EMPTY_TEXT),
+      cell: (row) => (row.check_in ? formatDateTime(row.check_in) : NO_VALUE),
     },
     {
       key: "check_out",
       header: "Ketdi",
-      cell: (row) => (row.check_out ? formatDateTime(row.check_out) : EMPTY_TEXT),
+      cell: (row) => (row.check_out ? formatDateTime(row.check_out) : NO_VALUE),
     },
     {
       key: "attendance",
       header: "Davomat",
-      cell: (row) => row.attendance ?? row.latest_attendance_status ?? EMPTY_TEXT,
+      cell: (row) => statusLabel(row.attendance ?? row.latest_attendance_status),
     },
   ];
 
@@ -228,6 +232,13 @@ export function EmployeeStatistics() {
             <DataTable
               columns={columns}
               rows={visibleRows}
+              rowClassName={(row) => {
+                const status = row.attendance ?? row.latest_attendance_status;
+                if (status === "CLOSED" || status === "OPEN") return "row-tint-present";
+                if (status === "REJECTED") return "row-tint-absent";
+                if (status === "PENDING" || status === "REVIEW") return "row-tint-late";
+                return "";
+              }}
               empty={
                 <EmptyState
                   title="Xodim topilmadi"

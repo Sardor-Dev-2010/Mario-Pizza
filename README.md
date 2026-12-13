@@ -3,8 +3,12 @@
 Workforce management system for Mario Pizza branches: schedules, GPS-verified attendance with
 manager approval, breaks, productivity, notifications and role-based dashboards.
 
-**Current status: Phase 1 — project foundation.** No business features are implemented yet.
-Do not treat the current UI as production functionality.
+**Current status: feature-complete local demo, not production certified.** Three role panels,
+attendance with GPS/face verification, schedules, tasks, compensation/payroll, advances,
+day-offs, analytics and a Telegram bot are implemented against real APIs. See
+`Hisobotlar/Complete-System/FINAL_PROJECT_STATUS.md` for the honest remaining blockers
+(real Telegram client E2E, bot hosting, Celery/backup verification, legal review of biometric
+documents). Treat the UI as a demo until those are closed.
 
 ## Architecture
 

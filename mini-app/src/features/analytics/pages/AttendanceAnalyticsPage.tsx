@@ -9,12 +9,13 @@ import { AnalyticsFilters, RateCard, StatusChart } from "../components/Analytics
 import { useAnalyticsFilters } from "../hooks/useAnalyticsFilters";
 import { useAttendanceAnalytics } from "../hooks/analytics.queries";
 import type { StatusRow } from "../types";
+import { statusLabel } from "@/utils/labels";
 
 export function AttendanceAnalyticsPage() {
   const [filters, setFilters] = useAnalyticsFilters();
   const { data, isLoading, isError, error, refetch } = useAttendanceAnalytics(filters);
   const columns: Column<StatusRow & { id: string }>[] = [
-    { key: "status", header: "Holat", cell: (r) => r.status },
+    { key: "status", header: "Holat", cell: (r) => statusLabel(r.status) },
     { key: "employees", header: "Xodimlar", cell: (r) => r.employees ?? 0, numeric: true },
     { key: "count", header: "Yozuvlar", cell: (r) => r.count, numeric: true },
   ];

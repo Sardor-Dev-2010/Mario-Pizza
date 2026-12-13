@@ -52,19 +52,17 @@ def find_matching_geofence(
 
 
 def verify_gps_against_policy(
-    branch, latitude: float, longitude: float, accuracy_meters: int, require_gps: bool
+    branch, latitude: float, longitude: float, accuracy_meters: int, policy=None
 ) -> tuple[bool, Decimal | None]:
     """
     Check GPS coordinates against branch attendance policy.
 
-    Returns (gps_verified, distance_meters_to_nearest_geofence).
+    The caller passes the same effective-dated policy used for lateness, so a
+    check-in cannot be judged by a different policy version than the rest of
+    the session. Returns (gps_verified, distance_to_nearest_geofence).
     """
-    if not require_gps:
+    if policy is None or not policy.require_gps:
         return True, None
-
-    policy = branch.attendance_policies.filter(is_active=True).first()
-    if not policy:
-        return False, None
 
     if accuracy_meters > policy.max_gps_accuracy_meters:
         return False, None

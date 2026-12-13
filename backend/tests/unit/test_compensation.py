@@ -34,6 +34,7 @@ from apps.compensation.services.adjustments import (
     reverse_adjustment,
     submit_adjustment,
 )
+from apps.compensation.services.calculator import calculate_payroll_amounts
 from apps.compensation.services.payroll import (
     approve_period,
     calculate_period,
@@ -420,6 +421,52 @@ def test_calculation_idempotent(
     count = PayrollRecord.objects.filter(payroll_period=period).count()
     calculate_period(actor=manager, period=period)
     assert PayrollRecord.objects.filter(payroll_period=period).count() == count
+
+
+def test_hourly_overtime_uses_configured_multiplier(employee, branch, manager, policy) -> None:
+    salary = create_salary(
+        actor=manager,
+        employee=employee,
+        branch=branch,
+        salary_type=SalaryType.HOURLY,
+        hourly_rate=Decimal("10000"),
+        currency="UZS",
+        effective_from=timezone.now().date(),
+    )
+    activate_salary(actor=manager, salary=salary)
+    policy.overtime_enabled = True
+    policy.overtime_multiplier = Decimal("1.5")
+    policy.save(update_fields=["overtime_enabled", "overtime_multiplier"])
+
+    figures = calculate_payroll_amounts(
+        salary=salary,
+        policy=policy,
+        worked_minutes=Decimal("480"),
+        scheduled_minutes=Decimal("420"),
+        attendance_days=1,
+        calendar_days=30,
+        scheduled_days=22,
+        bonus_total=Decimal("0"),
+        deduction_total=Decimal("0"),
+        currency="UZS",
+    )
+    assert figures["overtime_minutes"] == Decimal("60.00")
+    assert figures["gross_amount"] == Decimal("85000.00")
+
+
+def test_force_recalculation_replaces_existing_records(
+    employee, branch, manager, approver, monthly_salary, policy
+) -> None:
+    closed_attendance(employee, branch, approver)
+    period = create_period(
+        actor=manager,
+        branch=branch,
+        period_start=timezone.now().date().replace(day=1),
+        period_end=timezone.now().date(),
+    )
+    calculate_period(actor=manager, period=period)
+    calculate_period(actor=manager, period=period, force=True)
+    assert PayrollRecord.objects.filter(payroll_period=period, employee=employee).count() == 1
 
 
 def test_approval_workflow_and_self_approval(

@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/services/api/client";
+import { formatDateTime } from "@/utils/format";
 
 interface AuditRow {
   id: string;
@@ -27,6 +28,12 @@ export function OwnerAuditLogsPage() {
     queryKey: ["owner", "audit", params],
     queryFn: () => api.get<{ results: AuditRow[] }>("/audit/", { params }),
   });
+  // Real action keys from the append-only log, used as filter suggestions.
+  const actions = useQuery({
+    queryKey: ["owner", "audit", "action-options"],
+    queryFn: () => api.get<{ results: AuditRow[] }>("/audit/", { params: { page_size: 100 } }),
+  });
+  const actionOptions = [...new Set((actions.data?.results ?? []).map((row) => row.action))].sort();
 
   return (
     <section className="space-y-5">
@@ -43,9 +50,20 @@ export function OwnerAuditLogsPage() {
             <Label htmlFor="audit-action">Amal</Label>
             <Input
               id="audit-action"
+              list="audit-action-options"
+              placeholder="Masalan: auth.password.login"
+              aria-describedby="audit-action-help"
               value={params.action ?? ""}
               onChange={(e) => setParams({ ...params, action: e.target.value || undefined })}
             />
+            <datalist id="audit-action-options">
+              {actionOptions.map((action) => (
+                <option key={action} value={action} />
+              ))}
+            </datalist>
+            <p id="audit-action-help" className="mt-1 text-caption text-ink-600">
+              Amal nomi to‘liq yoziladi. Pastdagi ro‘yxatdan tanlashingiz mumkin.
+            </p>
           </div>
           <div>
             <Label htmlFor="audit-from">Sana boshidan</Label>
@@ -86,7 +104,8 @@ export function OwnerAuditLogsPage() {
                 <li key={row.id} className="flex flex-wrap justify-between gap-2 py-3 text-label">
                   <span className="text-ink">{row.action}</span>
                   <span className="text-ink-600">
-                    {row.entity_type} · {row.actor_name ?? "tizim"} · {row.created_at}
+                    {row.entity_type} · {row.actor_name ?? "tizim"} ·{" "}
+                    {formatDateTime(row.created_at)}
                   </span>
                 </li>
               ))}

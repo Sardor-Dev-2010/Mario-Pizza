@@ -1,4 +1,5 @@
 import { EMPTY_TEXT } from "@/utils/format";
+import { statusLabel } from "@/utils/labels";
 /**Compensation analytics page: aggregates only, role-gated by backend.*/
 
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
@@ -54,7 +55,7 @@ export function CompensationAnalyticsPage() {
                       key={row.status}
                       className="flex items-center justify-between border-b border-fog py-2"
                     >
-                      <span className="text-base text-ink">{row.status}</span>
+                      <span className="text-base text-ink">{statusLabel(row.status)}</span>
                       <span className="font-mono text-label">{row.count}</span>
                     </li>
                   ))}

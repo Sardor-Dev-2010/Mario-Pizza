@@ -107,22 +107,37 @@ describe("role navigation", () => {
       "Profil",
     ]);
     expect(groups.find((g) => g.section === "Ish vaqti")?.items.map((i) => i.label)).toEqual([
+      "Filiallar",
       "Davomatim",
       "Smenalarim",
-      "Filiallar",
+      "Yuz tekshiruvi",
     ]);
     expect(groups.find((g) => g.section === "Mening ishlarim")?.items.map((i) => i.label)).toEqual([
-      "Vazifalarim",
       "Unumdorlik",
+      "Vazifalarim",
+    ]);
+    expect(groups.find((g) => g.section === "Moliya")?.items.map((i) => i.label)).toEqual([
+      "Maoshim",
+      "Avanslarim",
+      "Bildirishnomalar",
     ]);
     expect(groups.find((g) => g.section === "Profil")?.items.map((i) => i.label)).toEqual([
-      "Shaxsiy ma’lumotlar",
-      "Yuz tekshiruvi",
-      "Bildirishnomalar",
       "Sozlamalar",
+      "Shaxsiy ma’lumotlar",
     ]);
-    // Admin panels keep their original grouping.
-    expect(navSectionsForRole("OWNER")[0].section).toBe("Asosiy");
+    // Admin panels use the ten product modules from the CRM walkthrough.
+    expect(navSectionsForRole("OWNER").map((g) => g.section)).toEqual([
+      "Nazorat",
+      "Xodimlar",
+      "Davomat",
+      "Jamoa",
+      "Oylik",
+      "Moliya",
+      "Ilova",
+      "Xarita",
+      "Rekruting",
+      "Vazifalar",
+    ]);
     expect(navSectionsForRole("OWNER").some((g) => g.section === "Ish vaqti")).toBe(false);
   });
 });

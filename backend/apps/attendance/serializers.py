@@ -102,7 +102,7 @@ def _verify_location(attrs, policy, branch) -> dict:
         latitude = float(latitude_value)
         longitude = float(longitude_value)
         verified, distance = verify_gps_against_policy(
-            branch, latitude, longitude, accuracy, policy.require_gps
+            branch, latitude, longitude, accuracy, policy
         )
         if verified:
             status = GPSStatus.VERIFIED_INSIDE
@@ -148,12 +148,15 @@ class BreakEndSerializer(serializers.Serializer):
 class AttendanceRecordSerializer(serializers.ModelSerializer):
     """Serializer for attendance record with related data."""
 
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+
     class Meta:
         model = AttendanceRecord
         fields = (
             "id",
             "employee",
             "branch",
+            "branch_name",
             "shift",
             "work_date",
             "status",

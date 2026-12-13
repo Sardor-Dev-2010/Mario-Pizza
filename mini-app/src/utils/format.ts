@@ -78,8 +78,11 @@ export function formatMinutes(value: string | number | null | undefined): string
   if (value === null || value === undefined || value === "") return "0";
   const minutes = Number(value);
   if (!Number.isFinite(minutes)) return "0";
-  const hours = Math.floor(minutes / 60);
-  const rest = Math.round(minutes % 60);
+  // Round once before splitting so the remainder can never reach 60
+  // (e.g. 119.6 minutes must read "2 soat 0 daq", not "1 soat 60 daq").
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
   if (hours === 0) return `${rest} daq`;
   return `${hours} soat ${rest} daq`;
 }

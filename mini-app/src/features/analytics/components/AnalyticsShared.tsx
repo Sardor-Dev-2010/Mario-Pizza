@@ -22,6 +22,7 @@ import { branchesApi } from "@/services/api/branches";
 import { useQuery } from "@tanstack/react-query";
 
 import { asRows } from "@/hooks";
+import { statusLabel } from "@/utils/labels";
 
 import type { AnalyticsParams } from "../types";
 
@@ -95,10 +96,11 @@ export function StatusChart({
   title: string;
 }) {
   if (!rows.length) return <p className="text-base text-ink-600">{title} uchun ma’lumot yo‘q.</p>;
+  const localized = rows.map((row) => ({ ...row, status: statusLabel(row.status) }));
   return (
     <div role="img" aria-label={title} className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
+        <BarChart data={localized} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
           <CartesianGrid stroke="var(--fog)" vertical={false} />
           <XAxis dataKey="status" tick={{ fill: "var(--ink-600)", fontSize: 12 }} />
           <YAxis allowDecimals={false} tick={{ fill: "var(--ink-600)", fontSize: 12 }} />
@@ -399,10 +401,14 @@ export function AttendanceTrendChart({
 
 export function WorkforceChart({ rows }: { rows: { employment_status: string; count: number }[] }) {
   if (!rows.length) return <p className="text-base text-ink-600">Xodimlar ma’lumoti yo‘q.</p>;
+  const localized = rows.map((row) => ({
+    ...row,
+    employment_status: statusLabel(row.employment_status),
+  }));
   return (
     <div role="img" aria-label="Xodimlar holati" className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
+        <BarChart data={localized} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
           <CartesianGrid stroke="var(--fog)" vertical={false} />
           <XAxis dataKey="employment_status" tick={{ fill: "var(--ink-600)", fontSize: 12 }} />
           <YAxis allowDecimals={false} tick={{ fill: "var(--ink-600)", fontSize: 12 }} />

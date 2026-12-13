@@ -5,7 +5,7 @@ import { useAuthStore } from "@/stores/auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { formatDate, formatMinutes, EMPTY_TEXT, formatRange } from "@/utils/format";
+import { formatDate, formatMinutes, formatRange } from "@/utils/format";
 
 import { Money } from "../components/CompensationComponents";
 import { useMyCompensationHistory, useMyCompensationSummary } from "../hooks/compensation.queries";
@@ -152,7 +152,12 @@ export function MyCompensationPage() {
               }
             />
           )}
-          {!history.data && !history.isLoading && !history.isError && EMPTY_TEXT}
+          {!history.data && !history.isLoading && !history.isError && (
+            <EmptyState
+              title="Maosh yozuvi yo‘q"
+              description="Hisoblash tugallanganda yozuv paydo bo‘ladi."
+            />
+          )}
         </CardContent>
       </Card>
     </section>

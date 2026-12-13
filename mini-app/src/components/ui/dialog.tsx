@@ -97,7 +97,7 @@ export function ConfirmDialog({
           Bekor qilish
         </Button>
         <Button
-          variant={destructive ? "primary" : "primary"}
+          variant="primary"
           onClick={async () => {
             await onConfirm();
             onClose();

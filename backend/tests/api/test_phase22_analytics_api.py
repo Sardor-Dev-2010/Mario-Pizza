@@ -290,8 +290,7 @@ def test_manager_analytics_scope_and_date_filter_regression(setup, path):
     assert invalid.status_code == 403
 
     dated = api(manager).get(
-        f"{base}?date_from={(TODAY - timedelta(days=30)).isoformat()}"
-        f"&date_to={TODAY.isoformat()}"
+        f"{base}?date_from={(TODAY - timedelta(days=30)).isoformat()}&date_to={TODAY.isoformat()}"
     )
     assert dated.status_code == 200
     payload = dated.json()

@@ -69,7 +69,16 @@ export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
 
   return (
     <>
-      <DataTable columns={columns} rows={rows} />
+      <DataTable
+        columns={columns}
+        rows={rows}
+        rowClassName={(row) => {
+          if (row.status === "CLOSED" || row.status === "OPEN") return "row-tint-present";
+          if (row.status === "REJECTED") return "row-tint-absent";
+          if (row.status === "PENDING" || row.status === "REVIEW") return "row-tint-late";
+          return "";
+        }}
+      />
       <Dialog
         open={Boolean(selected)}
         onClose={() => {

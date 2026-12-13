@@ -58,6 +58,12 @@ export function CheckInPanel({
   const [confirming, setConfirming] = useState(false);
   const [faceConsentActive, setFaceConsentActive] = useState<boolean | null>(null);
   const [faceMessage, setFaceMessage] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const idempotency = useIdempotencyKey();
   const geo = useGeolocation();
   const checkIn = useCheckIn();
@@ -199,8 +205,7 @@ export function CheckInPanel({
             {isIn ? "Ish boshlanishi" : "Ish tugashi"}
           </h2>
           <p className="mt-1 font-mono text-[28px] font-medium tabular-nums text-ink md:text-stat">
-            {formatTime(new Date().toISOString())}:
-            {String(new Date().getSeconds()).padStart(2, "0")}
+            {formatTime(now.toISOString())}:{String(now.getSeconds()).padStart(2, "0")}
           </p>
           <p className="mt-1 text-caption text-ink-600">{branchName ?? "Faol filial"}</p>
         </div>

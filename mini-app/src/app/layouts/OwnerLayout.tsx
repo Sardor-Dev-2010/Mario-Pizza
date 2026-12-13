@@ -21,6 +21,7 @@ export function OwnerLayout() {
         <OwnerHeader />
         <main
           id="main"
+          tabIndex={-1}
           data-panel="owner"
           className="mx-auto w-full max-w-page flex-1 px-4 pb-8 pt-5 md:px-6"
         >

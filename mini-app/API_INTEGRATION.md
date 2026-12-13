@@ -40,9 +40,10 @@ mirror them.
 ## Notes
 
 - `initDataUnsafe` is never used as proof. Raw `initData` only.
-- Access token: memory + `sessionStorage`; refresh token: `sessionStorage`. No `localStorage`,
-  no tokens in URLs or logs. Backend does not currently support HttpOnly cookies — trade-off
-  documented in `src/services/api/session.ts`.
+- Access token: memory + `sessionStorage`; refresh token: `sessionStorage` plus a
+  `localStorage` mirror (`mpwt.refresh.persisted`) used only to restore a session in a new tab.
+  No tokens are put in URLs or logs. Backend does not currently support HttpOnly cookies —
+  trade-off documented in `src/services/api/session.ts`.
 - All 401 responses (except auth endpoints) are coordinated through one refresh operation.
 - Client route guards are UX-only; backend permissions are authoritative.
 - Selected branch is validated against `branch_ids` from `/auth/me/` and reset if stale.

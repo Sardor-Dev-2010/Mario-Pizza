@@ -9,10 +9,19 @@ describe("unified finance navigation", () => {
       expect(labels).toContain("Moliya");
       expect(labels).not.toContain("Maosh boshqaruv");
       expect(labels).not.toContain("Ish haqi va avanslar");
-      expect(labels).not.toContain("Bonuslar");
-      expect(labels).not.toContain("Jarimalar");
+      // The walkthrough's payroll module is now reachable from the navigation.
+      expect(labels).toContain("Oylik hisobi");
+      expect(labels).toContain("Oylik hisoblash");
+      expect(labels).toContain("Maoshlar");
+      expect(labels).toContain("Bonuslar");
+      expect(labels).toContain("Jarimalar");
       const paths = itemsForRole(role).map((item) => item.path);
-      expect(paths).toContain(`/${role === "OWNER" ? "owner" : "manager"}/finance`);
+      const panel = role === "OWNER" ? "owner" : "manager";
+      expect(paths).toContain(`/${panel}/finance`);
+      expect(paths).toContain(`/${panel}/compensation`);
+      expect(paths).toContain(`/${panel}/payroll`);
+      expect(paths).toContain(`/${panel}/bonuses`);
+      expect(paths).toContain(`/${panel}/penalties`);
     }
   });
 

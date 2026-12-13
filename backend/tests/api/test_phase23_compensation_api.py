@@ -78,9 +78,7 @@ def test_employee_summary_is_self_only_and_includes_gross(setup):
     assert response.data["count"] == 0
     assert response.data["gross_amount"] == "0.00"
 
-    forbidden = api(employee).get(
-        f"/api/v1/compensation/employees/{other_employee.pk}/summary/"
-    )
+    forbidden = api(employee).get(f"/api/v1/compensation/employees/{other_employee.pk}/summary/")
     assert forbidden.status_code == 403
 
 

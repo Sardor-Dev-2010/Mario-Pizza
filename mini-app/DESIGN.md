@@ -15,7 +15,7 @@ Written so it can be built without seeing the reference image. The reference is 
 3. **Depth comes from value, not hue.** There is one hue (blue-violet). Hierarchy is built by stepping through the ramp: ice to powder to periwinkle to indigo to ink.
 4. **Moderate roundness.** Pills only for chips, badges and status. Containers use 12–20px radii.
 5. **Never color alone.** Status is carried by icon, fill style and word, because the default status system has no red/green.
-6. **Never add a hue.** Every color below is a reference value or a mix of two reference values. The optional semantic extension (section 2.4) is the only exception and is off by default. Pure white is used as an achromatic surface.
+6. **Never add a hue.** Every color below is a reference value or a mix of two reference values. The approved status extension (section 2.4) is the only exception: three muted status tones, nothing else. Pure white is used as an achromatic surface.
 
 ---
 
@@ -69,9 +69,9 @@ The palette has one hue, so status is encoded by fill intensity plus an icon and
 
 Chips are always pill-shaped with a 14px Lucide icon and a Label-style word. Inline errors under inputs use ink text with an X icon and a 2px `ink` left rule, never color alone.
 
-### 2.4 Optional semantic extension (off by default)
+### 2.4 Semantic extension (enabled — owner-approved 2026-12-13)
 
-Managers scanning dozens of rows may need faster green/amber/red recognition. These three muted tones are **outside the reference** and must be approved before use. If enabled, they replace only the chip ground and text, keeping the same icons.
+Managers scanning dozens of rows need faster green/amber/red recognition. These three muted tones are **outside the reference** but were explicitly approved by the product owner. They replace only the chip ground and text, keeping the same icons and words. No other hue is added.
 
 | Meaning | Text | Ground | Ratio |
 |---|---|---|---|
