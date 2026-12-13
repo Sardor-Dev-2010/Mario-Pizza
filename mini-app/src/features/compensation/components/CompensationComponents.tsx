@@ -1,12 +1,14 @@
 /**Shared Compensation UI: tables, status badges, forms and dialogs.*/
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Info } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 
 import { DataTable, type Column } from "@/components/data-display";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/auth";
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
@@ -302,6 +304,7 @@ export function PayrollPeriodTable({
   canManage: boolean;
   canClose: boolean;
 }) {
+  const currentUserId = useAuthStore((state) => state.user?.id);
   const [pending, setPending] = useState<{
     id: string;
     action: string;
@@ -354,22 +357,29 @@ export function PayrollPeriodTable({
               Yuborish
             </button>
           )}
-          {canManage && row.status === "PENDING_APPROVAL" && (
-            <button
-              className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
-              onClick={() =>
-                setPending({
-                  id: row.id,
-                  action: "approve",
-                  label: "Tasdiqlash",
-                  description:
-                    "Davr tasdiqlanadi va xodimlarga oylik bildirishnomalari ketadi. Davom etasizmi?",
-                })
-              }
-            >
-              Tasdiqlash
-            </button>
-          )}
+          {canManage &&
+            row.status === "PENDING_APPROVAL" &&
+            (row.created_by === currentUserId ? (
+              <p className="flex basis-full items-start gap-1.5 text-caption text-ink-600">
+                <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+                Siz yaratgansiz - tasdiqlash uchun boshqa administrator kerak.
+              </p>
+            ) : (
+              <button
+                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                onClick={() =>
+                  setPending({
+                    id: row.id,
+                    action: "approve",
+                    label: "Tasdiqlash",
+                    description:
+                      "Davr tasdiqlanadi va xodimlarga oylik bildirishnomalari ketadi. Davom etasizmi?",
+                  })
+                }
+              >
+                Tasdiqlash
+              </button>
+            ))}
           {canClose && row.status === "APPROVED" && (
             <button
               className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
