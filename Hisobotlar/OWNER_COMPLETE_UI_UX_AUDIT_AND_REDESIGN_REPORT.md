@@ -266,7 +266,7 @@ animatsiya muammosi yo'q; keraksiz optimizatsiya qilinmadi.
 - `280c5e1` — Phase B/C dalillar, ildiz sabablar, cross-browser
 - `885b97e` — Phase D/E bildirishnoma va notification polish
 - `5242c87` — Phase F accessibility/perf dalillari
-- `b453f9b` — yakuniy hisobot (ushbu fayl)
+- Yakuniy hisobot — oxirgi commit (`git log -1 --format=%h`)
 
 ---
 
