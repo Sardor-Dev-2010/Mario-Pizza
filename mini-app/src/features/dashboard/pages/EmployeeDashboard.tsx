@@ -1,6 +1,6 @@
 /**Employee home: greeting, current state, check-in action, today's shift, tasks and history.*/
 
-import { Bell, CalendarDays, Clock3, Timer } from "lucide-react";
+import { Bell, CalendarDays, Timer } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
@@ -87,31 +87,33 @@ export function EmployeeDashboard() {
           </span>
         </CardHeader>
         <CardContent>
-          {summary.shift_start ? (
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <p className="text-label text-ink-600">Boshlanishi</p>
-                <p className="font-mono text-sub">{formatTime(summary.shift_start)}</p>
-              </div>
-              <div>
-                <p className="text-label text-ink-600">Tugashi</p>
-                <p className="font-mono text-sub">{formatTime(summary.shift_end)}</p>
-              </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div>
+              <p className="text-label text-ink-600">Boshlanishi</p>
+              <p className="font-mono text-sub">
+                {summary.shift_start ? formatTime(summary.shift_start) : "—"}
+              </p>
             </div>
-          ) : (
-            <p className="text-base text-ink-600">Bugun smena rejalashtirilmagan.</p>
+            <div>
+              <p className="text-label text-ink-600">Tugashi</p>
+              <p className="font-mono text-sub">
+                {summary.shift_end ? formatTime(summary.shift_end) : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-label text-ink-600">Ishlangan</p>
+              <p className="font-mono text-sub">{formatMinutes(summary.worked_minutes)}</p>
+            </div>
+            <div>
+              <p className="text-label text-ink-600">Kechikish</p>
+              <p className="font-mono text-sub">{formatMinutes(summary.late_minutes)}</p>
+            </div>
+          </div>
+          {!summary.shift_start && (
+            <p className="mt-3 text-base text-ink-600">Bugun smena rejalashtirilmagan.</p>
           )}
         </CardContent>
       </Card>
-
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard
-          label="Ishlangan vaqt"
-          value={formatMinutes(summary.worked_minutes)}
-          icon={<Clock3 size={16} />}
-        />
-        <StatCard label="Kechikish" value={formatMinutes(summary.late_minutes)} />
-      </div>
 
       <Card>
         <CardHeader>
