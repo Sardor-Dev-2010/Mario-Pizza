@@ -88,5 +88,5 @@ Forma → `POST /employees/` → tranzaksiya → xodim + maosh + jadval + bonus 
 1. **Bonus holati:** yaratilganda `DRAFT` bo'lib tasdiqlashni talab qiladi. Avtomatik tasdiqlash
    kerakmi - biznes egasi qarori.
 2. **Vaqt zonasi:** ish vaqti filial vaqti bo'yicha saqlanadi (`Branch.timezone`).
-3. **Smena shabloni maydonlari** implementatsiyada mavjud model bilan solishtiriladi.
+3. **Ish vaqti/kunlari** `EmployeeProfile` da saqlanadi; haqiqiy smenalarni generatsiya qilish keyingi bosqichga qoldirildi.
 4. Video dizayni bilan farq: layout/hub tuzilishidagi o'zgarishlar keyingi specda.
