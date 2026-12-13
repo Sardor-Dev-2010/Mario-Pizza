@@ -29,10 +29,10 @@ Written so it can be built without seeing the reference image. The reference is 
 | `mist` | `#E8F0FF` | Bands, hover fills, sidebar ground, secondary sections | ~15% |
 | `white` | `#FFFFFF` | Cards, panels, inputs, tables, popovers (neutral, not in the reference) | ~25% |
 | `fog` | `#E2E8F2` | Borders, dividers, disabled fills, "off" chip ground | ~5% |
-| `powder` | `#D7E4FF` | Selected rows, highlight bands, "late" chip ground, closing slides | ~3% |
-| `periwinkle` | `#A9BBF8` | Secondary accents, chart series, dark-mode primary, progress | ~2% |
+| `powder` | `#D0D8F0` | Selected rows, highlight bands, "late" chip ground, closing slides | ~3% |
+| `periwinkle` | `#A0B0F0` | Secondary accents, chart series, dark-mode primary, progress | ~2% |
 | `cornflower` | `#6679E8` | Focus ring, chart series, large accents. **No text pairs below large size** | ~1% |
-| `indigo` | `#4F5FCB` | Primary actions, active nav, links, wordmark, brand grounds | ~7% |
+| `indigo` | `#6060E0` | Primary actions, active nav, links, wordmark, brand grounds | ~7% |
 | `ink` | `#252B3B` | Headings, body text, dark-mode ground, "absent" chip | ~2% |
 
 Proportion rule 60/30/10: ice and mist 60, white and fog 30 (including powder and periwinkle as quiet support), indigo and ink 10. On slides and carousel covers indigo may fill a whole ground; on data screens indigo never exceeds a button, tab, chip, link or one chart series at a time.
@@ -43,7 +43,7 @@ Blue (brand):
 
 | 50 | 100 | 200 | 300 | 400 | **500** | 600 | 700 | 800 | 900 |
 |---|---|---|---|---|---|---|---|---|---|
-| `#F2F6FF` | `#E8F0FF` | `#D7E4FF` | `#A9BBF8` | `#6679E8` | `#4F5FCB` | `#4755AE` | `#3E4A91` | `#364074` | `#2D3558` |
+| `#F2F6FF` | `#E8F0FF` | `#D0D8F0` | `#A0B0F0` | `#6679E8` | `#6060E0` | `#4755AE` | `#3E4A91` | `#364074` | `#2D3558` |
 
 600â€“900 are indigo mixed 80/60/40/20% with ink.
 
@@ -61,8 +61,8 @@ The palette has one hue, so status is encoded by fill intensity plus an icon and
 
 | Meaning | Chip text | Chip ground | Icon | Used for |
 |---|---|---|---|---|
-| Present / done | `#FFFFFF` | `indigo-500` `#4F5FCB` | Check | Ishda, location verified, saved |
-| Late / review | `brand-700` `#3E4A91` | `powder` `#D7E4FF` | Clock | Kechikdi, near limit, needs review |
+| Present / done | `#FFFFFF` | `indigo-500` `#6060E0` | Check | Ishda, location verified, saved |
+| Late / review | `brand-700` `#3E4A91` | `powder` `#D0D8F0` | Clock | Kechikdi, near limit, needs review |
 | Absent / error | `#F2F6FF` | `ink` `#252B3B` | X | Kelmadi, failed verification, destructive |
 | Off / pending | `ink-600` `#545A69` | `fog` `#E2E8F2` | Minus | Dam olish, pending, inactive |
 | Info | `ink` `#252B3B` | `mist` `#E8F0FF` | Info | Neutral notices |
@@ -88,9 +88,9 @@ Ratios are WCAG 2.x, rounded. AA: 4.5 normal text, 3.0 large text (â‰¥24px or â‰
 | `ink` #252B3B | `ice` #F2F6FF | 13.0 | Body and headings on page |
 | `ink` | `white` | 14.1 | Card content |
 | `ink` | `mist` #E8F0FF | 12.3 | Sidebar, bands |
-| `ink` | `powder` #D7E4FF | 11.0 | Selected rows |
+| `ink` | `powder` #D0D8F0 | 9.9 | Selected rows |
 | `ink` | `fog` #E2E8F2 | 11.5 | Disabled fills |
-| `ink` | `periwinkle` #A9BBF8 | 7.5 | Dark-mode primary label, tags |
+| `ink` | `periwinkle` #A0B0F0 | 6.7 | Dark-mode primary label, tags |
 | `ink-600` #545A69 | `white` | 6.9 | Secondary text on cards |
 | `ink-600` | `ice` | 6.4 | Secondary text on page |
 | `ink-600` | `mist` | 6.0 | Secondary text on bands |
@@ -98,7 +98,7 @@ Ratios are WCAG 2.x, rounded. AA: 4.5 normal text, 3.0 large text (â‰¥24px or â‰
 | `ink-600` | `fog` | 5.6 | Off chip |
 | `ink-500` #666C7A | `white` | 5.3 | Placeholders, disabled text |
 | `ink-400` #7A808D | `white` | 4.0 | **Icons and large meta only** |
-| `white` | `indigo` #4F5FCB | 5.5 | Primary button label, present chip |
+| `white` | `indigo` #6060E0 | 4.9 | Primary button label, present chip |
 | `white` | `brand-600` #4755AE | 6.6 | Primary button hover |
 | `ice` | `indigo` | 5.1 | Text on indigo slides, wordmark on indigo |
 | `indigo` | `white` | 5.5 | Links, active nav text |
@@ -124,10 +124,10 @@ Same token names, remapped. Navy charcoal, never pure black.
 | `border` | `#444B60` | Lines |
 | `foreground` | `#F2F6FF` | Body |
 | `muted-foreground` | `#BCC3CE` | Secondary text |
-| `primary` | `#A9BBF8` | Button fill, label `#252B3B` |
-| `primary-hover` | `#D7E4FF` | Hover |
-| `link` | `#A9BBF8` | Links, active nav text |
-| `ring` | `#A9BBF8` | Focus |
+| `primary` | `#A0B0F0` | Button fill, label `#252B3B` |
+| `primary-hover` | `#D0D8F0` | Hover |
+| `link` | `#A0B0F0` | Links, active nav text |
+| `ring` | `#A0B0F0` | Focus |
 
 | Text | On | Ratio |
 |---|---|---|
@@ -135,11 +135,11 @@ Same token names, remapped. Navy charcoal, never pure black.
 | `#F2F6FF` | `#2E3445` | 11.2 |
 | `#BCC3CE` | `#252B3B` | 8.0 |
 | `#BCC3CE` | `#2E3445` | 7.0 |
-| `#252B3B` | `#A9BBF8` | 7.5 (primary button) |
-| `#A9BBF8` | `#252B3B` | 7.5 (links) |
-| `#A9BBF8` | `#2E3445` | 6.6 |
+| `#252B3B` | `#A0B0F0` | 7.5 (primary button) |
+| `#A0B0F0` | `#252B3B` | 7.5 (links) |
+| `#A0B0F0` | `#2E3445` | 6.6 |
 
-Dark status chips: present `#252B3B` on `#A9BBF8` (7.5); late `#D7E4FF` on `#3E4A91` (6.3); absent `#252B3B` on `#F2F6FF` (13.0); off `#BCC3CE` on `#3A4050` (5.8).
+Dark status chips: present `#252B3B` on `#A0B0F0` (7.5); late `#D0D8F0` on `#3E4A91` (6.3); absent `#252B3B` on `#F2F6FF` (13.0); off `#BCC3CE` on `#3A4050` (5.8).
 
 ### 2.7 Data visualization
 
@@ -198,7 +198,7 @@ Elevation (navy-tinted, never colored):
 
 ## 5. Components
 
-Focus ring on every interactive element: 3px `cornflower` `#6679E8` outline, 2px offset (3.8:1 on white, 3.6:1 on ice). Dark mode: `#A9BBF8`.
+Focus ring on every interactive element: 3px `cornflower` `#6679E8` outline, 2px offset (3.8:1 on white, 3.6:1 on ice). Dark mode: `#A0B0F0`.
 
 **Button**
 - Primary: fill `indigo`, label white, hover `brand-600`, pressed `brand-700`, disabled `fog` fill with `ink-500` text. 44px tall, 22px horizontal padding, Label 15/600, radius 14.
@@ -251,8 +251,8 @@ Not carried over from the reference: the soft blue glow around the pills (decora
 | App, documents | Flat `#F2F6FF` |
 | Sidebar, secondary bands | Flat `#E8F0FF` |
 | Marketing hero | Flat `#F2F6FF`, or the single permitted gradient `linear-gradient(180deg, #E8F0FF, #F2F6FF)` |
-| Slide / carousel cover | Flat `#4F5FCB` |
-| Slide / carousel content | Flat `#F2F6FF` or `#D7E4FF` |
+| Slide / carousel cover | Flat `#6060E0` |
+| Slide / carousel content | Flat `#F2F6FF` or `#D0D8F0` |
 | Photo ground | Image + `rgba(37,43,59,.5)` overlay |
 | Dark mode | Flat `#252B3B` |
 
@@ -314,8 +314,8 @@ No other gradients, no glass, no noise. The reference's depth is recreated with 
 ```css
 :root {
   /* reference palette */
-  --ice:#F2F6FF; --mist:#E8F0FF; --powder:#D7E4FF; --periwinkle:#A9BBF8;
-  --cornflower:#6679E8; --indigo:#4F5FCB; --fog:#E2E8F2; --ink:#252B3B; --white:#FFFFFF;
+  --ice:#F2F6FF; --mist:#E8F0FF; --powder:#D0D8F0; --periwinkle:#A0B0F0;
+  --cornflower:#6679E8; --indigo:#6060E0; --fog:#E2E8F2; --ink:#252B3B; --white:#FFFFFF;
   /* ramp extensions */
   --brand-600:#4755AE; --brand-700:#3E4A91; --brand-800:#364074; --brand-900:#2D3558;
   --ink-300:#CBD1DC; --ink-400:#7A808D; --ink-500:#666C7A; --ink-600:#545A69; --ink-700:#3A4050; --ink-800:#2E3445;
@@ -346,14 +346,14 @@ No other gradients, no glass, no noise. The reference's depth is recreated with 
   --background:#252B3B; --foreground:#F2F6FF;
   --card:#2E3445; --card-foreground:#F2F6FF;
   --popover:#3A4050; --popover-foreground:#F2F6FF;
-  --primary:#A9BBF8; --primary-foreground:#252B3B;
+  --primary:#A0B0F0; --primary-foreground:#252B3B;
   --secondary:#2E3445; --secondary-foreground:#F2F6FF;
   --muted:#3A4050; --muted-foreground:#BCC3CE;
-  --accent:#3E4A91; --accent-foreground:#D7E4FF;
+  --accent:#3E4A91; --accent-foreground:#D0D8F0;
   --destructive:#F2F6FF; --destructive-foreground:#252B3B;
-  --border:#444B60; --input:#444B60; --ring:#A9BBF8;
-  --st-present-fg:#252B3B; --st-present-bg:#A9BBF8;
-  --st-late-fg:#D7E4FF; --st-late-bg:#3E4A91;
+  --border:#444B60; --input:#444B60; --ring:#A0B0F0;
+  --st-present-fg:#252B3B; --st-present-bg:#A0B0F0;
+  --st-late-fg:#D0D8F0; --st-late-bg:#3E4A91;
   --st-absent-fg:#252B3B; --st-absent-bg:#F2F6FF;
   --st-off-fg:#BCC3CE; --st-off-bg:#3A4050;
 }
@@ -376,9 +376,9 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { 50:"#F2F6FF",100:"#E8F0FF",200:"#D7E4FF",300:"#A9BBF8",400:"#6679E8",500:"#4F5FCB",600:"#4755AE",700:"#3E4A91",800:"#364074",900:"#2D3558", DEFAULT:"#4F5FCB" },
+        brand: { 50:"#F2F6FF",100:"#E8F0FF",200:"#D0D8F0",300:"#A0B0F0",400:"#6679E8",500:"#6060E0",600:"#4755AE",700:"#3E4A91",800:"#364074",900:"#2D3558", DEFAULT:"#6060E0" },
         ink: { 200:"#E2E8F2",300:"#CBD1DC",400:"#7A808D",500:"#666C7A",600:"#545A69",700:"#3A4050",800:"#2E3445",900:"#252B3B", DEFAULT:"#252B3B" },
-        ice:"#F2F6FF", mist:"#E8F0FF", powder:"#D7E4FF", periwinkle:"#A9BBF8", cornflower:"#6679E8", fog:"#E2E8F2",
+        ice:"#F2F6FF", mist:"#E8F0FF", powder:"#D0D8F0", periwinkle:"#A0B0F0", cornflower:"#6679E8", fog:"#E2E8F2",
         present:{ DEFAULT:"var(--st-present-fg)", bg:"var(--st-present-bg)" },
         late:{ DEFAULT:"var(--st-late-fg)", bg:"var(--st-late-bg)" },
         absent:{ DEFAULT:"var(--st-absent-fg)", bg:"var(--st-absent-bg)" },

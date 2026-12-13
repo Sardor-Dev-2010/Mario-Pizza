@@ -14,17 +14,17 @@ export default {
         brand: {
           50: "#F2F6FF",
           100: "#E8F0FF",
-          200: "#D7E4FF",
-          300: "#A9BBF8",
+          200: "#D0D8F0",
+          300: "#A0B0F0",
           400: "#6679E8",
-          500: "#4F5FCB",
+          500: "#6060E0",
           600: "#4755AE",
           700: "#3E4A91",
           800: "#364074",
           900: "#2D3558",
-          DEFAULT: "#4F5FCB",
+          DEFAULT: "#6060E0",
         },
-        indigo: "#4F5FCB",
+        indigo: "#6060E0",
         // cool neutral ink ramp
         ink: {
           200: "#E2E8F2",
@@ -40,8 +40,8 @@ export default {
         // core palette
         ice: "#F2F6FF",
         mist: "#E8F0FF",
-        powder: "#D7E4FF",
-        periwinkle: "#A9BBF8",
+        powder: "#D0D8F0",
+        periwinkle: "#A0B0F0",
         cornflower: "#6679E8",
         fog: "#E2E8F2",
         white: "#FFFFFF",

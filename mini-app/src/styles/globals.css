@@ -2,7 +2,7 @@
  * Critique: locked DESIGN.md world; ice ground, white surfaces, one indigo action. No gradient, no glass, no decorative emoji.
  * Waive: 54 (wordmark is the only all-caps element, per DESIGN.md); 64 (JetBrains Mono is the mandated technical face); 74 (bg-indigo etc. are custom tokens defined in tailwind.config.ts from the DESIGN.md Indigo palette, not framework defaults).
  */
-/* Hallmark · waive 74 · tailwind.config.ts defines indigo-500 #4F5FCB per DESIGN.md · custom design tokens, not framework defaults */
+/* Hallmark · waive 74 · tailwind.config.ts defines indigo-500 #6060E0 per DESIGN.md · custom design tokens, not framework defaults */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -14,10 +14,10 @@
   /* --- Indigo palette (DESIGN.md §2.1/§2.2) --- */
   --ice: #f2f6ff;
   --mist: #e8f0ff;
-  --powder: #d7e4ff;
-  --periwinkle: #a9bbf8;
+  --powder: #d0d8f0;
+  --periwinkle: #a0b0f0;
   --cornflower: #6679e8;
-  --indigo: #4f5fcb;
+  --indigo: #6060e0;
   --fog: #e2e8f2;
   --ink: #252b3b;
   --white: #ffffff;
@@ -25,10 +25,10 @@
   /* brand ramp (indigo mixed toward ink) */
   --brand-50: #f2f6ff;
   --brand-100: #e8f0ff;
-  --brand-200: #d7e4ff;
-  --brand-300: #a9bbf8;
+  --brand-200: #d0d8f0;
+  --brand-300: #a0b0f0;
   --brand-400: #6679e8;
-  --brand-500: #4f5fcb;
+  --brand-500: #6060e0;
   --brand-600: #4755ae;
   --brand-700: #3e4a91;
   --brand-800: #364074;
