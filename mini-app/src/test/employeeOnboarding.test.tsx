@@ -80,7 +80,7 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
     expect(typeof localStorage === "undefined" || localStorage.length === 0).toBe(true);
     expect(typeof sessionStorage === "undefined" || sessionStorage.length === 0).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: /Copy/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Nusxalash/i }));
     await waitFor(() => expect(clipboardWrite).toHaveBeenCalledWith("secret-once-123"));
   });
 

@@ -39,7 +39,7 @@ export function EmployeeEditDialog({
   });
 
   return (
-    <Dialog open={open} onClose={onClose} title="Xodim ma’lumotlarini tahrirlash">
+    <Dialog open={open} onClose={onClose} title="Xodim ma’lumotlarini tahrirlash" size="lg">
       <form
         onSubmit={form.handleSubmit(async (values) => {
           await update.mutateAsync({

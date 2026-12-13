@@ -138,7 +138,7 @@ export function EmployeeOnboardingDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} title="Xodim qo‘shish">
+    <Dialog open={open} onClose={handleClose} title="Xodim qo‘shish" size="lg">
       {!temporaryPassword ? (
         <div className="space-y-3">
           <div>
@@ -320,7 +320,8 @@ export function EmployeeOnboardingDialog({
           )}
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" type="button" onClick={() => void copyPassword()}>
-              {copied ? <Check size={18} /> : <Copy size={18} />} {copied ? "Nusxalandi" : "Copy"}
+              {copied ? <Check size={18} /> : <Copy size={18} />}{" "}
+              {copied ? "Nusxalandi" : "Nusxalash"}
             </Button>
             <Button type="button" onClick={handleClose}>
               Yopish

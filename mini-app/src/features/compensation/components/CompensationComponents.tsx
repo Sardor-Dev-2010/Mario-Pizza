@@ -512,7 +512,7 @@ export function SalaryForm({
     },
   });
   return (
-    <Dialog open={open} onClose={onClose} title="Yangi maosh shartnomasi">
+    <Dialog open={open} onClose={onClose} title="Yangi maosh shartnomasi" size="lg">
       <form
         onSubmit={form.handleSubmit(async (values) => {
           await create.mutateAsync(values as never);
@@ -611,6 +611,7 @@ export function AdjustmentForm({
     <Dialog
       open={open}
       onClose={onClose}
+      size="lg"
       title={
         lockedAdjustmentType === "BONUS"
           ? "Yangi bonus"
@@ -736,7 +737,7 @@ export function PeriodForm({
     },
   });
   return (
-    <Dialog open={open} onClose={onClose} title="Yangi maosh davri">
+    <Dialog open={open} onClose={onClose} title="Yangi maosh davri" size="lg">
       <form
         onSubmit={form.handleSubmit(async (values) => {
           await create.mutateAsync(values);

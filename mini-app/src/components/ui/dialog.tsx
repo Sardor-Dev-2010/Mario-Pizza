@@ -6,18 +6,27 @@ import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
 
+const dialogSizes = {
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-2xl",
+  xl: "max-w-4xl",
+} as const;
+
 export function Dialog({
   open,
   onClose,
   title,
   children,
   className,
+  size = "md",
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
   className?: string;
+  size?: keyof typeof dialogSizes;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -48,7 +57,8 @@ export function Dialog({
       }}
       aria-label={title}
       className={cn(
-        "max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-md overflow-y-auto overscroll-contain rounded-card border border-fog bg-card p-5 text-ink shadow-2 backdrop:bg-ink/40",
+        "max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] overflow-y-auto overscroll-contain rounded-card border border-fog bg-card p-5 text-ink shadow-2 backdrop:bg-ink/40",
+        dialogSizes[size],
         className,
       )}
     >
