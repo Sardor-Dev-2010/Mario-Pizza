@@ -1,9 +1,28 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_TEXT, formatAmount, formatLongDate, formatMoney, formatRange } from "@/utils/format";
+import {
+  EMPTY_TEXT,
+  NO_VALUE,
+  displayValue,
+  formatAmount,
+  formatLongDate,
+  formatMoney,
+  formatRange,
+} from "@/utils/format";
 
 describe("format", () => {
-  it("uses a human absent value", () => expect(EMPTY_TEXT).toBe("yo‘q"));
+  it("uses one neutral absent value", () => {
+    expect(EMPTY_TEXT).toBe(NO_VALUE);
+    expect(NO_VALUE).toBe("—");
+  });
+  it("never turns a valid zero into an empty value", () => {
+    expect(displayValue(0)).toBe("0");
+    expect(displayValue("0")).toBe("0");
+    expect(displayValue(null)).toBe(NO_VALUE);
+    expect(displayValue(undefined)).toBe(NO_VALUE);
+    expect(displayValue("   ")).toBe(NO_VALUE);
+    expect(displayValue("Markaziy")).toBe("Markaziy");
+  });
   it("uses words instead of a dash for ranges", () => {
     expect(formatRange("2026-12-09", "2026-12-11")).toBe("2026-12-09 dan 2026-12-11 gacha");
   });

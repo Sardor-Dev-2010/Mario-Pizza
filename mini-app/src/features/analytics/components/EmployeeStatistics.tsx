@@ -13,11 +13,8 @@ import { employeeApi } from "@/features/employees/api/employee.api";
 import type { EmployeeDirectoryRow } from "@/features/employees/types";
 import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
-import { formatDateTime, formatRange, todayIso } from "@/utils/format";
+import { formatDateTime, formatRange, todayIso, NO_VALUE } from "@/utils/format";
 import { statusLabel } from "@/utils/labels";
-
-/**Table cells use a neutral dash so a true 0 stays distinguishable from no data.*/
-const NO_VALUE = "—";
 
 const ATTENDANCE_STATUSES = [
   { value: "", label: "Barchasi" },

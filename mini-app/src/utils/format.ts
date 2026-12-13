@@ -1,6 +1,16 @@
 /**Date/time and number formatting. Technical values use mono in the UI layer.*/
 
-export const EMPTY_TEXT = "yo‘q";
+/**Neutral placeholder for unavailable data. A valid zero is never replaced by this.*/
+export const NO_VALUE = "—";
+export const EMPTY_TEXT = NO_VALUE;
+
+/**Displays nullable data: 0 stays 0, null/undefined and blank text become NO_VALUE.*/
+export function displayValue(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return NO_VALUE;
+  if (typeof value === "number") return String(value);
+  const text = value.trim();
+  return text ? text : NO_VALUE;
+}
 
 const UZ_MONTHS = [
   "yanvar",
