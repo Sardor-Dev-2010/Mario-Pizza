@@ -125,17 +125,20 @@ describe("role navigation", () => {
     // Admin panels use the seven product modules.
     const ownerSections = navSectionsForRole("OWNER").map((g) => g.section);
     expect(ownerSections).toEqual([
-      "Boshqaruv",
-      "Tashkilot",
-      "Ish vaqti",
-      "Ish haqi va moliya",
+      "Nazorat",
+      "Xodimlar",
+      "Keldi/ketdi",
+      "Jamoa",
+      "Oylik",
+      "Maosh va moliya",
+      "Onlayn xarita",
+      "Rekruting",
       "Vazifalar",
-      "Analitika va hisobotlar",
       "Tizim",
     ]);
     expect(ownerSections).not.toContain("Ish vaqtim");
     expect(ownerSections).not.toContain("Moliya va so‘rovlar");
-    expect(navSectionsForRole("MANAGER")).toHaveLength(7);
+    expect(navSectionsForRole("MANAGER")).toHaveLength(10);
     expect(navSectionsForRole("EMPLOYEE")).toHaveLength(5);
   });
 });
