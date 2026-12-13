@@ -5,6 +5,7 @@ import { NavLink, Outlet } from "react-router-dom";
 import { navSectionsForRole } from "@/app/navigation";
 
 import { ManagerHeader } from "./ManagerHeader";
+import { NavSectionGroup } from "./NavSectionGroup";
 
 export function ManagerLayout() {
   return (
@@ -16,24 +17,21 @@ export function ManagerLayout() {
         </div>
         <nav aria-label="Manager menyusi" className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
           {navSectionsForRole("MANAGER").map((group) => (
-            <div key={group.section} className="pt-2">
-              <p className="px-3 pb-1 text-caption font-semibold text-ink-600">{group.section}</p>
-              <div className="space-y-1">
-                {group.items.map(({ path, label, icon: Icon }) => (
-                  <NavLink
-                    key={`${group.section}-${path}-${label}`}
-                    to={path}
-                    className={({ isActive }) =>
-                      `flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold transition-colors ${
-                        isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
-                      }`
-                    }
-                  >
-                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" /> {label}
-                  </NavLink>
-                ))}
-              </div>
-            </div>
+            <NavSectionGroup key={group.section} title={group.section}>
+              {group.items.map(({ path, label, icon: Icon }) => (
+                <NavLink
+                  key={`${group.section}-${path}-${label}`}
+                  to={path}
+                  className={({ isActive }) =>
+                    `flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold transition-colors ${
+                      isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
+                    }`
+                  }
+                >
+                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" /> {label}
+                </NavLink>
+              ))}
+            </NavSectionGroup>
           ))}
         </nav>
       </aside>

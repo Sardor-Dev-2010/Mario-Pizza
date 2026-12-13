@@ -99,14 +99,13 @@ describe("role navigation", () => {
   it("groups the employee menu by daily use without touching admin menus", () => {
     const groups = navSectionsForRole("EMPLOYEE");
     expect(groups.map((group) => group.section)).toEqual([
-      "Asosiy",
-      "Ish vaqti",
+      "Bosh sahifa",
+      "Ish vaqtim",
       "Mening ishlarim",
-      "Moliya",
-      "So‘rovlar",
+      "Moliya va so‘rovlar",
       "Profil",
     ]);
-    expect(groups.find((g) => g.section === "Ish vaqti")?.items.map((i) => i.label)).toEqual([
+    expect(groups.find((g) => g.section === "Ish vaqtim")?.items.map((i) => i.label)).toEqual([
       "Filiallar",
       "Davomatim",
       "Smenalarim",
@@ -116,29 +115,28 @@ describe("role navigation", () => {
       "Unumdorlik",
       "Vazifalarim",
     ]);
-    expect(groups.find((g) => g.section === "Moliya")?.items.map((i) => i.label)).toEqual([
-      "Maoshim",
-      "Avanslarim",
-      "Bildirishnomalar",
-    ]);
+    expect(
+      groups.find((g) => g.section === "Moliya va so‘rovlar")?.items.map((i) => i.label),
+    ).toEqual(["Maoshim", "Avanslarim", "Dam olishlarim", "Bildirishnomalar"]);
     expect(groups.find((g) => g.section === "Profil")?.items.map((i) => i.label)).toEqual([
       "Sozlamalar",
       "Shaxsiy ma’lumotlar",
     ]);
-    // Admin panels use the ten product modules from the CRM walkthrough.
-    expect(navSectionsForRole("OWNER").map((g) => g.section)).toEqual([
-      "Nazorat",
-      "Xodimlar",
-      "Davomat",
-      "Jamoa",
-      "Oylik",
-      "Moliya",
-      "Ilova",
-      "Xarita",
-      "Rekruting",
+    // Admin panels use the seven product modules.
+    const ownerSections = navSectionsForRole("OWNER").map((g) => g.section);
+    expect(ownerSections).toEqual([
+      "Boshqaruv",
+      "Tashkilot",
+      "Ish vaqti",
+      "Ish haqi va moliya",
       "Vazifalar",
+      "Analitika va hisobotlar",
+      "Tizim",
     ]);
-    expect(navSectionsForRole("OWNER").some((g) => g.section === "Ish vaqti")).toBe(false);
+    expect(ownerSections).not.toContain("Ish vaqtim");
+    expect(ownerSections).not.toContain("Moliya va so‘rovlar");
+    expect(navSectionsForRole("MANAGER")).toHaveLength(7);
+    expect(navSectionsForRole("EMPLOYEE")).toHaveLength(5);
   });
 });
 

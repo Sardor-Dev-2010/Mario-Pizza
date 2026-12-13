@@ -16,6 +16,7 @@ import { cn } from "@/utils/cn";
 import { formatDate, initials } from "@/utils/format";
 
 import { MobileNavDrawer } from "./MobileNavDrawer";
+import { NavSectionGroup } from "./NavSectionGroup";
 
 export function AppShell({
   children,
@@ -60,14 +61,11 @@ export function AppShell({
         </div>
         <nav aria-label="Asosiy menyu" className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
           {sections.map((group) => (
-            <div key={group.section} className="pt-2">
-              <p className="px-3 pb-1 text-caption font-semibold text-ink-600">{group.section}</p>
-              <div className="space-y-1">
-                {group.items.map((item) => (
-                  <NavItemLink key={`${group.section}-${item.path}-${item.label}`} item={item} />
-                ))}
-              </div>
-            </div>
+            <NavSectionGroup key={group.section} title={group.section} rail>
+              {group.items.map((item) => (
+                <NavItemLink key={`${group.section}-${item.path}-${item.label}`} item={item} />
+              ))}
+            </NavSectionGroup>
           ))}
         </nav>
         <div className="border-t border-fog p-3">

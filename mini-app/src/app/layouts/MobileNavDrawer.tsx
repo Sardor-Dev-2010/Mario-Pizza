@@ -8,6 +8,8 @@ import { navSectionsForRole } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
 import type { UserRole } from "@/types/api";
 
+import { NavSectionGroup } from "./NavSectionGroup";
+
 const PANEL_LABEL: Record<UserRole, string> = {
   OWNER: "owner",
   MANAGER: "manager",
@@ -115,27 +117,22 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
               className="flex-1 overflow-y-auto px-3 pb-4"
             >
               {navSectionsForRole(role).map((group) => (
-                <div key={group.section} className="pt-3">
-                  <p className="px-3 pb-1 text-caption font-semibold text-ink-600">
-                    {group.section}
-                  </p>
-                  <div className="space-y-1">
-                    {group.items.map(({ path, label, icon: Icon }) => (
-                      <NavLink
-                        key={`${group.section}-${path}-${label}`}
-                        to={path}
-                        className={({ isActive }) =>
-                          `flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold ${
-                            isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
-                          }`
-                        }
-                      >
-                        <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                        <span>{label}</span>
-                      </NavLink>
-                    ))}
-                  </div>
-                </div>
+                <NavSectionGroup key={group.section} title={group.section} className="pt-3">
+                  {group.items.map(({ path, label, icon: Icon }) => (
+                    <NavLink
+                      key={`${group.section}-${path}-${label}`}
+                      to={path}
+                      className={({ isActive }) =>
+                        `flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold ${
+                          isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
+                        }`
+                      }
+                    >
+                      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{label}</span>
+                    </NavLink>
+                  ))}
+                </NavSectionGroup>
               ))}
             </nav>
             <div className="border-t border-fog p-3">

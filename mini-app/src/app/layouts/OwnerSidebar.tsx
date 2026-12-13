@@ -6,6 +6,8 @@ import { NavLink } from "react-router-dom";
 import { navSectionsForRole } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
 
+import { NavSectionGroup } from "./NavSectionGroup";
+
 export function OwnerSidebar() {
   const logout = useAuthStore((s) => s.logout);
   return (
@@ -22,29 +24,24 @@ export function OwnerSidebar() {
         className="flex-1 space-y-1 overflow-y-auto px-2 pb-3 lg:px-3"
       >
         {navSectionsForRole("OWNER").map((group) => (
-          <div key={group.section} className="pt-2">
-            <p className="hidden px-3 pb-1 text-caption font-semibold text-ink-600 lg:block">
-              {group.section}
-            </p>
-            <div className="space-y-1">
-              {group.items.map(({ path, label, icon: Icon }) => (
-                <NavLink
-                  key={`${group.section}-${path}-${label}`}
-                  to={path}
-                  title={label}
-                  aria-label={label}
-                  className={({ isActive }) =>
-                    `flex min-h-11 items-center justify-center gap-3 rounded-input px-2 text-label font-semibold lg:justify-start lg:px-3 ${
-                      isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
-                    }`
-                  }
-                >
-                  <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                  <span className="hidden lg:inline">{label}</span>
-                </NavLink>
-              ))}
-            </div>
-          </div>
+          <NavSectionGroup key={group.section} title={group.section} rail>
+            {group.items.map(({ path, label, icon: Icon }) => (
+              <NavLink
+                key={`${group.section}-${path}-${label}`}
+                to={path}
+                title={label}
+                aria-label={label}
+                className={({ isActive }) =>
+                  `flex min-h-11 items-center justify-center gap-3 rounded-input px-2 text-label font-semibold lg:justify-start lg:px-3 ${
+                    isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
+                  }`
+                }
+              >
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span className="hidden lg:inline">{label}</span>
+              </NavLink>
+            ))}
+          </NavSectionGroup>
         ))}
       </nav>
       <button
