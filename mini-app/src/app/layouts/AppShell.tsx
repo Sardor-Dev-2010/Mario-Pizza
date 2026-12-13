@@ -49,7 +49,7 @@ export function AppShell({
         Asosiy mazmunga o‘tish
       </a>
 
-      <aside className="hidden w-[248px] shrink-0 border-r border-fog bg-ice md:flex md:h-dvh md:min-h-dvh md:w-[72px] md:flex-col lg:w-[248px]">
+      <aside className="hidden w-[248px] shrink-0 border-r border-fog bg-ice md:sticky md:top-0 md:flex md:h-dvh md:min-h-dvh md:w-[72px] md:flex-col md:self-start lg:w-[248px]">
         <div className="px-5 py-5">
           <span className="wordmark hidden lg:inline">MARIO PIZZA</span>
           <span className="wordmark lg:hidden" aria-label="Mario Pizza">

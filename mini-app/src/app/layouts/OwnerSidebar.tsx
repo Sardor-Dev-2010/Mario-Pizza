@@ -11,7 +11,7 @@ import { NavSectionGroup } from "./NavSectionGroup";
 export function OwnerSidebar() {
   const logout = useAuthStore((s) => s.logout);
   return (
-    <aside className="hidden w-[72px] shrink-0 border-r border-fog bg-mist md:flex md:h-dvh md:min-h-dvh md:flex-col lg:w-[248px]">
+    <aside className="hidden w-[72px] shrink-0 border-r border-fog bg-mist md:sticky md:top-0 md:flex md:h-dvh md:min-h-dvh md:flex-col md:self-start lg:w-[248px]">
       <div className="px-3 py-5 lg:px-5">
         <span className="wordmark hidden lg:inline">MARIO PIZZA</span>
         <span className="wordmark lg:hidden" aria-label="Mario Pizza">

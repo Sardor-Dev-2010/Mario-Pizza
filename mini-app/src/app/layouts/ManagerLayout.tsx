@@ -10,7 +10,7 @@ import { NavSectionGroup } from "./NavSectionGroup";
 export function ManagerLayout() {
   return (
     <div className="flex min-h-dvh flex-col bg-background md:flex-row">
-      <aside className="hidden w-[248px] shrink-0 border-r border-fog bg-mist md:flex md:h-dvh md:min-h-dvh md:flex-col">
+      <aside className="hidden w-[248px] shrink-0 border-r border-fog bg-mist md:sticky md:top-0 md:flex md:h-dvh md:min-h-dvh md:flex-col md:self-start">
         <div className="px-5 py-5">
           <span className="wordmark">MARIO PIZZA</span>
           <p className="mt-1 text-caption text-ink-600">WorkTime · manager</p>
