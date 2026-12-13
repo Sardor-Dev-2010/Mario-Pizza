@@ -9,6 +9,7 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/input";
 import { api } from "@/services/api/client";
 import { formatDateTime } from "@/utils/format";
+import { auditActionLabel } from "@/utils/labels";
 
 interface AuditRow {
   id: string;
@@ -102,7 +103,9 @@ export function OwnerAuditLogsPage() {
             <ul className="divide-y divide-fog">
               {query.data.results.map((row) => (
                 <li key={row.id} className="flex flex-wrap justify-between gap-2 py-3 text-label">
-                  <span className="text-ink">{row.action}</span>
+                  <span className="text-ink" title={row.action}>
+                    {auditActionLabel(row.action)}
+                  </span>
                   <span className="text-ink-600">
                     {row.entity_type} · {row.actor_name ?? "tizim"} ·{" "}
                     {formatDateTime(row.created_at)}
