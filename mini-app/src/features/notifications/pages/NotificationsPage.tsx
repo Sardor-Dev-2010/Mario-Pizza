@@ -1,6 +1,7 @@
 /**Notifications: list, unread count, read actions and preferences.*/
 
 import { BellOff, CheckCheck, Settings2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,8 @@ import { StatusBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { asRows } from "@/hooks";
+import { panelPath } from "@/app/navigation";
+import { useAuthStore } from "@/stores/auth";
 import { errorMessage } from "@/services/api/client";
 import { notificationsApi } from "@/services/api/notifications";
 import { toast } from "@/stores/ui";
@@ -17,9 +20,16 @@ import { formatDateTime, EMPTY_TEXT } from "@/utils/format";
 import { cn } from "@/utils/cn";
 
 const channels: NotificationChannel[] = ["IN_APP", "PUSH", "EMAIL", "SMS"];
+const CHANNEL_LABELS: Record<NotificationChannel, string> = {
+  IN_APP: "Ilova ichida",
+  PUSH: "Telegram / Push",
+  EMAIL: "Email",
+  SMS: "SMS",
+};
 
 export function NotificationsPage() {
   const client = useQueryClient();
+  const role = useAuthStore((state) => state.user?.role) ?? "EMPLOYEE";
   const list = useQuery({
     queryKey: ["notifications", "list"],
     queryFn: () => notificationsApi.list({ page_size: 50 }),
@@ -127,7 +137,12 @@ export function NotificationsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Kanallar</CardTitle>
-            <Settings2 size={18} className="text-ink-600" />
+            <Link
+              to={panelPath(role, "/settings")}
+              className="inline-flex min-h-11 items-center gap-2 rounded-btn px-2 text-label font-semibold text-indigo hover:bg-mist"
+            >
+              <Settings2 size={18} aria-hidden="true" /> Sozlamalarda boshqarish
+            </Link>
           </CardHeader>
           <CardContent>
             <ul className="space-y-2">
@@ -138,7 +153,7 @@ export function NotificationsPage() {
                     key={channel}
                     className="flex items-center justify-between gap-3 rounded-input border border-fog p-3"
                   >
-                    <span className="text-label text-ink">{channel}</span>
+                    <span className="text-label text-ink">{CHANNEL_LABELS[channel]}</span>
                     <label className="flex min-h-11 items-center gap-2">
                       <input
                         type="checkbox"
@@ -146,7 +161,7 @@ export function NotificationsPage() {
                         onChange={(event) =>
                           void updatePref.mutateAsync({ channel, enabled: event.target.checked })
                         }
-                        className="h-5 w-5 accent-red-500"
+                        className="h-5 w-5 accent-indigo"
                         aria-label={`${channel} bildirishnomalari`}
                       />
                       <span className="text-label text-ink-600">
