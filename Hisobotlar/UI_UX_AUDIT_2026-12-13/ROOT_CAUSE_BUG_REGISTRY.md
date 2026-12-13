@@ -1,8 +1,9 @@
 # ROOT CAUSE BUG REGISTRY
 
 **Sana:** 2026-12-13 · **Rejim:** READ-ONLY · **Commit:** `dd919c7`
-**Jami:** 18 bug + 1 muhit ta'siri · **P0 0 · P1 1 · P2 4 · P3 13**
-**Tuzatilgan:** 3 · **Bloklangan:** 3 · **Ochiq:** 12
+**Jami:** 19 bug + 1 muhit ta'siri · **P0 0 · P1 1 · P2 5 · P3 13**
+**Tuzatilgan:** 3 · **Bloklangan:** 3 · **Ochiq:** 13
+**Phase 0 yangilanishi:** `PROC-003` qo'shildi (force recalculate approved payroll).
 
 ## 1. P1 - Critical/High
 
@@ -35,6 +36,15 @@
 - **Root cause (UNCONFIRMED):** backend `tasks/dashboard` ruxsatiga bog'liq; tekshirilmadi.
 - **Minimal fix:** agar backend 403 bersa - route'ni olib tashlash yoki `/employee/tasks/my` ga redirect; agar ma'lumot ko'rinsa - SEC darajasiga ko'tarish.
 - **Tekshirish:** EMPLOYEE token bilan API'ga so'rov.
+
+### PROC-003 - Tasdiqlangan davrni `force` bilan qayta hisoblash
+- **Kuzatilgan:** `POST /compensation/payroll-periods/<id>/calculate/ {"force": true}` `APPROVED` yoki `PENDING_APPROVAL` davrni ham qayta hisoblab, holatini `CALCULATED` ga qaytaradi; `approved_by`/`approved_at` tozalanmaydi.
+- **Kutilgan:** tasdiqlangan davr faqat rasmiy qayta ochish orqali o'zgarishi kerak.
+- **Root cause (TASDIQLANGAN):** `payroll.py:109-117` - `CLOSED` bloklanadi, ammo `APPROVED/PENDING` faqat `not force` bo'lganda bloklanadi; keyin `locked.status = CALCULATED` (260-qator).
+- **Ta'sir:** moliyaviy ma'lumot yaxlitligi, audit izi; MANAGER o'z filialida bajarishi mumkin.
+- **Minimal fix:** `force` ni faqat `DRAFT/CALCULATED` uchun ruxsatlash; yoki `APPROVED/PENDING` uchun `reopen` talab qilish.
+- **Regressiya xavfi:** o'rtacha.
+- **Tekshirish:** unit test: APPROVED + force → 409.
 
 ### NAV-004 - MANAGER "Maoshlar" o'lik havola [FIXED]
 - **Root cause:** manager routerida `compensation/salaries` yo'q edi.
@@ -72,9 +82,12 @@ Lokal demo ma'lumoti.
 
 | Ko'rsatkich | Qiymat |
 |---|---|
-| Jami bug | 18 |
-| Root cause tasdiqlangan | 14 |
+| Jami bug | 19 |
+| Root cause tasdiqlangan | 15 |
 | Root cause tasdiqlanmagan (UNCONFIRMED) | 2 (UI-EMPLOYEE-001, STATE-002) |
 | Muhit/qaror cheklovi | 2 (A11Y-002, COMPAT-001) + A11Y-001 (bloklangan qaror) |
 | Tuzatilgan | 3 |
-| Ochiq | 12 |
+| Ochiq | 13 |
+
+> Phase 0: `UI-EMPLOYEE-001` tekshirildi - EMPLOYEE `/tasks/dashboard/` API 200 qaytardi, lekin faqat o'z vazifalari agregati (total=1 = tasks list count). Xavfsizlik buzilishi **isbotlanmadi**; UI ortiqcha route sifatida P3 ga tushirildi.
+> Phase 0: `STATE-002` tekshirildi - turli key'lar turli parametrlarga to'g'ri mos keladi, **rad etildi**.
