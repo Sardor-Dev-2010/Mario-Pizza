@@ -156,6 +156,7 @@ const managerRoutes = [
   { path: "productivity", element: guarded(<ProductivityPage />, ["MANAGER"]) },
   { path: "finance", element: guarded(<FinancePage />, ["MANAGER"]) },
   { path: "compensation", element: guarded(<CompensationDashboardPage />, ["MANAGER"]) },
+  { path: "compensation/salaries", element: guarded(<SalaryManagementPage />, ["MANAGER"]) },
   { path: "payroll", element: guarded(<PayrollPage />, ["MANAGER"]) },
   { path: "bonuses", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },
   { path: "penalties", element: guarded(<AdjustmentsPage />, ["MANAGER"]) },

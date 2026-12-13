@@ -302,6 +302,13 @@ export function PayrollPeriodTable({
   canManage: boolean;
   canClose: boolean;
 }) {
+  const [pending, setPending] = useState<{
+    id: string;
+    action: string;
+    label: string;
+    description: string;
+    destructive?: boolean;
+  } | null>(null);
   const columns: Column<PayrollPeriodRow>[] = [
     { key: "branch", header: "Filial", cell: (row) => row.branch_name },
     {
@@ -334,7 +341,15 @@ export function PayrollPeriodTable({
           {canManage && row.status === "CALCULATED" && (
             <button
               className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
-              onClick={() => onAction(row.id, "submit")}
+              onClick={() =>
+                setPending({
+                  id: row.id,
+                  action: "submit",
+                  label: "Yuborish",
+                  description:
+                    "Davr tasdiqlash uchun yuboriladi va o‘zgartirish uchun yopiladi. Davom etasizmi?",
+                })
+              }
             >
               Yuborish
             </button>
@@ -342,7 +357,15 @@ export function PayrollPeriodTable({
           {canManage && row.status === "PENDING_APPROVAL" && (
             <button
               className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
-              onClick={() => onAction(row.id, "approve")}
+              onClick={() =>
+                setPending({
+                  id: row.id,
+                  action: "approve",
+                  label: "Tasdiqlash",
+                  description:
+                    "Davr tasdiqlanadi va xodimlarga oylik bildirishnomalari ketadi. Davom etasizmi?",
+                })
+              }
             >
               Tasdiqlash
             </button>
@@ -350,7 +373,14 @@ export function PayrollPeriodTable({
           {canClose && row.status === "APPROVED" && (
             <button
               className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
-              onClick={() => onAction(row.id, "close")}
+              onClick={() =>
+                setPending({
+                  id: row.id,
+                  action: "close",
+                  label: "Yopish",
+                  description: "Yopilgan davr o‘zgarishga yopiq bo‘ladi. Davom etasizmi?",
+                })
+              }
             >
               Yopish
             </button>
@@ -358,7 +388,14 @@ export function PayrollPeriodTable({
           {canClose && row.status === "CLOSED" && (
             <button
               className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
-              onClick={() => onAction(row.id, "reopen")}
+              onClick={() =>
+                setPending({
+                  id: row.id,
+                  action: "reopen",
+                  label: "Qayta ochish",
+                  description: "Davr qayta ochiladi va qoralama holatiga qaytadi. Davom etasizmi?",
+                })
+              }
             >
               Qayta ochish
             </button>
@@ -374,7 +411,22 @@ export function PayrollPeriodTable({
         description="Yangi davr yaratish uchun formani to‘ldiring."
       />
     );
-  return <DataTable columns={columns} rows={rows} />;
+  return (
+    <>
+      <DataTable columns={columns} rows={rows} />
+      <ConfirmDialog
+        open={!!pending}
+        onClose={() => setPending(null)}
+        onConfirm={() => {
+          if (pending) onAction(pending.id, pending.action);
+        }}
+        title={pending?.label ?? "Tasdiqlash"}
+        description={pending?.description ?? ""}
+        confirmLabel={pending?.label}
+        destructive={pending?.destructive}
+      />
+    </>
+  );
 }
 
 export function PayrollRecordTable({ rows }: { rows: PayrollRecordRow[] }) {

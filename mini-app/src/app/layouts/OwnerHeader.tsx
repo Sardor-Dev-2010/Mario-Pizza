@@ -30,6 +30,8 @@ export function OwnerHeader() {
         <label className="relative hidden sm:block">
           <Search size={16} className="absolute left-3 top-3 text-ink-400" />
           <input
+            id="owner-global-search"
+            name="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
