@@ -48,7 +48,7 @@ export function ManagerLayout() {
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <ManagerHeader />
-        <main id="main" className="mx-auto w-full max-w-page flex-1 px-4 pb-8 pt-5 md:px-6">
+        <main id="main" className="pb-safe-8 mx-auto w-full max-w-page flex-1 px-4 pt-5 md:px-6">
           <Outlet />
         </main>
       </div>

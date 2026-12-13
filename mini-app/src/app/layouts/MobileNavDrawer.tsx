@@ -146,7 +146,7 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
                 </NavSectionGroup>
               ))}
             </nav>
-            <div className="border-t border-fog p-3">
+            <div className="pb-safe border-t border-fog p-3">
               <div className="flex items-center gap-2 px-2">
                 <span className="min-w-0 flex-1 truncate text-label text-ink-600">
                   {user?.full_name ?? ""}

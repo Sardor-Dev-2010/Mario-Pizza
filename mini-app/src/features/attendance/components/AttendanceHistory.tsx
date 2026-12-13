@@ -23,7 +23,13 @@ import type { AttendanceRecord } from "@/types/api";
 import { asRows } from "@/hooks";
 import { formatDate, EMPTY_TEXT } from "@/utils/format";
 
-export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
+export function AttendanceHistory({
+  limit = 10,
+  bare = false,
+}: {
+  limit?: number;
+  bare?: boolean;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
   const { data, isLoading, isError, error, refetch } = useAttendanceRecords({ page_size: limit });
   const rows = asRows(data);
@@ -70,6 +76,7 @@ export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
   return (
     <>
       <DataTable
+        bare={bare}
         columns={columns}
         rows={rows}
         rowClassName={(row) => {

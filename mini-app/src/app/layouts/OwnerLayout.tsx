@@ -23,7 +23,7 @@ export function OwnerLayout() {
           id="main"
           tabIndex={-1}
           data-panel="owner"
-          className="mx-auto w-full max-w-page flex-1 px-4 pb-8 pt-5 md:px-6"
+          className="pb-safe-8 mx-auto w-full max-w-page flex-1 px-4 pt-5 md:px-6"
         >
           <Outlet />
         </main>

@@ -177,6 +177,14 @@ body {
   overflow-x: clip;
 }
 
+/* Telegram Mini App / iOS: keep content and controls clear of the home indicator. */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+.pb-safe-8 {
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+}
+
 /* Browser surfaces themed from the palette */
 ::selection {
   background: var(--powder);

@@ -61,12 +61,17 @@ export function EmployeeDashboard() {
         />
         <Link
           to="/employee/notifications"
-          className="rounded-card border border-fog bg-card p-4 shadow-1 transition-colors hover:bg-ice"
+          className="min-w-0 rounded-card focus-visible:outline-none"
         >
-          <p className="text-label text-ink-600">O‘qilmagan xabar</p>
-          <p className="mt-1 flex items-center gap-2 text-stat tabular-nums text-ink">
-            <Bell size={18} aria-hidden="true" /> {summary.unread_notifications}
-          </p>
+          <Card className="h-full min-w-0 transition-colors hover:bg-ice">
+            <div className="flex items-center gap-2 text-caption text-ink-600">
+              <Bell size={16} aria-hidden="true" />
+              <span>O‘qilmagan xabar</span>
+            </div>
+            <div className="mt-2 text-stat tabular-nums text-ink">
+              {summary.unread_notifications}
+            </div>
+          </Card>
         </Link>
       </div>
 
@@ -162,7 +167,7 @@ export function EmployeeDashboard() {
           <CalendarDays size={18} className="text-ink-600" aria-hidden="true" />
         </CardHeader>
         <CardContent>
-          <AttendanceHistory limit={5} />
+          <AttendanceHistory limit={5} bare />
         </CardContent>
       </Card>
 

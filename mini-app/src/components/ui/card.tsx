@@ -47,9 +47,9 @@ export function StatCard({
 }) {
   const toneClass = {
     neutral: "text-ink",
-    present: "text-ok",
+    present: "text-present",
     late: "text-late",
-    absent: "text-brand-600",
+    absent: "text-absent",
     brand: "text-brand-600",
   }[neutral ? "neutral" : tone];
   return (

@@ -41,15 +41,18 @@ export function DataTable<T extends object>({
   rows,
   empty,
   rowClassName,
+  bare = false,
 }: {
   columns: Column<T>[];
   rows: T[];
   empty?: ReactNode;
   rowClassName?: (row: T) => string;
+  /**Embedded inside a Card: no second frame around the table.*/
+  bare?: boolean;
 }) {
   if (!rows.length && empty) return <>{empty}</>;
   return (
-    <div className="rounded-table overflow-hidden border border-fog bg-card">
+    <div className={cn(!bare && "rounded-table overflow-hidden border border-fog bg-card")}>
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-base">
           <thead>
