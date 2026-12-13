@@ -209,14 +209,14 @@ export function FaceEnrollmentPanel() {
 
         <section className="space-y-3" aria-labelledby="face-enrollment-title">
           <h3 id="face-enrollment-title" className="text-sub text-ink">
-            Yuz namunasi
+            Namuna fayli
           </h3>
           <input
             ref={inputRef}
             type="file"
             accept="image/*"
             aria-label="Yuz kadri"
-            className="block w-full text-label"
+            className="block w-full cursor-pointer rounded-input border border-fog bg-white p-2 text-label file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-btn file:border-0 file:bg-mist file:px-4 file:text-label file:font-semibold file:text-ink hover:file:bg-powder disabled:cursor-not-allowed disabled:opacity-60"
             disabled={!consentGranted || busy}
           />
           <Button type="button" onClick={() => void submit()} disabled={busy || !consentGranted}>

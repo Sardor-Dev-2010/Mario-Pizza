@@ -45,7 +45,7 @@ export type NavSection =
   | "Vazifalar"
   | "Analitika va hisobotlar"
   | "Tizim"
-  | "Bosh sahifa"
+  | "Asosiy"
   | "Ish vaqtim"
   | "Mening ishlarim"
   | "Moliya va so‘rovlar"
@@ -375,7 +375,7 @@ export interface NavSectionGroup {
 
 /**Employee menu stays grouped by daily use; admins use the ten product modules.*/
 const EMPLOYEE_SECTION_ORDER: NavSection[] = [
-  "Bosh sahifa",
+  "Asosiy",
   "Ish vaqtim",
   "Mening ishlarim",
   "Moliya va so‘rovlar",
@@ -383,7 +383,7 @@ const EMPLOYEE_SECTION_ORDER: NavSection[] = [
 ];
 
 const EMPLOYEE_SECTION_BY_PATH: Record<string, NavSection> = {
-  "/dashboard": "Bosh sahifa",
+  "/dashboard": "Asosiy",
   "/attendance": "Ish vaqtim",
   "/shifts": "Ish vaqtim",
   "/branches": "Ish vaqtim",

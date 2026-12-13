@@ -13,6 +13,7 @@ import { ADVANCE_STATUS_LABELS } from "@/features/advances/components/advanceLab
 import { advancesApi } from "@/services/api/advances";
 import { financeApi } from "@/services/api/finance";
 import { toast } from "@/stores/ui";
+import { statusLabel } from "@/utils/labels";
 import { useAuthStore } from "@/stores/auth";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
@@ -104,14 +105,14 @@ export function FinancePage() {
     ...(records.data?.results ?? []).map((row) => ({
       id: `maosh-${row.id}`,
       type: "MAOSH" as const,
-      date: parseDate(
-        String((row.salary_snapshot as { period_start?: string })?.period_start ?? ""),
-      ),
+      // The snapshot does not always carry the period, so the real calculation
+      // timestamp keeps otherwise identical salary rows distinguishable.
+      date: parseDate(row.calculated_at),
       employee_name: row.employee_name,
       amount: row.net_amount,
       currency: row.currency,
       description: "Maosh (karta orqali)",
-      status: row.status,
+      status: statusLabel(row.status),
     })),
     ...(adjustments.data?.results ?? []).map((row) => ({
       id: `adjustment-${row.id}`,
@@ -121,7 +122,7 @@ export function FinancePage() {
       amount: row.amount,
       currency: row.currency,
       description: row.reason,
-      status: row.status,
+      status: statusLabel(row.status),
     })),
     ...(advances.data && "results" in advances.data ? advances.data.results : []).map((row) => ({
       id: `advance-${row.id}`,

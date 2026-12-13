@@ -99,7 +99,7 @@ describe("role navigation", () => {
   it("groups the employee menu by daily use without touching admin menus", () => {
     const groups = navSectionsForRole("EMPLOYEE");
     expect(groups.map((group) => group.section)).toEqual([
-      "Bosh sahifa",
+      "Asosiy",
       "Ish vaqtim",
       "Mening ishlarim",
       "Moliya va so‘rovlar",
