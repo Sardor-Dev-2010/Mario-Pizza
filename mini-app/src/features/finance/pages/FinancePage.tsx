@@ -4,6 +4,7 @@ import { Coins, MinusCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/data-display";
+import { StatusBadge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { compensationApi } from "@/features/compensation/api/compensation.api";
@@ -11,6 +12,7 @@ import { ADVANCE_STATUS_LABELS } from "@/features/advances/components/advanceLab
 import { advancesApi } from "@/services/api/advances";
 import { financeApi } from "@/services/api/finance";
 import { toast } from "@/stores/ui";
+import { formatMoney } from "@/utils/format";
 import { statusLabel } from "@/utils/labels";
 import { useAuthStore } from "@/stores/auth";
 import { useState } from "react";
@@ -27,6 +29,17 @@ interface FinanceRow {
   currency: string;
   description: string;
   status: string;
+  tone: "present" | "late" | "absent" | "off" | "info";
+}
+
+/**One tone vocabulary for payroll, adjustment and advance statuses.*/
+function statusTone(status: string): "present" | "late" | "absent" | "off" | "info" {
+  const key = status.toUpperCase();
+  if (["APPROVED", "PAID", "CLOSED", "ACTIVE"].includes(key)) return "present";
+  if (["REJECTED", "CANCELLED", "FAILED"].includes(key)) return "absent";
+  if (["PENDING", "PENDING_APPROVAL", "DRAFT", "REQUESTED"].includes(key)) return "late";
+  if (key === "CALCULATED") return "info";
+  return "off";
 }
 
 const TYPE_LABELS: Record<FinanceType, string> = {
@@ -109,6 +122,7 @@ export function FinancePage() {
       currency: row.currency,
       description: "Maosh (karta orqali)",
       status: statusLabel(row.status),
+      tone: statusTone(row.status),
     })),
     ...(adjustments.data?.results ?? []).map((row) => ({
       id: `adjustment-${row.id}`,
@@ -119,6 +133,7 @@ export function FinancePage() {
       currency: row.currency,
       description: row.reason,
       status: statusLabel(row.status),
+      tone: statusTone(row.status),
     })),
     ...(advances.data && "results" in advances.data ? advances.data.results : []).map((row) => ({
       id: `advance-${row.id}`,
@@ -129,6 +144,7 @@ export function FinancePage() {
       currency: row.currency,
       description: row.description || "Avans",
       status: ADVANCE_STATUS_LABELS[row.status] ?? row.status,
+      tone: statusTone(row.status),
     })),
   ]
     .filter((row) => (filter === "HAMMASI" ? true : row.type === filter))
@@ -242,9 +258,11 @@ export function FinancePage() {
                       <td className="py-2 pr-3 text-ink-600">{row.date || "—"}</td>
                       <td className="py-2 pr-3">{row.employee_name || "—"}</td>
                       <td className="py-2 pr-3 font-semibold tabular-nums text-ink">
-                        {Number(row.amount).toLocaleString("uz-UZ")} {row.currency}
+                        {formatMoney(row.amount, row.currency)}
                       </td>
-                      <td className="py-2 pr-3 text-ink-600">{row.status}</td>
+                      <td className="py-2 pr-3">
+                        <StatusBadge tone={row.tone}>{row.status}</StatusBadge>
+                      </td>
                       <td className="py-2 text-ink-600">{row.description || "—"}</td>
                     </tr>
                   ))}
