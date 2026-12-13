@@ -121,7 +121,7 @@ export function ManagerDashboard() {
   ];
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <PageHeader
         title="Boshqaruv paneli"
         description="Filialingizning davomat holati va istisnolari."

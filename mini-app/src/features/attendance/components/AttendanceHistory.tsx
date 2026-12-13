@@ -47,7 +47,7 @@ export function AttendanceHistory({ limit = 10 }: { limit?: number }) {
       header: "",
       cell: (row) => (
         <button
-          className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+          className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
           onClick={() => setSelected(row.id)}
         >
           Batafsil

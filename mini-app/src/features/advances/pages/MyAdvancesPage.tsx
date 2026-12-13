@@ -166,7 +166,7 @@ export function MyAdvancesPage() {
                     <AdvanceStatusBadge status={row.status} />
                     {(row.status === "PENDING" || row.status === "APPROVED") && (
                       <button
-                        className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                        className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                         onClick={() => setCancelling(row)}
                       >
                         Bekor qilish

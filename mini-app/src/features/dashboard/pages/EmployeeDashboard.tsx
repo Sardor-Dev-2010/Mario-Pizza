@@ -43,7 +43,7 @@ export function EmployeeDashboard() {
   const upcomingTasks = activeTasks.slice(0, 3);
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <PageHeader
         title={`Assalomu alaykum, ${user?.full_name?.split(" ")[0] ?? ""}`}
         description={`Bugun: ${formatLongDate()} · ${summary.branch_name ?? "Filial tanlanmagan"}`}
@@ -53,7 +53,7 @@ export function EmployeeDashboard() {
         <StatCard
           label="Joriy holat"
           value={
-            <span className="text-[20px]">
+            <span>
               <AttendanceStatusBadge status={summary.status} />
             </span>
           }

@@ -144,7 +144,7 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
                   type="button"
                   aria-label="Chiqish"
                   onClick={() => void logout().then(() => navigate("/login"))}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-btn text-red-500 hover:bg-powder"
+                  className="flex min-h-11 min-w-11 items-center justify-center rounded-btn text-absent hover:bg-absent-bg"
                 >
                   <LogOut size={18} aria-hidden="true" />
                 </button>

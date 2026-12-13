@@ -48,7 +48,7 @@ export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
           radius: 8,
           color: "#ffffff",
           weight: 2,
-          fillColor: "#4f46e5",
+          fillColor: "#6060E0",
           fillOpacity: 0.9,
         })
           .bindPopup(

@@ -30,18 +30,14 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 
 export function Checkbox({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <input
-      type="checkbox"
-      className={cn("h-5 w-5 shrink-0 accent-red-500", className)}
-      {...props}
-    />
+    <input type="checkbox" className={cn("h-6 w-6 shrink-0 accent-indigo", className)} {...props} />
   );
 }
 
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p className="mt-1 flex items-center gap-1.5 text-label text-brand-600" role="alert">
+    <p className="mt-1 flex items-center gap-1.5 text-label text-absent" role="alert">
       <AlertCircle size={14} />
       {message}
     </p>

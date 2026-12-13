@@ -50,7 +50,7 @@ export function AttendancePage() {
         <StatCard
           label="Joriy holat"
           value={
-            <span className="text-[20px]">
+            <span>
               <AttendanceStatusBadge status={summary.status} />
             </span>
           }

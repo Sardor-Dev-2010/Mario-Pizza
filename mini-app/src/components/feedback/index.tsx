@@ -33,7 +33,7 @@ export function ToastViewport() {
           <button
             onClick={() => dismiss(toast.id)}
             aria-label="Bildirishnomani yopish"
-            className="min-h-6 min-w-6 text-ice/70 hover:text-ice"
+            className="min-h-11 min-w-11 text-ice/70 hover:text-ice md:min-h-6 md:min-w-6"
           >
             <X size={16} />
           </button>

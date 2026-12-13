@@ -107,14 +107,14 @@ export function OwnerDashboardPage() {
   const overdue = overview.data?.overdue_tasks ?? 0;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-5">
       <PageHeader
         title="Biznes ko‘rinishi"
         description={`${periodLabel(bounds.from, todayIso())} · barcha filiallar · tasdiqlangan operatsion ma’lumotlar`}
       />
 
       <section aria-labelledby="today-heading" className="space-y-3">
-        <h2 id="today-heading" className="text-sub text-ink md:text-[20px]">
+        <h2 id="today-heading" className="text-sub text-ink">
           Bugungi holat
         </h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -138,7 +138,7 @@ export function OwnerDashboardPage() {
       </section>
 
       <section aria-labelledby="team-heading" className="space-y-3">
-        <h2 id="team-heading" className="text-sub text-ink md:text-[20px]">
+        <h2 id="team-heading" className="text-sub text-ink">
           Jamoa
         </h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -211,7 +211,7 @@ export function OwnerDashboardPage() {
       </section>
 
       <section aria-labelledby="branches-heading" className="space-y-3">
-        <h2 id="branches-heading" className="text-sub text-ink md:text-[20px]">
+        <h2 id="branches-heading" className="text-sub text-ink">
           Filiallar
         </h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -265,7 +265,7 @@ export function OwnerDashboardPage() {
       </section>
 
       <section aria-labelledby="money-heading" className="space-y-3">
-        <h2 id="money-heading" className="text-sub text-ink md:text-[20px]">
+        <h2 id="money-heading" className="text-sub text-ink">
           Moliya
         </h2>
         <Card>

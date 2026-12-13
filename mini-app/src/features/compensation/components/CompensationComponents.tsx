@@ -125,7 +125,7 @@ export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
       cell: (row) =>
         row.status === "DRAFT" ? (
           <button
-            className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
             onClick={() => void activate.mutateAsync(row.id)}
           >
             Faollashtirish
@@ -203,13 +203,13 @@ export function AdjustmentTable({
           {canApprove && row.status === "PENDING" && (
             <>
               <button
-                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                 onClick={() => onAction(row.id, "approve", { note: "" })}
               >
                 Tasdiqlash
               </button>
               <button
-                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                 onClick={() => {
                   setRejecting(row.id);
                   setRejectNote("");
@@ -222,14 +222,14 @@ export function AdjustmentTable({
           {canApprove && row.status === "APPROVED" && (
             <>
               <button
-                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                 onClick={() => onAction(row.id, "mark-paid", { note: "" })}
               >
                 To‘langan
               </button>
               {!row.reverses && (
                 <button
-                  className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                  className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                   onClick={() => {
                     setReversing(row.id);
                     setReversalReason("");
@@ -328,14 +328,14 @@ export function PayrollPeriodTable({
       cell: (row) => (
         <div className="flex flex-wrap gap-2">
           <button
-            className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
             onClick={() => onSelect(row.id)}
           >
             Batafsil
           </button>
           {canManage && row.status === "DRAFT" && (
             <button
-              className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
               onClick={() => onAction(row.id, "calculate")}
             >
               Hisoblash
@@ -343,7 +343,7 @@ export function PayrollPeriodTable({
           )}
           {canManage && row.status === "CALCULATED" && (
             <button
-              className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
               onClick={() =>
                 setPending({
                   id: row.id,
@@ -366,7 +366,7 @@ export function PayrollPeriodTable({
               </p>
             ) : (
               <button
-                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                 onClick={() =>
                   setPending({
                     id: row.id,
@@ -382,7 +382,7 @@ export function PayrollPeriodTable({
             ))}
           {canClose && row.status === "APPROVED" && (
             <button
-              className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
               onClick={() =>
                 setPending({
                   id: row.id,
@@ -397,7 +397,7 @@ export function PayrollPeriodTable({
           )}
           {canClose && row.status === "CLOSED" && (
             <button
-              className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
               onClick={() =>
                 setPending({
                   id: row.id,

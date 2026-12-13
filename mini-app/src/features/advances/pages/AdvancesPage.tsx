@@ -280,7 +280,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                 Tasdiqlash
               </button>
               <button
-                className="inline-flex min-h-6 items-center text-label text-brand-600 hover:underline"
+                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
                 onClick={() => setActing({ row, action: "reject" })}
               >
                 Rad etish
@@ -328,7 +328,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
       {embedded ? (
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-sub text-ink md:text-[20px]">Avanslar</h2>
+            <h2 className="text-sub text-ink">Avanslar</h2>
             <p className="text-caption text-ink-600">
               Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan
               bitta chegirma sifatida hisoblanadi.
