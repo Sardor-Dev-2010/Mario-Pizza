@@ -1,10 +1,10 @@
 /**Responsive navigation shell: grouped desktop sidebar + mobile drawer.*/
 
 import { ChevronDown, LogOut } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
-import { navSectionsForRole } from "@/app/navigation";
+import { activeNavPath, navSectionsForRole } from "@/app/navigation";
 import { Button } from "@/components/ui/button";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
@@ -39,6 +39,11 @@ export function AppShell({
   const branchList = asRows(branches);
   const role: UserRole = user?.role ?? "EMPLOYEE";
   const sections = navSectionsForRole(role);
+  const { pathname } = useLocation();
+  const activePath = activeNavPath(
+    pathname,
+    sections.flatMap((group) => group.items),
+  );
 
   return (
     <div className="flex min-h-dvh flex-col bg-background md:flex-row">
@@ -61,9 +66,18 @@ export function AppShell({
         </div>
         <nav aria-label="Asosiy menyu" className="flex-1 space-y-1 overflow-y-auto px-3 pb-3">
           {sections.map((group) => (
-            <NavSectionGroup key={group.section} title={group.section} rail>
+            <NavSectionGroup
+              key={group.section}
+              title={group.section}
+              rail
+              active={group.items.some((item) => item.path === activePath)}
+            >
               {group.items.map((item) => (
-                <NavItemLink key={`${group.section}-${item.path}-${item.label}`} item={item} />
+                <NavItemLink
+                  key={`${group.section}-${item.path}-${item.label}`}
+                  item={item}
+                  activePath={activePath}
+                />
               ))}
             </NavSectionGroup>
           ))}
@@ -112,15 +126,17 @@ export function AppShell({
 
 function NavItemLink({
   item,
+  activePath,
   compact = false,
 }: {
   item: ReturnType<typeof navSectionsForRole>[number]["items"][number];
+  activePath?: string | null;
   compact?: boolean;
 }) {
   return (
     <NavLink
       to={item.path}
-      end={item.end}
+      end={item.end || item.path !== activePath}
       className={({ isActive }) =>
         cn(
           "flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold transition-colors",

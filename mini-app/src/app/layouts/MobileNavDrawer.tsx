@@ -4,7 +4,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 
-import { navSectionsForRole } from "@/app/navigation";
+import { activeNavPath, navSectionsForRole } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
 import type { UserRole } from "@/types/api";
 
@@ -25,6 +25,11 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
   const navigate = useNavigate();
   const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
+  const sections = navSectionsForRole(role);
+  const activePath = activeNavPath(
+    location.pathname,
+    sections.flatMap((group) => group.items),
+  );
 
   useEffect(() => {
     setOpen(false);
@@ -116,12 +121,18 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
               aria-label={`${PANEL_LABEL[role]} menyusi`}
               className="flex-1 overflow-y-auto px-3 pb-4"
             >
-              {navSectionsForRole(role).map((group) => (
-                <NavSectionGroup key={group.section} title={group.section} className="pt-3">
+              {sections.map((group) => (
+                <NavSectionGroup
+                  key={group.section}
+                  title={group.section}
+                  className="pt-3"
+                  active={group.items.some((item) => item.path === activePath)}
+                >
                   {group.items.map(({ path, label, icon: Icon }) => (
                     <NavLink
                       key={`${group.section}-${path}-${label}`}
                       to={path}
+                      end={path !== activePath}
                       className={({ isActive }) =>
                         `flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold ${
                           isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"

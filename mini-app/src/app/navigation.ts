@@ -361,6 +361,17 @@ export function panelPath(role: UserRole, path: string): string {
   return path === "/" ? `/${panel}/dashboard` : `/${panel}${path}`;
 }
 
+/**The single nav entry that best matches the current path: the longest prefix wins,
+ * so /analytics/workforce highlights only "Xodimlar analitikasi", not "Analitika".*/
+export function activeNavPath(pathname: string, items: NavItem[]): string | null {
+  const matches = items.filter((item) => {
+    const base = item.path.endsWith("/") ? item.path.slice(0, -1) : item.path;
+    return pathname === base || pathname.startsWith(`${base}/`);
+  });
+  if (!matches.length) return null;
+  return matches.reduce((best, item) => (item.path.length > best.path.length ? item : best)).path;
+}
+
 export function itemsForRole(role: UserRole): NavItem[] {
   return navigation
     .filter((item) => item.roles.includes(role))
