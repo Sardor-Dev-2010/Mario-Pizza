@@ -75,7 +75,7 @@ export function BranchesPage() {
       header: "",
       cell: (row) => (
         <button
-          className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center text-label text-brand-600 hover:underline md:min-h-6 md:min-w-0"
           onClick={() => setSelected(row.id)}
         >
           Ko‘rish

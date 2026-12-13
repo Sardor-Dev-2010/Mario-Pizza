@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { EmptyState } from "@/components/ui/feedback";
 import { cn } from "@/utils/cn";
 
 export function PageHeader({
@@ -50,7 +51,18 @@ export function DataTable<T extends object>({
   /**Embedded inside a Card: no second frame around the table.*/
   bare?: boolean;
 }) {
-  if (!rows.length && empty) return <>{empty}</>;
+  if (!rows.length)
+    return (
+      <>
+        {empty ?? (
+          <EmptyState
+            bare
+            title="Ma’lumot yo‘q"
+            description="Hozircha ko‘rsatish uchun yozuv yo‘q. Filtrni o‘zgartirib ko‘ring yoki yangi yozuv qo‘shing."
+          />
+        )}
+      </>
+    );
   return (
     <div className={cn(!bare && "rounded-table overflow-hidden border border-fog bg-card")}>
       <div className="hidden overflow-x-auto md:block">

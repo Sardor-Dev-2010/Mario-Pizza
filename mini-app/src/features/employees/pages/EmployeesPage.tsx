@@ -77,6 +77,7 @@ export function EmployeesPage({ initialRole }: { initialRole?: string } = {}) {
           )}
           {!directory.isPending && !directory.isError && !rows.length && (
             <EmptyState
+              bare
               title="Xodim topilmadi"
               description="Qidiruv yoki filterni o‘zgartirib ko‘ring."
               icon={<UserRound size={32} strokeWidth={1.75} />}

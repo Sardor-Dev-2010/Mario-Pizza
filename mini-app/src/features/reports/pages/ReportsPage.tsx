@@ -196,10 +196,12 @@ export function ReportsPage() {
             </CardHeader>
             <CardContent>
               <DataTable
+                bare
                 columns={attendanceColumns}
                 rows={attendance.data.rows}
                 empty={
                   <EmptyState
+                    bare
                     title="Ma’lumot yo‘q"
                     description="Tanlangan davrda yozuv yo‘q."
                     icon={<BarChart3 size={32} strokeWidth={1.75} />}
@@ -221,10 +223,15 @@ export function ReportsPage() {
             </CardHeader>
             <CardContent>
               <DataTable
+                bare
                 columns={employeeColumns}
                 rows={(tab === "lateness" ? lateness : worked).data!.rows}
                 empty={
-                  <EmptyState title="Ma’lumot yo‘q" description="Tanlangan davrda yozuv yo‘q." />
+                  <EmptyState
+                    bare
+                    title="Ma’lumot yo‘q"
+                    description="Tanlangan davrda yozuv yo‘q."
+                  />
                 }
               />
             </CardContent>
@@ -238,6 +245,7 @@ export function ReportsPage() {
           </CardHeader>
           <CardContent>
             <DataTable
+              bare
               columns={[
                 {
                   key: "date",
@@ -273,6 +281,7 @@ export function ReportsPage() {
           </CardHeader>
           <CardContent>
             <DataTable
+              bare
               columns={[
                 {
                   key: "metric",

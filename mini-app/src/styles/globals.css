@@ -185,6 +185,30 @@ body {
   padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* Leaflet controls follow the design system: 44px targets, palette colors.
+   Vendor CSS is injected after app styles, so the size override is forced. */
+.leaflet-container .leaflet-control-zoom a {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  color: var(--ink);
+  font-size: 20px;
+}
+.leaflet-container .leaflet-control-zoom {
+  border: 1px solid var(--fog);
+  border-radius: var(--radius-input);
+  overflow: hidden;
+  box-shadow: var(--shadow-1);
+}
+.leaflet-container .leaflet-control-zoom a:first-child {
+  border-bottom: 1px solid var(--fog);
+}
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--ink-600);
+  font-size: 12px;
+}
+
 /* Browser surfaces themed from the palette */
 ::selection {
   background: var(--powder);

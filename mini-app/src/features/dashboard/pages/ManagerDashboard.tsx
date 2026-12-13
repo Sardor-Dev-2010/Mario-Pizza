@@ -180,10 +180,12 @@ export function ManagerDashboard() {
         </CardHeader>
         <CardContent>
           <DataTable
+            bare
             columns={columns}
             rows={rows}
             empty={
               <EmptyState
+                bare
                 title="Davomat ma’lumoti yo‘q"
                 description="Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang."
               />

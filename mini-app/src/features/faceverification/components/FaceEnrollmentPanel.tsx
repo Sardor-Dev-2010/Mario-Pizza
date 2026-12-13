@@ -167,6 +167,7 @@ export function FaceEnrollmentPanel() {
               checked={consentChecked}
               onChange={(event) => setConsentChecked(event.target.checked)}
               disabled={busy || !consent?.consent_text}
+              className="mt-0.5 h-6 w-6 shrink-0 accent-indigo"
             />
             <span>
               Men yuqoridagi biometrik ma’lumotlarni qayta ishlash, saqlash cheklovlari va o‘chirish

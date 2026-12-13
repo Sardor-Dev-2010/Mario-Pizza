@@ -161,7 +161,7 @@ export function NotificationsPage() {
                         onChange={(event) =>
                           void updatePref.mutateAsync({ channel, enabled: event.target.checked })
                         }
-                        className="h-5 w-5 accent-indigo"
+                        className="h-6 w-6 accent-indigo"
                         aria-label={`${channel} bildirishnomalari`}
                       />
                       <span className="text-label text-ink-600">
