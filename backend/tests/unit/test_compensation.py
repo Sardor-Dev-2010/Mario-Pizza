@@ -539,3 +539,93 @@ def test_audit_events_recorded(branch, manager, approver, monthly_salary, policy
     actions = set(AuditLog.objects.filter(branch=branch).values_list("action", flat=True))
     assert "compensation.period.created" in actions
     assert "compensation.payroll.calculated" in actions
+
+
+# --- PROC-003: force must never bypass the approval lifecycle -----------------
+
+
+def _open_period(branch, manager):
+    end = timezone.now().date()
+    start = end - timedelta(days=6)
+    return create_period(actor=manager, branch=branch, period_start=start, period_end=end)
+
+
+@pytest.mark.parametrize("force", [False, True], ids=["no-force", "force"])
+def test_draft_period_calculation_allowed(branch, manager, monthly_salary, policy, force) -> None:
+    period = _open_period(branch, manager)
+    result = calculate_period(actor=manager, period=period, force=force)
+    assert result.status == PayrollStatus.CALCULATED
+
+
+@pytest.mark.parametrize("force", [False, True], ids=["no-force", "force"])
+def test_calculated_period_recalculation_allowed(
+    branch, manager, monthly_salary, policy, force
+) -> None:
+    period = _open_period(branch, manager)
+    calculate_period(actor=manager, period=period)
+    result = calculate_period(actor=manager, period=period, force=force)
+    assert result.status == PayrollStatus.CALCULATED
+
+
+@pytest.mark.parametrize("force", [False, True], ids=["no-force", "force"])
+def test_pending_approval_period_cannot_be_recalculated(
+    branch, manager, monthly_salary, policy, force
+) -> None:
+    period = _open_period(branch, manager)
+    calculate_period(actor=manager, period=period)
+    submit_period(actor=manager, period=period)
+    with pytest.raises(ConflictError):
+        calculate_period(actor=manager, period=period, force=force)
+    period.refresh_from_db()
+    assert period.status == PayrollStatus.PENDING_APPROVAL
+
+
+@pytest.mark.parametrize("force", [False, True], ids=["no-force", "force"])
+def test_approved_period_cannot_be_recalculated(
+    branch, manager, approver, monthly_salary, policy, force
+) -> None:
+    period = _open_period(branch, manager)
+    calculate_period(actor=manager, period=period)
+    submit_period(actor=manager, period=period)
+    approve_period(actor=approver, period=period)
+    period.refresh_from_db()
+    approved_by = period.approved_by_id
+    approved_at = period.approved_at
+    records = list(
+        PayrollRecord.objects.filter(payroll_period=period).values_list(
+            "id", "net_amount", "status"
+        )
+    )
+    audit_count = AuditLog.objects.filter(branch=branch).count()
+
+    with pytest.raises(ConflictError):
+        calculate_period(actor=manager, period=period, force=force)
+
+    period.refresh_from_db()
+    assert period.status == PayrollStatus.APPROVED
+    assert period.approved_by_id == approved_by
+    assert period.approved_at == approved_at
+    assert (
+        list(
+            PayrollRecord.objects.filter(payroll_period=period).values_list(
+                "id", "net_amount", "status"
+            )
+        )
+        == records
+    )
+    assert AuditLog.objects.filter(branch=branch).count() == audit_count
+
+
+@pytest.mark.parametrize("force", [False, True], ids=["no-force", "force"])
+def test_closed_period_cannot_be_recalculated(
+    branch, manager, approver, admin_user, monthly_salary, policy, force
+) -> None:
+    period = _open_period(branch, manager)
+    calculate_period(actor=manager, period=period)
+    submit_period(actor=manager, period=period)
+    approve_period(actor=approver, period=period)
+    close_period(actor=admin_user, period=period)
+    with pytest.raises(ConflictError):
+        calculate_period(actor=manager, period=period, force=force)
+    period.refresh_from_db()
+    assert period.status == PayrollStatus.CLOSED

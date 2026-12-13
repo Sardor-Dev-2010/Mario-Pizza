@@ -108,8 +108,13 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
     locked = PayrollPeriod.objects.select_for_update().get(pk=period.pk)
     if locked.status == PayrollStatus.CLOSED:
         raise ConflictError("Closed payroll is immutable. Reopen it explicitly first.")
-    if locked.status in (PayrollStatus.APPROVED, PayrollStatus.PENDING_APPROVAL) and not force:
-        raise ConflictError("Approved payroll cannot be recalculated without reopening.")
+    # force recalculates records, never bypasses the approval lifecycle:
+    # submitted or approved figures must be withdrawn/reopened explicitly first.
+    if locked.status in (PayrollStatus.APPROVED, PayrollStatus.PENDING_APPROVAL):
+        raise ConflictError(
+            "Submitted or approved payroll cannot be recalculated. "
+            "Complete or explicitly reopen the approval lifecycle first."
+        )
     existing = list(PayrollRecord.objects.filter(payroll_period=locked).select_related("employee"))
     existing_by_employee = {row.employee_id: row for row in existing}
     if existing and locked.status == PayrollStatus.CALCULATED and not force:
