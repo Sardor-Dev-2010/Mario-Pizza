@@ -1,27 +1,37 @@
 import { describe, expect, it } from "vitest";
 
 import { itemsForRole } from "@/app/navigation";
+import { compensationTabs } from "@/features/compensation/components/compensationTabs";
 
 describe("unified finance navigation", () => {
-  it("exposes one finance section to manager and owner", () => {
+  it("exposes one payroll module entry to manager and owner", () => {
     for (const role of ["MANAGER", "OWNER"] as const) {
       const labels = itemsForRole(role).map((item) => item.label);
       expect(labels).toContain("Moliya");
-      expect(labels).not.toContain("Maosh boshqaruv");
-      expect(labels).not.toContain("Ish haqi va avanslar");
-      // The walkthrough's payroll module is now reachable from the navigation.
-      expect(labels).toContain("Oylik hisobi");
-      expect(labels).toContain("Oylik hisoblash");
-      expect(labels).toContain("Maoshlar");
-      expect(labels).toContain("Bonuslar");
-      expect(labels).toContain("Jarimalar");
+      expect(labels).toContain("Oylik");
+      // Sub-pages are tabs inside the module, not separate sidebar entries.
+      expect(labels).not.toContain("Oylik hisoblash");
+      expect(labels).not.toContain("Maoshlar");
+      expect(labels).not.toContain("Bonuslar");
+      expect(labels).not.toContain("Jarimalar");
       const paths = itemsForRole(role).map((item) => item.path);
       const panel = role === "OWNER" ? "owner" : "manager";
       expect(paths).toContain(`/${panel}/finance`);
       expect(paths).toContain(`/${panel}/compensation`);
-      expect(paths).toContain(`/${panel}/payroll`);
-      expect(paths).toContain(`/${panel}/bonuses`);
-      expect(paths).toContain(`/${panel}/penalties`);
+      expect(paths).not.toContain(`/${panel}/payroll`);
+    }
+  });
+
+  it("keeps every payroll sub-page reachable from the module tabs", () => {
+    for (const role of ["MANAGER", "OWNER"] as const) {
+      const tabs = compensationTabs(role).map((tab) => tab.path);
+      const panel = role === "OWNER" ? "owner" : "manager";
+      expect(tabs).toContain(`/${panel}/compensation`);
+      expect(tabs).toContain(`/${panel}/payroll`);
+      expect(tabs).toContain(`/${panel}/compensation/salaries`);
+      expect(tabs).toContain(`/${panel}/bonuses`);
+      expect(tabs).toContain(`/${panel}/penalties`);
+      expect(tabs.includes(`/${panel}/analytics/compensation`)).toBe(role === "OWNER");
     }
   });
 

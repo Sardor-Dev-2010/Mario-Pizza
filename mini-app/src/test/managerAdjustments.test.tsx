@@ -53,12 +53,12 @@ beforeEach(() => {
 describe("manager adjustments", () => {
   it("filters bonuses and penalties independently", async () => {
     const { unmount } = renderWithProviders(<AdjustmentsPage />, { route: "/manager/bonuses" });
-    await screen.findByText("Bonuslar");
+    await screen.findByRole("heading", { name: "Bonuslar" });
     expect(compensationApi.adjustments).toHaveBeenCalledWith({ adjustment_type: "BONUS" });
     unmount();
 
     renderWithProviders(<AdjustmentsPage />, { route: "/manager/penalties" });
-    await screen.findByText("Jarimalar");
+    await screen.findByRole("heading", { name: "Jarimalar" });
     expect(compensationApi.adjustments).toHaveBeenCalledWith({ adjustment_type: "DEDUCTION" });
   });
 

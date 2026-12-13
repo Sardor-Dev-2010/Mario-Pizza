@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components
 import { PageHeader as Header } from "@/components/data-display";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 
+import { CompensationTabs } from "@/features/compensation/components/CompensationTabs";
 import { AnalyticsFilters } from "../components/AnalyticsShared";
 import { useAnalyticsFilters } from "../hooks/useAnalyticsFilters";
 import { useCompensationAnalytics } from "../hooks/analytics.queries";
@@ -27,6 +28,7 @@ export function CompensationAnalyticsPage() {
   if (role === "EMPLOYEE") return <PermissionDeniedState />;
   return (
     <section className="space-y-5">
+      <CompensationTabs />
       <Header
         title="Maosh analitikasi"
         description="Faqat tasdiqlangan va yopilgan davrlar agregatlari."

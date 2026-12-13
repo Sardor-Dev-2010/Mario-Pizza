@@ -1,8 +1,6 @@
 /**Centralized route and navigation definitions for all three panels.*/
 
 import {
-  BadgeMinus,
-  BadgePlus,
   BarChart3,
   Banknote,
   Bell,
@@ -213,47 +211,12 @@ export const navigation: NavItem[] = [
     section: "Jamoa",
   },
 
-  // 5 — Oylik
+  // 5 — Oylik: one module entry; its sub-pages live in the in-page tabs.
   {
-    label: "Oylik hisobi",
+    label: "Oylik",
     path: "/compensation",
     icon: Wallet,
     roles: MANAGER_AND_OWNER,
-    section: "Oylik",
-  },
-  {
-    label: "Oylik hisoblash",
-    path: "/payroll",
-    icon: Coins,
-    roles: MANAGER_AND_OWNER,
-    section: "Oylik",
-  },
-  {
-    label: "Maoshlar",
-    path: "/compensation/salaries",
-    icon: Banknote,
-    roles: MANAGER_AND_OWNER,
-    section: "Oylik",
-  },
-  {
-    label: "Bonuslar",
-    path: "/bonuses",
-    icon: BadgePlus,
-    roles: MANAGER_AND_OWNER,
-    section: "Oylik",
-  },
-  {
-    label: "Jarimalar",
-    path: "/penalties",
-    icon: BadgeMinus,
-    roles: MANAGER_AND_OWNER,
-    section: "Oylik",
-  },
-  {
-    label: "Maosh analitikasi",
-    path: "/analytics/compensation",
-    icon: Wallet,
-    roles: ["OWNER"],
     section: "Oylik",
   },
 

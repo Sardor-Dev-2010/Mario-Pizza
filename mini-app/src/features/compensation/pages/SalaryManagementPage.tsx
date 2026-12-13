@@ -16,6 +16,7 @@ import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
 
 import { SalaryForm, SalaryTable } from "../components/CompensationComponents";
+import { CompensationTabs } from "../components/CompensationTabs";
 import { useSalaries } from "../hooks/compensation.queries";
 
 export function SalaryManagementPage() {
@@ -39,6 +40,7 @@ export function SalaryManagementPage() {
 
   return (
     <section className="space-y-5">
+      <CompensationTabs />
       <PageHeader
         title="Maosh shartnomali"
         description="Har bir shartnoma o‘zining kuchga kirish sanasiga ega. Tarixiy qiymatlar o‘zgartirilmaydi."
