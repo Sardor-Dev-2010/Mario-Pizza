@@ -7,7 +7,7 @@ describe("unified finance navigation", () => {
   it("exposes one payroll module entry to manager and owner", () => {
     for (const role of ["MANAGER", "OWNER"] as const) {
       const labels = itemsForRole(role).map((item) => item.label);
-      expect(labels).toContain("Moliya");
+      // Finance lives as a tab inside the payroll hub, not as its own sidebar entry.
       expect(labels).toContain("Oylik");
       // Sub-pages are tabs inside the module, not separate sidebar entries.
       expect(labels).not.toContain("Oylik hisoblash");
@@ -16,9 +16,9 @@ describe("unified finance navigation", () => {
       expect(labels).not.toContain("Jarimalar");
       const paths = itemsForRole(role).map((item) => item.path);
       const panel = role === "OWNER" ? "owner" : "manager";
-      expect(paths).toContain(`/${panel}/finance`);
       expect(paths).toContain(`/${panel}/compensation`);
       expect(paths).not.toContain(`/${panel}/payroll`);
+      expect(paths).not.toContain(`/${panel}/finance`);
     }
   });
 
@@ -31,6 +31,7 @@ describe("unified finance navigation", () => {
       expect(tabs).toContain(`/${panel}/compensation/salaries`);
       expect(tabs).toContain(`/${panel}/bonuses`);
       expect(tabs).toContain(`/${panel}/penalties`);
+      expect(tabs).toContain(`/${panel}/finance`);
       expect(tabs.includes(`/${panel}/analytics/compensation`)).toBe(role === "OWNER");
     }
   });

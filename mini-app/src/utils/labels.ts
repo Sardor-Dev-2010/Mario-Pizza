@@ -4,6 +4,8 @@ Backend keeps stable machine keys; the UI always shows the Uzbek human label.
 */
 const STATUS_LABELS: Record<string, string> = {
   DRAFT: "Qoralama",
+  CALCULATED: "Hisoblangan",
+  PENDING_APPROVAL: "Tasdiqlash kutilmoqda",
   PENDING: "Kutilmoqda",
   OPEN: "Ochiq",
   IN_PROGRESS: "Bajarilmoqda",

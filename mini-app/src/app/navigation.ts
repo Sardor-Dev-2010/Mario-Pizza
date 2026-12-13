@@ -222,13 +222,6 @@ export const navigation: NavItem[] = [
 
   // 6 — Moliya
   {
-    label: "Moliya",
-    path: "/finance",
-    icon: Wallet,
-    roles: MANAGER_AND_OWNER,
-    section: "Maosh va moliya",
-  },
-  {
     label: "Avanslar",
     path: "/advances",
     icon: Banknote,

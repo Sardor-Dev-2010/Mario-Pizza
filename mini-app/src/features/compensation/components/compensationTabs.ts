@@ -16,6 +16,7 @@ export function compensationTabs(role: UserRole): CompensationTab[] {
     { label: "Maoshlar", path: "/compensation/salaries" },
     { label: "Bonuslar", path: "/bonuses" },
     { label: "Jarimalar", path: "/penalties" },
+    { label: "Moliya", path: "/finance" },
   ];
   if (isOwnerRole(role)) tabs.push({ label: "Analitika", path: "/analytics/compensation" });
   return tabs.map((tab) => ({ ...tab, path: panelPath(role, tab.path) }));

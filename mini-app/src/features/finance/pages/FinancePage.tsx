@@ -1,13 +1,11 @@
 /**Unified finance history: salary, penalty, bonus and advance in one place (video section 6).*/
 
-import { Coins, MinusCircle, Gift, Wallet } from "lucide-react";
+import { Coins, MinusCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 
 import { PageHeader } from "@/components/data-display";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { panelForRole } from "@/app/guards/panel";
 import { compensationApi } from "@/features/compensation/api/compensation.api";
 import { ADVANCE_STATUS_LABELS } from "@/features/advances/components/advanceLabels";
 import { advancesApi } from "@/services/api/advances";
@@ -53,8 +51,6 @@ function parseDate(value: string | null | undefined): string {
 
 export function FinancePage() {
   const user = useAuthStore((s) => s.user);
-  const role = user?.role;
-  const panel = panelForRole(role);
   const canSendTelegram = Boolean(user?.telegram_id);
   const [filter, setFilter] = useState<FinanceType | "HAMMASI">("HAMMASI");
 
@@ -170,21 +166,6 @@ export function FinancePage() {
           </div>
         }
       />
-
-      <div className="grid gap-3 md:grid-cols-2">
-        <Link
-          to={`/${panel}/compensation/adjustments`}
-          className="flex min-h-11 items-center gap-3 rounded-card border border-fog bg-card p-4 text-label font-semibold text-ink hover:bg-mist"
-        >
-          <Gift size={20} strokeWidth={1.75} aria-hidden="true" /> Bonus va jarima qo‘shish
-        </Link>
-        <Link
-          to={`/${panel}/payroll`}
-          className="flex min-h-11 items-center gap-3 rounded-card border border-fog bg-card p-4 text-label font-semibold text-ink hover:bg-mist"
-        >
-          <Wallet size={20} strokeWidth={1.75} aria-hidden="true" /> Maosh va avans berish
-        </Link>
-      </div>
 
       <Card>
         <CardHeader>
