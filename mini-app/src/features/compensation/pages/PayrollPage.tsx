@@ -16,7 +16,6 @@ import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
 
 import { PayrollPeriodTable, PeriodForm } from "../components/CompensationComponents";
-import { CompensationTabs } from "../components/CompensationTabs";
 import { usePayrollPeriods, usePeriodAction } from "../hooks/compensation.queries";
 
 export function PayrollPage() {
@@ -35,7 +34,6 @@ export function PayrollPage() {
 
   return (
     <section className="space-y-5">
-      <CompensationTabs />
       <PageHeader
         title="Ish haqi"
         description="Maosh davrlari, hisoblash → tasdiqlash → yopish va avanslar bitta panelda. Yopilgan davr o‘zgarishga yopiq."

@@ -1,12 +1,11 @@
-/**Owner-only sidebar: 248px on desktop, 72px icon rail on tablet (DESIGN.md §4).*/
+/**Owner-only sidebar: 248px on desktop, 72px icon rail on tablet (DESIGN.md §4).
+ * One entry per product module — the routes inside a module are the ModuleTabs.*/
 
 import { LogOut } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 
-import { activeNavPath, navSectionsForRole } from "@/app/navigation";
+import { activeNavPath, moduleEntry, navSectionsForRole } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
-
-import { NavSectionGroup } from "./NavSectionGroup";
 
 export function OwnerSidebar() {
   const logout = useAuthStore((s) => s.logout);
@@ -29,32 +28,25 @@ export function OwnerSidebar() {
         aria-label="Owner menyusi"
         className="flex-1 space-y-1 overflow-y-auto px-2 pb-3 lg:px-3"
       >
-        {groups.map((group) => (
-          <NavSectionGroup
-            key={group.section}
-            title={group.section}
-            rail
-            active={group.items.some((item) => item.path === activePath)}
-          >
-            {group.items.map(({ path, label, icon: Icon }) => (
-              <NavLink
-                key={`${group.section}-${path}-${label}`}
-                to={path}
-                end={path !== activePath}
-                title={label}
-                aria-label={label}
-                className={({ isActive }) =>
-                  `flex min-h-11 items-center justify-center gap-3 rounded-input px-2 text-label font-semibold lg:justify-start lg:px-3 ${
-                    isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
-                  }`
-                }
-              >
-                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                <span className="hidden lg:inline">{label}</span>
-              </NavLink>
-            ))}
-          </NavSectionGroup>
-        ))}
+        {groups.map((group) => {
+          const entry = moduleEntry("OWNER", group);
+          const isActive = group.items.some((item) => item.path === activePath);
+          return (
+            <NavLink
+              key={group.section}
+              to={entry.path}
+              title={group.section}
+              aria-label={group.section}
+              aria-current={isActive ? "page" : undefined}
+              className={`flex min-h-11 items-center justify-center gap-3 rounded-input px-2 text-label font-semibold lg:justify-start lg:px-3 ${
+                isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
+              }`}
+            >
+              <entry.icon size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden lg:inline">{group.section}</span>
+            </NavLink>
+          );
+        })}
       </nav>
       <button
         type="button"

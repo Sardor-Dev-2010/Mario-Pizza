@@ -4,6 +4,7 @@ import { Outlet } from "react-router-dom";
 
 import "./owner-layout.css";
 
+import { ModuleTabs } from "./ModuleTabs";
 import { OwnerHeader } from "./OwnerHeader";
 import { OwnerSidebar } from "./OwnerSidebar";
 
@@ -25,6 +26,7 @@ export function OwnerLayout() {
           data-panel="owner"
           className="pb-safe-8 mx-auto w-full max-w-page flex-1 px-4 pt-5 md:px-6"
         >
+          <ModuleTabs />
           <Outlet />
         </main>
       </div>

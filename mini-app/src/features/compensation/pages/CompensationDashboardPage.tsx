@@ -11,7 +11,6 @@ import { useBranchStore } from "@/stores/branch";
 import { isOwnerRole } from "@/types/api";
 
 import { PolicyCard, SummaryCards } from "../components/CompensationComponents";
-import { CompensationTabs } from "../components/CompensationTabs";
 import { useCompensationPolicy, useCompensationReport } from "../hooks/compensation.queries";
 
 export function CompensationDashboardPage() {
@@ -29,7 +28,6 @@ export function CompensationDashboardPage() {
 
   return (
     <section className="space-y-5">
-      <CompensationTabs />
       <PageHeader
         title="Maosh va kompensatsiya"
         description="Maosh, mukofot va chegirmalar bo‘yicha moliyaviy ko‘rsatkichlar."

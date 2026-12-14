@@ -128,17 +128,14 @@ describe("role navigation", () => {
       "Nazorat",
       "Xodimlar",
       "Keldi/ketdi",
-      "Jamoa",
+      "Hisobotlar",
       "Oylik",
-      "Maosh va moliya",
-      "Onlayn xarita",
-      "Rekruting",
       "Vazifalar",
       "Tizim",
     ]);
     expect(ownerSections).not.toContain("Ish vaqtim");
     expect(ownerSections).not.toContain("Moliya va so‘rovlar");
-    expect(navSectionsForRole("MANAGER")).toHaveLength(10);
+    expect(navSectionsForRole("MANAGER")).toHaveLength(7);
     expect(navSectionsForRole("EMPLOYEE")).toHaveLength(5);
   });
 });

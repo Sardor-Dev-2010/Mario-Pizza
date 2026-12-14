@@ -221,6 +221,34 @@ select {
   caret-color: var(--indigo);
 }
 
+/* One indigo action (DESIGN.md §2.2): every checkbox and radio in the app,
+   including raw <input type=checkbox> that never goes through <Checkbox/>. */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--indigo);
+  width: 1.25rem;
+  height: 1.25rem;
+  cursor: pointer;
+}
+
+/* Native selects keep the OS popup (no custom listbox) but the closed state
+   follows the input primitive: 12px radius, fog border, palette chevron. */
+.select-chevron {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23545A69' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 16px 16px;
+  padding-right: 2.25rem;
+}
+.select-chevron:hover {
+  border-color: var(--periwinkle);
+}
+.select-chevron:disabled {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237A808D' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
 :focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;

@@ -14,7 +14,6 @@ import { employeesApi } from "@/services/api/employees";
 import { useAuthStore } from "@/stores/auth";
 
 import { AdjustmentForm, AdjustmentTable } from "../components/CompensationComponents";
-import { CompensationTabs } from "../components/CompensationTabs";
 import { useAdjustmentAction, useAdjustments } from "../hooks/compensation.queries";
 import { asRows } from "@/hooks";
 
@@ -57,7 +56,6 @@ export function AdjustmentsPage() {
 
   return (
     <section className="space-y-5">
-      <CompensationTabs />
       <PageHeader
         title={title}
         description="Faqat tasdiqlangan yozuvlar maosh hisobiga kiritiladi. Tuzatishlar qaytarish yozuvi bilan tuzatiladi."

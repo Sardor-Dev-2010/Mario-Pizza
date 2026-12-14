@@ -29,6 +29,8 @@ import { isOwnerRole, type UserRole } from "@/types/api";
 
 export interface NavItem {
   label: string;
+  /**Shorter copy for the in-module tab strip when the full label is too long there.*/
+  tabLabel?: string;
   path: string;
   icon: LucideIcon;
   roles: UserRole[];
@@ -41,11 +43,8 @@ export type NavSection =
   | "Nazorat"
   | "Xodimlar"
   | "Keldi/ketdi"
-  | "Jamoa"
+  | "Hisobotlar"
   | "Oylik"
-  | "Maosh va moliya"
-  | "Onlayn xarita"
-  | "Rekruting"
   | "Vazifalar"
   | "Tizim"
   | "Asosiy"
@@ -54,18 +53,39 @@ export type NavSection =
   | "Moliya va so‘rovlar"
   | "Profil";
 
-/**The ten product modules of the reference video; employees use personal sections.*/
+/**The seven product modules of the reference video; every sub-route stays reachable
+ * through the in-page module tabs, so the sidebar carries one entry per module.
+ * Employees keep their five personal sections (see EMPLOYEE_SECTION_ORDER).*/
 export const NAV_SECTION_ORDER: NavSection[] = [
   "Nazorat",
   "Xodimlar",
   "Keldi/ketdi",
-  "Jamoa",
+  "Hisobotlar",
   "Oylik",
-  "Maosh va moliya",
-  "Onlayn xarita",
-  "Rekruting",
   "Vazifalar",
   "Tizim",
+];
+
+/**Where the sidebar link of each module lands; the rest of the module is exposed as tabs.*/
+const MODULE_PRIMARY: Record<string, string> = {
+  Nazorat: "/",
+  Xodimlar: "/employees",
+  "Keldi/ketdi": "/attendance",
+  Hisobotlar: "/analytics",
+  Oylik: "/compensation",
+  Vazifalar: "/tasks",
+  Tizim: "/settings",
+};
+
+/**Routes that belong to a module but are never navigation items (aliases, detail
+ * pages, module sub-routes). Longest-prefix nav matching handles the rest.*/
+const MODULE_ROUTE_PREFIXES: [string, NavSection][] = [
+  ["/payroll", "Oylik"],
+  ["/bonuses", "Oylik"],
+  ["/penalties", "Oylik"],
+  ["/finance", "Oylik"],
+  ["/managers", "Xodimlar"],
+  ["/schedules", "Keldi/ketdi"],
 ];
 
 const MANAGER_AND_OWNER: UserRole[] = ["MANAGER", "OWNER"];
@@ -89,13 +109,6 @@ export const navigation: NavItem[] = [
     roles: MANAGER_AND_OWNER,
     section: "Nazorat",
   },
-  {
-    label: "Audit tarixi",
-    path: "/audit-logs",
-    icon: History,
-    roles: ["OWNER"],
-    section: "Tizim",
-  },
 
   // 2 — Xodimlar
   {
@@ -116,6 +129,13 @@ export const navigation: NavItem[] = [
     label: "Bo‘limlar",
     path: "/departments",
     icon: Folders,
+    roles: MANAGER_AND_OWNER,
+    section: "Xodimlar",
+  },
+  {
+    label: "Ishga qabul qilish",
+    path: "/recruitment",
+    icon: UserPlus,
     roles: MANAGER_AND_OWNER,
     section: "Xodimlar",
   },
@@ -152,63 +172,94 @@ export const navigation: NavItem[] = [
     roles: ALL,
     section: "Keldi/ketdi",
   },
+  {
+    label: "Onlayn kuzatuv",
+    path: "/online",
+    icon: MapPinned,
+    roles: MANAGER_AND_OWNER,
+    section: "Keldi/ketdi",
+  },
 
-  // 4 — Jamoa
+  // 4 — Hisobotlar: every analytics and reporting route lives in one module.
   {
     label: "Analitika",
+    tabLabel: "Umumiy",
     path: "/analytics",
     icon: ChartNoAxesCombined,
     roles: MANAGER_AND_OWNER,
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
   {
     label: "Xodimlar analitikasi",
+    tabLabel: "Xodimlar",
     path: "/analytics/workforce",
     icon: Users,
     roles: ["OWNER"],
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
   {
     label: "Davomat analitikasi",
+    tabLabel: "Davomat",
     path: "/analytics/attendance",
     icon: ClipboardList,
     roles: ["OWNER"],
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
   {
     label: "Filiallar taqqoslama",
+    tabLabel: "Filiallar",
     path: "/analytics/branches",
     icon: Store,
     roles: MANAGER_AND_OWNER,
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
   {
     label: "Bo‘limlar analitikasi",
+    tabLabel: "Bo‘limlar",
     path: "/analytics/departments",
     icon: Folders,
     roles: MANAGER_AND_OWNER,
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
   {
     label: "Unumdorlik",
+    tabLabel: "Unumdorlik",
     path: "/productivity",
     icon: Gauge,
     roles: ALL,
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
   {
     label: "Unumdorlik analitikasi",
+    tabLabel: "Unumdorlik tahlili",
     path: "/analytics/productivity",
     icon: Gauge,
     roles: ["OWNER"],
-    section: "Jamoa",
+    section: "Hisobotlar",
+  },
+  {
+    label: "Avanslar analitikasi",
+    tabLabel: "Avanslar",
+    path: "/analytics/advances",
+    icon: Coins,
+    roles: MANAGER_AND_OWNER,
+    section: "Hisobotlar",
+  },
+  {
+    label: "Dam olish analitikasi",
+    tabLabel: "Dam olish",
+    path: "/analytics/day-offs",
+    icon: CalendarDays,
+    roles: MANAGER_AND_OWNER,
+    section: "Hisobotlar",
   },
   {
     label: "Hisobotlar",
+    tabLabel: "Jadval",
     path: "/reports",
     icon: BarChart3,
     roles: MANAGER_AND_OWNER,
-    section: "Jamoa",
+    section: "Hisobotlar",
   },
 
   // 5 — Oylik: one module entry; its sub-pages live in the in-page tabs.
@@ -219,21 +270,19 @@ export const navigation: NavItem[] = [
     roles: MANAGER_AND_OWNER,
     section: "Oylik",
   },
-
-  // 6 — Moliya
-  {
-    label: "Avanslar",
-    path: "/advances",
-    icon: Banknote,
-    roles: MANAGER_AND_OWNER,
-    section: "Maosh va moliya",
-  },
   {
     label: "Mening maoshim",
     path: "/compensation/me",
     icon: Wallet,
     roles: ["EMPLOYEE"],
-    section: "Maosh va moliya",
+    section: "Oylik",
+  },
+  {
+    label: "Avanslar",
+    path: "/advances",
+    icon: Banknote,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
   },
   {
     label: "Avanslarim",
@@ -241,21 +290,14 @@ export const navigation: NavItem[] = [
     path: "/advances",
     icon: Banknote,
     roles: ["EMPLOYEE"],
-    section: "Maosh va moliya",
+    section: "Oylik",
   },
   {
     label: "Dam olish so‘rovlari",
     path: "/day-offs",
     icon: CalendarDays,
-    roles: ["OWNER"],
-    section: "Tizim",
-  },
-  {
-    label: "Dam olish so‘rovlari",
-    path: "/day-offs",
-    icon: CalendarDays,
-    roles: ["MANAGER"],
-    section: "Maosh va moliya",
+    roles: ["OWNER", "MANAGER"],
+    section: "Oylik",
   },
   {
     label: "Dam olishlarim",
@@ -263,60 +305,18 @@ export const navigation: NavItem[] = [
     path: "/day-offs",
     icon: CalendarDays,
     roles: ["EMPLOYEE"],
-    section: "Maosh va moliya",
+    section: "Oylik",
   },
+  // Compensation analytics stays with payroll, not with the reporting module.
   {
-    label: "Avanslar analitikasi",
-    path: "/analytics/advances",
+    label: "Moliya analitikasi",
+    path: "/analytics/compensation",
     icon: Coins,
-    roles: MANAGER_AND_OWNER,
-    section: "Jamoa",
-  },
-  {
-    label: "Dam olish analitikasi",
-    path: "/analytics/day-offs",
-    icon: CalendarDays,
-    roles: MANAGER_AND_OWNER,
-    section: "Jamoa",
+    roles: ["OWNER"],
+    section: "Oylik",
   },
 
-  // 7 — Ilova
-  {
-    label: "Bildirishnomalar",
-    mobileLabel: "Xabar",
-    path: "/notifications",
-    icon: Bell,
-    roles: ALL,
-    section: "Tizim",
-  },
-  {
-    label: "Sozlamalar",
-    mobileLabel: "Sozlama",
-    path: "/settings",
-    icon: Settings2,
-    roles: ALL,
-    section: "Tizim",
-  },
-
-  // 8 — Xarita
-  {
-    label: "Onlayn kuzatuv",
-    path: "/online",
-    icon: MapPinned,
-    roles: MANAGER_AND_OWNER,
-    section: "Onlayn xarita",
-  },
-
-  // 9 — Rekruting
-  {
-    label: "Ishga qabul qilish",
-    path: "/recruitment",
-    icon: UserPlus,
-    roles: MANAGER_AND_OWNER,
-    section: "Rekruting",
-  },
-
-  // 10 — Vazifalar
+  // 6 — Vazifalar
   {
     label: "Vazifalarim",
     path: "/tasks/my",
@@ -340,13 +340,39 @@ export const navigation: NavItem[] = [
   },
   {
     label: "Vazifa analitikasi",
+    tabLabel: "Vazifalar",
     path: "/analytics/tasks",
     icon: ListTodo,
     roles: ["OWNER"],
-    section: "Vazifalar",
+    section: "Hisobotlar",
   },
 
-  // Employee-only profile entry (mapped into the Ilova group for admins)
+  // 7 — Ilova
+  {
+    label: "Bildirishnomalar",
+    mobileLabel: "Xabar",
+    path: "/notifications",
+    icon: Bell,
+    roles: ALL,
+    section: "Tizim",
+  },
+  {
+    label: "Sozlamalar",
+    mobileLabel: "Sozlama",
+    path: "/settings",
+    icon: Settings2,
+    roles: ALL,
+    section: "Tizim",
+  },
+  {
+    label: "Audit tarixi",
+    path: "/audit-logs",
+    icon: History,
+    roles: ["OWNER"],
+    section: "Tizim",
+  },
+
+  // Employee-only profile entry
   {
     label: "Shaxsiy ma’lumotlar",
     path: "/profile",
@@ -383,7 +409,7 @@ export interface NavSectionGroup {
   items: NavItem[];
 }
 
-/**Employee menu stays grouped by daily use; admins use the ten product modules.*/
+/**Employee menu stays grouped by daily use; admins use the seven product modules.*/
 const EMPLOYEE_SECTION_ORDER: NavSection[] = [
   "Asosiy",
   "Ish vaqtim",
@@ -435,6 +461,36 @@ export function navSectionsForRole(role: UserRole): NavSectionGroup[] {
     section,
     items: items.filter((item) => item.section === section),
   })).filter((group) => group.items.length > 0);
+}
+
+function panelOf(role: UserRole): string {
+  return isOwnerRole(role) ? "owner" : role === "MANAGER" ? "manager" : "employee";
+}
+
+/**The module owning the current page, or null outside the panel's own routes.
+ * Module sub-routes that are not navigation items are mapped explicitly, then the
+ * longest-prefix nav match decides for everything else.*/
+export function moduleForPath(role: UserRole, pathname: string): NavSection | null {
+  const panel = panelOf(role);
+  const suffix = pathname === `/${panel}` ? "/" : pathname.replace(`/${panel}`, "");
+  if (suffix === "/") {
+    // Panel root resolves to whichever module claims "/" as its landing route.
+    const root = Object.entries(MODULE_PRIMARY).find(([, primary]) => primary === "/");
+    return (root?.[0] as NavSection) ?? null;
+  }
+  const override = MODULE_ROUTE_PREFIXES.find(
+    ([prefix]) => suffix === prefix || suffix.startsWith(`${prefix}/`),
+  );
+  if (override) return override[1];
+  const items = itemsForRole(role);
+  const active = activeNavPath(pathname, items);
+  return items.find((item) => item.path === active)?.section ?? null;
+}
+
+/**The link a collapsed module shows in the sidebar: the module's landing route.*/
+export function moduleEntry(role: UserRole, group: NavSectionGroup): NavItem {
+  const primary = panelPath(role, MODULE_PRIMARY[group.section] ?? "/");
+  return group.items.find((item) => item.path === primary) ?? group.items[0];
 }
 
 export function findNavLabel(role: UserRole, pathname: string): string {
