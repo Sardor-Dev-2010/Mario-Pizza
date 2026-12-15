@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/input";
 import { LegalText } from "@/components/ui/legal-text";
 import { faceApi, type BiometricConsent } from "@/services/api/faceverification";
 
@@ -161,13 +162,12 @@ export function FaceEnrollmentPanel() {
           </div>
 
           <label className="flex items-start gap-3 text-label text-ink" htmlFor="biometric-consent">
-            <input
+            <Checkbox
               id="biometric-consent"
-              type="checkbox"
               checked={consentChecked}
               onChange={(event) => setConsentChecked(event.target.checked)}
               disabled={busy || !consent?.consent_text}
-              className="mt-0.5 h-6 w-6 shrink-0 accent-indigo"
+              className="mt-0.5"
             />
             <span>
               Men yuqoridagi biometrik ma’lumotlarni qayta ishlash, saqlash cheklovlari va o‘chirish

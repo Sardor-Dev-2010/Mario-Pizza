@@ -1,9 +1,11 @@
 import { CheckCircle2, CircleAlert, RefreshCw, XCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
+import { DataTable, type Column } from "@/components/data-display";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
-import { faceApi } from "@/services/api/faceverification";
+import { EmptyState } from "@/components/ui/feedback";
+import { faceApi, type FaceMonitoringStatus } from "@/services/api/faceverification";
 
 function fmtTime(value: string | null): string {
   if (!value) return "Hali yo‘q";
@@ -24,6 +26,39 @@ const verificationLabels: Record<string, string> = {
   REJECTED: "Rad etilgan",
   NOT_RUN: "Bajarilmagan",
 };
+
+type RecentFaceCheck = FaceMonitoringStatus["recent"][number];
+
+function verificationTone(status: string): "present" | "late" | "absent" | "off" {
+  if (status === "VERIFIED") return "present";
+  if (status === "INCONCLUSIVE") return "late";
+  if (status === "REJECTED") return "absent";
+  return "off";
+}
+
+const recentColumns: Column<RecentFaceCheck>[] = [
+  {
+    key: "employee",
+    header: "Xodim",
+    cell: (item) => <span className="font-semibold text-ink">{item.employee_name}</span>,
+  },
+  {
+    key: "status",
+    header: "Holat",
+    cell: (item) => (
+      <StatusBadge tone={verificationTone(item.status)}>
+        {verificationLabels[item.status] ?? item.status}
+      </StatusBadge>
+    ),
+  },
+  { key: "liveness", header: "Liveness", cell: (item) => item.liveness_status },
+  { key: "time", header: "Vaqt", cell: (item) => fmtTime(item.created_at) },
+  {
+    key: "reason",
+    header: "Sabab",
+    cell: (item) => (item.reason ? item.reason : "Ko‘rsatilmagan"),
+  },
+];
 
 export function FaceMonitoringPanel() {
   const statusQuery = useQuery({
@@ -128,51 +163,20 @@ export function FaceMonitoringPanel() {
               <h3 id="face-recent-title" className="text-sub text-ink">
                 Oxirgi tekshiruvlar
               </h3>
-              {status.recent.length === 0 ? (
-                <p className="mt-2 text-label text-ink-600">Hali tekshiruvlar yo‘q.</p>
-              ) : (
-                <div className="mt-2 overflow-x-auto">
-                  <table className="w-full text-label">
-                    <thead>
-                      <tr className="border-b border-fog text-left text-caption text-ink-600">
-                        <th scope="col" className="py-2 pr-3">
-                          Xodim
-                        </th>
-                        <th scope="col" className="py-2 pr-3">
-                          Holat
-                        </th>
-                        <th scope="col" className="py-2 pr-3">
-                          Liveness
-                        </th>
-                        <th scope="col" className="py-2 pr-3">
-                          Vaqt
-                        </th>
-                        <th scope="col" className="py-2">
-                          Sabab
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {status.recent.map((item, index) => (
-                        <tr
-                          key={`${item.created_at}-${item.employee_name}-${index}`}
-                          className="border-b border-fog"
-                        >
-                          <td className="py-2 pr-3">{item.employee_name}</td>
-                          <td className="py-2 pr-3">
-                            {verificationLabels[item.status] ?? item.status}
-                          </td>
-                          <td className="py-2 pr-3">{item.liveness_status}</td>
-                          <td className="whitespace-nowrap py-2 pr-3">
-                            {fmtTime(item.created_at)}
-                          </td>
-                          <td className="py-2 text-ink-600">{item.reason || "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+              <div className="mt-2">
+                <DataTable
+                  bare
+                  columns={recentColumns}
+                  rows={status.recent}
+                  empty={
+                    <EmptyState
+                      bare
+                      title="Tekshiruv yo‘q"
+                      description="Yuz tekshiruvi o‘tkazilganda natijalar shu yerda ko‘rinadi."
+                    />
+                  }
+                />
+              </div>
             </section>
           </>
         )}
