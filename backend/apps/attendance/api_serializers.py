@@ -10,6 +10,38 @@ from apps.attendance.serializers import (
     AttendanceRecordSerializer,
     BreakRecordSerializer,
 )
+from common.validators.geo import validate_latitude, validate_longitude
+
+
+class AttendanceLocationSerializer(serializers.Serializer):
+    """Employee toggle for live location sharing; coordinates are optional on enable."""
+
+    sharing = serializers.BooleanField()
+    latitude = serializers.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        required=False,
+        allow_null=True,
+        validators=[validate_latitude],
+    )
+    longitude = serializers.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        required=False,
+        allow_null=True,
+        validators=[validate_longitude],
+    )
+    accuracy_meters = serializers.IntegerField(required=False, allow_null=True, min_value=0)
+
+    def validate(self, attrs):
+        latitude = attrs.get("latitude")
+        longitude = attrs.get("longitude")
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError("Kenglik va uzunlik birga yuborilishi kerak.")
+        if attrs["sharing"] and latitude is not None and attrs.get("accuracy_meters") is None:
+            attrs["accuracy_meters"] = None
+        return attrs
+
 
 
 class AttendanceApprovalSerializer(serializers.ModelSerializer):

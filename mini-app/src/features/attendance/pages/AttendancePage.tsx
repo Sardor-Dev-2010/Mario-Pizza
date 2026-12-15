@@ -16,6 +16,7 @@ import { useAttendanceSummary } from "../hooks/useAttendance";
 import { CheckInPanel } from "../components/CheckInPanel";
 import { BreakControl } from "../components/BreakControl";
 import { AttendanceHistory } from "../components/AttendanceHistory";
+import { LocationSharingCard } from "../components/LocationSharingCard";
 
 function money(value: string | number | null | undefined): string {
   if (value === null || value === undefined || value === "") return "Ma’lumot yo‘q";
@@ -85,6 +86,8 @@ export function AttendancePage() {
       {isManagerRole(user?.role) && summary.record_id && (
         <BreakControl attendanceId={summary.record_id} />
       )}
+
+      <LocationSharingCard attendanceId={summary.status === "OPEN" ? summary.record_id : null} />
 
       <Card>
         <CardHeader>

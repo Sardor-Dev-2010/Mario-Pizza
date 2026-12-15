@@ -79,6 +79,17 @@ class AttendanceRecord(BaseModel):
         default=AttendanceRecordStatus.PENDING,
     )
     idempotency_key = models.CharField(max_length=64, unique=True)
+    # Live location sharing while the employee is checked in. The employee turns
+    # it on from the mini app; managers only see fresh pings on the online page.
+    location_sharing = models.BooleanField(default=False)
+    last_latitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True, validators=[validate_latitude]
+    )
+    last_longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True, validators=[validate_longitude]
+    )
+    last_accuracy_meters = models.PositiveIntegerField(null=True, blank=True)
+    last_location_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "attendance_record"

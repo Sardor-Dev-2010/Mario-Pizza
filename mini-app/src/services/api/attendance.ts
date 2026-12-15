@@ -54,6 +54,14 @@ export interface OnlineTrackingRow {
   branch_name: string;
   session_status: string;
   open_session: boolean;
+  location_sharing: boolean;
+  /**Fresh ping (last 10 minutes) while the employee shares location; else null. */
+  live_location: {
+    latitude: number;
+    longitude: number;
+    accuracy_meters: number | null;
+    updated_at: string;
+  } | null;
   latest_event: {
     event_type: string;
     event_status: string;
@@ -67,6 +75,21 @@ export interface OnlineTrackingRow {
 export interface OnlineTrackingResponse {
   checked_at: string;
   rows: OnlineTrackingRow[];
+}
+
+export interface LocationShareRequest {
+  sharing: boolean;
+  latitude?: number;
+  longitude?: number;
+  accuracy_meters?: number;
+}
+
+export interface LocationShareResponse {
+  sharing: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  accuracy_meters: number | null;
+  updated_at: string | null;
 }
 
 export const attendanceApi = {
@@ -97,4 +120,6 @@ export const attendanceApi = {
   endBreak: (id: string, endAt: string) =>
     api.post<BreakRecord>(endpoints.attendance.breakEnd(id), { end_at: endAt }),
   calculations: (id: string) => api.get<SessionCalculations>(endpoints.attendance.calculations(id)),
+  shareLocation: (id: string, data: LocationShareRequest) =>
+    api.post<LocationShareResponse>(endpoints.attendance.location(id), data),
 };

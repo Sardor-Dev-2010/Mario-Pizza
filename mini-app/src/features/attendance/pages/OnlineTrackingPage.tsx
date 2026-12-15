@@ -44,7 +44,9 @@ const columns: Column<OnlineTrackingRow>[] = [
     key: "session",
     header: "Sessiya",
     cell: (row) =>
-      row.open_session ? (
+      row.live_location ? (
+        <StatusBadge tone="present">Jonli</StatusBadge>
+      ) : row.open_session ? (
         <StatusBadge tone="present">Ishda</StatusBadge>
       ) : (
         <StatusBadge tone="info">{row.session_status}</StatusBadge>
@@ -69,7 +71,10 @@ const columns: Column<OnlineTrackingRow>[] = [
   {
     key: "time",
     header: "Vaqt",
-    cell: (row) => (row.latest_event ? formatDateTime(row.latest_event.occurred_at) : MISSING),
+    cell: (row) => {
+      const value = row.live_location?.updated_at ?? row.latest_event?.occurred_at;
+      return value ? formatDateTime(value) : MISSING;
+    },
   },
 ];
 

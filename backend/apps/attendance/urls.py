@@ -3,6 +3,7 @@
 from django.urls import path
 
 from apps.attendance.api_views import (
+    AttendanceLocationView,
     AttendanceRecordDetailView,
     AttendanceRecordListView,
     AttendanceRejectView,
@@ -66,6 +67,11 @@ urlpatterns = [
         "attendance/<uuid:attendance_id>/calculations/",
         SessionCalculationsView.as_view(),
         name="attendance_calculations",
+    ),
+    path(
+        "attendance/<uuid:attendance_id>/location/",
+        AttendanceLocationView.as_view(),
+        name="attendance_location",
     ),
     path("reports/attendance/", AttendanceReportView.as_view(), name="report_attendance"),
     path("reports/lateness/", LatenessReportView.as_view(), name="report_lateness"),

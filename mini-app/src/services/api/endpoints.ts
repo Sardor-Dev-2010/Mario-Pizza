@@ -35,6 +35,7 @@ export const endpoints = {
     breakStart: (id: string) => `/attendance/${id}/breaks/start/`,
     breakEnd: (id: string) => `/attendance/${id}/breaks/end/`,
     calculations: (id: string) => `/attendance/${id}/calculations/`,
+    location: (id: string) => `/attendance/${id}/location/`,
   },
   shifts: {
     list: "/shifts/",

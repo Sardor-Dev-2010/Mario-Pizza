@@ -14,13 +14,28 @@ export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
 
   const points = useMemo(
     () =>
-      rows.filter(
-        (row) =>
-          row.latest_event?.latitude !== null &&
-          row.latest_event?.latitude !== undefined &&
-          row.latest_event?.longitude !== null &&
-          row.latest_event?.longitude !== undefined,
-      ),
+      rows
+        .map((row) => {
+          if (row.live_location) {
+            return {
+              row,
+              lat: row.live_location.latitude,
+              lon: row.live_location.longitude,
+              status: "Jonli joylashuv",
+              event: "",
+            };
+          }
+          const event = row.latest_event;
+          if (event?.latitude == null || event?.longitude == null) return null;
+          return {
+            row,
+            lat: Number(event.latitude),
+            lon: Number(event.longitude),
+            status: event.gps_status,
+            event: event.event_type,
+          };
+        })
+        .filter((point): point is NonNullable<typeof point> => point !== null),
     [rows],
   );
 
@@ -38,13 +53,9 @@ export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
       }).addTo(map);
 
       const latlngs: Array<[number, number]> = [];
-      points.forEach((row) => {
-        const event = row.latest_event;
-        if (!event || event.latitude === null || event.longitude === null) return;
-        const lat = Number(event.latitude);
-        const lon = Number(event.longitude);
-        latlngs.push([lat, lon]);
-        L.circleMarker([lat, lon], {
+      points.forEach((point) => {
+        latlngs.push([point.lat, point.lon]);
+        L.circleMarker([point.lat, point.lon], {
           radius: 8,
           color: "#ffffff",
           weight: 2,
@@ -52,7 +63,7 @@ export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
           fillOpacity: 0.9,
         })
           .bindPopup(
-            `<strong>${row.full_name}</strong><br>${row.branch_name}<br>${event.gps_status}<br>${event.event_type}`,
+            `<strong>${point.row.full_name}</strong><br>${point.row.branch_name}<br>${point.status}${point.event ? `<br>${point.event}` : ""}`,
           )
           .addTo(map);
       });

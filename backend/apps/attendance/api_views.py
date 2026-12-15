@@ -1,5 +1,7 @@
 """Attendance read endpoints, approval aliases and dashboard summary."""
 
+from datetime import timedelta
+
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -11,6 +13,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import Role
 from apps.attendance.api_serializers import (
     AttendanceEventDetailSerializer,
+    AttendanceLocationSerializer,
     AttendanceRecordDetailSerializer,
     AttendanceRejectSerializer,
     AttendanceSummarySerializer,
@@ -38,6 +41,7 @@ from apps.branches.selectors import get_active_branch_ids, get_manager_branch_id
 from apps.notifications.models import Notification
 from apps.scheduling.models import Shift, ShiftStatus
 from common.api import paginated_response
+from common.exceptions.domain import ValidationError
 from common.permissions.permissions import IsManagerOrAbove
 from common.permissions.roles import is_business_owner
 
@@ -247,9 +251,17 @@ class OnlineTrackingView(APIView):
             .select_related("employee", "branch")
             .order_by("employee__full_name")
         )
+        fresh_after = timezone.now() - timedelta(minutes=10)
         rows = []
         for record in records:
             event = AttendanceEvent.objects.filter(record=record).order_by("-occurred_at").first()
+            live = (
+                record.location_sharing
+                and record.last_location_at is not None
+                and record.last_location_at >= fresh_after
+                and record.last_latitude is not None
+                and record.last_longitude is not None
+            )
             rows.append(
                 {
                     "employee_id": str(record.employee_id),
@@ -257,6 +269,17 @@ class OnlineTrackingView(APIView):
                     "branch_name": record.branch.name,
                     "session_status": record.status,
                     "open_session": record.status == AttendanceRecordStatus.OPEN,
+                    "location_sharing": record.location_sharing,
+                    "live_location": (
+                        {
+                            "latitude": float(record.last_latitude),
+                            "longitude": float(record.last_longitude),
+                            "accuracy_meters": record.last_accuracy_meters,
+                            "updated_at": record.last_location_at,
+                        }
+                        if live
+                        else None
+                    ),
                     "latest_event": (
                         {
                             "event_type": event.event_type,
@@ -276,3 +299,61 @@ class OnlineTrackingView(APIView):
                 }
             )
         return Response({"checked_at": timezone.now(), "rows": rows})
+
+
+class AttendanceLocationView(APIView):
+    """Employee turns live location sharing on or off for their open session."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=AttendanceLocationSerializer,
+        responses={200: None, 400: None, 404: None},
+        description="Share the current coordinates (or stop sharing) while checked in.",
+    )
+    def post(self, request, attendance_id):
+        record = AttendanceRecord.objects.filter(
+            pk=attendance_id, employee=request.user
+        ).first()
+        if record is None:
+            raise NotFound("Attendance record not found.")
+        if record.status != AttendanceRecordStatus.OPEN:
+            raise ValidationError("Jonli joylashuv faqat ochiq davomat sessiyasida ishlaydi.")
+        serializer = AttendanceLocationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+
+        record.location_sharing = data["sharing"]
+        if data["sharing"] and data.get("latitude") is not None:
+            record.last_latitude = data["latitude"]
+            record.last_longitude = data["longitude"]
+            record.last_accuracy_meters = data.get("accuracy_meters")
+            record.last_location_at = timezone.now()
+        if not data["sharing"]:
+            record.last_latitude = None
+            record.last_longitude = None
+            record.last_accuracy_meters = None
+            record.last_location_at = None
+        record.save(
+            update_fields=[
+                "location_sharing",
+                "last_latitude",
+                "last_longitude",
+                "last_accuracy_meters",
+                "last_location_at",
+                "updated_at",
+            ]
+        )
+        return Response(
+            {
+                "sharing": record.location_sharing,
+                "latitude": float(record.last_latitude)
+                if record.last_latitude is not None
+                else None,
+                "longitude": float(record.last_longitude)
+                if record.last_longitude is not None
+                else None,
+                "accuracy_meters": record.last_accuracy_meters,
+                "updated_at": record.last_location_at,
+            }
+        )
