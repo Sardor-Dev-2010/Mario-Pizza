@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label, FieldError, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/data-display";
@@ -21,7 +22,7 @@ import { errorMessage } from "@/services/api/client";
 import { toast } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { formatTime } from "@/utils/format";
+import { formatLongDate, formatTime } from "@/utils/format";
 import type { Shift } from "@/types/api";
 import { isManagerRole } from "@/types/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -119,6 +120,13 @@ export function ShiftsPage() {
           title="Smena yo‘q"
           description="Ushbu oy uchun rejalashtirilgan smena topilmadi."
           icon={<CalendarDays size={32} strokeWidth={1.75} />}
+          action={
+            isManager ? (
+              <Button onClick={() => setCreating(true)}>
+                <Plus size={18} /> Smena qo‘shish
+              </Button>
+            ) : undefined
+          }
         />
       ) : (
         <div className="space-y-4">
@@ -127,7 +135,7 @@ export function ShiftsPage() {
             .map(([day, items]) => (
               <Card key={day}>
                 <CardHeader>
-                  <CardTitle>{day}</CardTitle>
+                  <CardTitle>{formatLongDate(`${day}T00:00:00`)}</CardTitle>
                   <span className="text-caption text-ink-600">{items.length} smena</span>
                 </CardHeader>
                 <CardContent>
@@ -141,9 +149,9 @@ export function ShiftsPage() {
                           <p className="font-semibold text-ink">
                             {isManager ? shift.employee_name : (shift.template_name ?? "Smena")}
                           </p>
-                          <p className="text-caption text-ink-600">
+                          <StatusBadge tone={shift.status === "SCHEDULED" ? "present" : "off"}>
                             {shift.status === "SCHEDULED" ? "Rejalashtirilgan" : "Bekor qilingan"}
-                          </p>
+                          </StatusBadge>
                         </div>
                         <div className="flex items-center gap-3 font-mono text-label">
                           <span>

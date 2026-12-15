@@ -1,13 +1,18 @@
 /**Manager/OWNER online tracking from real attendance GPS events. No map or invented presence.*/
 
-import { MapPinned } from "lucide-react";
+import { MapPinned, RefreshCw } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
-import { PageHeader } from "@/components/data-display";
+import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { attendanceApi, type AttendanceGPSStatus } from "@/services/api/attendance";
+import {
+  attendanceApi,
+  type AttendanceGPSStatus,
+  type OnlineTrackingRow,
+} from "@/services/api/attendance";
 import { formatDateTime } from "@/utils/format";
 
 import { LiveGpsMap } from "../components/LiveGpsMap";
@@ -25,6 +30,48 @@ const EVENT_LABELS: Record<string, string> = {
   CHECK_IN: "Kelish",
   CHECK_OUT: "Ketish",
 };
+
+const MISSING = "Ma’lumot yo‘q";
+
+const columns: Column<OnlineTrackingRow>[] = [
+  {
+    key: "employee",
+    header: "Xodim",
+    cell: (row) => <span className="font-semibold text-ink">{row.full_name}</span>,
+  },
+  { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+  {
+    key: "session",
+    header: "Sessiya",
+    cell: (row) =>
+      row.open_session ? (
+        <StatusBadge tone="present">Ishda</StatusBadge>
+      ) : (
+        <StatusBadge tone="info">{row.session_status}</StatusBadge>
+      ),
+  },
+  {
+    key: "event",
+    header: "Oxirgi hodisa",
+    cell: (row) =>
+      row.latest_event
+        ? (EVENT_LABELS[row.latest_event.event_type] ?? row.latest_event.event_type)
+        : MISSING,
+  },
+  {
+    key: "gps",
+    header: "GPS holati",
+    cell: (row) =>
+      row.latest_event
+        ? (GPS_LABELS[row.latest_event.gps_status] ?? row.latest_event.gps_status)
+        : MISSING,
+  },
+  {
+    key: "time",
+    header: "Vaqt",
+    cell: (row) => (row.latest_event ? formatDateTime(row.latest_event.occurred_at) : MISSING),
+  },
+];
 
 export function OnlineTrackingPage() {
   const tracking = useQuery({
@@ -66,67 +113,18 @@ export function OnlineTrackingPage() {
               title="Bugun hodisa yo‘q"
               description="Xodimlar kelganida yoki ketganida GPS holati shu yerda paydo bo‘ladi."
               icon={<MapPinned size={32} strokeWidth={1.75} />}
+              action={
+                <Button variant="secondary" onClick={() => void tracking.refetch()}>
+                  <RefreshCw size={16} /> Yangilash
+                </Button>
+              }
             />
           )}
           {tracking.data && tracking.data.rows.length > 0 && (
-            <LiveGpsMap rows={tracking.data.rows} />
-          )}
-          {tracking.data && tracking.data.rows.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-label">
-                <thead>
-                  <tr className="border-b border-fog text-left text-caption text-ink-600">
-                    <th scope="col" className="py-2 pr-3">
-                      Xodim
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Filial
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Sessiya
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Oxirgi hodisa
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      GPS holati
-                    </th>
-                    <th scope="col" className="py-2">
-                      Vaqt
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tracking.data.rows.map((row) => (
-                    <tr key={row.employee_id} className="border-b border-fog">
-                      <td className="py-2 pr-3 font-semibold text-ink">{row.full_name}</td>
-                      <td className="py-2 pr-3 text-ink-600">{row.branch_name}</td>
-                      <td className="py-2 pr-3">
-                        {row.open_session ? (
-                          <StatusBadge tone="present">Ishda</StatusBadge>
-                        ) : (
-                          <StatusBadge tone="info">{row.session_status}</StatusBadge>
-                        )}
-                      </td>
-                      <td className="py-2 pr-3">
-                        {row.latest_event
-                          ? (EVENT_LABELS[row.latest_event.event_type] ??
-                            row.latest_event.event_type)
-                          : "—"}
-                      </td>
-                      <td className="py-2 pr-3 text-ink-600">
-                        {row.latest_event
-                          ? (GPS_LABELS[row.latest_event.gps_status] ?? row.latest_event.gps_status)
-                          : "Ma’lumot yo‘q"}
-                      </td>
-                      <td className="whitespace-nowrap py-2 text-ink-600">
-                        {row.latest_event ? formatDateTime(row.latest_event.occurred_at) : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <>
+              <LiveGpsMap rows={tracking.data.rows} />
+              <DataTable bare columns={columns} rows={tracking.data.rows} />
+            </>
           )}
         </CardContent>
       </Card>
