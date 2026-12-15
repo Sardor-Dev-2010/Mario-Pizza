@@ -19,6 +19,12 @@ Qo‘shimcha: `/owner/finance` jadvali qo‘lda yozilgan (mobilda gorizontal skr
 
 Davomat moduli: `/owner/shifts` guruh sarlavhalari xom ISO sana o‘rniga o‘qiladigan sana (`15-dekabr, 2026-yil`), holat endi badge, bo‘sh holatda "Smena qo‘shish" CTA. `/owner/online` jadvali umumiy `DataTable`ga o‘tkazildi va bo‘sh holatda "Yangilash" CTA qo‘shildi.
 
+Vazifalar moduli: filtrlar mobilda 2 ustunli grid, nol qiymatli KPI’lar neytral rangda, bo‘sh ro‘yxatda "Yangi vazifa" CTA, filiali yo‘q vazifa uchun aniq "Ko‘rsatilmagan" matni.
+
+Yuz tekshiruvi: oxirgi tekshiruvlar jadvali umumiy `DataTable`ga o‘tkazildi (holat badge bilan, mobilda kartalar), biometrik rozilik uchun umumiy `Checkbox` ishlatildi.
+
+Telegram chat-ID bildirishnomalari: davriy "Tasdiqlash kutilmoqda" topshirig‘i endi faqat filial menejerlariga emas, **barcha faol biznes egalariga** ham xabar yuboradi (har foydalanuvchi uchun takrorlanmas, xodimning o‘ziga yuborilmaydi). Telegram yetkazish o‘zgarishsiz recipientning bog‘langan chat ID’si orqali ishlaydi.
+
 ## Navigatsiya qayta qurildi
 
 - OWNER va MANAGER panellari bitta umumiy `PanelSidebar` ishlatadi: har bir modul ochiladi va ichidagi sahifalarni ko‘rsatadi (masalan, **Xodimlar** ostida Filiallar, Bo‘limlar, Ishga qabul qilish).
@@ -72,9 +78,8 @@ impeccable detect: [] (o‘zgargan 8 faylda muammo yo‘q)
 
 ## Qolgan ishlar (navbat)
 
-- Vazifalar moduli sahifalari (`/owner/tasks`, `/owner/tasks/dashboard`, vazifa tafsiloti) va `/owner/face` (yuz tekshiruvi) premium ko‘rinishi.
-- `Keldi/ketdi` bo‘yicha Telegram chat-ID bildirishnomalari (mavjud notifications infratuzilmasi orqali).
-- EMPLOYEE panelining qolgan sahifalari va yakuniy to‘liq 3-panel supershot tekshiruvi.
+- EMPLOYEE panelining qolgan sahifalari va `/owner/attendance` analitika sahifasi.
+- Yakuniy to‘liq 3-panel supershot tekshiruvi.
 - Backendda bitta muhitga bog‘liq test muvaffaqiyatsiz: `test_biometric_licensing.py` konteynerda `/THIRD_PARTY_NOTICES.md` faylini qidiradi (bu o‘zgarishlarga aloqador emas).
 
 ## O‘zgargan fayllar
