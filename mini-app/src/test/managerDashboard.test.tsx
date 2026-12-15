@@ -105,7 +105,7 @@ describe("manager dashboard", () => {
     expect(within(kpi("Faol smenalar")).getByText("2")).toBeInTheDocument();
     expect(screen.getByText("Filiallar bo‘yicha samaradorlik")).toBeInTheDocument();
     expect(screen.getByText("Toshkent")).toBeInTheDocument();
-    expect(screen.getByText("employee.created")).toBeInTheDocument();
+    expect(screen.getByText("Xodim: Yaratildi")).toBeInTheDocument();
 
     expect(analyticsApi.tasks).toHaveBeenCalled();
   });

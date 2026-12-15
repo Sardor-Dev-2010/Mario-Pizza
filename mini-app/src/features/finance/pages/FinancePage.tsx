@@ -3,7 +3,7 @@
 import { Coins, MinusCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
-import { PageHeader } from "@/components/data-display";
+import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { StatusBadge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
@@ -12,7 +12,7 @@ import { ADVANCE_STATUS_LABELS } from "@/features/advances/components/advanceLab
 import { advancesApi } from "@/services/api/advances";
 import { financeApi } from "@/services/api/finance";
 import { toast } from "@/stores/ui";
-import { formatMoney } from "@/utils/format";
+import { formatDate, formatMoney } from "@/utils/format";
 import { statusLabel } from "@/utils/labels";
 import { useAuthStore } from "@/stores/auth";
 import { useState } from "react";
@@ -55,6 +55,45 @@ const FILTERS: Array<{ key: FinanceType | "HAMMASI"; label: string }> = [
   { key: "JARIMA", label: "Jarima" },
   { key: "BONUS", label: "Bonus" },
   { key: "AVANS", label: "Avans" },
+];
+
+const columns: Column<FinanceRow>[] = [
+  {
+    key: "type",
+    header: "Hisobot turi",
+    cell: (row) => (
+      <span className="inline-flex items-center gap-2 font-semibold text-ink">
+        {row.type === "JARIMA" ? <MinusCircle size={15} aria-hidden="true" /> : null}
+        {TYPE_LABELS[row.type]}
+      </span>
+    ),
+  },
+  {
+    key: "date",
+    header: "Sana",
+    cell: (row) => (row.date ? formatDate(row.date) : "Ko‘rsatilmagan"),
+  },
+  {
+    key: "employee",
+    header: "Xodim",
+    cell: (row) => (row.employee_name ? row.employee_name : "Ko‘rsatilmagan"),
+  },
+  {
+    key: "amount",
+    header: "Miqdor",
+    cell: (row) => (!row.amount ? "Ko‘rsatilmagan" : formatMoney(row.amount, row.currency)),
+    numeric: true,
+  },
+  {
+    key: "status",
+    header: "Holat",
+    cell: (row) => <StatusBadge tone={row.tone}>{row.status || "Ko‘rsatilmagan"}</StatusBadge>,
+  },
+  {
+    key: "note",
+    header: "Izoh",
+    cell: (row) => (row.description ? row.description : "Ko‘rsatilmagan"),
+  },
 ];
 
 function parseDate(value: string | null | undefined): string {
@@ -219,57 +258,7 @@ export function FinancePage() {
               icon={<Coins size={32} strokeWidth={1.75} />}
             />
           )}
-          {rows.length > 0 && (
-            <div className="overflow-x-auto">
-              <table className="w-full text-label">
-                <thead>
-                  <tr className="border-b border-fog text-left text-caption text-ink-600">
-                    <th scope="col" className="py-2 pr-3">
-                      Hisobot turi
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Sana
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Xodim
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Miqdor
-                    </th>
-                    <th scope="col" className="py-2 pr-3">
-                      Holat
-                    </th>
-                    <th scope="col" className="py-2">
-                      Izoh
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.id} className="border-b border-fog">
-                      <td className="py-2 pr-3 font-semibold text-ink">
-                        <span className="inline-flex items-center gap-2">
-                          {row.type === "JARIMA" ? (
-                            <MinusCircle size={15} aria-hidden="true" />
-                          ) : null}
-                          {TYPE_LABELS[row.type]}
-                        </span>
-                      </td>
-                      <td className="py-2 pr-3 text-ink-600">{row.date || "—"}</td>
-                      <td className="py-2 pr-3">{row.employee_name || "—"}</td>
-                      <td className="py-2 pr-3 font-semibold tabular-nums text-ink">
-                        {formatMoney(row.amount, row.currency)}
-                      </td>
-                      <td className="py-2 pr-3">
-                        <StatusBadge tone={row.tone}>{row.status}</StatusBadge>
-                      </td>
-                      <td className="py-2 text-ink-600">{row.description || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          {rows.length > 0 && <DataTable bare columns={columns} rows={rows} />}
           <p className="text-caption text-ink-600">
             Faqat tizimda saqlangan yozuvlar ko‘rsatiladi. Maosh summasi hisoblash qoidalari
             o‘zgartirilmagan; bu sahifa faqat umumiy ko‘rinish va tarix.

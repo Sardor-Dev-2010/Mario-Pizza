@@ -238,14 +238,6 @@ export const navigation: NavItem[] = [
     section: "Hisobotlar",
   },
   {
-    label: "Avanslar analitikasi",
-    tabLabel: "Avanslar",
-    path: "/analytics/advances",
-    icon: Coins,
-    roles: MANAGER_AND_OWNER,
-    section: "Hisobotlar",
-  },
-  {
     label: "Dam olish analitikasi",
     tabLabel: "Dam olish",
     path: "/analytics/day-offs",

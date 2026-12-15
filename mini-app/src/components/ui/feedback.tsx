@@ -44,14 +44,16 @@ export function EmptyState({
     <div
       className={
         bare
-          ? "flex flex-col items-center px-4 py-8 text-center"
-          : "flex flex-col items-center rounded-card border border-fog bg-card px-6 py-10 text-center"
+          ? "flex flex-col items-center px-4 py-10 text-center"
+          : "flex flex-col items-center rounded-card border border-fog bg-card px-6 py-12 text-center"
       }
     >
-      <div className="text-ink-600">{icon ?? <Inbox size={32} strokeWidth={1.75} />}</div>
-      <h3 className="mt-3 text-sub text-ink">{title}</h3>
+      <div className="flex h-14 w-14 items-center justify-center rounded-pill bg-powder/40 text-ink-600">
+        {icon ?? <Inbox size={28} strokeWidth={1.75} />}
+      </div>
+      <h3 className="mt-4 text-sub font-semibold text-ink">{title}</h3>
       <p className="mt-1 max-w-[50ch] text-base text-ink-600">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

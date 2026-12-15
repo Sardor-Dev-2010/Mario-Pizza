@@ -5,6 +5,7 @@
  * heading, the same position the payroll hub already used for its own tabs.
  * Employees keep the drawer only — their menu is already short.*/
 
+import { useLayoutEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
 import { itemsForRole, moduleForPath, type NavSection } from "@/app/navigation";
@@ -44,11 +45,9 @@ function tabsFor(role: UserRole, section: NavSection): ModuleTab[] {
 export function ModuleTabs() {
   const role = useAuthStore((state) => state.user?.role);
   const { pathname } = useLocation();
-  if (!role || role === "EMPLOYEE") return null;
-  const section = moduleForPath(role, pathname);
-  if (!section) return null;
-  const tabs = tabsFor(role, section);
-  if (tabs.length < 2) return null;
+  const navRef = useRef<HTMLElement>(null);
+  const section = role && role !== "EMPLOYEE" ? moduleForPath(role, pathname) : undefined;
+  const tabs = role && section ? tabsFor(role, section) : [];
   // Longest matching tab wins, so /analytics/workforce highlights its own tab
   // rather than the module landing page.
   const active = tabs
@@ -57,10 +56,25 @@ export function ModuleTabs() {
       (best, tab) => (!best || tab.path.length > best.path.length ? tab : best),
       null,
     );
+  const activePath = active?.path;
+  // The strip scrolls sideways on small screens; keep the active tab in view so
+  // the current sub-page stays visible instead of hiding off-canvas.
+  useLayoutEffect(() => {
+    if (!activePath) return;
+    const link = navRef.current?.querySelector<HTMLAnchorElement>(`a[href="${activePath}"]`);
+    // jsdom has no layout, so scrollIntoView is absent there.
+    if (typeof link?.scrollIntoView === "function") {
+      link.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [activePath]);
+
+  if (!role || role === "EMPLOYEE") return null;
+  if (!section || tabs.length < 2) return null;
   return (
     <nav
+      ref={navRef}
       aria-label={`${section} bo‘limlari`}
-      className="-mx-4 mb-4 overflow-x-auto border-b border-fog px-4 md:mx-0 md:px-0"
+      className="-mx-4 mb-7 overflow-x-auto border-b border-fog px-4 md:mx-0 md:px-0"
     >
       <ul className="flex min-w-max items-center gap-1">
         {tabs.map((tab) => {

@@ -76,6 +76,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   rejected: "Rad etildi",
   cancelled: "Bekor qilindi",
   calculated: "Hisoblandi",
+  pending_approval: "Tasdiqlash kutmoqda",
   closed: "Yopildi",
   reopened: "Qayta ochildi",
   paid: "To‘landi",

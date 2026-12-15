@@ -81,6 +81,16 @@ export function EmployeesPage({ initialRole }: { initialRole?: string } = {}) {
               title="Xodim topilmadi"
               description="Qidiruv yoki filterni o‘zgartirib ko‘ring."
               icon={<UserRound size={32} strokeWidth={1.75} />}
+              action={
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setParams({ page: 1, page_size: 20, ordering: "full_name", role: initialRole })
+                  }
+                >
+                  Filtrlarni tozalash
+                </Button>
+              }
             />
           )}
           {rows.length > 0 && (

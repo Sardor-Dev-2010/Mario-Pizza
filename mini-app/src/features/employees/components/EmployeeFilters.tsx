@@ -15,8 +15,8 @@ export function EmployeeFilters({
   branches: { id: string; name: string }[];
 }) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="relative min-w-56 flex-1">
+    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+      <div className="relative col-span-2 min-w-0 sm:min-w-56 sm:flex-1">
         <Label htmlFor="employee-search">Qidirish</Label>
         <Search size={16} className="absolute left-3 top-9 text-ink-600" />
         <Input
@@ -28,7 +28,7 @@ export function EmployeeFilters({
           aria-label="Xodim qidirish"
         />
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="employee-branch">Filial</Label>
         <Select
           id="employee-branch"
@@ -36,7 +36,7 @@ export function EmployeeFilters({
           onChange={(event) =>
             onChange({ ...params, branch_id: event.target.value || undefined, page: 1 })
           }
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="">Barchasi</option>
           {branches.map((branch) => (
@@ -46,7 +46,7 @@ export function EmployeeFilters({
           ))}
         </Select>
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="employee-role">Rol</Label>
         <Select
           id="employee-role"
@@ -54,7 +54,7 @@ export function EmployeeFilters({
           onChange={(event) =>
             onChange({ ...params, role: event.target.value || undefined, page: 1 })
           }
-          className="w-40"
+          className="w-full sm:w-40"
         >
           <option value="">Barchasi</option>
           <option value="EMPLOYEE">Xodim</option>
@@ -62,7 +62,7 @@ export function EmployeeFilters({
           <option value="OWNER">Biznes egasi</option>
         </Select>
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="employee-status">Ish holati</Label>
         <Select
           id="employee-status"
@@ -70,7 +70,7 @@ export function EmployeeFilters({
           onChange={(event) =>
             onChange({ ...params, employment_status: event.target.value || undefined, page: 1 })
           }
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="">Barchasi</option>
           <option value="ACTIVE">Faol</option>
@@ -79,13 +79,13 @@ export function EmployeeFilters({
           <option value="TERMINATED">Ishdan chiqarilgan</option>
         </Select>
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="employee-ordering">Tartib</Label>
         <Select
           id="employee-ordering"
           value={params.ordering ?? "full_name"}
           onChange={(event) => onChange({ ...params, ordering: event.target.value, page: 1 })}
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="full_name">Ism A dan Z ga</option>
           <option value="-full_name">Ism Z dan A ga</option>

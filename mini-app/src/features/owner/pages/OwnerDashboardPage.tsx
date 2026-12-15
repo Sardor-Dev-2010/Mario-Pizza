@@ -3,17 +3,10 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/data-display";
-import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
+import { Card, CardContent, StatCard } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
 import { employeeApi } from "@/features/employees/api/employee.api";
-import {
-  AttendanceDonutChart,
-  AttendanceTrendChart,
-  BranchPerformanceChart,
-  TaskStatusChart,
-  WorkforceChart,
-} from "@/features/analytics/components/AnalyticsShared";
 import { EmployeeStatistics } from "@/features/analytics/components/EmployeeStatistics";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
@@ -55,10 +48,6 @@ export function OwnerDashboardPage() {
     queryKey: ["analytics", "workforce", params],
     queryFn: () => analyticsApi.workforce(params),
   });
-  const branches = useQuery({
-    queryKey: ["analytics", "branches", params],
-    queryFn: () => analyticsApi.branches(params),
-  });
   const payroll = useQuery({
     queryKey: ["analytics", "compensation", params],
     queryFn: () => analyticsApi.compensation(params),
@@ -75,10 +64,6 @@ export function OwnerDashboardPage() {
     queryKey: ["owner", "attendance-today", todayIso()],
     queryFn: () => reportsApi.attendance({ date_from: todayIso(), date_to: todayIso() }),
   });
-  const trend = useQuery({
-    queryKey: ["owner", "attendance-trend", params],
-    queryFn: () => reportsApi.attendance(params),
-  });
   const branchDirectory = useQuery({
     queryKey: ["branches", "list", { is_active: true }],
     queryFn: () => branchesApi.list({ is_active: true }),
@@ -93,12 +78,6 @@ export function OwnerDashboardPage() {
   const todayLate = todayRows.reduce((sum, row) => sum + row.late, 0);
   const todayAbsent = todayRows.reduce((sum, row) => sum + row.absent, 0);
   const todayPending = todayRows.reduce((sum, row) => sum + row.pending, 0);
-  const donutRows = [
-    { key: "on_time", label: "Vaqtida kelganlar", value: Math.max(todayPresent - todayLate, 0) },
-    { key: "late", label: "Ishga kech qolgan", value: todayLate },
-    { key: "absent", label: "Ishga kelmagan", value: todayAbsent },
-    { key: "unclassified", label: "Holat aniqlanmagan", value: todayPending },
-  ];
   const activeBranches = asRows(branchDirectory.data).filter((branch) => branch.is_active);
   const totalBranches = asRows(branchDirectory.data).length;
   const noToday = today.isError ? EMPTY_TEXT : null;
@@ -119,8 +98,18 @@ export function OwnerDashboardPage() {
         </h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard label="Bugungi davomat" value={noToday ?? todayPresent} tone="present" />
-          <StatCard label="Kechikkanlar" value={noToday ?? todayLate} tone="late" />
-          <StatCard label="Ishga kelmagan" value={noToday ?? todayAbsent} tone="absent" />
+          <StatCard
+            label="Kechikkanlar"
+            value={noToday ?? todayLate}
+            tone="late"
+            neutral={noToday !== null || todayLate === 0}
+          />
+          <StatCard
+            label="Ishga kelmagan"
+            value={noToday ?? todayAbsent}
+            tone="absent"
+            neutral={noToday !== null || todayAbsent === 0}
+          />
           <StatCard label="Kutilmoqda" value={noToday ?? todayPending} />
         </div>
         {today.isError && (
@@ -155,59 +144,6 @@ export function OwnerDashboardPage() {
             tone={overdue > 0 ? "absent" : "neutral"}
           />
         </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Davomat tendensiyasi</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {trend.isError ? (
-                <ErrorState error={trend.error} onRetry={() => void trend.refetch()} />
-              ) : (
-                <AttendanceTrendChart rows={trend.data?.rows ?? []} />
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Vazifalar holati</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {tasks.isError ? (
-                <ErrorState error={tasks.error} onRetry={() => void tasks.refetch()} />
-              ) : (
-                <TaskStatusChart rows={tasks.data?.status_rows ?? []} title="Vazifa holatlari" />
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Xodimlar statistikasi</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {today.isError ? (
-                <ErrorState error={today.error} onRetry={() => void today.refetch()} />
-              ) : (
-                <AttendanceDonutChart
-                  rows={donutRows}
-                  unavailableLabels={["Dam olish kunidagilar", "Ish vaqti hali kelmagan"]}
-                />
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Xodimlar holati</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {workforce.isError ? (
-                <ErrorState error={workforce.error} onRetry={() => void workforce.refetch()} />
-              ) : (
-                <WorkforceChart rows={workforce.data?.by_employment_status ?? []} />
-              )}
-            </CardContent>
-          </Card>
-        </div>
       </section>
 
       <section aria-labelledby="branches-heading" className="space-y-3">
@@ -226,42 +162,6 @@ export function OwnerDashboardPage() {
             value={completion == null ? EMPTY_TEXT : `${completion}%`}
           />
         </div>
-        <Card>
-          <CardHeader>
-            <CardTitle>Filiallar bo‘yicha taqqoslash</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {branchDirectory.isError ? (
-              <ErrorState
-                error={branchDirectory.error}
-                onRetry={() => void branchDirectory.refetch()}
-              />
-            ) : branches.isError ? (
-              <ErrorState error={branches.error} onRetry={() => void branches.refetch()} />
-            ) : branches.data?.length ? (
-              <>
-                <BranchPerformanceChart rows={branches.data} />
-                <ul className="mt-4 divide-y divide-line">
-                  {branches.data.map((branch) => (
-                    <li
-                      key={branch.branch_id}
-                      className="flex flex-wrap justify-between gap-2 py-3"
-                    >
-                      <span className="font-semibold text-ink">{branch.branch_name}</span>
-                      <span className="flex gap-4 font-mono text-label text-ink-600">
-                        <span>{branch.employees} xodim</span>
-                        <span>{branch.attendance_records} davomat</span>
-                        <span>{branch.tasks} vazifa</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="text-base text-ink-600">Filial ma’lumoti yo‘q.</p>
-            )}
-          </CardContent>
-        </Card>
       </section>
 
       <section aria-labelledby="money-heading" className="space-y-3">
@@ -274,7 +174,7 @@ export function OwnerDashboardPage() {
               <ErrorState error={payroll.error} onRetry={() => void payroll.refetch()} />
             ) : (
               <>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                   <StatCard label="Tasdiqlangan jami" value={formatMoney(payroll.data?.gross)} />
                   <StatCard label="To‘lanadigan" value={formatMoney(payroll.data?.net)} />
                   <StatCard label="Mukofotlar" value={formatMoney(payroll.data?.bonuses)} />

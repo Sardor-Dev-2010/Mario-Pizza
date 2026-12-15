@@ -1,6 +1,6 @@
 /**Manager approval queue: pending events with GPS evidence.*/
 
-import { AlertCircle, CheckCircle2, Clock3, XCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock3, RefreshCw, XCircle } from "lucide-react";
 import { useState } from "react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,6 +44,11 @@ export function ApprovalsPage() {
           title="Kutilayotgan ariza yo‘q"
           description="Yangi kelish/ketish yozuvlari tasdiqlash uchun shu yerda paydo bo‘ladi."
           icon={<CheckCircle2 size={32} strokeWidth={1.75} />}
+          action={
+            <Button variant="secondary" onClick={() => void refetch()}>
+              <RefreshCw size={16} /> Yangilash
+            </Button>
+          }
         />
       )}
 

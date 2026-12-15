@@ -58,7 +58,7 @@ const recordMap: Record<
 export function AttendanceStatusBadge({ status }: { status: AttendanceRecordStatus | "NONE" }) {
   const item =
     status === "NONE"
-      ? { tone: "off" as Tone, label: "Yo‘q", icon: <MinusCircle size={14} /> }
+      ? { tone: "off" as Tone, label: "Yozuv yo‘q", icon: <MinusCircle size={14} /> }
       : recordMap[status];
   return (
     <StatusBadge tone={item.tone} icon={item.icon}>

@@ -100,23 +100,25 @@ export function EmployeeTable({
   return (
     <div className="space-y-3">
       <DataTable columns={columns} rows={rows} />
-      {count > pageSize && (
-        <div className="flex items-center justify-between gap-2">
-          <Button variant="secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-            Oldingi
-          </Button>
-          <span className="text-label text-ink-600">
-            {page} / {totalPages}
-          </span>
-          <Button
-            variant="secondary"
-            disabled={page >= totalPages}
-            onClick={() => onPageChange(page + 1)}
-          >
-            Keyingi
-          </Button>
-        </div>
-      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-label text-ink-600">
+          {count} ta xodim · Sahifa {page} / {totalPages}
+        </span>
+        {count > pageSize && (
+          <div className="flex gap-2">
+            <Button variant="secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
+              Oldingi
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={page >= totalPages}
+              onClick={() => onPageChange(page + 1)}
+            >
+              Keyingi
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

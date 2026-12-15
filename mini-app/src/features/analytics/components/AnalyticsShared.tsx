@@ -16,6 +16,8 @@ import {
   YAxis,
 } from "recharts";
 
+import { PieChart as PieChartIcon } from "lucide-react";
+
 import { StatCard } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/input";
 import { branchesApi } from "@/services/api/branches";
@@ -213,44 +215,38 @@ const attendanceChartColors = [
 export function AttendanceDonutChart({
   rows,
   title = "Xodimlar statistikasi",
-  totalLabel = "Barcha xodimlar",
-  unavailableLabels = [],
+  totalLabel = "Jami yozuvlar",
 }: {
   rows: AttendanceDonutSlice[];
   title?: string;
   totalLabel?: string;
-  unavailableLabels?: string[];
 }) {
   const positiveRows = rows.filter((row) => row.value > 0);
   const total = positiveRows.reduce((sum, row) => sum + row.value, 0);
   if (!total) {
+    // Match the rendered chart's height so the sibling card in a two-column
+    // grid does not tower over a single line of text.
     return (
-      <div className="w-full" role="img" aria-label={title}>
-        <p className="text-base text-ink-600">{title} uchun ma’lumot yo‘q.</p>
-        {unavailableLabels.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-2 text-caption text-ink-600">
-            {unavailableLabels.map((label) => (
-              <span key={label} className="rounded-pill bg-mist px-2 py-1">
-                {label}: ma’lumot yo‘q
-              </span>
-            ))}
-          </div>
-        )}
+      <div
+        className="flex h-72 w-full flex-col items-center justify-center px-4 text-center"
+        role="img"
+        aria-label={`${title}: ma’lumot yo‘q`}
+      >
+        <PieChartIcon size={32} strokeWidth={1.75} className="text-ink-400" aria-hidden="true" />
+        <p className="mt-3 text-sub text-ink">{title}</p>
+        <p className="mt-1 max-w-[40ch] text-base text-ink-600">
+          Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang.
+        </p>
       </div>
     );
   }
   return (
-    <div className="w-full" role="img" aria-label={title}>
-      {unavailableLabels.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-2 text-caption text-ink-600">
-          {unavailableLabels.map((label) => (
-            <span key={label} className="rounded-pill bg-mist px-2 py-1">
-              {label}: ma’lumot yo‘q
-            </span>
-          ))}
-        </div>
-      )}
-      <div className="relative h-72 w-full">
+    <div className="w-full">
+      <div
+        className="relative h-72 w-full"
+        role="img"
+        aria-label={`${title} (${totalLabel}: ${total})`}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
             <Pie
@@ -271,14 +267,30 @@ export function AttendanceDonutChart({
               ))}
             </Pie>
             <ChartTooltip />
-            <Legend wrapperStyle={{ fontSize: 12 }} formatter={legendText} />
           </PieChart>
         </ResponsiveContainer>
-        <div className="pointer-events-none absolute inset-x-0 top-8 flex flex-col items-center justify-center">
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <p className="text-stat tabular-nums text-ink">{total}</p>
           <p className="text-caption text-ink-600">{totalLabel}</p>
         </div>
       </div>
+      {/* Values are always visible so the reader never has to hover to decode the chart. */}
+      <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+        {positiveRows.map((row, index) => (
+          <li key={row.key} className="flex items-center gap-1.5 text-caption text-ink-600">
+            <span
+              aria-hidden="true"
+              className="size-2.5 shrink-0 rounded-full"
+              style={{
+                backgroundColor:
+                  row.color ?? attendanceChartColors[index % attendanceChartColors.length],
+              }}
+            />
+            <span>{row.label}</span>
+            <span className="font-semibold tabular-nums text-ink">{row.value}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -476,6 +476,11 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
           title="Avans topilmadi"
           description="Filtrlarni o‘zgartirib ko‘ring yoki yangi avans yarating."
           icon={<Wallet size={32} strokeWidth={1.75} />}
+          action={
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus size={18} /> Yangi avans
+            </Button>
+          }
         />
       )}
       {rows.length > 0 && (

@@ -67,7 +67,7 @@ export function DataTable<T extends object>({
     <div className={cn(!bare && "rounded-table overflow-hidden border border-fog bg-card")}>
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-base">
-          <thead>
+          <thead className="bg-ice">
             <tr className="border-b border-fog">
               {columns.map((column) => (
                 <th
@@ -88,7 +88,7 @@ export function DataTable<T extends object>({
               <tr
                 key={rowKey(row, index)}
                 className={cn(
-                  "h-[52px] border-b border-fog last:border-0 hover:bg-ice",
+                  "h-[52px] border-b border-fog transition-colors last:border-0 hover:bg-ice",
                   rowClassName?.(row),
                 )}
               >
