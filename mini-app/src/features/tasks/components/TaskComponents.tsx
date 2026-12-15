@@ -1,7 +1,7 @@
 /**Shared task UI components following DESIGN.md.*/
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
 import { DataTable, type Column } from "@/components/data-display";
@@ -62,11 +62,14 @@ export function TaskTable({
   onOpen,
   onAction,
   showActions = false,
+  emptyAction,
 }: {
   rows: TaskRow[];
   onOpen: (id: string) => void;
   onAction?: (id: string, action: string, payload?: object) => void;
   showActions?: boolean;
+  /**Primary action shown when the filtered list is empty. */
+  emptyAction?: ReactNode;
 }) {
   const columns: Column<TaskRow>[] = [
     {
@@ -87,7 +90,11 @@ export function TaskTable({
       cell: (row) => <TaskPriorityBadge priority={row.priority} />,
     },
     { key: "status", header: "Holat", cell: (row) => <TaskStatusBadge status={row.status} /> },
-    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    {
+      key: "branch",
+      header: "Filial",
+      cell: (row) => (row.branch_name ? row.branch_name : "Ko‘rsatilmagan"),
+    },
     { key: "due", header: "Muddat", cell: (row) => formatDateTime(row.due_at) },
     { key: "assignees", header: "Xodimlar", cell: (row) => row.assignee_count, numeric: true },
     ...(showActions && onAction
@@ -121,7 +128,11 @@ export function TaskTable({
   ];
   if (!rows.length)
     return (
-      <EmptyState title="Vazifa yo‘q" description="Tanlangan filtr bo‘yicha vazifa topilmadi." />
+      <EmptyState
+        title="Vazifa yo‘q"
+        description="Tanlangan filtr bo‘yicha vazifa topilmadi."
+        action={emptyAction}
+      />
     );
   return <DataTable columns={columns} rows={rows} />;
 }
@@ -132,9 +143,24 @@ export function TaskDashboardCards({ data }: { data?: TaskDashboard }) {
       <StatCard label="Jami vazifalar" value={data?.total ?? 0} />
       <StatCard label="Ochiq" value={data?.open ?? 0} />
       <StatCard label="Bajarilmoqda" value={data?.in_progress ?? 0} />
-      <StatCard label="Tekshiruvda" value={data?.submitted ?? 0} tone="late" />
-      <StatCard label="Bajarildi" value={data?.completed ?? 0} tone="present" />
-      <StatCard label="Muddati o‘tgan" value={data?.overdue ?? 0} tone="absent" />
+      <StatCard
+        label="Tekshiruvda"
+        value={data?.submitted ?? 0}
+        tone="late"
+        neutral={!data?.submitted}
+      />
+      <StatCard
+        label="Bajarildi"
+        value={data?.completed ?? 0}
+        tone="present"
+        neutral={!data?.completed}
+      />
+      <StatCard
+        label="Muddati o‘tgan"
+        value={data?.overdue ?? 0}
+        tone="absent"
+        neutral={!data?.overdue}
+      />
     </div>
   );
 }
@@ -149,8 +175,8 @@ export function TaskFilters({
   branches: { id: string; name: string }[];
 }) {
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <div className="min-w-56 flex-1">
+    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+      <div className="col-span-2 min-w-0 sm:min-w-56 sm:flex-1">
         <Label htmlFor="task-search">Qidirish</Label>
         <Input
           id="task-search"
@@ -159,13 +185,13 @@ export function TaskFilters({
           placeholder="Vazifa nomi"
         />
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="task-branch">Filial</Label>
         <Select
           id="task-branch"
           value={params.branch_id ?? ""}
           onChange={(e) => onChange({ ...params, branch_id: e.target.value || undefined })}
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="">Barchasi</option>
           {branches.map((b) => (
@@ -175,13 +201,13 @@ export function TaskFilters({
           ))}
         </Select>
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="task-status">Holat</Label>
         <Select
           id="task-status"
           value={params.status ?? ""}
           onChange={(e) => onChange({ ...params, status: e.target.value || undefined })}
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="">Barchasi</option>
           {(Object.keys(statusLabels) as TaskStatus[]).map((s) => (
@@ -191,13 +217,13 @@ export function TaskFilters({
           ))}
         </Select>
       </div>
-      <div>
+      <div className="min-w-0">
         <Label htmlFor="task-priority">Ustuvorlik</Label>
         <Select
           id="task-priority"
           value={params.priority ?? ""}
           onChange={(e) => onChange({ ...params, priority: e.target.value || undefined })}
-          className="w-40"
+          className="w-full sm:w-40"
         >
           <option value="">Barchasi</option>
           <option value="LOW">Past</option>

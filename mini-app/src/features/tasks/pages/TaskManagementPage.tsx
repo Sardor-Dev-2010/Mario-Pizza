@@ -65,6 +65,11 @@ export function TaskManagementPage() {
               onOpen={(id) => navigate(`/${panel}/tasks/${id}`)}
               showActions={canManage}
               onAction={(id, name) => void action.mutateAsync({ id, action: name })}
+              emptyAction={
+                canManage ? (
+                  <Button onClick={() => setCreating(true)}>Yangi vazifa</Button>
+                ) : undefined
+              }
             />
           )}
         </CardContent>
