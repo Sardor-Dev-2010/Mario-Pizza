@@ -17,6 +17,8 @@
 
 Qo‘shimcha: `/owner/finance` jadvali qo‘lda yozilgan (mobilda gorizontal skroll) variandan umumiy `DataTable`ga o‘tkazildi; "—" o‘rniga `formatDate`, `formatMoney` va aniq "Ko‘rsatilmagan" matnlari; `Moliya` sahifasi endi kartalar ko‘rinishida mobilga mos.
 
+Davomat moduli: `/owner/shifts` guruh sarlavhalari xom ISO sana o‘rniga o‘qiladigan sana (`15-dekabr, 2026-yil`), holat endi badge, bo‘sh holatda "Smena qo‘shish" CTA. `/owner/online` jadvali umumiy `DataTable`ga o‘tkazildi va bo‘sh holatda "Yangilash" CTA qo‘shildi.
+
 ## Sahifalar va viewportlar
 
 Barcha tekshiruvlar haqiqiy brauzerda (Chrome DevTools MCP, `VITE_LOCAL_TEST_MODE=true`):
@@ -52,7 +54,7 @@ impeccable detect: [] (o‘zgargan 8 faylda muammo yo‘q)
 
 ## Qolgan ishlar (navbat)
 
-- Davomat: `/owner/attendance`, `/owner/shifts`, yuz tekshiruvi va `/owner/online` sahifalarining premium qayta dizayni.
+- Davomat modulining qolgan qismi: `/owner/attendance` analitika sahifasi va `/owner/face` (yuz tekshiruvi) premium ko‘rinishi.
 - Vazifalar moduli sahifalari (`/owner/tasks`, `/owner/tasks/dashboard`, vazifa tafsiloti).
 - `Keldi/ketdi` bo‘yicha Telegram chat-ID bildirishnomalari va Face ID oqimi (funksional ish, hozircha tegilmagan).
 - EMPLOYEE panelining qolgan sahifalari va yakuniy to‘liq 3-panel supershot tekshiruvi.
