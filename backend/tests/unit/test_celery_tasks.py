@@ -173,6 +173,34 @@ def test_send_pending_approval_notifications_no_duplicates(
     assert count2 == count1
 
 
+def test_send_pending_approval_notifications_includes_owners(
+    employee, branch, manager, manager_membership, employee_membership
+):
+    owner = User.objects.create_user(username="pending_owner", full_name="Owner", role="OWNER")
+    record = AttendanceRecord.objects.create(
+        employee=employee,
+        branch=branch,
+        work_date=timezone.now().date(),
+        status=AttendanceRecordStatus.PENDING,
+        idempotency_key="test-pending-owner",
+    )
+    AttendanceEvent.objects.create(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        status=AttendanceEventStatus.PENDING,
+        occurred_at=timezone.now(),
+        idempotency_key="test-pending-owner:in",
+    )
+
+    send_pending_approval_notifications()
+
+    assert Notification.objects.filter(recipient=owner, title="Tasdiqlash kutilmoqda").exists()
+    assert Notification.objects.filter(recipient=manager, title="Tasdiqlash kutilmoqda").exists()
+    assert not Notification.objects.filter(
+        recipient=employee, title="Tasdiqlash kutilmoqda"
+    ).exists()
+
+
 def test_send_attendance_status_notifications(employee, branch, employee_membership):
     AttendanceRecord.objects.create(
         employee=employee,

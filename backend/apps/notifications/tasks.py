@@ -102,7 +102,9 @@ def send_pending_approval_notifications(self):
             status=AttendanceEventStatus.PENDING,
         ).select_related("record__employee", "record__branch")
 
-        from apps.accounts.models import BranchMembership, BranchRole
+        from apps.accounts.models import BranchMembership, BranchRole, Role, User
+
+        owners = list(User.objects.filter(role=Role.OWNER, is_active=True))
 
         for event in pending_events:
             record = event.record
@@ -112,26 +114,30 @@ def send_pending_approval_notifications(self):
             if not employee.is_active:
                 continue
 
-            # Notify all active managers of this branch
+            # Branch managers plus every business owner; the employee never
+            # gets a review request for their own event.
             managers = BranchMembership.objects.filter(
                 branch=branch,
                 is_active=True,
                 role__in=(BranchRole.MANAGER,),
             ).select_related("user")
+            reviewers = {user.pk: user for user in owners}
+            for membership in managers:
+                reviewers.setdefault(membership.user.pk, membership.user)
+            reviewers.pop(employee.pk, None)
 
             title = "Tasdiqlash kutilmoqda"
             body = f"{employee.full_name} - {event.event_type} event tasdiqlash kerak."
 
-            for membership in managers:
-                manager = membership.user
-                if not manager.is_active:
+            for reviewer in reviewers.values():
+                if not reviewer.is_active:
                     continue
 
-                if not _user_wants_notification(manager, "PUSH"):
+                if not _user_wants_notification(reviewer, "PUSH"):
                     continue
 
                 if _notification_exists(
-                    manager,
+                    reviewer,
                     branch,
                     NotificationType.SYSTEM,
                     title,
@@ -141,7 +147,7 @@ def send_pending_approval_notifications(self):
                     continue
 
                 create_notification(
-                    recipient=manager,
+                    recipient=reviewer,
                     branch=branch,
                     type=NotificationType.SYSTEM,
                     title=title,
