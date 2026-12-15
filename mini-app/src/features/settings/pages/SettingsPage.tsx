@@ -69,20 +69,20 @@ export function SettingsPage() {
                   <p className="font-mono text-label text-ink-600">@{user?.username}</p>
                 </div>
               </div>
-              <dl className="mt-4 space-y-2 text-base">
-                <div className="flex justify-between gap-3">
+              <dl className="mt-4 divide-y divide-fog text-base">
+                <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Rol</dt>
                   <dd>{user && <RoleBadge role={user.role} />}</dd>
                 </div>
-                <div className="flex justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Telegram</dt>
                   <dd className="font-mono text-label">{user?.telegram_username || EMPTY_TEXT}</dd>
                 </div>
-                <div className="flex justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Email</dt>
                   <dd>{user?.email || EMPTY_TEXT}</dd>
                 </div>
-                <div className="flex justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Filiallar</dt>
                   <dd className="font-mono text-label">{branchIds.length}</dd>
                 </div>
@@ -99,50 +99,52 @@ export function SettingsPage() {
               <ShieldCheck size={18} className="text-ink-600" />
             </CardHeader>
             <CardContent>
-              <dl className="space-y-2 text-base">
-                <div className="flex justify-between gap-3">
+              <dl className="divide-y divide-fog text-base">
+                <div className="flex justify-between gap-3 py-2">
                   <dt className="text-ink-600">Muhit</dt>
                   <dd>
                     {context.isTelegram ? "Telegram Mini App" : "Brauzer (autentifikatsiyasiz)"}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-3">
+                <div className="flex justify-between gap-3 py-2">
                   <dt className="text-ink-600">Qo‘shilgan</dt>
                   <dd>{formatDateTime(user?.date_joined)}</dd>
                 </div>
-                <div className="flex items-start gap-3">
-                  <Clock3 size={18} className="mt-0.5 text-ink-600" />
-                  <dd className="flex-1 text-base text-ink-600">
-                    Kirish telefon + parol orqali; Telegram Mini App rasmiy initData tasdiqlashidan
-                    foydalanadi. Refresh token sessiyani yangi tab va qayta kirishda tiklash uchun
-                    saqlanadi; faqat chiqish yoki sessiya tugashi tokenlarni tozalaydi.
-                  </dd>
-                </div>
               </dl>
-              {user && !isProfileView && (
+              <p className="mt-3 flex gap-2 rounded-btn bg-ice p-3 text-caption text-ink-600">
+                <Clock3 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Kirish telefon + parol orqali; Telegram Mini App rasmiy initData tasdiqlashidan
+                  foydalanadi. Refresh token sessiyani yangi tab va qayta kirishda tiklash uchun
+                  saqlanadi; faqat chiqish yoki sessiya tugashi tokenlarni tozalaydi.
+                </span>
+              </p>
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                {user && !isProfileView && (
+                  <Link
+                    to={profileTarget}
+                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
+                  >
+                    Mening profilim
+                  </Link>
+                )}
+                {isProfileView && (
+                  <Link
+                    to="/employee/settings"
+                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
+                  >
+                    Bildirishnoma sozlamalari
+                  </Link>
+                )}
                 <Link
-                  to={profileTarget}
-                  className="mt-4 inline-flex min-h-11 items-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
+                  to={payrollTarget}
+                  className="inline-flex min-h-11 items-center justify-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
                 >
-                  Mening profilim
+                  Mening maoshim
                 </Link>
-              )}
-              {isProfileView && (
-                <Link
-                  to="/employee/settings"
-                  className="mt-4 inline-flex min-h-11 items-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
-                >
-                  Bildirishnoma sozlamalari
-                </Link>
-              )}
-              <Link
-                to={payrollTarget}
-                className="mt-2 inline-flex min-h-11 items-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
-              >
-                Mening maoshim
-              </Link>
+              </div>
               <Button
-                className="mt-5"
+                className="mt-4"
                 onClick={() => void logout().then(() => navigate("/login", { replace: true }))}
               >
                 <LogOut size={18} /> Chiqish
