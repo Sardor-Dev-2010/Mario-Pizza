@@ -2,13 +2,13 @@
 
 import { LogOut, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { activeNavPath, navSectionsForRole } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
 import type { UserRole } from "@/types/api";
 
-import { NavSectionGroup } from "./NavSectionGroup";
+import { SidebarSection } from "./SidebarSection";
 
 const PANEL_LABEL: Record<UserRole, string> = {
   OWNER: "owner",
@@ -122,28 +122,13 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
               className="flex-1 overflow-y-auto px-3 pb-4"
             >
               {sections.map((group) => (
-                <NavSectionGroup
+                <SidebarSection
                   key={group.section}
-                  title={group.section}
-                  className="pt-3"
-                  active={group.items.some((item) => item.path === activePath)}
-                >
-                  {group.items.map(({ path, label, icon: Icon }) => (
-                    <NavLink
-                      key={`${group.section}-${path}-${label}`}
-                      to={path}
-                      end={path !== activePath}
-                      className={({ isActive }) =>
-                        `flex min-h-11 items-center gap-3 rounded-input px-3 text-label font-semibold ${
-                          isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder"
-                        }`
-                      }
-                    >
-                      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                      <span>{label}</span>
-                    </NavLink>
-                  ))}
-                </NavSectionGroup>
+                  role={role}
+                  group={group}
+                  activePath={activePath}
+                  drawer
+                />
               ))}
             </nav>
             <div className="pb-safe border-t border-fog p-3">

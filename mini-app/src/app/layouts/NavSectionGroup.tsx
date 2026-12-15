@@ -33,7 +33,7 @@ export function NavSectionGroup({
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
         className={cn(
-          "flex min-h-8 w-full items-center justify-between gap-2 px-3 pb-1 text-left text-caption font-semibold text-ink-600 hover:text-ink",
+          "flex min-h-11 w-full items-center justify-between gap-2 px-3 pb-1 text-left text-caption font-semibold text-ink-600 hover:text-ink",
           rail && "hidden lg:flex",
         )}
       >

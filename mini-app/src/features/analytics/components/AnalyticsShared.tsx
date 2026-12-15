@@ -216,10 +216,16 @@ export function AttendanceDonutChart({
   rows,
   title = "Xodimlar statistikasi",
   totalLabel = "Jami yozuvlar",
+  compact = false,
+  emptyDescription = "Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang.",
 }: {
   rows: AttendanceDonutSlice[];
   title?: string;
   totalLabel?: string;
+  /**Shorter chart for dashboards where vertical space is tight. */
+  compact?: boolean;
+  /**Context-specific empty copy; the default assumes a period filter exists. */
+  emptyDescription?: string;
 }) {
   const positiveRows = rows.filter((row) => row.value > 0);
   const total = positiveRows.reduce((sum, row) => sum + row.value, 0);
@@ -228,22 +234,20 @@ export function AttendanceDonutChart({
     // grid does not tower over a single line of text.
     return (
       <div
-        className="flex h-72 w-full flex-col items-center justify-center px-4 text-center"
+        className={`flex ${compact ? "h-56" : "h-72"} w-full flex-col items-center justify-center px-4 text-center`}
         role="img"
         aria-label={`${title}: ma’lumot yo‘q`}
       >
         <PieChartIcon size={32} strokeWidth={1.75} className="text-ink-400" aria-hidden="true" />
         <p className="mt-3 text-sub text-ink">{title}</p>
-        <p className="mt-1 max-w-[40ch] text-base text-ink-600">
-          Tanlangan davrda yozuv topilmadi. Boshqa davr tanlang.
-        </p>
+        <p className="mt-1 max-w-[40ch] text-base text-ink-600">{emptyDescription}</p>
       </div>
     );
   }
   return (
     <div className="w-full">
       <div
-        className="relative h-72 w-full"
+        className={`relative ${compact ? "h-56" : "h-72"} w-full`}
         role="img"
         aria-label={`${title} (${totalLabel}: ${total})`}
       >
@@ -270,7 +274,7 @@ export function AttendanceDonutChart({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <p className="text-stat tabular-nums text-ink">{total}</p>
+          <p className={`${compact ? "text-sub" : "text-stat"} tabular-nums text-ink`}>{total}</p>
           <p className="text-caption text-ink-600">{totalLabel}</p>
         </div>
       </div>

@@ -308,6 +308,15 @@ export const navigation: NavItem[] = [
     section: "Oylik",
   },
 
+  {
+    label: "Vazifa analitikasi",
+    tabLabel: "Vazifalar",
+    path: "/analytics/tasks",
+    icon: ListTodo,
+    roles: ["OWNER"],
+    section: "Hisobotlar",
+  },
+
   // 6 — Vazifalar
   {
     label: "Vazifalarim",
@@ -329,14 +338,6 @@ export const navigation: NavItem[] = [
     icon: ListTodo,
     roles: MANAGER_AND_OWNER,
     section: "Vazifalar",
-  },
-  {
-    label: "Vazifa analitikasi",
-    tabLabel: "Vazifalar",
-    path: "/analytics/tasks",
-    icon: ListTodo,
-    roles: ["OWNER"],
-    section: "Hisobotlar",
   },
 
   // 7 — Ilova

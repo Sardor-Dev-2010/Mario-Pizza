@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/data-display";
 import { Card, CardContent, StatCard } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
+import { AttendanceDonutChart } from "@/features/analytics/components/AnalyticsShared";
 import { employeeApi } from "@/features/employees/api/employee.api";
 import { EmployeeStatistics } from "@/features/analytics/components/EmployeeStatistics";
 import { asRows } from "@/hooks";
@@ -78,9 +79,10 @@ export function OwnerDashboardPage() {
   const todayLate = todayRows.reduce((sum, row) => sum + row.late, 0);
   const todayAbsent = todayRows.reduce((sum, row) => sum + row.absent, 0);
   const todayPending = todayRows.reduce((sum, row) => sum + row.pending, 0);
+  // `present` already includes late arrivals, so split it to keep the donut slices exclusive.
+  const todayOnTime = Math.max(todayPresent - todayLate, 0);
   const activeBranches = asRows(branchDirectory.data).filter((branch) => branch.is_active);
   const totalBranches = asRows(branchDirectory.data).length;
-  const noToday = today.isError ? EMPTY_TEXT : null;
   const rate = overview.data?.approval_rate;
   const completion = tasks.data?.completion_rate;
   const overdue = overview.data?.overdue_tasks ?? 0;
@@ -96,34 +98,35 @@ export function OwnerDashboardPage() {
         <h2 id="today-heading" className="text-sub text-ink">
           Bugungi holat
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Bugungi davomat" value={noToday ?? todayPresent} tone="present" />
-          <StatCard
-            label="Kechikkanlar"
-            value={noToday ?? todayLate}
-            tone="late"
-            neutral={noToday !== null || todayLate === 0}
-          />
-          <StatCard
-            label="Ishga kelmagan"
-            value={noToday ?? todayAbsent}
-            tone="absent"
-            neutral={noToday !== null || todayAbsent === 0}
-          />
-          <StatCard label="Kutilmoqda" value={noToday ?? todayPending} />
-        </div>
-        {today.isError && (
-          <p className="flex flex-wrap items-center gap-2 text-caption text-brand-600">
-            Bugungi davomat ma’lumoti yuklanmadi - ko‘rsatkichlar “—” bilan ko‘rsatilgan.
-            <button
-              type="button"
-              onClick={() => void today.refetch()}
-              className="min-h-11 font-semibold underline"
-            >
-              Qayta urinish
-            </button>
-          </p>
-        )}
+        <Card>
+          <CardContent>
+            {today.isError ? (
+              <div className="space-y-2">
+                <p className="text-base text-brand-600">Bugungi davomat ma’lumoti yuklanmadi.</p>
+                <button
+                  type="button"
+                  onClick={() => void today.refetch()}
+                  className="min-h-11 font-semibold text-brand-600 underline"
+                >
+                  Qayta urinish
+                </button>
+              </div>
+            ) : (
+              <AttendanceDonutChart
+                compact
+                title="Bugungi davomat"
+                totalLabel="Jami yozuv"
+                emptyDescription="Bugun hali davomat yozuvi yo‘q. Xodimlar kelganida diagramma shu yerda to‘ldi."
+                rows={[
+                  { key: "on_time", label: "Vaqtida", value: todayOnTime },
+                  { key: "late", label: "Kechikkan", value: todayLate },
+                  { key: "absent", label: "Kelmagan", value: todayAbsent },
+                  { key: "pending", label: "Kutilmoqda", value: todayPending },
+                ]}
+              />
+            )}
+          </CardContent>
+        </Card>
       </section>
 
       <section aria-labelledby="team-heading" className="space-y-3">
