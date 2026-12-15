@@ -19,6 +19,24 @@ Qo‘shimcha: `/owner/finance` jadvali qo‘lda yozilgan (mobilda gorizontal skr
 
 Davomat moduli: `/owner/shifts` guruh sarlavhalari xom ISO sana o‘rniga o‘qiladigan sana (`15-dekabr, 2026-yil`), holat endi badge, bo‘sh holatda "Smena qo‘shish" CTA. `/owner/online` jadvali umumiy `DataTable`ga o‘tkazildi va bo‘sh holatda "Yangilash" CTA qo‘shildi.
 
+## Navigatsiya qayta qurildi
+
+- OWNER va MANAGER panellari bitta umumiy `PanelSidebar` ishlatadi: har bir modul ochiladi va ichidagi sahifalarni ko‘rsatadi (masalan, **Xodimlar** ostida Filiallar, Bo‘limlar, Ishga qabul qilish).
+- Modul nomi o‘z bo‘limi ichida takrorlanmaydi ("Xodimlar ichida Xodimlar" holati olib tashlandi).
+- Mobil drawer’dagi bo‘lim tugmalari endi 44px touch target (avval 32px edi).
+- "Vazifa analitikasi" Vazifalar blokidan Hisobotlar blokiga ko‘chirildi.
+- Owner bosh sahifasidagi davomat KPI matni aylanma diagrammaga (donut) almashtirildi; legenda aniq raqamlarni ko‘rsatadi.
+
+## Jonli joylashuv kuzatuvi (yangi imkoniyat)
+
+- **Xodim tomoni:** Davomat sahifasida "Onlayn kuzatuv" kartasi — ochiq sessiya davomida joylashuvni yoqish/o‘chirish. Har 30 soniyada serverga yuboriladi; o‘chirilganda ma’lumot darhol tozalanadi.
+- **Menejer/OWNER tomoni:** `/owner/online` va `/manager/online` sahifalarida yangi (10 daqiqadan eski bo‘lmagan) pinglar "Jonli" badge va xarita markeri sifatida ko‘rinadi; eski pinglar avtomatik yashiriladi.
+- Backend: `attendance/<id>/location/` endpoint, `AttendanceRecord`ga joylashuv maydonlari (migratsiya `0003`), 6 ta yangi API test.
+- Maxfiylik: faqat xodimning o‘zi o‘z sessiyasi uchun yoqadi, faqat ochiq sessiyada ishlaydi, o‘chirilganda serverdagi koordinatalar tozalanadi.
+
+Jadval bo‘yicha: `AttendancePage` `/employee/attendance` va `/manager/attendance`da, OWNER uchun `/owner/attendance` analitika sahifasidir.
+
+
 ## Sahifalar va viewportlar
 
 Barcha tekshiruvlar haqiqiy brauzerda (Chrome DevTools MCP, `VITE_LOCAL_TEST_MODE=true`):
@@ -54,10 +72,10 @@ impeccable detect: [] (o‘zgargan 8 faylda muammo yo‘q)
 
 ## Qolgan ishlar (navbat)
 
-- Davomat modulining qolgan qismi: `/owner/attendance` analitika sahifasi va `/owner/face` (yuz tekshiruvi) premium ko‘rinishi.
-- Vazifalar moduli sahifalari (`/owner/tasks`, `/owner/tasks/dashboard`, vazifa tafsiloti).
-- `Keldi/ketdi` bo‘yicha Telegram chat-ID bildirishnomalari va Face ID oqimi (funksional ish, hozircha tegilmagan).
+- Vazifalar moduli sahifalari (`/owner/tasks`, `/owner/tasks/dashboard`, vazifa tafsiloti) va `/owner/face` (yuz tekshiruvi) premium ko‘rinishi.
+- `Keldi/ketdi` bo‘yicha Telegram chat-ID bildirishnomalari (mavjud notifications infratuzilmasi orqali).
 - EMPLOYEE panelining qolgan sahifalari va yakuniy to‘liq 3-panel supershot tekshiruvi.
+- Backendda bitta muhitga bog‘liq test muvaffaqiyatsiz: `test_biometric_licensing.py` konteynerda `/THIRD_PARTY_NOTICES.md` faylini qidiradi (bu o‘zgarishlarga aloqador emas).
 
 ## O‘zgargan fayllar
 
