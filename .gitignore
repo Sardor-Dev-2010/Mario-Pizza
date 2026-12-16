@@ -54,3 +54,6 @@ Thumbs.db
 
 # Playwright MCP artifacts
 .playwright-mcp/
+
+# Generated panel screenshots (evidence only, not source)
+panel-screenshots/
