@@ -5,10 +5,13 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { panelForRole } from "@/app/guards/panel";
+import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
-import { PageHeader } from "@/components/data-display";
-import { monthBounds, todayIso } from "@/utils/format";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { formatDate, monthBounds, todayIso } from "@/utils/format";
 
 import {
   EmployeeEditDialog,
@@ -51,16 +54,17 @@ export function EmployeeDetailPage() {
   };
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Xodim profili"
         description="Shaxsiy ma’lumotlar, ish ko‘rsatkichlari va faoliyat tarixi."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Link to={`/${panel}/employees`}>
-              <Button variant="secondary">
-                <ArrowLeft size={18} /> Ro‘yxatga qaytish
-              </Button>
+            <Link
+              to={`/${panel}/employees`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-btn border border-fog bg-white px-5 text-[15px] font-semibold text-ink transition-colors duration-brand hover:bg-mist"
+            >
+              <ArrowLeft size={18} aria-hidden="true" /> Ro‘yxatga qaytish
             </Link>
             {permissions.canChangeRole && (
               <Button variant="secondary" onClick={() => setRoleOpen(true)}>
@@ -70,37 +74,6 @@ export function EmployeeDetailPage() {
           </div>
         }
       />
-
-      <div className="flex flex-wrap items-end gap-3">
-        <div>
-          <label htmlFor="period-from" className="mb-1 block text-label text-ink-600">
-            Boshlanish
-          </label>
-          <input
-            id="period-from"
-            type="date"
-            value={period.date_from}
-            onChange={(event) =>
-              setPeriod((previous) => ({ ...previous, date_from: event.target.value }))
-            }
-            className="min-h-11 rounded-input border border-input bg-white px-3 text-base"
-          />
-        </div>
-        <div>
-          <label htmlFor="period-to" className="mb-1 block text-label text-ink-600">
-            Tugash
-          </label>
-          <input
-            id="period-to"
-            type="date"
-            value={period.date_to}
-            onChange={(event) =>
-              setPeriod((previous) => ({ ...previous, date_to: event.target.value }))
-            }
-            className="min-h-11 rounded-input border border-input bg-white px-3 text-base"
-          />
-        </div>
-      </div>
 
       <EmployeeProfileHeader
         employee={employee}
@@ -115,6 +88,33 @@ export function EmployeeDetailPage() {
         open={resetPasswordOpen}
         onClose={() => setResetPasswordOpen(false)}
       />
+
+      <div className="flex flex-wrap items-end gap-3 rounded-card border border-fog bg-white p-4 shadow-1">
+        <div className="mr-auto min-w-0">
+          <p className="text-label text-ink-600">Ko‘rib chiqilayotgan davr</p>
+          <p className="mt-0.5 truncate text-base font-semibold text-ink">
+            {formatDate(period.date_from)} – {formatDate(period.date_to)}
+          </p>
+        </div>
+        <Field label="Boshlanish" htmlFor="period-from">
+          <Input
+            type="date"
+            value={period.date_from}
+            onChange={(event) =>
+              setPeriod((previous) => ({ ...previous, date_from: event.target.value }))
+            }
+          />
+        </Field>
+        <Field label="Tugash" htmlFor="period-to">
+          <Input
+            type="date"
+            value={period.date_to}
+            onChange={(event) =>
+              setPeriod((previous) => ({ ...previous, date_to: event.target.value }))
+            }
+          />
+        </Field>
+      </div>
 
       {overview.isPending && <LoadingState label="Ko‘rsatkichlar hisoblanmoqda..." />}
       {overview.isError && (
@@ -142,6 +142,6 @@ export function EmployeeDetailPage() {
           onClose={() => setRoleOpen(false)}
         />
       )}
-    </section>
+    </Page>
   );
 }

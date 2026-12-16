@@ -41,6 +41,8 @@ export interface EmployeeCreatePayload {
   salary?: { base_salary: string; salary_type?: string; currency?: string };
   schedule?: { start: string; end: string; weekdays: number[] };
   bonus?: { amount: string; reason?: string };
+  /**UI-only hint for the success toast; backend ignores the role on create. */
+  role?: "EMPLOYEE" | "MANAGER";
 }
 
 export const employeeApi = {

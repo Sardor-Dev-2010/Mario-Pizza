@@ -26,13 +26,21 @@ import { formatDate, EMPTY_TEXT } from "@/utils/format";
 export function AttendanceHistory({
   limit = 10,
   bare = false,
+  period,
 }: {
+  period?: { from: string; to: string };
   limit?: number;
   bare?: boolean;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const { data, isLoading, isError, error, refetch } = useAttendanceRecords({ page_size: limit });
+  const [page, setPage] = useState(1);
+  const { data, isLoading, isError, error, refetch } = useAttendanceRecords({
+    page_size: limit,
+    page,
+    ...(period && { date_from: period.from, date_to: period.to }),
+  });
   const rows = asRows(data);
+  const hasNext = !Array.isArray(data) && Boolean(data?.next);
   const client = useQueryClient();
   const { data: detail, isLoading: detailLoading } = useQuery({
     queryKey: attendanceKeys.record(selected ?? "none"),
@@ -53,7 +61,7 @@ export function AttendanceHistory({
       header: "",
       cell: (row) => (
         <button
-          className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+          className="inline-flex min-h-11 min-w-11 items-center text-label text-brand-600 hover:underline"
           onClick={() => setSelected(row.id)}
         >
           Batafsil
@@ -67,8 +75,10 @@ export function AttendanceHistory({
   if (!rows.length) {
     return (
       <EmptyState
-        title="Hali davomat yo‘q"
-        description="Ish boshlaganingizda birinchi yozuv paydo bo‘ladi."
+        title={period ? "Bu oyda davomat yo‘q" : "Hali davomat yo‘q"}
+        description={
+          period ? "Boshqa oyni tanlang." : "Ish boshlaganingizda birinchi yozuv paydo bo‘ladi."
+        }
       />
     );
   }
@@ -86,6 +96,24 @@ export function AttendanceHistory({
           return "";
         }}
       />
+      {(page > 1 || hasNext) && (
+        <div className="flex justify-between gap-2 text-label text-brand-600">
+          <button
+            className="min-h-11 disabled:text-ink-400"
+            disabled={page === 1}
+            onClick={() => setPage(page - 1)}
+          >
+            Oldingi sahifa
+          </button>
+          <button
+            className="min-h-11 disabled:text-ink-400"
+            disabled={!hasNext}
+            onClick={() => setPage(page + 1)}
+          >
+            Keyingi sahifa
+          </button>
+        </div>
+      )}
       <Dialog
         open={Boolean(selected)}
         onClose={() => {

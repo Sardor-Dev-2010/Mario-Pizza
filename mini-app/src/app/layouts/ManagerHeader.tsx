@@ -7,6 +7,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { findNavLabel } from "@/app/navigation";
 
+import { BranchSelect } from "./BranchSelect";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
@@ -19,8 +20,12 @@ export function ManagerHeader() {
   const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
   const branchId = useBranchStore((s) => s.activeBranchId);
-  const branches = useQuery({ queryKey: ["branches", "list"], queryFn: () => branchesApi.list() });
-  const branchName = asRows(branches.data).find((b) => b.id === branchId)?.name ?? "Filial";
+  const setBranch = useBranchStore((s) => s.setBranch);
+  const branches = useQuery({
+    queryKey: ["branches", "list"],
+    queryFn: () => branchesApi.list({ is_active: true }),
+  });
+  const branchList = asRows(branches.data);
   const [search, setSearch] = useState("");
   const currentLabel = findNavLabel("MANAGER", location.pathname);
 
@@ -32,7 +37,9 @@ export function ManagerHeader() {
           <nav aria-label="Breadcrumb" className="text-caption text-ink-600">
             MANAGER / {currentLabel}
           </nav>
-          <p className="truncate text-label font-semibold text-ink">{branchName}</p>
+          <div className="mt-1">
+            <BranchSelect branches={branchList} active={branchId} onChange={setBranch} />
+          </div>
         </div>
         <label className="relative hidden sm:block">
           <Search size={16} className="absolute left-3 top-3 text-ink-400" />
@@ -60,7 +67,7 @@ export function ManagerHeader() {
         </button>
         <button
           type="button"
-          aria-label="Profil"
+          aria-label={`${user?.full_name ?? "Profil"} — Profil`}
           onClick={() => navigate("/manager/settings")}
           className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label text-ink-600 hover:bg-mist"
         >

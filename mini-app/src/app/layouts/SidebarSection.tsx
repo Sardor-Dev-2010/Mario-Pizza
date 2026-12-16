@@ -1,4 +1,4 @@
-/**One expandable module section for the desktop sidebar and the mobile drawer.
+/**One expandable module section for every panel's sidebar and mobile drawer.
  * The header link opens the module's landing page; the chevron reveals its sub-pages.
  * Rendering the module entry only in the header avoids "Xodimlar inside Xodimlar".*/
 
@@ -32,9 +32,7 @@ export function SidebarSection({
     if (isActive) setOpen(true);
   }, [isActive]);
 
-  const subItems = group.items.filter(
-    (item) => !(item.path === entry.path && item.label === entry.label),
-  );
+  const subItems = group.items.filter((item) => item.path !== entry.path);
 
   return (
     <div className={cn("pt-1", drawer && "pt-2")}>

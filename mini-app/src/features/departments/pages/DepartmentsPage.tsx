@@ -1,15 +1,29 @@
 /**Department management: scoped list, create, edit and soft delete (Phase 22).*/
 
-import { Building2, Plus } from "lucide-react";
+import {
+  ArrowDownWideNarrow,
+  Building2,
+  CheckCircle2,
+  MinusCircle,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { AnalyticsLink } from "@/features/analytics/components/AnalyticsLink";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { ConfirmDialog, Dialog, DialogFooter } from "@/components/ui/dialog";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
 import { FieldError, Input, Label, Select } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { asRows, useDebounced } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { departmentsApi, type DepartmentParams } from "@/services/api/departments";
@@ -132,17 +146,27 @@ export function DepartmentsPage() {
   const pageSize = params.page_size ?? 20;
   const page = params.page ?? 1;
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
+  const activityValue =
+    params.is_active === undefined ? "all" : params.is_active ? "true" : "false";
 
   const columns: Column<Department>[] = [
     {
       key: "name",
       header: "Bo‘lim",
       cell: (row) => (
-        <div>
-          <span className="font-semibold">{row.name}</span>
-          {row.description && (
-            <p className="truncate text-caption text-ink-600">{row.description}</p>
-          )}
+        <div className="flex min-w-0 items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-mist text-brand-600"
+          >
+            <Building2 size={16} />
+          </span>
+          <div className="min-w-0">
+            <span className="block truncate font-semibold text-ink">{row.name}</span>
+            {row.description && (
+              <p className="truncate text-caption text-ink-600">{row.description}</p>
+            )}
+          </div>
         </div>
       ),
     },
@@ -156,29 +180,37 @@ export function DepartmentsPage() {
       key: "status",
       header: "Holat",
       cell: (row) => (
-        <span className={row.is_active ? "text-ok" : "text-brand-600"}>
+        <StatusBadge
+          tone={row.is_active ? "present" : "off"}
+          icon={
+            row.is_active ? (
+              <CheckCircle2 size={14} aria-hidden="true" />
+            ) : (
+              <MinusCircle size={14} aria-hidden="true" />
+            )
+          }
+        >
           {row.is_active ? "Faol" : "Faol emas"}
-        </span>
+        </StatusBadge>
       ),
     },
     {
       key: "actions",
       header: "",
       cell: (row) => (
-        <div className="flex justify-end gap-3">
-          <button
-            className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
-            onClick={() => openEdit(row)}
-          >
-            O‘zgartirish
-          </button>
+        <div className="flex justify-end gap-1">
+          <Button variant="ghost" size="sm" onClick={() => openEdit(row)}>
+            <Pencil size={14} aria-hidden="true" /> O‘zgartirish
+          </Button>
           {row.is_active && (
-            <button
-              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-absent hover:bg-absent-bg"
               onClick={() => setDeleting(row)}
             >
-              O‘chirish
-            </button>
+              <Trash2 size={14} aria-hidden="true" /> O‘chirish
+            </Button>
           )}
         </div>
       ),
@@ -186,23 +218,28 @@ export function DepartmentsPage() {
   ];
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Bo‘limlar"
         description="Filial bo‘yicha bo‘limlar, xodimlar soni va faollik holati."
         actions={
           <>
             <Button onClick={openCreate} type="button">
-              <Plus size={18} /> Yangi bo‘lim
+              <Plus size={18} aria-hidden="true" /> Yangi bo‘lim
             </Button>
             <AnalyticsLink module="departments" />
           </>
         }
       />
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="relative min-w-56 flex-1">
+      <div className="space-y-3 rounded-card border border-fog bg-white p-4 shadow-1">
+        <div className="relative">
           <Label htmlFor="department-search">Qidirish</Label>
+          <Search
+            size={16}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-[36px] text-ink-500"
+          />
           <Input
             id="department-search"
             value={params.search ?? ""}
@@ -210,101 +247,96 @@ export function DepartmentsPage() {
               setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
             }
             placeholder="Bo‘lim nomi yoki tavsifi"
+            className="pl-9"
             aria-label="Bo‘lim qidirish"
           />
         </div>
-        <div>
-          <Label htmlFor="department-branch">Filial bo‘yicha</Label>
-          <Select
-            id="department-branch"
-            value={params.branch_id ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                branch_id: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-48"
-          >
-            <option value="">Barchasi</option>
-            {asRows(branches.data).map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="department-active">Faollik</Label>
-          <Select
-            id="department-active"
-            value={params.is_active === undefined ? "" : String(params.is_active)}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                is_active: event.target.value === "" ? undefined : event.target.value === "true",
-                page: 1,
-              }))
-            }
-            className="w-36"
-          >
-            <option value="">Barchasi</option>
-            <option value="true">Faol</option>
-            <option value="false">Faol emas</option>
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="department-ordering">Tartib</Label>
-          <Select
-            id="department-ordering"
-            value={params.ordering ?? "name"}
-            onChange={(event) =>
-              setParams((previous) => ({ ...previous, ordering: event.target.value, page: 1 }))
-            }
-            className="w-44"
-          >
-            <option value="name">Nomi A dan Z ga</option>
-            <option value="-name">Nomi Z dan A ga</option>
-            <option value="-created_at">Yangi birinchi</option>
-            <option value="created_at">Eski birinchi</option>
-          </Select>
+        <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_auto_auto]">
+          <Field label="Filial bo‘yicha" htmlFor="department-branch">
+            <Select
+              value={params.branch_id ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  branch_id: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {asRows(branches.data).map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="space-y-1">
+            <span className="block text-label text-ink-600">Faollik</span>
+            <SegmentedControl
+              ariaLabel="Faollik bo‘yicha filtr"
+              value={activityValue}
+              onChange={(value) =>
+                setParams((previous) => ({
+                  ...previous,
+                  is_active: value === "all" ? undefined : value === "true",
+                  page: 1,
+                }))
+              }
+              options={[
+                { value: "all", label: "Barchasi" },
+                { value: "true", label: "Faol" },
+                { value: "false", label: "Faol emas" },
+              ]}
+            />
+          </div>
+          <Field label="Tartib" htmlFor="department-ordering">
+            <Select
+              value={params.ordering ?? "name"}
+              onChange={(event) =>
+                setParams((previous) => ({ ...previous, ordering: event.target.value, page: 1 }))
+              }
+            >
+              <option value="name">Nomi A dan Z ga</option>
+              <option value="-name">Nomi Z dan A ga</option>
+              <option value="-created_at">Yangi birinchi</option>
+              <option value="created_at">Eski birinchi</option>
+            </Select>
+          </Field>
         </div>
       </div>
 
-      {departments.isPending && <LoadingState label="Bo‘limlar yuklanmoqda…" />}
       {departments.isError && (
         <ErrorState error={departments.error} onRetry={() => void departments.refetch()} />
       )}
-      {!departments.isPending && !departments.isError && !rows.length && (
-        <EmptyState
-          title="Bo‘lim topilmadi"
-          description="Qidiruv yoki filtrlarni o‘zgartirib ko‘ring yoki yangi bo‘lim yarating."
-          icon={<Building2 size={32} strokeWidth={1.75} />}
-        />
-      )}
-      {rows.length > 0 && (
+      {!departments.isError && (
         <div className="space-y-3">
-          <DataTable columns={columns} rows={rows} />
-          {count > pageSize && (
-            <div className="flex items-center justify-between gap-2">
-              <Button
-                variant="secondary"
-                disabled={page <= 1}
-                onClick={() => setParams((previous) => ({ ...previous, page: page - 1 }))}
-              >
-                Oldingi
-              </Button>
-              <span className="text-label text-ink-600">
-                {page} / {totalPages}
+          <DataTable
+            columns={columns}
+            rows={rows}
+            loading={departments.isPending}
+            caption="Bo‘limlar ro‘yxati"
+            empty={
+              <EmptyState
+                title="Bo‘lim topilmadi"
+                description="Qidiruv yoki filtrlarni o‘zgartirib ko‘ring yoki yangi bo‘lim yarating."
+                icon={<Building2 size={32} strokeWidth={1.75} />}
+              />
+            }
+          />
+          {rows.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-label text-ink-600">
+                <ArrowDownWideNarrow size={14} aria-hidden="true" />
+                <span className="font-semibold tabular-nums text-ink">{count}</span> ta bo‘lim
               </span>
-              <Button
-                variant="secondary"
-                disabled={page >= totalPages}
-                onClick={() => setParams((previous) => ({ ...previous, page: page + 1 }))}
-              >
-                Keyingi
-              </Button>
+              <Pagination
+                page={page}
+                hasNext={page < totalPages}
+                hasPrevious={page > 1}
+                onChange={(next) => setParams((previous) => ({ ...previous, page: next }))}
+                totalPages={totalPages}
+              />
             </div>
           )}
         </div>
@@ -315,29 +347,27 @@ export function DepartmentsPage() {
         onClose={closeDialogs}
         title={editing ? "Bo‘limni o‘zgartirish" : "Yangi bo‘lim"}
       >
-        <div className="space-y-3">
-          <div>
-            <Label htmlFor="department-name">Nomi</Label>
+        <div className="space-y-4">
+          <Field label="Nomi" htmlFor="department-name">
             <Input
-              id="department-name"
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
               placeholder="Masalan: Kechki smena"
             />
-          </div>
-          <div>
-            <Label htmlFor="department-description">Tavsif</Label>
+          </Field>
+          <Field label="Tavsif" htmlFor="department-description" hint="Ixtiyoriy.">
             <Input
-              id="department-description"
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
               placeholder="Ixtiyoriy tavsif"
             />
-          </div>
-          <div>
-            <Label htmlFor="department-form-branch">Filial</Label>
+          </Field>
+          <Field
+            label="Filial"
+            htmlFor="department-form-branch"
+            hint={isManager ? "Menejer faqat o‘z filialida bo‘lim yarata oladi." : undefined}
+          >
             <Select
-              id="department-form-branch"
               value={form.branch}
               onChange={(event) => setForm({ ...form, branch: event.target.value })}
             >
@@ -349,34 +379,27 @@ export function DepartmentsPage() {
                 </option>
               ))}
             </Select>
-            {isManager && (
-              <p className="mt-1 text-caption text-ink-600">
-                Menejer faqat o‘z filialida bo‘lim yarata oladi.
-              </p>
-            )}
-          </div>
+          </Field>
           {editing && (
-            <div>
-              <Label htmlFor="department-form-active">Faollik</Label>
+            <Field label="Faollik" htmlFor="department-form-active">
               <Select
-                id="department-form-active"
                 value={form.is_active ? "true" : "false"}
                 onChange={(event) => setForm({ ...form, is_active: event.target.value === "true" })}
               >
                 <option value="true">Faol</option>
                 <option value="false">Faol emas</option>
               </Select>
-            </div>
+            </Field>
           )}
           {formError && <FieldError message={formError} />}
-          <Button
-            className="w-full"
-            type="button"
-            disabled={saveDepartment.isPending}
-            onClick={submit}
-          >
-            {saveDepartment.isPending ? "Saqlanmoqda…" : editing ? "Saqlash" : "Yaratish"}
-          </Button>
+          <DialogFooter className="mt-0">
+            <Button variant="secondary" type="button" onClick={closeDialogs}>
+              Bekor qilish
+            </Button>
+            <Button type="button" loading={saveDepartment.isPending} onClick={submit}>
+              {editing ? "Saqlash" : "Yaratish"}
+            </Button>
+          </DialogFooter>
         </div>
       </Dialog>
 
@@ -391,6 +414,6 @@ export function DepartmentsPage() {
         confirmLabel="Ha, o‘chirish"
         destructive
       />
-    </section>
+    </Page>
   );
 }

@@ -12,6 +12,7 @@ vi.mock("@/services/api/faceverification", () => ({
     grantConsent: vi.fn(),
     refuseOrWithdrawConsent: vi.fn(),
     enroll: vi.fn(),
+    getEnrollment: vi.fn(),
   },
 }));
 

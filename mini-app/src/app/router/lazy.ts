@@ -5,9 +5,6 @@ import { lazy } from "react";
 export const LoginPage = lazy(() =>
   import("@/features/auth/pages/LoginPage").then((m) => ({ default: m.LoginPage })),
 );
-export const DashboardPage = lazy(() =>
-  import("@/features/dashboard/pages/DashboardPage").then((m) => ({ default: m.DashboardPage })),
-);
 export const AttendancePage = lazy(() =>
   import("@/features/attendance/pages/AttendancePage").then((m) => ({ default: m.AttendancePage })),
 );

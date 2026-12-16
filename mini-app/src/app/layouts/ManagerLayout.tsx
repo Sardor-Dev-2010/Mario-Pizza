@@ -3,7 +3,6 @@
 import { Outlet } from "react-router-dom";
 
 import { ManagerHeader } from "./ManagerHeader";
-import { ModuleTabs } from "./ModuleTabs";
 import { PanelSidebar } from "./PanelSidebar";
 
 export function ManagerLayout() {
@@ -13,7 +12,6 @@ export function ManagerLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <ManagerHeader />
         <main id="main" className="pb-safe-8 mx-auto w-full max-w-page flex-1 px-4 pt-5 md:px-6">
-          <ModuleTabs />
           <Outlet />
         </main>
       </div>

@@ -19,11 +19,13 @@ import { faceApi } from "@/services/api/faceverification";
 import { useGeolocation, type Coordinates } from "@/hooks";
 import { useIdempotencyKey } from "@/hooks/useIdempotencyKey";
 import { useCheckIn, useCheckOut } from "../hooks/useAttendance";
-import { formatDistance, formatTime } from "@/utils/format";
+import { formatDistance, formatTime, formatMinutes } from "@/utils/format";
+import type { AttendanceSummary } from "@/types/api";
 import { toBackendCoordinate } from "@/utils/geo";
 import type { AttendanceGPSStatus } from "@/services/api/attendance";
 
 interface Props {
+  summary?: AttendanceSummary;
   mode: "in" | "out";
   branchId: string | null;
   attendanceId: string | null;
@@ -48,6 +50,7 @@ function locationPayload(coordinates: Coordinates | null) {
 }
 
 export function CheckInPanel({
+  summary,
   mode,
   branchId,
   attendanceId,
@@ -71,7 +74,7 @@ export function CheckInPanel({
   const mutation = mode === "in" ? checkIn : checkOut;
 
   const isIn = mode === "in";
-  const label = isIn ? "Kelganimni belgilash" : "Ketganimni belgilash";
+  const label = isIn ? "Keldim" : "Ketdim";
 
   useEffect(() => {
     if (!isIn) return;
@@ -224,15 +227,33 @@ export function CheckInPanel({
         )}
       </div>
 
-      <p className="mt-4 max-w-[70ch] text-base text-ink-600">
-        Joylashuv faqat davomatni tasdiqlash uchun ishlatiladi. Uni faqat ushbu amal paytida
-        so‘raymiz va doimiy kuzatmaymiz.
+      {summary && (
+        <div className="mt-4 grid grid-cols-2 gap-4 rounded-input bg-brand-600 p-4 text-white sm:grid-cols-3">
+          <div className="col-span-2 sm:col-span-1">
+            <p className="text-caption">Bugungi smena</p>
+            <p className="text-sub tabular-nums">
+              {summary.shift_start
+                ? `${formatTime(summary.shift_start)} – ${summary.shift_end ? formatTime(summary.shift_end) : "—"}`
+                : "Rejalashtirilmagan"}
+            </p>
+          </div>
+          <div>
+            <p className="text-caption">Ishlangan</p>
+            <p className="text-sub tabular-nums">{formatMinutes(summary.worked_minutes)}</p>
+          </div>
+          <div>
+            <p className="text-caption">Kechikish</p>
+            <p className="text-sub tabular-nums">{formatMinutes(summary.late_minutes)}</p>
+          </div>
+        </div>
+      )}
+      <p className="mt-4 max-w-[70ch] text-label text-ink-600">
+        Davomat uchun GPS kerak. Jonli kuzatuv smenada faqat roziligingiz bilan ishlaydi.
       </p>
       {isIn && (
         <p className="mt-2 max-w-[70ch] text-label text-ink-600">
-          Xodim o‘z yuzini kamera oldiga qo‘yib, kelganini tekshirish uchun kadr yuboradi. Kadr
-          saqlanmaydi. Biometrik rozilik bo‘lmasa yoki tekshiruv muvaffaqiyatsiz bo‘lsa, qo‘lda
-          tekshiruvni so‘rash mumkin.
+          Yuzni tekshirish uchun yuborilgan kadr saqlanmaydi. Qo‘lda tekshiruvni ham tanlashingiz
+          mumkin.
         </p>
       )}
 

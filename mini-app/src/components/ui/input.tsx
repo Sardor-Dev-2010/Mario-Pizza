@@ -6,7 +6,7 @@ import type { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes 
 import { cn } from "@/utils/cn";
 
 const base =
-  "min-h-11 w-full rounded-input border border-input bg-white px-3 text-base text-ink placeholder:text-ink-500 focus:border-indigo focus:outline-none focus:ring-4 focus:ring-cornflower disabled:bg-fog disabled:text-ink-500";
+  "min-h-11 w-full rounded-input border border-input bg-white px-3 text-base text-ink placeholder:text-ink-500 focus:border-indigo focus:outline-none focus:ring-4 focus:ring-cornflower disabled:bg-fog disabled:text-ink-500 aria-[invalid=true]:border-absent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-absent-bg";
 
 export function Label({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
   return (

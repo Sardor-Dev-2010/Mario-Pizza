@@ -1,12 +1,14 @@
 /**Employee 360 edit, status and role dialogs with validated forms.*/
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Info } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
-import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
+import { ConfirmDialog, Dialog, DialogFooter } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/input";
 
 import { useChangeRole, useChangeStatus, useUpdateEmployee } from "../hooks/employee.queries";
 import {
@@ -51,44 +53,46 @@ export function EmployeeEditDialog({
           });
           onClose();
         })}
-        className="space-y-3"
+        className="space-y-4"
       >
-        <div>
-          <Label htmlFor="edit-full-name">To‘liq ism</Label>
-          <Input id="edit-full-name" {...form.register("full_name")} />
-          <FieldError message={form.formState.errors.full_name?.message} />
+        <Field
+          label="To‘liq ism"
+          htmlFor="edit-full-name"
+          error={form.formState.errors.full_name?.message}
+          required
+        >
+          <Input {...form.register("full_name")} />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field
+            label="Lavozim"
+            htmlFor="edit-position"
+            error={form.formState.errors.position?.message}
+          >
+            <Input {...form.register("position")} />
+          </Field>
+          <Field label="Telefon" htmlFor="edit-phone">
+            <Input type="tel" {...form.register("phone")} />
+          </Field>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="edit-position">Lavozim</Label>
-            <Input id="edit-position" {...form.register("position")} />
-            <FieldError message={form.formState.errors.position?.message} />
-          </div>
-          <div>
-            <Label htmlFor="edit-phone">Telefon</Label>
-            <Input id="edit-phone" {...form.register("phone")} />
-          </div>
-        </div>
-        <div>
-          <Label htmlFor="edit-email">Email</Label>
-          <Input id="edit-email" type="email" {...form.register("email")} />
-          <FieldError message={form.formState.errors.email?.message} />
-        </div>
-        <div>
-          <Label htmlFor="edit-notes">Izoh</Label>
-          <Textarea id="edit-notes" {...form.register("notes")} />
-        </div>
-        <p className="text-caption text-ink-600">
+        <Field label="Email" htmlFor="edit-email" error={form.formState.errors.email?.message}>
+          <Input type="email" {...form.register("email")} />
+        </Field>
+        <Field label="Izoh" htmlFor="edit-notes" hint="Ichki izoh; xodimga ko‘rinmaydi.">
+          <Textarea {...form.register("notes")} />
+        </Field>
+        <p className="flex items-start gap-2 rounded-input bg-mist p-3 text-caption text-ink-600">
+          <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
           Rol va ruxsatlar faqat administrator tomonidan boshqariladi.
         </p>
-        <div className="flex justify-end gap-2">
+        <DialogFooter className="mt-0">
           <Button type="button" variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={update.isPending}>
-            {update.isPending ? "Saqlanmoqda…" : "Saqlash"}
+          <Button type="submit" loading={update.isPending}>
+            Saqlash
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   );
@@ -121,11 +125,9 @@ export function EmployeeStatusDialog({
       confirmLabel="O‘zgartirish"
       destructive={status !== "ACTIVE"}
     >
-      <div className="space-y-3">
-        <div>
-          <Label htmlFor="status-select">Holat</Label>
+      <div className="space-y-4">
+        <Field label="Holat" htmlFor="status-select" hint="O‘zgarish audit tarixiga yoziladi.">
           <Select
-            id="status-select"
             value={status}
             onChange={(event) => setStatus(event.target.value as EmploymentStatus)}
           >
@@ -134,17 +136,19 @@ export function EmployeeStatusDialog({
             <option value="SUSPENDED">To‘xtatilgan</option>
             <option value="TERMINATED">Ishdan chiqarilgan</option>
           </Select>
-        </div>
-        <div>
-          <Label htmlFor="status-reason">Sabab</Label>
+        </Field>
+        <Field
+          label="Sabab"
+          htmlFor="status-reason"
+          hint="Ixtiyoriy, 500 belgigacha."
+          error={!parsed.success ? "Sabab 500 belgidan oshmasligi kerak" : undefined}
+        >
           <Input
-            id="status-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Ixtiyoriy"
+            placeholder="Masalan: ta’til yoki ichki o‘tkazish"
           />
-          {!parsed.success && <FieldError message="Sabab 500 belgidan oshmasligi kerak" />}
-        </div>
+        </Field>
       </div>
     </ConfirmDialog>
   );
@@ -176,19 +180,18 @@ export function EmployeeRoleDialog({
       confirmLabel="Saqlash"
       destructive={role === "OWNER"}
     >
-      <div>
-        <Label htmlFor="role-select">Yangi rol</Label>
-        <Select
-          id="role-select"
-          value={role}
-          onChange={(event) => setRole(event.target.value as typeof role)}
-        >
+      <Field
+        label="Yangi rol"
+        htmlFor="role-select"
+        hint="Rol xodimning boshqaruv panelidagi imkoniyatlarini belgilaydi."
+        error={!valid ? "Noto‘g‘ri rol" : undefined}
+      >
+        <Select value={role} onChange={(event) => setRole(event.target.value as typeof role)}>
           <option value="EMPLOYEE">Xodim</option>
           <option value="MANAGER">Menejer</option>
           <option value="OWNER">Biznes egasi</option>
         </Select>
-        {!valid && <FieldError message="Noto‘g‘ri rol" />}
-      </div>
+      </Field>
     </ConfirmDialog>
   );
 }

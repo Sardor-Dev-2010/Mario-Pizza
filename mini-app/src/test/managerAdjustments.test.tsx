@@ -17,6 +17,7 @@ import { authenticate, renderWithProviders, resetStores } from "./helpers";
 vi.mock("@/features/compensation/api/compensation.api", () => ({
   compensationApi: {
     adjustments: vi.fn(),
+    penalties: vi.fn().mockResolvedValue({ count: 0, results: [], next: null, previous: null }),
     adjustmentAction: vi.fn(),
     createAdjustment: vi.fn(),
     periods: vi.fn(),
@@ -59,7 +60,8 @@ describe("manager adjustments", () => {
 
     renderWithProviders(<AdjustmentsPage />, { route: "/manager/penalties" });
     await screen.findByRole("heading", { name: "Jarimalar" });
-    expect(compensationApi.adjustments).toHaveBeenCalledWith({ adjustment_type: "DEDUCTION" });
+    expect(compensationApi.penalties).toHaveBeenCalledOnce();
+    expect(compensationApi.adjustments).toHaveBeenCalledTimes(1);
   });
 
   it("renders the real advances module (not the old placeholder)", async () => {

@@ -26,9 +26,14 @@ const STATUS_LABELS: Record<string, string> = {
   INTERVIEW: "Suhbat",
   HIRED: "Ishga olindi",
   VERIFIED: "Tasdiqlangan",
+  VERIFIED_INSIDE: "Ofis hududida",
   LOW_ACCURACY: "Past aniqlik",
   OUTSIDE_GEOFENCE: "Chegaradan tashqari",
+  LOCATION_PERMISSION_DENIED: "GPS ruxsati yo‘q",
+  LOCATION_UNAVAILABLE: "GPS ma’lumoti yo‘q",
   LOCATION_REVIEW_REQUIRED: "Joylashuv tekshiruvi kerak",
+  CHECK_IN: "Kelish",
+  CHECK_OUT: "Ketish",
 };
 
 export function statusLabel(value: string | null | undefined): string {

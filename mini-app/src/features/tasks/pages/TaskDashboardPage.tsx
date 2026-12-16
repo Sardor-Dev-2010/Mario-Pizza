@@ -2,18 +2,20 @@
 
 import { panelForRole } from "@/app/guards/panel";
 import { useQuery } from "@tanstack/react-query";
+import { Building2, ClipboardCheck, Store } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { Page, PageSection } from "@/components/layout/page";
+import { StatusBadge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
 import { asRows } from "@/hooks";
 
-import { TaskDashboardCards } from "../components/TaskComponents";
+import { TaskDashboardCards, TaskTable } from "../components/TaskComponents";
 import { useTaskDashboard, useTasks } from "../hooks/tasks.queries";
 import { useNavigate } from "react-router-dom";
-import { TaskTable } from "../components/TaskComponents";
 
 export function TaskDashboardPage() {
   const role = useAuthStore((s) => s.user?.role);
@@ -27,25 +29,38 @@ export function TaskDashboardPage() {
   const panel = panelForRole(role);
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Vazifalar monitoringi"
         description="Filiallar bo‘yicha vazifa holati va tekshirish navbati."
       />
-      {dashboard.isLoading && <LoadingState />}
-      {dashboard.isError && (
-        <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
-      )}
-      {dashboard.data && <TaskDashboardCards data={dashboard.data} />}
+      <PageSection title="Ko‘rsatkichlar" description="Barcha filiallar bo‘yicha jamlanma.">
+        {dashboard.isLoading && <LoadingState label="Vazifa ko‘rsatkichlari yuklanmoqda…" />}
+        {dashboard.isError && (
+          <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
+        )}
+        {dashboard.data && <TaskDashboardCards data={dashboard.data} />}
+      </PageSection>
       <Card>
         <CardHeader>
-          <CardTitle>Tekshirish navbati</CardTitle>
+          <div className="flex items-center gap-2">
+            <ClipboardCheck size={18} aria-hidden="true" className="text-ink-600" />
+            <CardTitle>Tekshirish navbati</CardTitle>
+          </div>
+          {submitted.data && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {submitted.data.count} ta vazifa
+            </span>
+          )}
         </CardHeader>
         <CardContent>
-          {submitted.isLoading && <LoadingState />}
-          {submitted.data && (
+          {submitted.isError && (
+            <ErrorState error={submitted.error} onRetry={() => void submitted.refetch()} />
+          )}
+          {!submitted.isError && (
             <TaskTable
-              rows={submitted.data.results}
+              rows={submitted.data?.results ?? []}
+              loading={submitted.isLoading}
               onOpen={(id) => navigate(`/${panel}/tasks/${id}`)}
             />
           )}
@@ -53,24 +68,40 @@ export function TaskDashboardPage() {
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>Filiallar</CardTitle>
+          <div className="flex items-center gap-2">
+            <Building2 size={18} aria-hidden="true" className="text-ink-600" />
+            <CardTitle>Filiallar</CardTitle>
+          </div>
         </CardHeader>
         <CardContent>
-          <ul className="space-y-2">
-            {asRows(branches.data).map((branch) => (
-              <li
-                key={branch.id}
-                className="flex items-center justify-between border-b border-fog py-2"
-              >
-                <span className="text-base text-ink">{branch.name}</span>
-                <span className="text-label text-ink-600">
-                  {role === "EMPLOYEE" ? "ko‘rish cheklangan" : "boshqaruv ruxsati"}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {branches.isError && (
+            <ErrorState error={branches.error} onRetry={() => void branches.refetch()} />
+          )}
+          {!branches.isError && asRows(branches.data).length === 0 && (
+            <EmptyState
+              bare
+              title="Filial yo‘q"
+              description="Sizga filial biriktirilmagan."
+              icon={<Store size={32} strokeWidth={1.75} />}
+            />
+          )}
+          {asRows(branches.data).length > 0 && (
+            <ul className="divide-y divide-fog">
+              {asRows(branches.data).map((branch) => (
+                <li key={branch.id} className="flex items-center justify-between gap-3 py-3">
+                  <span className="inline-flex items-center gap-2 text-base text-ink">
+                    <Store size={16} aria-hidden="true" className="text-ink-400" />
+                    {branch.name}
+                  </span>
+                  <StatusBadge tone={role === "EMPLOYEE" ? "off" : "info"}>
+                    {role === "EMPLOYEE" ? "ko‘rish cheklangan" : "boshqaruv ruxsati"}
+                  </StatusBadge>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
-    </section>
+    </Page>
   );
 }

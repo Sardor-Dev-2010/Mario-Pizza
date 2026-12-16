@@ -1,9 +1,11 @@
 /**Compensation dashboard: real backend aggregates and policy state.*/
 
 import { useQuery } from "@tanstack/react-query";
+import { Wallet } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { Page, PageSection } from "@/components/layout/page";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
@@ -25,19 +27,38 @@ export function CompensationDashboardPage() {
     activeBranch ? { branch_id: activeBranch } : undefined,
   );
   const policy = useCompensationPolicy(activeBranch ?? asRows(branches.data)[0]?.id);
+  const branchName = asRows(branches.data).find((branch) => branch.id === activeBranch)?.name;
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Maosh va kompensatsiya"
         description="Maosh, mukofot va chegirmalar bo‘yicha moliyaviy ko‘rsatkichlar."
       />
-      {report.isLoading && <LoadingState />}
-      {report.isError && <ErrorState error={report.error} onRetry={() => void report.refetch()} />}
-      {report.data && <SummaryCards report={report.data} />}
-      {activeBranch && (
+      <PageSection
+        title="Umumiy ko‘rsatkichlar"
+        description={
+          branchName
+            ? `${branchName} filiali bo‘yicha maosh jamlanmasi.`
+            : "Barcha filiallar bo‘yicha maosh jamlanmasi."
+        }
+      >
+        {report.isLoading && <LoadingState label="Moliyaviy ko‘rsatkichlar yuklanmoqda…" />}
+        {report.isError && (
+          <ErrorState error={report.error} onRetry={() => void report.refetch()} />
+        )}
+        {report.data && <SummaryCards report={report.data} />}
+      </PageSection>
+      {activeBranch ? (
         <PolicyCard policy={policy.data} branchId={activeBranch} canEdit={isOwnerRole(role)} />
+      ) : (
+        <EmptyState
+          bare
+          title="Filial tanlanmagan"
+          description="Moliyaviy siyosatni ko‘rish uchun yuqoridan filial tanlang."
+          icon={<Wallet size={32} strokeWidth={1.75} />}
+        />
       )}
-    </section>
+    </Page>
   );
 }

@@ -5,8 +5,10 @@ import { isManagerRole } from "@/types/api";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { ClipboardList, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { Page, PageSection } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
@@ -38,18 +40,36 @@ export function TaskManagementPage() {
   });
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Vazifalar boshqaruvi"
         description="Vazifalar, tayinlashlar va tekshirish navbati."
         actions={
-          canManage ? <Button onClick={() => setCreating(true)}>Yangi vazifa</Button> : undefined
+          canManage ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={18} aria-hidden="true" /> Yangi vazifa
+            </Button>
+          ) : undefined
         }
       />
-      {dashboard.data && <TaskDashboardCards data={dashboard.data} />}
+      <PageSection title="Ko‘rsatkichlar" description="Barcha vazifalar bo‘yicha jamlanma.">
+        {dashboard.isLoading && <LoadingState label="Vazifa ko‘rsatkichlari yuklanmoqda…" />}
+        {dashboard.isError && (
+          <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
+        )}
+        {dashboard.data && <TaskDashboardCards data={dashboard.data} />}
+      </PageSection>
       <Card>
         <CardHeader>
-          <CardTitle>Vazifalar ro‘yxati</CardTitle>
+          <div className="flex items-center gap-2">
+            <ClipboardList size={18} aria-hidden="true" className="text-ink-600" />
+            <CardTitle>Vazifalar ro‘yxati</CardTitle>
+          </div>
+          {tasks.data && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {tasks.data.count} ta vazifa
+            </span>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
           <TaskFilters
@@ -57,17 +77,19 @@ export function TaskManagementPage() {
             onChange={setParams}
             branches={asRows(branches.data).map((b) => ({ id: b.id, name: b.name }))}
           />
-          {tasks.isLoading && <LoadingState />}
           {tasks.isError && <ErrorState error={tasks.error} onRetry={() => void tasks.refetch()} />}
-          {tasks.data && (
+          {!tasks.isError && (
             <TaskTable
-              rows={tasks.data.results}
+              rows={tasks.data?.results ?? []}
+              loading={tasks.isLoading}
               onOpen={(id) => navigate(`/${panel}/tasks/${id}`)}
               showActions={canManage}
               onAction={(id, name) => void action.mutateAsync({ id, action: name })}
               emptyAction={
                 canManage ? (
-                  <Button onClick={() => setCreating(true)}>Yangi vazifa</Button>
+                  <Button onClick={() => setCreating(true)}>
+                    <Plus size={18} aria-hidden="true" /> Yangi vazifa
+                  </Button>
                 ) : undefined
               }
             />
@@ -80,6 +102,6 @@ export function TaskManagementPage() {
         branches={asRows(branches.data).map((b) => ({ id: b.id, name: b.name }))}
         employees={asRows(employees.data).map((e) => ({ id: e.id, full_name: e.full_name }))}
       />
-    </section>
+    </Page>
   );
 }

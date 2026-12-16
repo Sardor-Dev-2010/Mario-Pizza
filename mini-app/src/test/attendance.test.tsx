@@ -3,8 +3,13 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AttendanceHistory } from "@/features/attendance/components/AttendanceHistory";
 import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
-import { useCheckIn, useCheckOut } from "@/features/attendance/hooks/useAttendance";
+import {
+  useAttendanceRecords,
+  useCheckIn,
+  useCheckOut,
+} from "@/features/attendance/hooks/useAttendance";
 
 import { renderWithProviders } from "./helpers";
 
@@ -24,10 +29,17 @@ vi.mock("@/hooks", () => ({
     error: null,
     locate,
   }),
-  asRows: (data: unknown) => (Array.isArray(data) ? data : []),
+  asRows: (data: unknown) => {
+    if (Array.isArray(data)) return data;
+    if (data && typeof data === "object" && "results" in data) {
+      return (data as { results: unknown[] }).results;
+    }
+    return [];
+  },
 }));
 
 vi.mock("@/features/attendance/hooks/useAttendance", () => ({
+  attendanceKeys: { record: (id: string) => ["attendance", "record", id] },
   useAttendanceSummary: vi.fn(),
   useAttendanceRecords: vi.fn(),
   usePendingEvents: vi.fn(),
@@ -76,7 +88,7 @@ describe("check-in panel", () => {
     renderWithProviders(
       <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Kelganimni belgilash/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Keldim/i }));
     await waitFor(() => expect(locate).toHaveBeenCalled());
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
     expect(mutateAsync).not.toHaveBeenCalled();
@@ -110,7 +122,7 @@ describe("check-in panel", () => {
     renderWithProviders(
       <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Kelganimni belgilash/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Keldim/i }));
     await waitFor(() => expect(locate).toHaveBeenCalled());
     fireEvent.click(await screen.findByRole("button", { name: "Yuzni skanerlash" }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
@@ -129,7 +141,7 @@ describe("check-in panel", () => {
       isPending: true,
     } as unknown as ReturnType<typeof useCheckIn>);
     renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} />);
-    expect(screen.getByRole("button", { name: /Kelganimni belgilash/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Keldim/i })).toBeDisabled();
   });
 
   it("keeps a manual check-in rejection inside the check-in component", async () => {
@@ -151,6 +163,30 @@ describe("check-in panel", () => {
     expect(screen.getByRole("button", { name: /Tasdiqlash kutilmoqda/i })).toBeDisabled();
   });
 
+  it("paginates attendance history without a period filter", async () => {
+    vi.mocked(useAttendanceRecords).mockReturnValue({
+      data: {
+        count: 25,
+        next: "http://api/?page=2",
+        previous: null,
+        results: [
+          { id: "r-1", work_date: "2026-12-01", branch_name: "Toshkent", status: "CLOSED" },
+        ],
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    } as never);
+    renderWithProviders(<AttendanceHistory />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Keyingi sahifa" }));
+
+    await waitFor(() =>
+      expect(useAttendanceRecords).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })),
+    );
+  });
+
   it("uses the check-out endpoint with rounded GPS for an open session", async () => {
     const mutateAsync = vi.fn().mockResolvedValue({});
     vi.mocked(useCheckOut).mockReturnValue({
@@ -163,7 +199,7 @@ describe("check-in panel", () => {
       accuracy: 25,
     };
     renderWithProviders(<CheckInPanel mode="out" branchId="b-1" attendanceId="a-1" />);
-    fireEvent.click(screen.getByRole("button", { name: /Ketganimni belgilash/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Ketdim/i }));
     await waitFor(() => expect(screen.getByRole("dialog")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /^Yuborish$/i }));
     await waitFor(() =>

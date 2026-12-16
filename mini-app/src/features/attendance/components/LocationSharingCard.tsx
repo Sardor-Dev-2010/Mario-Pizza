@@ -17,82 +17,86 @@ export function LocationSharingCard({ attendanceId }: { attendanceId: string | n
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [lastSentAt, setLastSentAt] = useState<string | null>(null);
-  const watchRef = useRef<number | null>(null);
-  const intervalRef = useRef<number | null>(null);
-  const coordsRef = useRef<GeolocationCoordinates | null>(null);
-  const sendRef = useRef<() => Promise<void>>(async () => {});
+  const generation = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
+  const pending = useRef(Promise.resolve());
 
-  const clearWatchers = useCallback(() => {
-    if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
-    watchRef.current = null;
-    if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
-    intervalRef.current = null;
-    coordsRef.current = null;
+  const cancel = useCallback(() => {
+    generation.current++;
+    window.clearTimeout(timer.current);
   }, []);
 
-  const stop = useCallback(
-    (notifyServer: boolean) => {
-      clearWatchers();
-      setEnabled(false);
-      setLocating(false);
-      if (notifyServer && attendanceId) {
-        void attendanceApi
-          .shareLocation(attendanceId, { sharing: false })
-          .catch((error: unknown) => setMessage(errorMessage(error)));
-      }
-    },
-    [attendanceId, clearWatchers],
-  );
-
-  useEffect(() => () => clearWatchers(), [clearWatchers]);
   useEffect(() => {
-    if (!attendanceId) stop(false);
-  }, [attendanceId, stop]);
+    setEnabled(false);
+    setLocating(false);
+    setLastSentAt(null);
+    setMessage(null);
+    return cancel;
+  }, [attendanceId, cancel]);
 
-  const send = useCallback(async () => {
-    const coords = coordsRef.current;
-    if (!attendanceId || !coords) return;
-    try {
-      const result = await attendanceApi.shareLocation(attendanceId, {
-        sharing: true,
-        latitude: toBackendCoordinate(coords.latitude),
-        longitude: toBackendCoordinate(coords.longitude),
-        accuracy_meters: Math.max(1, Math.round(coords.accuracy)),
-      });
-      setLastSentAt(result.updated_at);
-      setMessage(null);
-    } catch (error) {
-      setMessage(errorMessage(error));
-    }
-  }, [attendanceId]);
-  sendRef.current = send;
+  const stop = (reason: string | null = null) => {
+    cancel();
+    const current = generation.current;
+    setEnabled(false);
+    setLocating(false);
+    setMessage(reason);
+    if (!attendanceId) return;
+    // Clear after the last in-flight update, even if the GPS permission was revoked.
+    pending.current = pending.current.then(async () => {
+      try {
+        await attendanceApi.shareLocation(attendanceId, { sharing: false });
+      } catch (error) {
+        if (current === generation.current) setMessage(errorMessage(error));
+      }
+    });
+  };
 
   const start = () => {
     if (!attendanceId) return;
-    if (!("geolocation" in navigator)) {
+    if (!navigator.geolocation) {
       setMessage("Bu brauzer joylashuvni qo‘llab-quvvatlamaydi.");
       return;
     }
     setLocating(true);
+    setLastSentAt(null);
     setMessage("Joylashuv aniqlanmoqda…");
     setEnabled(true);
-    watchRef.current = navigator.geolocation.watchPosition(
-      (position) => {
-        coordsRef.current = position.coords;
-        setLocating(false);
-        void sendRef.current();
-      },
-      (error) => {
-        setMessage(
-          error.code === error.PERMISSION_DENIED
-            ? "Joylashuv ruxsati berilmadi. Brauzer sozlamalaridan ruxsat bering."
-            : "Joylashuv olinmadi. Qaytadan urinib ko‘ring.",
-        );
-        stop(false);
-      },
-      { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 },
-    );
-    intervalRef.current = window.setInterval(() => void sendRef.current(), SEND_INTERVAL_MS);
+    const current = ++generation.current;
+    const locate = () =>
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          if (generation.current !== current) return;
+          setLocating(false);
+          pending.current = pending.current.then(async () => {
+            if (generation.current !== current) return;
+            try {
+              const result = await attendanceApi.shareLocation(attendanceId, {
+                sharing: true,
+                latitude: toBackendCoordinate(coords.latitude),
+                longitude: toBackendCoordinate(coords.longitude),
+                accuracy_meters: Math.max(1, Math.round(coords.accuracy)),
+              });
+              if (generation.current !== current) return;
+              setLastSentAt(result.updated_at);
+              setMessage(null);
+            } catch (error) {
+              if (generation.current !== current) return;
+              setMessage(errorMessage(error));
+            }
+            timer.current = window.setTimeout(locate, SEND_INTERVAL_MS);
+          });
+        },
+        (error) => {
+          if (generation.current !== current) return;
+          stop(
+            error.code === error.PERMISSION_DENIED
+              ? "Joylashuv ruxsati berilmadi. Brauzer sozlamalaridan ruxsat bering."
+              : "Joylashuv olinmadi. Qaytadan urinib ko‘ring.",
+          );
+        },
+        { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 },
+      );
+    locate();
   };
 
   return (
@@ -103,15 +107,15 @@ export function LocationSharingCard({ attendanceId }: { attendanceId: string | n
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-base text-ink-600">
-          Ish vaqtida joylashuvingizni menejerga ko‘rsatish. Har 30 soniyada yangilanadi va
-          o‘chirilganda darhol to‘xtaydi.
+          Sahifa ochiq turganda menejer va biznes egasi joylashuvingizni ko‘radi. Har 30 soniyada
+          yangi joylashuv so‘raladi. Oxirgi nuqta 10 daqiqagacha ko‘rinadi.
         </p>
         {attendanceId ? (
           <button
             type="button"
             role="switch"
             aria-checked={enabled}
-            onClick={() => (enabled ? stop(true) : start())}
+            onClick={() => (enabled ? stop() : start())}
             className="flex min-h-11 items-center gap-3 rounded-btn text-label font-semibold text-ink"
           >
             <span

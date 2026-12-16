@@ -5,12 +5,14 @@ import { isManagerRole, isOwnerRole } from "@/types/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { CalendarRange, Plus } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { AdvancesPage } from "@/features/advances/pages/AdvancesPage";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { ErrorState } from "@/components/ui/feedback";
 import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
@@ -33,32 +35,42 @@ export function PayrollPage() {
   });
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Ish haqi"
         description="Maosh davrlari, hisoblash → tasdiqlash → yopish va avanslar bitta panelda. Yopilgan davr o‘zgarishga yopiq."
         actions={
-          canManage ? <Button onClick={() => setCreating(true)}>Yangi davr</Button> : undefined
+          canManage ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={18} aria-hidden="true" /> Yangi davr
+            </Button>
+          ) : undefined
         }
       />
       <Card>
         <CardHeader>
-          <CardTitle>Davrlar</CardTitle>
+          <div className="flex items-center gap-2">
+            <CalendarRange size={18} aria-hidden="true" className="text-ink-600" />
+            <CardTitle>Davrlar</CardTitle>
+          </div>
+          {periods.data && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {periods.data.count} ta davr
+            </span>
+          )}
         </CardHeader>
         <CardContent>
-          {periods.isLoading && <LoadingState />}
           {periods.isError && (
             <ErrorState error={periods.error} onRetry={() => void periods.refetch()} />
           )}
-          {periods.data && (
+          {!periods.isError && (
             <PayrollPeriodTable
-              rows={periods.data.results}
+              rows={periods.data?.results ?? []}
+              loading={periods.isLoading}
               canManage={canManage}
               canClose={canClose}
               onSelect={(id) => navigate(`/${panel}/compensation/payroll/${id}`)}
-              onAction={(id, name, payload) =>
-                void action.mutateAsync({ id, action: name, payload })
-              }
+              onAction={(id, name, payload) => action.mutate({ id, action: name, payload })}
             />
           )}
         </CardContent>
@@ -69,6 +81,6 @@ export function PayrollPage() {
         branches={asRows(branches.data).map((branch) => ({ id: branch.id, name: branch.name }))}
       />
       {isOwnerRole(role) ? <AdvancesPage embedded /> : null}
-    </section>
+    </Page>
   );
 }

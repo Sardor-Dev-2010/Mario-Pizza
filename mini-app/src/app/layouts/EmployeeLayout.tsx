@@ -1,13 +1,7 @@
-/**Employee panel layout: shared AppShell with a role-specific panel marker.*/
+/**Employee panel layout: dedicated mobile-first app shell with bottom navigation.*/
 
-import { Outlet } from "react-router-dom";
-
-import { AppShell } from "./AppShell";
+import { EmployeeShell } from "./EmployeeShell";
 
 export function EmployeeLayout() {
-  return (
-    <AppShell panel="employee">
-      <Outlet />
-    </AppShell>
-  );
+  return <EmployeeShell />;
 }

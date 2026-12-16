@@ -66,6 +66,7 @@ export const compensationApi = {
   activateSalary: (id: string) => api.post<SalaryRow>(endpoints.compensation.salaryActivate(id)),
   adjustments: (params?: Params) =>
     api.get<Paginated<AdjustmentRow>>(endpoints.compensation.adjustments, { params }),
+  penalties: () => api.get<Paginated<AdjustmentRow>>(endpoints.compensation.penalties),
   createAdjustment: (payload: AdjustmentPayload) =>
     api.post<AdjustmentRow>(endpoints.compensation.adjustments, payload),
   adjustmentAction: (id: string, action: string, payload?: object) =>

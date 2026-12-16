@@ -67,6 +67,7 @@ export const endpoints = {
     list: "/branches/",
     detail: (id: string) => `/branches/${id}/`,
     geofences: (id: string) => `/branches/${id}/geofences/`,
+    geofenceDetail: (id: string, geofenceId: string) => `/branches/${id}/geofences/${geofenceId}/`,
     policies: (id: string) => `/branches/${id}/policies/`,
   },
   departments: {
@@ -118,6 +119,7 @@ export const endpoints = {
     salaries: "/compensation/salaries/",
     salaryActivate: (id: string) => `/compensation/salaries/${id}/activate/`,
     adjustments: "/compensation/adjustments/",
+    penalties: "/penalties/",
     adjustmentAction: (id: string, action: string) => `/compensation/adjustments/${id}/${action}/`,
     periods: "/compensation/payroll-periods/",
     periodAction: (id: string, action: string) => `/compensation/payroll-periods/${id}/${action}/`,

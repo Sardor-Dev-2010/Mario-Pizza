@@ -14,6 +14,7 @@ vi.mock("@/services/api/faceverification", () => ({
     grantConsent: vi.fn(),
     refuseOrWithdrawConsent: vi.fn(),
     enroll: vi.fn(),
+    getEnrollment: vi.fn(),
   },
 }));
 
@@ -34,6 +35,12 @@ beforeEach(() => {
   resetStores();
   authenticate({ role: "EMPLOYEE" });
   vi.mocked(faceApi.getConsent).mockResolvedValue(CONSENT as never);
+  vi.mocked(faceApi.getEnrollment).mockResolvedValue({
+    status: "NOT_RUN",
+    enrolled_at: null,
+    revoked_at: null,
+    has_template: false,
+  } as never);
 });
 
 describe("face consent document", () => {
@@ -53,5 +60,17 @@ describe("face consent document", () => {
     renderWithProviders(<FaceEnrollmentPage />, { route: "/employee/face" });
     expect(await screen.findByText("Holat: Tekshirilmagan")).toBeInTheDocument();
     expect(screen.queryByText(/NOT_RUN/)).not.toBeInTheDocument();
+  });
+
+  it("loads an existing enrollment status instead of assuming NOT_RUN", async () => {
+    vi.mocked(faceApi.getEnrollment).mockResolvedValue({
+      status: "VERIFIED",
+      enrolled_at: "2026-12-01T10:00:00Z",
+      revoked_at: null,
+      has_template: true,
+    } as never);
+    renderWithProviders(<FaceEnrollmentPage />, { route: "/employee/face" });
+    expect(await screen.findByText("Holat: Tasdiqlangan")).toBeInTheDocument();
+    expect(await screen.findByText("Yuz namunasi avval yuklangan.")).toBeInTheDocument();
   });
 });

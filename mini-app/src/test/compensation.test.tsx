@@ -1,9 +1,10 @@
 /**Phase 6 Module 2 — Compensation frontend tests.*/
 
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { compensationApi } from "@/features/compensation/api/compensation.api";
+import { PeriodForm, PolicyCard } from "@/features/compensation/components/CompensationComponents";
 import { AdjustmentsPage } from "@/features/compensation/pages/AdjustmentsPage";
 import { CompensationDashboardPage } from "@/features/compensation/pages/CompensationDashboardPage";
 import { MyCompensationPage } from "@/features/compensation/pages/MyCompensationPage";
@@ -13,6 +14,18 @@ import { branchesApi } from "@/services/api/branches";
 import { employeesApi } from "@/services/api/employees";
 
 import { authenticate, mockUser, renderWithProviders, resetStores } from "./helpers";
+
+it("defaults payroll to the local month just after midnight", () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 11, 1, 2));
+    renderWithProviders(<PeriodForm open onClose={vi.fn()} branches={[]} />);
+    expect(screen.getByLabelText("Boshlanishi")).toHaveValue("2026-12-01");
+    expect(screen.getByLabelText("Tugashi")).toHaveValue("2026-12-01");
+  } finally {
+    vi.useRealTimers();
+  }
+});
 
 vi.mock("@/features/compensation/api/compensation.api", () => ({
   compensationApi: {
@@ -147,6 +160,58 @@ beforeEach(() => {
   vi.mocked(compensationApi.periodAction).mockResolvedValue(periodRow as never);
 });
 
+describe("policy card", () => {
+  const policyData = {
+    id: "pol-1",
+    branch: "b-1",
+    branch_name: "Toshkent",
+    currency: "UZS",
+    monthly_proration: "FULL_PERIOD",
+    minutes_per_hour: 60,
+    working_days_per_month: 27,
+    hours_per_day: 8,
+    rounding_decimal_places: 2,
+    rounding_mode: "ROUND_HALF_UP",
+    overtime_enabled: false,
+    overtime_multiplier: null,
+    is_active: true,
+    is_complete: true,
+  };
+
+  it("syncs the saved policy into the form after load", async () => {
+    const { rerender } = renderWithProviders(<PolicyCard policy={null} branchId="b-1" canEdit />);
+    expect(screen.getByLabelText("Valyuta")).toHaveValue("UZS");
+
+    rerender(
+      <PolicyCard
+        policy={{ ...policyData, currency: "USD", working_days_per_month: 22 } as never}
+        branchId="b-1"
+        canEdit
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByLabelText("Valyuta")).toHaveValue("USD"));
+    expect(screen.getByLabelText("Ish kuni / oy")).toHaveValue(22);
+  });
+
+  it("requires and submits the overtime multiplier", async () => {
+    vi.mocked(compensationApi.updatePolicy).mockResolvedValue(policyData as never);
+    renderWithProviders(<PolicyCard policy={policyData as never} branchId="b-1" canEdit />);
+
+    fireEvent.click(screen.getByLabelText("Qo‘shimcha ish vaqtini hisoblash"));
+    const multiplier = await screen.findByLabelText("Koeffitsiyent");
+    fireEvent.change(multiplier, { target: { value: "1.5" } });
+    fireEvent.click(screen.getByRole("button", { name: "Siyosatni saqlash" }));
+
+    await waitFor(() =>
+      expect(compensationApi.updatePolicy).toHaveBeenCalledWith(
+        "b-1",
+        expect.objectContaining({ overtime_enabled: true, overtime_multiplier: "1.5" }),
+      ),
+    );
+  });
+});
+
 describe("compensation dashboard", () => {
   it("renders real totals from the report API", async () => {
     renderWithProviders(<CompensationDashboardPage />);
@@ -196,10 +261,13 @@ describe("adjustments", () => {
 });
 
 describe("payroll", () => {
-  it("renders periods and triggers calculation", async () => {
+  it("renders periods and asks for confirmation before recalculation", async () => {
     renderWithProviders(<PayrollPage />);
     expect((await screen.findAllByText("Toshkent")).length).toBeGreaterThan(0);
-    fireEvent.click((await screen.findAllByRole("button", { name: "Hisoblash" }))[0]);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Qayta hisoblash" }))[0]);
+    const dialog = await screen.findByRole("dialog");
+    expect(compensationApi.periodAction).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Qayta hisoblash" }));
     await waitFor(() =>
       expect(vi.mocked(compensationApi.periodAction).mock.calls[0].slice(0, 2)).toEqual([
         "p-1",

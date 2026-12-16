@@ -4,18 +4,28 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EmployeeOnboardingDialog } from "@/features/employees/components/EmployeeOnboardingDialog";
-import { useCreateEmployee, useInviteEmployee } from "@/features/employees/hooks/employee.queries";
+import {
+  useChangeRole,
+  useCreateEmployee,
+  useInviteEmployee,
+} from "@/features/employees/hooks/employee.queries";
 
 import { renderWithProviders, resetStores } from "./helpers";
 
 vi.mock("@/features/employees/hooks/employee.queries", () => ({
   useCreateEmployee: vi.fn(),
   useInviteEmployee: vi.fn(),
+  useChangeRole: vi.fn(),
 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
   resetStores();
+  vi.mocked(useChangeRole).mockReturnValue({
+    mutateAsync: vi.fn(),
+    reset: vi.fn(),
+    isPending: false,
+  } as unknown as ReturnType<typeof useChangeRole>);
 });
 
 describe("EmployeeOnboardingDialog (Phase 23)", () => {
@@ -84,6 +94,33 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
     await waitFor(() => expect(clipboardWrite).toHaveBeenCalledWith("secret-once-123"));
   });
 
+  it("selects the first branch when the branch list arrives after mount", async () => {
+    vi.mocked(useCreateEmployee).mockReturnValue({
+      mutateAsync: vi.fn(),
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useCreateEmployee>);
+    vi.mocked(useInviteEmployee).mockReturnValue({
+      mutateAsync: vi.fn(),
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useInviteEmployee>);
+    const { rerender } = renderWithProviders(
+      <EmployeeOnboardingDialog open onClose={() => {}} branches={[]} />,
+    );
+    expect(screen.getByLabelText("Taklif filiali")).toBeInTheDocument();
+
+    rerender(
+      <EmployeeOnboardingDialog
+        open
+        onClose={() => {}}
+        branches={[{ id: "b-1", name: "Markaziy" }]}
+      />,
+    );
+
+    await waitFor(() => expect(screen.getByLabelText("Taklif filiali")).toHaveValue("b-1"));
+  });
+
   it("requires name, phone, branch", async () => {
     const createAsync = vi.fn();
     vi.mocked(useCreateEmployee).mockReturnValue({
@@ -101,5 +138,51 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Xodim yaratish" }));
     expect(createAsync).not.toHaveBeenCalled();
+  });
+
+  it("creates a manager by promoting the new user after creation", async () => {
+    const createAsync = vi.fn().mockResolvedValue({
+      employee_id: "u-manager",
+      temporary_password: "manager-once",
+    });
+    const roleAsync = vi.fn().mockResolvedValue({ employee_id: "u-manager", role: "MANAGER" });
+    vi.mocked(useCreateEmployee).mockReturnValue({
+      mutateAsync: createAsync,
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useCreateEmployee>);
+    vi.mocked(useInviteEmployee).mockReturnValue({
+      mutateAsync: vi.fn().mockResolvedValue({ invitation_url: "https://x" }),
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useInviteEmployee>);
+    vi.mocked(useChangeRole).mockReturnValue({
+      mutateAsync: roleAsync,
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useChangeRole>);
+
+    renderWithProviders(
+      <EmployeeOnboardingDialog
+        open
+        onClose={() => {}}
+        branches={[{ id: "b-1", name: "Markaziy" }]}
+        role="MANAGER"
+      />,
+    );
+
+    expect(screen.getByRole("dialog")).toHaveAttribute("aria-label", "Menejer qo‘shish");
+    fireEvent.change(screen.getByLabelText("Ism va familiya"), {
+      target: { value: "Menejer Test" },
+    });
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), {
+      target: { value: "+998901112244" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Menejer yaratish" }));
+
+    expect(await screen.findByText("manager-once")).toBeInTheDocument();
+    expect(screen.getByText(/Menejer yaratildi/)).toBeInTheDocument();
+    expect(screen.getByText(/Menejer o‘z telefon raqami/)).toBeInTheDocument();
+    expect(roleAsync).toHaveBeenCalledWith({ id: "u-manager", role: "MANAGER" });
   });
 });

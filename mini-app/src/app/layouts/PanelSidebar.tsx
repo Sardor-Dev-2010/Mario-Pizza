@@ -7,6 +7,7 @@ import { useLocation } from "react-router-dom";
 import { activeNavPath, navSectionsForRole } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
 import { cn } from "@/utils/cn";
+import { initials } from "@/utils/format";
 import type { UserRole } from "@/types/api";
 
 import { SidebarSection } from "./SidebarSection";
@@ -22,6 +23,7 @@ export function PanelSidebar({
   rail?: boolean;
 }) {
   const logout = useAuthStore((s) => s.logout);
+  const user = useAuthStore((s) => s.user);
   const { pathname } = useLocation();
   const groups = navSectionsForRole(role);
   const activePath = activeNavPath(
@@ -65,16 +67,31 @@ export function PanelSidebar({
           />
         ))}
       </nav>
-      <button
-        type="button"
-        onClick={() => void logout()}
-        aria-label="Chiqish"
-        title="Chiqish"
-        className="m-3 flex min-h-11 items-center justify-center gap-2 rounded-btn text-label font-semibold text-ink hover:bg-powder"
-      >
-        <LogOut size={18} aria-hidden="true" />
-        <span className={rail ? "hidden lg:inline" : "inline"}>Chiqish</span>
-      </button>
+      <div className="border-t border-fog p-3">
+        <div className="flex items-center gap-2 px-2 py-1">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-powder text-label font-bold text-brand-700">
+            {initials(user?.full_name ?? "")}
+          </span>
+          <div className={cn("min-w-0 flex-1", rail && "hidden lg:block")}>
+            <p className="truncate text-label font-semibold text-ink">{user?.full_name}</p>
+            <p className="truncate text-caption text-ink-600">
+              {label.charAt(0).toUpperCase() + label.slice(1)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void logout()}
+            aria-label="Chiqish"
+            title="Chiqish"
+            className={cn(
+              "flex min-h-11 min-w-11 items-center justify-center rounded-btn text-ink-600 hover:bg-powder hover:text-ink",
+              rail && "hidden lg:flex",
+            )}
+          >
+            <LogOut size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </aside>
   );
 }

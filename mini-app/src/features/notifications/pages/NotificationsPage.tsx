@@ -1,14 +1,28 @@
 /**Notifications: list, unread count, read actions and preferences.*/
 
-import { BellOff, CheckCheck, Settings2 } from "lucide-react";
+import {
+  Bell,
+  BellOff,
+  CheckCheck,
+  CheckCircle2,
+  LoaderCircle,
+  MinusCircle,
+  Settings2,
+  XCircle,
+} from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
+import { StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { Pagination } from "@/components/ui/pagination";
+import { Switch } from "@/components/ui/switch";
+import { Tooltip } from "@/components/ui/tooltip";
 import { asRows } from "@/hooks";
 import { panelPath } from "@/app/navigation";
 import { useAuthStore } from "@/stores/auth";
@@ -27,12 +41,43 @@ const CHANNEL_LABELS: Record<NotificationChannel, string> = {
   SMS: "SMS",
 };
 
+type Availability = "loading" | "error" | "on" | "off";
+
+/**One channel state shown as icon + word, never color alone.*/
+function ChannelState({ availability }: { availability: Availability }) {
+  const icon =
+    availability === "loading" ? (
+      <LoaderCircle size={16} className="animate-spin" aria-hidden="true" />
+    ) : availability === "error" ? (
+      <XCircle size={16} aria-hidden="true" />
+    ) : availability === "on" ? (
+      <CheckCircle2 size={16} aria-hidden="true" />
+    ) : (
+      <MinusCircle size={16} aria-hidden="true" />
+    );
+  const label =
+    availability === "loading"
+      ? "Yuklanmoqda…"
+      : availability === "error"
+        ? "Aniqlanmadi"
+        : availability === "on"
+          ? "Yoqilgan"
+          : "O‘chirilgan";
+  return (
+    <span className="flex min-w-0 items-center gap-2 text-label text-ink-600">
+      {icon}
+      <span className="truncate">{label}</span>
+    </span>
+  );
+}
+
 export function NotificationsPage() {
   const client = useQueryClient();
   const role = useAuthStore((state) => state.user?.role) ?? "EMPLOYEE";
+  const [page, setPage] = useState(1);
   const list = useQuery({
-    queryKey: ["notifications", "list"],
-    queryFn: () => notificationsApi.list({ page_size: 50 }),
+    queryKey: ["notifications", "list", page],
+    queryFn: () => notificationsApi.list({ page, page_size: 50 }),
   });
   const unreadCount = useQuery({
     queryKey: ["notifications", "unread-count"],
@@ -66,10 +111,11 @@ export function NotificationsPage() {
   });
 
   const rows = asRows(list.data);
+  const hasNext = !Array.isArray(list.data) && Boolean(list.data?.next);
   const unread = unreadCount.data?.unread ?? 0;
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Bildirishnomalar"
         description={`${unread} ta o‘qilmagan xabar`}
@@ -77,9 +123,10 @@ export function NotificationsPage() {
           <Button
             variant="secondary"
             onClick={() => void markAll.mutateAsync()}
-            disabled={!unread || markAll.isPending}
+            disabled={!unread}
+            loading={markAll.isPending}
           >
-            <CheckCheck size={18} /> Barchasini o‘qilgan qilish
+            <CheckCheck size={18} aria-hidden="true" /> Barchasini o‘qilgan qilish
           </Button>
         }
       />
@@ -88,8 +135,9 @@ export function NotificationsPage() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Xabarlar</CardTitle>
+            <span className="text-caption tabular-nums text-ink-600">{rows.length} ta xabar</span>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             {list.isLoading && <LoadingState />}
             {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
             {!list.isLoading && !list.isError && !rows.length && (
@@ -99,43 +147,68 @@ export function NotificationsPage() {
                 icon={<BellOff size={32} strokeWidth={1.75} />}
               />
             )}
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-fog">
               {rows.map((row) => (
                 <li
                   key={row.id}
                   className={cn(
-                    "flex items-start justify-between gap-3 py-3 first:pt-0",
+                    "flex items-start justify-between gap-3 py-4 first:pt-0",
                     !row.read_at && "bg-ice/60",
                   )}
                 >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-semibold text-ink">{row.title}</p>
-                      {!row.read_at && <StatusBadge tone="brand">Yangi</StatusBadge>}
+                  <div className="flex min-w-0 gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "mt-2 h-2 w-2 shrink-0 rounded-pill",
+                        row.read_at ? "bg-fog" : "bg-indigo",
+                      )}
+                    />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p
+                          className={cn(
+                            "truncate text-ink",
+                            row.read_at ? "font-medium" : "font-semibold",
+                          )}
+                        >
+                          {row.title}
+                        </p>
+                        {!row.read_at && (
+                          <StatusBadge tone="brand" icon={<Bell size={14} aria-hidden="true" />}>
+                            Yangi
+                          </StatusBadge>
+                        )}
+                      </div>
+                      <p className="mt-1 text-base text-ink-600">{row.body || EMPTY_TEXT}</p>
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-caption tabular-nums text-ink-600">
+                        <span>{formatDateTime(row.created_at)}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-sans">{row.type_label}</span>
+                      </p>
                     </div>
-                    <p className="mt-1 text-base text-ink-600">{row.body || EMPTY_TEXT}</p>
-                    <p className="mt-1 font-mono text-caption text-ink-600">
-                      {formatDateTime(row.created_at)} · {row.type_label}
-                    </p>
                   </div>
                   {!row.read_at && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="O‘qilgan deb belgilash"
-                      onClick={() => void markRead.mutateAsync(row.id)}
-                    >
-                      <CheckCheck size={18} />
-                    </Button>
+                    <Tooltip content="O‘qilgan deb belgilash" side="top">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="O‘qilgan deb belgilash"
+                        onClick={() => void markRead.mutateAsync(row.id)}
+                      >
+                        <CheckCheck size={18} aria-hidden="true" />
+                      </Button>
+                    </Tooltip>
                   )}
                 </li>
               ))}
             </ul>
+            <Pagination page={page} hasNext={hasNext} onChange={setPage} />
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="items-start">
             <CardTitle>Kanallar</CardTitle>
             <Link
               to={panelPath(role, "/settings")}
@@ -148,26 +221,29 @@ export function NotificationsPage() {
             <ul className="space-y-2">
               {channels.map((channel) => {
                 const pref = prefs.data?.find((item) => item.channel === channel);
+                const availability: Availability = prefs.isLoading
+                  ? "loading"
+                  : prefs.isError
+                    ? "error"
+                    : pref
+                      ? pref.is_enabled
+                        ? "on"
+                        : "off"
+                      : "on";
+                const enabled = availability === "on";
                 return (
                   <li
                     key={channel}
                     className="flex items-center justify-between gap-3 rounded-input border border-fog p-3"
                   >
-                    <span className="text-label text-ink">{CHANNEL_LABELS[channel]}</span>
-                    <label className="flex min-h-11 items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={pref ? pref.is_enabled : true}
-                        onChange={(event) =>
-                          void updatePref.mutateAsync({ channel, enabled: event.target.checked })
-                        }
-                        className="h-6 w-6 accent-indigo"
-                        aria-label={`${channel} bildirishnomalari`}
-                      />
-                      <span className="text-label text-ink-600">
-                        {(pref?.is_enabled ?? true) ? "Yoqilgan" : "O‘chirilgan"}
-                      </span>
-                    </label>
+                    <ChannelState availability={availability} />
+                    <Switch
+                      id={`notification-channel-${channel}`}
+                      checked={enabled}
+                      disabled={availability === "loading" || availability === "error"}
+                      onChange={(next) => void updatePref.mutateAsync({ channel, enabled: next })}
+                      label={CHANNEL_LABELS[channel]}
+                    />
                   </li>
                 );
               })}
@@ -175,6 +251,6 @@ export function NotificationsPage() {
           </CardContent>
         </Card>
       </div>
-    </section>
+    </Page>
   );
 }

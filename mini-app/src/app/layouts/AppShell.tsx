@@ -1,6 +1,6 @@
 /**Responsive navigation shell: grouped desktop sidebar + mobile drawer.*/
 
-import { ChevronDown, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 
@@ -10,11 +10,11 @@ import { asRows } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { toast } from "@/stores/ui";
 import type { UserRole } from "@/types/api";
 import { cn } from "@/utils/cn";
 import { formatDate, initials } from "@/utils/format";
 
+import { BranchSelect } from "./BranchSelect";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { NavSectionGroup } from "./NavSectionGroup";
 
@@ -148,44 +148,5 @@ function NavItemLink({
       <item.icon size={20} strokeWidth={1.75} />
       <span className="hidden lg:inline">{item.label}</span>
     </NavLink>
-  );
-}
-
-function BranchSelect({
-  branches,
-  active,
-  onChange,
-}: {
-  branches: { id: string; name: string }[];
-  active: string | null;
-  onChange: (id: string | null) => void;
-}) {
-  if (branches.length <= 1) {
-    return (
-      <div className="flex items-center gap-1 text-label font-semibold text-ink">
-        <span className="h-2 w-2 rounded-pill bg-ok" />
-        {branches[0]?.name ?? "Filial yo‘q"}
-      </div>
-    );
-  }
-  return (
-    <label className="relative flex items-center gap-1">
-      <span className="sr-only">Faol filial</span>
-      <select
-        value={active ?? ""}
-        onChange={(event) => {
-          onChange(event.target.value || null);
-          toast.info("Faol filial o‘zgartirildi");
-        }}
-        className="min-h-11 appearance-none rounded-input border border-fog bg-white pl-3 pr-8 text-label font-semibold text-ink"
-      >
-        {branches.map((branch) => (
-          <option key={branch.id} value={branch.id}>
-            {branch.name}
-          </option>
-        ))}
-      </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-2 text-ink-600" />
-    </label>
   );
 }

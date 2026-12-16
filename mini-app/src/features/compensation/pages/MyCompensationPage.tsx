@@ -1,11 +1,15 @@
-/**Employee self-service compensation view: own records only.*/
+/**Employee self-service compensation view: own records only, mobile-first layout.*/
 
-import { useAuthStore } from "@/stores/auth";
+import { Banknote, CircleMinus, Clock3, Gift, Wallet } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page, PageSection } from "@/components/layout/page";
+import { PageHeader } from "@/components/data-display";
+import { StatusBadge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { formatDate, formatMinutes, formatRange } from "@/utils/format";
+import { DataRow, StatTile } from "@/features/employee/components/MobileUI";
+import { useAuthStore } from "@/stores/auth";
+import { formatAmount, formatDate, formatMinutes, formatRange } from "@/utils/format";
 
 import { Money } from "../components/CompensationComponents";
 import { useMyCompensationHistory, useMyCompensationSummary } from "../hooks/compensation.queries";
@@ -24,142 +28,104 @@ export function MyCompensationPage() {
   const summary = useMyCompensationSummary(user?.id ?? "");
   const history = useMyCompensationHistory(user?.id ?? "");
   const hasCalculations = (summary.data?.count ?? 0) > 0;
-
-  const columns: Column<PayrollRecordRow>[] = [
-    {
-      key: "period",
-      header: "Davr",
-      cell: (row) =>
-        formatRange(
-          formatDate(row.calculation_details?.period_start as string),
-          formatDate(row.calculation_details?.period_end as string),
-        ),
-    },
-    {
-      key: "worked",
-      header: "Ish vaqti",
-      cell: (row) => formatMinutes(row.worked_minutes),
-      numeric: true,
-    },
-    {
-      key: "gross",
-      header: "Hisoblangan",
-      cell: (row) => <Money value={row.gross_amount} currency={row.currency} />,
-      numeric: true,
-    },
-    {
-      key: "bonus",
-      header: "Mukofot",
-      cell: (row) => <Money value={row.bonus_total} currency={row.currency} />,
-      numeric: true,
-    },
-    {
-      key: "deduction",
-      header: "Chegirma",
-      cell: (row) => <Money value={row.deduction_total} currency={row.currency} />,
-      numeric: true,
-    },
-    {
-      key: "net",
-      header: "To‘lanadigan",
-      cell: (row) => <Money value={row.net_amount} currency={row.currency} />,
-      numeric: true,
-    },
-    {
-      key: "status",
-      header: "Holat",
-      cell: (row) => PAYROLL_STATUS_LABELS[row.status] ?? row.status,
-    },
-  ];
+  const rows: PayrollRecordRow[] = history.data?.results ?? [];
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Mening maoshim"
         description="Faqat sizning maosh ma’lumotlaringiz ko‘rsatiladi."
       />
 
-      {summary.isLoading && <LoadingState />}
+      {summary.isLoading && <LoadingState label="Maosh ma’lumotlari yuklanmoqda…" />}
       {summary.isError && (
         <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />
       )}
       {summary.data && !hasCalculations && (
-        <Card>
-          <CardContent>
-            <EmptyState
-              title="Hali hisob-kitob qilinmagan"
-              description="Maosh davri hisoblanib tasdiqlanganda ma’lumot shu yerda paydo bo‘ladi."
-            />
-          </CardContent>
-        </Card>
+        <EmptyState
+          title="Hali hisob-kitob qilinmagan"
+          description="Maosh davri hisoblanib tasdiqlanganda ma’lumot shu yerda paydo bo‘ladi."
+          icon={<Wallet size={32} strokeWidth={1.75} />}
+        />
       )}
       {summary.data && hasCalculations && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Jami hisoblangan</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Money value={summary.data.gross_amount} currency="UZS" />
-            </CardContent>
+        <>
+          <Card className="border-brand-600 bg-brand-600 text-white">
+            <p className="text-caption text-white/80">To‘lanadigan</p>
+            <p className="mt-1 break-words text-hero tabular-nums">
+              {formatAmount(summary.data.net_amount)}{" "}
+              <span className="text-base font-semibold">UZS</span>
+            </p>
+            <p className="mt-2 text-caption text-white/80">
+              Hisoblangan davr: {summary.data.count} ta yozuv
+            </p>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>To‘lanadigan</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Money value={summary.data.net_amount} currency="UZS" />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Mukofotlar</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Money value={summary.data.bonus_total} currency="UZS" />
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Chegirmalar</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Money value={summary.data.deduction_total} currency="UZS" />
-            </CardContent>
-          </Card>
-        </div>
+          <div className="grid grid-cols-2 gap-3">
+            <StatTile
+              label="Jami hisoblangan"
+              value={formatAmount(summary.data.gross_amount)}
+              icon={Banknote}
+            />
+            <StatTile
+              label="Mukofotlar"
+              value={formatAmount(summary.data.bonus_total)}
+              icon={Gift}
+            />
+            <StatTile
+              label="Chegirmalar"
+              value={formatAmount(summary.data.deduction_total)}
+              icon={CircleMinus}
+              tone="late"
+            />
+            <StatTile label="Yozuvlar" value={summary.data.count} icon={Clock3} />
+          </div>
+        </>
       )}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Maosh tarixi</CardTitle>
-          <span className="text-caption text-ink-600">{summary.data?.count ?? 0} ta yozuv</span>
-        </CardHeader>
-        <CardContent>
-          {history.isLoading && <LoadingState />}
-          {history.isError && (
-            <ErrorState error={history.error} onRetry={() => void history.refetch()} />
-          )}
-          {history.data && (
-            <DataTable
-              columns={columns}
-              rows={history.data.results}
-              empty={
+      {hasCalculations && (
+        <PageSection title="Maosh tarihi" description={`${summary.data?.count ?? 0} ta yozuv`}>
+          <Card>
+            <CardContent>
+              {history.isLoading && <LoadingState label="Maosh tarixi yuklanmoqda…" />}
+              {history.isError && (
+                <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+              )}
+              {history.data && !rows.length && (
                 <EmptyState
                   title="Maosh yozuvi yo‘q"
                   description="Hisoblash tugallanganda yozuv paydo bo‘ladi."
+                  icon={<Wallet size={32} strokeWidth={1.75} />}
                 />
-              }
-            />
-          )}
-          {!history.data && !history.isLoading && !history.isError && (
-            <EmptyState
-              title="Maosh yozuvi yo‘q"
-              description="Hisoblash tugallanganda yozuv paydo bo‘ladi."
-            />
-          )}
-        </CardContent>
-      </Card>
-    </section>
+              )}
+              {rows.length > 0 && (
+                <ul className="space-y-3">
+                  {rows.map((row) => (
+                    <DataRow
+                      key={row.id}
+                      icon={Banknote}
+                      title={formatRange(
+                        formatDate(row.calculation_details?.period_start as string),
+                        formatDate(row.calculation_details?.period_end as string),
+                      )}
+                      subtitle={`${formatMinutes(row.worked_minutes)} ishlangan`}
+                      trailing={
+                        <StatusBadge tone={row.status === "PAID" ? "present" : "info"}>
+                          {PAYROLL_STATUS_LABELS[row.status] ?? row.status}
+                        </StatusBadge>
+                      }
+                      action={
+                        <span className="text-label font-bold tabular-nums text-ink">
+                          <Money value={row.net_amount} currency={row.currency} />
+                        </span>
+                      }
+                    />
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+        </PageSection>
+      )}
+    </Page>
   );
 }

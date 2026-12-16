@@ -3,16 +3,19 @@
 import { Clock3, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { panelForRole } from "@/app/guards/panel";
-import { Button } from "@/components/ui/button";
-import { RoleBadge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
+import { panelForRole } from "@/app/guards/panel";
+import { RoleBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuthStore } from "@/stores/auth";
 import { getTelegramContext } from "@/services/telegram";
 import { NotificationPreferencesCard } from "../components/NotificationPreferencesCard";
-import { formatDateTime, EMPTY_TEXT } from "@/utils/format";
-import { initials } from "@/utils/format";
+import { EMPTY_TEXT, formatDateTime, initials } from "@/utils/format";
+
+const linkButton =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-btn border border-fog bg-white px-5 font-semibold text-ink transition-colors duration-150 hover:bg-mist";
 
 export function SettingsPage() {
   const user = useAuthStore((s) => s.user);
@@ -38,7 +41,7 @@ export function SettingsPage() {
         : "/owner/compensation/payroll";
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title={isProfileView ? "Profil" : isSettingsView ? "Sozlamalar" : "Profil va sozlamalar"}
         description={
@@ -56,38 +59,47 @@ export function SettingsPage() {
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
             <CardHeader>
-              <CardTitle>Profil</CardTitle>
-              <UserRound size={18} className="text-ink-600" />
+              <CardTitle className="flex items-center gap-2">
+                <UserRound size={18} className="text-ink-600" aria-hidden="true" /> Profil
+              </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-3">
-                <span className="flex h-14 w-14 items-center justify-center rounded-pill bg-powder text-sub font-bold text-ink">
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-4 rounded-input bg-mist p-4">
+                <span
+                  aria-hidden="true"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-pill bg-powder text-sub font-bold text-brand-700"
+                >
                   {initials(user?.full_name ?? "")}
                 </span>
-                <div>
-                  <p className="text-sub text-ink">{user?.full_name}</p>
-                  <p className="font-mono text-label text-ink-600">@{user?.username}</p>
+                <div className="min-w-0">
+                  <p className="truncate text-sub text-ink">{user?.full_name}</p>
+                  <p className="truncate font-mono text-label text-ink-600">@{user?.username}</p>
                 </div>
               </div>
-              <dl className="mt-4 divide-y divide-fog text-base">
+
+              <dl className="divide-y divide-fog text-base">
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Rol</dt>
                   <dd>{user && <RoleBadge role={user.role} />}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Telegram</dt>
-                  <dd className="font-mono text-label">{user?.telegram_username || EMPTY_TEXT}</dd>
+                  <dd className="truncate font-mono text-label">
+                    {user?.telegram_username || EMPTY_TEXT}
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Email</dt>
-                  <dd>{user?.email || EMPTY_TEXT}</dd>
+                  <dd className="truncate">{user?.email || EMPTY_TEXT}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-3 py-2">
                   <dt className="text-ink-600">Filiallar</dt>
-                  <dd className="font-mono text-label">{branchIds.length}</dd>
+                  <dd className="font-mono text-label tabular-nums">{branchIds.length}</dd>
                 </div>
               </dl>
-              <p className="mt-3 text-caption text-ink-600">
+
+              <p className="flex items-start gap-2 rounded-input bg-ice p-3 text-caption text-ink-600">
+                <ShieldCheck size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 Rol va filial ruxsatlari faqat server tomonidan boshqariladi.
               </p>
             </CardContent>
@@ -95,23 +107,27 @@ export function SettingsPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Sessiya</CardTitle>
-              <ShieldCheck size={18} className="text-ink-600" />
+              <CardTitle className="flex items-center gap-2">
+                <ShieldCheck size={18} className="text-ink-600" aria-hidden="true" /> Sessiya
+              </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <dl className="divide-y divide-fog text-base">
                 <div className="flex justify-between gap-3 py-2">
                   <dt className="text-ink-600">Muhit</dt>
-                  <dd>
+                  <dd className="text-right">
                     {context.isTelegram ? "Telegram Mini App" : "Brauzer (autentifikatsiyasiz)"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3 py-2">
                   <dt className="text-ink-600">Qo‘shilgan</dt>
-                  <dd>{formatDateTime(user?.date_joined)}</dd>
+                  <dd className="font-mono text-label tabular-nums">
+                    {formatDateTime(user?.date_joined)}
+                  </dd>
                 </div>
               </dl>
-              <p className="mt-3 flex gap-2 rounded-btn bg-ice p-3 text-caption text-ink-600">
+
+              <p className="flex gap-2 rounded-input bg-ice p-3 text-caption text-ink-600">
                 <Clock3 size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   Kirish telefon + parol orqali; Telegram Mini App rasmiy initData tasdiqlashidan
@@ -119,40 +135,33 @@ export function SettingsPage() {
                   saqlanadi; faqat chiqish yoki sessiya tugashi tokenlarni tozalaydi.
                 </span>
               </p>
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                 {user && !isProfileView && (
-                  <Link
-                    to={profileTarget}
-                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
-                  >
+                  <Link to={profileTarget} className={linkButton}>
                     Mening profilim
                   </Link>
                 )}
                 {isProfileView && (
-                  <Link
-                    to="/employee/settings"
-                    className="inline-flex min-h-11 items-center justify-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
-                  >
+                  <Link to="/employee/settings" className={linkButton}>
                     Bildirishnoma sozlamalari
                   </Link>
                 )}
-                <Link
-                  to={payrollTarget}
-                  className="inline-flex min-h-11 items-center justify-center rounded-btn border border-fog bg-white px-5 font-semibold text-ink hover:bg-mist"
-                >
+                <Link to={payrollTarget} className={linkButton}>
                   Mening maoshim
                 </Link>
               </div>
+
               <Button
-                className="mt-4"
+                variant="secondary"
                 onClick={() => void logout().then(() => navigate("/login", { replace: true }))}
               >
-                <LogOut size={18} /> Chiqish
+                <LogOut size={18} aria-hidden="true" /> Chiqish
               </Button>
             </CardContent>
           </Card>
         </div>
       )}
-    </section>
+    </Page>
   );
 }

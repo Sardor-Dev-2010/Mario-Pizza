@@ -1,37 +1,59 @@
-/**Owner header: page context, notifications, profile, logout.*/
+/**Owner header: sticky context bar with branch scope, search and account actions.*/
 
-import { Bell, LogOut, Search, UserRound } from "lucide-react";
+import { Bell, LogOut, Search } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { findNavLabel } from "@/app/navigation";
+import { Tooltip } from "@/components/ui/tooltip";
+import { asRows } from "@/hooks";
+import { branchesApi } from "@/services/api/branches";
 import { useAuthStore } from "@/stores/auth";
+import { useBranchStore } from "@/stores/branch";
+import { initials } from "@/utils/format";
 
+import { BranchSelect } from "./BranchSelect";
 import { MobileNavDrawer } from "./MobileNavDrawer";
+
+const iconButton =
+  "flex min-h-11 min-w-11 items-center justify-center rounded-btn text-ink-600 transition-colors duration-brand hover:bg-mist hover:text-ink";
 
 export function OwnerHeader() {
   const location = useLocation();
   const navigate = useNavigate();
   const logout = useAuthStore((s) => s.logout);
   const user = useAuthStore((s) => s.user);
+  const branchId = useBranchStore((s) => s.activeBranchId);
+  const setBranch = useBranchStore((s) => s.setBranch);
+  const branches = useQuery({
+    queryKey: ["branches", "list"],
+    queryFn: () => branchesApi.list({ is_active: true }),
+  });
   const [search, setSearch] = useState("");
   const currentLabel = findNavLabel("OWNER", location.pathname);
 
   return (
-    <header className="border-b border-fog bg-white px-4 py-3 md:px-6">
-      <div className="flex flex-wrap items-center gap-3">
+    <header className="sticky top-0 z-20 border-b border-fog bg-white px-4 py-2.5 md:px-6">
+      <div className="mx-auto flex max-w-page items-center gap-2">
         <MobileNavDrawer role="OWNER" />
         <div className="min-w-0 flex-1">
-          <nav aria-label="Breadcrumb" className="text-caption text-ink-600">
+          <nav aria-label="Breadcrumb" className="truncate text-caption text-ink-600">
             OWNER / {currentLabel}
           </nav>
           <p className="truncate text-label font-semibold text-ink">{currentLabel}</p>
         </div>
-        <label className="relative hidden sm:block">
-          <Search size={16} className="absolute left-3 top-3 text-ink-400" />
+        <BranchSelect branches={asRows(branches.data)} active={branchId} onChange={setBranch} />
+        <label className="relative hidden lg:block">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-3.5 text-ink-400"
+            aria-hidden="true"
+          />
           <input
             id="owner-global-search"
             name="search"
+            type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             onKeyDown={(event) => {
@@ -41,33 +63,41 @@ export function OwnerHeader() {
             }}
             placeholder="Xodim qidirish"
             aria-label="Global qidiruv"
-            className="min-h-11 w-56 rounded-input border border-fog bg-white pl-9 pr-3 text-base text-ink"
+            className="min-h-11 w-52 rounded-input border border-fog bg-white pl-9 pr-3 text-base text-ink placeholder:text-ink-500 focus:border-indigo focus:outline-none focus:ring-4 focus:ring-cornflower"
           />
         </label>
-        <button
-          type="button"
-          aria-label="Bildirishnomalar"
-          onClick={() => navigate("/owner/notifications")}
-          className="flex min-h-11 min-w-11 items-center justify-center rounded-btn text-indigo hover:bg-mist"
-        >
-          <Bell size={20} />
-        </button>
-        <button
-          type="button"
-          aria-label="Profil va sozlamalar"
-          onClick={() => navigate("/owner/settings")}
-          className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label text-ink-600 hover:bg-mist"
-        >
-          <UserRound size={18} /> <span className="hidden md:inline">{user?.full_name}</span>
-        </button>
-        <button
-          type="button"
-          aria-label="Chiqish"
-          onClick={() => void logout()}
-          className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-btn px-2 text-label font-semibold text-ink hover:bg-mist"
-        >
-          <LogOut size={18} /> <span className="hidden md:inline">Chiqish</span>
-        </button>
+        <Tooltip content="Bildirishnomalar">
+          <button
+            type="button"
+            aria-label="Bildirishnomalar"
+            onClick={() => navigate("/owner/notifications")}
+            className={iconButton}
+          >
+            <Bell size={20} aria-hidden="true" />
+          </button>
+        </Tooltip>
+        <Tooltip content="Profil va sozlamalar">
+          <button
+            type="button"
+            onClick={() => navigate("/owner/settings")}
+            className={`${iconButton} gap-2 px-2`}
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-pill bg-powder text-label font-bold text-brand-700">
+              {initials(user?.full_name ?? "")}
+            </span>
+            <span className="hidden text-label text-ink xl:inline">{user?.full_name}</span>
+          </button>
+        </Tooltip>
+        <Tooltip content="Chiqish">
+          <button
+            type="button"
+            aria-label="Chiqish"
+            onClick={() => void logout()}
+            className={iconButton}
+          >
+            <LogOut size={18} aria-hidden="true" />
+          </button>
+        </Tooltip>
       </div>
     </header>
   );

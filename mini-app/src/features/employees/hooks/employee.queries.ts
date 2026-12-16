@@ -127,18 +127,27 @@ export function useCreateEmployee() {
   const invalidate = useEmployeeMutation();
   return useMutation({
     mutationFn: (payload: EmployeeCreatePayload) => employeeApi.create(payload),
-    onSuccess: () => {
-      toast.success("Xodim muvaffaqiyatli qo‘shildi");
+    onSuccess: (_data, variables) => {
+      toast.success(
+        variables.role === "MANAGER"
+          ? "Menejer muvaffaqiyatli qo‘shildi"
+          : "Xodim muvaffaqiyatli qo‘shildi",
+      );
       invalidate();
     },
     onError: (error: unknown) => toast.error(errorMessage(error)),
   });
 }
 
-export function useChangeRole(id: string) {
+export function useChangeRole(id?: string) {
   const invalidate = useEmployeeMutation();
   return useMutation({
-    mutationFn: (role: string) => employeeApi.role(id, role),
+    // Bound-id callers pass just the role; onboarding passes { id, role } because
+    // the new user's id only exists after the create mutation resolves.
+    mutationFn: (input: string | { id: string; role: string }) => {
+      const target = typeof input === "string" ? { id: id ?? "", role: input } : input;
+      return employeeApi.role(target.id, target.role);
+    },
     onSuccess: () => {
       toast.success("Rol o‘zgartirildi");
       invalidate();

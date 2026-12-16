@@ -1,12 +1,15 @@
-/**OWNER audit history, real append-only AuditLog API, OWNER-only.*/
+/**OWNER audit history: real append-only AuditLog API, OWNER-only.*/
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
-import { PageHeader } from "@/components/data-display";
+import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { Input, Label } from "@/components/ui/input";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { api } from "@/services/api/client";
 import { formatDateTime } from "@/utils/format";
 import { auditActionLabel } from "@/utils/labels";
@@ -21,23 +24,68 @@ interface AuditRow {
   created_at: string;
 }
 
+interface AuditPage {
+  results: AuditRow[];
+  count: number;
+  next: string | null;
+}
+
+const columns: Column<AuditRow>[] = [
+  {
+    key: "action",
+    header: "Amal",
+    cell: (row) => (
+      <span className="font-semibold text-ink" title={row.action}>
+        {auditActionLabel(row.action)}
+      </span>
+    ),
+  },
+  {
+    key: "entity",
+    header: "Obyekt",
+    hideOnMobile: true,
+    cell: (row) => (
+      <span className="font-mono text-label text-ink-600">
+        {row.entity_type}
+        {row.entity_id ? ` · ${row.entity_id.slice(0, 8)}` : ""}
+      </span>
+    ),
+  },
+  { key: "actor", header: "Kim", cell: (row) => row.actor_name ?? "Tizim" },
+  {
+    key: "time",
+    header: "Vaqt",
+    className: "whitespace-nowrap",
+    cell: (row) => formatDateTime(row.created_at),
+  },
+];
+
 export function OwnerAuditLogsPage() {
   const [params, setParams] = useState<{ action?: string; date_from?: string; date_to?: string }>(
     {},
   );
+  const [page, setPage] = useState(1);
+  const updateParams = (patch: Partial<typeof params>) => {
+    setParams((previous) => ({ ...previous, ...patch }));
+    setPage(1);
+  };
   const query = useQuery({
-    queryKey: ["owner", "audit", params],
-    queryFn: () => api.get<{ results: AuditRow[] }>("/audit/", { params }),
+    queryKey: ["owner", "audit", params, page],
+    queryFn: () =>
+      api.get<AuditPage>("/audit/", {
+        params: { ...params, page },
+      }),
   });
+  const hasNext = Boolean(query.data?.next);
   // Real action keys from the append-only log, used as filter suggestions.
   const actions = useQuery({
     queryKey: ["owner", "audit", "action-options"],
-    queryFn: () => api.get<{ results: AuditRow[] }>("/audit/", { params: { page_size: 100 } }),
+    queryFn: () => api.get<AuditPage>("/audit/", { params: { page_size: 100 } }),
   });
   const actionOptions = [...new Set((actions.data?.results ?? []).map((row) => row.action))].sort();
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Audit tarixi"
         description="Tizimdagi muhim harakatlar (o‘zgartirib bo‘lmaydi)."
@@ -47,75 +95,64 @@ export function OwnerAuditLogsPage() {
           <CardTitle>Filtrlar</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-3">
-          <div>
-            <Label htmlFor="audit-action">Amal</Label>
+          <Field
+            label="Amal"
+            htmlFor="audit-action"
+            hint="Amal nomi to‘liq yoziladi. Pastdagi ro‘yxatdan tanlashingiz mumkin."
+          >
             <Input
-              id="audit-action"
               list="audit-action-options"
               placeholder="Masalan: auth.password.login"
-              aria-describedby="audit-action-help"
               value={params.action ?? ""}
-              onChange={(e) => setParams({ ...params, action: e.target.value || undefined })}
+              onChange={(e) => updateParams({ action: e.target.value || undefined })}
             />
-            <datalist id="audit-action-options">
-              {actionOptions.map((action) => (
-                <option key={action} value={action} />
-              ))}
-            </datalist>
-            <p id="audit-action-help" className="mt-1 text-caption text-ink-600">
-              Amal nomi to‘liq yoziladi. Pastdagi ro‘yxatdan tanlashingiz mumkin.
-            </p>
-          </div>
-          <div>
-            <Label htmlFor="audit-from">Sana boshidan</Label>
+          </Field>
+          <Field label="Sana boshidan" htmlFor="audit-from">
             <Input
-              id="audit-from"
               type="date"
               value={params.date_from ?? ""}
-              onChange={(e) => setParams({ ...params, date_from: e.target.value || undefined })}
+              onChange={(e) => updateParams({ date_from: e.target.value || undefined })}
             />
-          </div>
-          <div>
-            <Label htmlFor="audit-to">Sana gacha</Label>
+          </Field>
+          <Field label="Sana gacha" htmlFor="audit-to">
             <Input
-              id="audit-to"
               type="date"
               value={params.date_to ?? ""}
-              onChange={(e) => setParams({ ...params, date_to: e.target.value || undefined })}
+              onChange={(e) => updateParams({ date_to: e.target.value || undefined })}
             />
-          </div>
+          </Field>
+          <datalist id="audit-action-options">
+            {actionOptions.map((action) => (
+              <option key={action} value={action} />
+            ))}
+          </datalist>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
           <CardTitle>Hodisalar</CardTitle>
+          {query.data && (
+            <span className="text-caption text-ink-600">{query.data.count} ta yozuv</span>
+          )}
         </CardHeader>
-        <CardContent>
-          {query.isPending && <LoadingState label="Audit yuklanmoqda…" />}
+        <CardContent className="space-y-3">
           {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
-          {query.data && query.data.results.length === 0 && (
-            <EmptyState
-              title="Hodisa yo‘q"
-              description="Tanlangan filtr bo‘yicha yozuv topilmadi."
-            />
-          )}
-          {query.data && query.data.results.length > 0 && (
-            <ul className="divide-y divide-fog">
-              {query.data.results.map((row) => (
-                <li key={row.id} className="flex flex-wrap justify-between gap-2 py-3 text-label">
-                  <span className="text-ink" title={row.action}>
-                    {auditActionLabel(row.action)}
-                  </span>
-                  <span className="text-ink-600">
-                    {row.entity_type} · {row.actor_name ?? "tizim"} ·{" "}
-                    {formatDateTime(row.created_at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <DataTable
+            columns={columns}
+            rows={query.data?.results ?? []}
+            loading={query.isPending}
+            caption="Audit hodisalari"
+            empty={
+              <EmptyState
+                bare
+                title="Hodisa yo‘q"
+                description="Tanlangan filtr bo‘yicha yozuv topilmadi."
+              />
+            }
+          />
+          <Pagination page={page} hasNext={hasNext} onChange={setPage} />
         </CardContent>
       </Card>
-    </section>
+    </Page>
   );
 }

@@ -35,8 +35,8 @@ beforeEach(() => {
 describe("manager recruitment", () => {
   it("lists branch candidates and updates their pipeline status", async () => {
     renderWithProviders(<ManagerRecruitmentPage />, { route: "/manager/recruitment" });
-    expect(await screen.findByRole("combobox", { name: "Nomzod bosqichi" })).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: "Nomzod bosqichi" }), {
+    expect(await screen.findByRole("combobox", { name: "Bosqich" })).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Bosqich" }), {
       target: { value: "INTERVIEW" },
     });
     await waitFor(() =>
@@ -64,5 +64,35 @@ describe("manager recruitment", () => {
         }),
       ),
     );
+  });
+
+  it("converts a HIRED candidate and shows the one-time password", async () => {
+    vi.mocked(api.get).mockResolvedValue({
+      results: [
+        {
+          id: "c-2",
+          full_name: "Ishga olingan",
+          phone: "+998901112233",
+          position: "Oshpaz",
+          status: "HIRED",
+          branch: "b-1",
+        },
+      ],
+    });
+    vi.mocked(api.post).mockResolvedValue({
+      employee_id: "e-1",
+      full_name: "Ishga olingan",
+      temporary_password: "temp-pass-1",
+      detail: "ok",
+    });
+    renderWithProviders(<ManagerRecruitmentPage />, { route: "/manager/recruitment" });
+    fireEvent.click(await screen.findByRole("button", { name: /Xodimga o‘tkazish/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "O‘tkazish" }));
+    await waitFor(() =>
+      expect(api.post).toHaveBeenCalledWith("/recruitment/candidates/c-2/convert/", {
+        username: "998901112233",
+      }),
+    );
+    expect(await screen.findByText("temp-pass-1")).toBeInTheDocument();
   });
 });

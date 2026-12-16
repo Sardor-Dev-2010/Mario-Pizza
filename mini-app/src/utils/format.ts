@@ -109,6 +109,12 @@ export function todayIso(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+/**Current month in local time as `YYYY-MM` (never shifted by UTC).*/
+export function currentMonthIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 export function monthBounds(month: Date = new Date()): { from: string; to: string } {
   const year = month.getFullYear();
   const index = month.getMonth();

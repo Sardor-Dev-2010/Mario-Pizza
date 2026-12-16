@@ -1,6 +1,6 @@
 /**Phase 6 Module 3 — Task frontend tests.*/
 
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tasksApi } from "@/features/tasks/api/tasks.api";
@@ -150,6 +150,19 @@ describe("task pages", () => {
     expect(await screen.findByText("Jami vazifalar")).toBeInTheDocument();
     expect((await screen.findAllByText("Clean kitchen")).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Yangi vazifa" })).toBeInTheDocument();
+  });
+
+  it("starts a new task with the first branch selected and resets after close", async () => {
+    renderWithProviders(<TaskManagementPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Yangi vazifa" }));
+    const dialog = await screen.findByRole("dialog", { name: "Yangi vazifa" });
+    expect(within(dialog).getByLabelText("Filial")).toHaveValue("b-1");
+
+    fireEvent.change(within(dialog).getByLabelText("Nomi"), { target: { value: "Draft" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Bekor qilish" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yangi vazifa" }));
+
+    expect(within(dialog).getByLabelText("Nomi")).toHaveValue("");
   });
 
   it("shows empty state when no tasks", async () => {

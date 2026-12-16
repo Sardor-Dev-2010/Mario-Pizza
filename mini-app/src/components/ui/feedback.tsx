@@ -27,6 +27,21 @@ export function LoadingState({ label = "Yuklanmoqda…" }: { label?: string }) {
   );
 }
 
+/**Row-shaped placeholder that keeps the table layout stable while loading.*/
+export function TableSkeleton({ rows = 5, columns = 4 }: { rows?: number; columns?: number }) {
+  return (
+    <div className="space-y-2" role="status" aria-label="Jadval yuklanmoqda">
+      {Array.from({ length: rows }).map((_, rowIndex) => (
+        <div key={rowIndex} className="flex gap-3 rounded-input border border-fog bg-card p-4">
+          {Array.from({ length: columns }).map((_, columnIndex) => (
+            <Skeleton key={columnIndex} className="h-4 flex-1" />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function EmptyState({
   title,
   description,

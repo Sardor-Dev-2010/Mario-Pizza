@@ -44,6 +44,25 @@ describe("manager layout", () => {
     expect(screen.getByRole("navigation", { name: /Manager menyusi/i })).toBeInTheDocument();
   });
 
+  it("switches the active branch from the header", async () => {
+    vi.mocked(branchesApi.list).mockResolvedValue([
+      { id: "b-1", name: "Test Filial", timezone: "Asia/Tashkent", address: "", is_active: true },
+      {
+        id: "b-2",
+        name: "Ikkinchi Filial",
+        timezone: "Asia/Tashkent",
+        address: "",
+        is_active: true,
+      },
+    ] as never);
+    renderWithProviders(<ManagerLayout />, { route: "/manager/dashboard" });
+
+    const select = await screen.findByLabelText("Faol filial");
+    fireEvent.change(select, { target: { value: "b-2" } });
+
+    expect(useBranchStore.getState().activeBranchId).toBe("b-2");
+  });
+
   it("opens the Manager notification center from the header", async () => {
     renderWithProviders(
       <>

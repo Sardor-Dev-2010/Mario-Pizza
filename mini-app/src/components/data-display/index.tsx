@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { EmptyState } from "@/components/ui/feedback";
+import { EmptyState, TableSkeleton } from "@/components/ui/feedback";
 import { cn } from "@/utils/cn";
 
 export function PageHeader({
@@ -17,7 +17,7 @@ export function PageHeader({
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-[26px] font-bold leading-tight text-ink md:text-title">{title}</h1>
+        <h1 className="text-title-sm text-ink md:text-title">{title}</h1>
         {description && <p className="mt-1 max-w-[70ch] text-base text-ink-600">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -35,6 +35,8 @@ export interface Column<T> {
   cell: (row: T) => ReactNode;
   className?: string;
   numeric?: boolean;
+  /**Hidden in the stacked mobile card view; the desktop table still shows it.*/
+  hideOnMobile?: boolean;
 }
 
 export function DataTable<T extends object>({
@@ -43,6 +45,9 @@ export function DataTable<T extends object>({
   empty,
   rowClassName,
   bare = false,
+  loading = false,
+  stickyHeader = false,
+  caption,
 }: {
   columns: Column<T>[];
   rows: T[];
@@ -50,7 +55,13 @@ export function DataTable<T extends object>({
   rowClassName?: (row: T) => string;
   /**Embedded inside a Card: no second frame around the table.*/
   bare?: boolean;
+  /**Reserves the table shape while the first page loads.*/
+  loading?: boolean;
+  stickyHeader?: boolean;
+  /**Screen-reader description of the table's content.*/
+  caption?: string;
 }) {
+  if (loading) return <TableSkeleton columns={columns.length} />;
   if (!rows.length)
     return (
       <>
@@ -67,7 +78,8 @@ export function DataTable<T extends object>({
     <div className={cn(!bare && "rounded-table overflow-hidden border border-fog bg-card")}>
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-base">
-          <thead className="bg-ice">
+          {caption && <caption className="sr-only">{caption}</caption>}
+          <thead className={cn("bg-ice", stickyHeader && "sticky top-0 z-10")}>
             <tr className="border-b border-fog">
               {columns.map((column) => (
                 <th
@@ -112,19 +124,21 @@ export function DataTable<T extends object>({
       <div className="divide-y divide-line md:hidden">
         {rows.map((row, index) => (
           <div key={rowKey(row, index)} className={cn("space-y-1 p-4", rowClassName?.(row))}>
-            {columns.map((column) => (
-              <div key={column.key} className="flex items-start justify-between gap-3">
-                <span className="text-label text-ink-600">{column.header}</span>
-                <span
-                  className={cn(
-                    "text-right text-base text-ink",
-                    column.numeric && "font-mono text-label",
-                  )}
-                >
-                  {column.cell(row)}
-                </span>
-              </div>
-            ))}
+            {columns
+              .filter((column) => !column.hideOnMobile)
+              .map((column) => (
+                <div key={column.key} className="flex items-start justify-between gap-3">
+                  <span className="text-label text-ink-600">{column.header}</span>
+                  <span
+                    className={cn(
+                      "text-right text-base text-ink",
+                      column.numeric && "font-mono text-label",
+                    )}
+                  >
+                    {column.cell(row)}
+                  </span>
+                </div>
+              ))}
           </div>
         ))}
       </div>

@@ -1,12 +1,13 @@
 /**Employee 360 history sections: attendance, shifts, breaks, productivity, activity.*/
 
-import { Activity, Coffee, Gauge, History, Timer } from "lucide-react";
+import { Activity, CalendarClock, Coffee, Gauge, History, Timer, XCircle } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DataTable, type Column } from "@/components/data-display";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { AttendanceStatusBadge } from "@/components/ui/badge";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { AttendanceStatusBadge, StatusBadge } from "@/components/ui/badge";
 import { formatDate, formatMinutes, formatTime, EMPTY_TEXT, formatRange } from "@/utils/format";
+import { statusLabel } from "@/utils/labels";
 
 import {
   useEmployeeActivity,
@@ -27,17 +28,29 @@ import type {
 function Section({
   title,
   icon,
+  count,
   children,
 }: {
   title: string;
   icon: React.ReactNode;
+  count?: number;
   children: React.ReactNode;
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {icon}
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-input bg-mist text-brand-600"
+          >
+            {icon}
+          </span>
+          <CardTitle>{title}</CardTitle>
+        </div>
+        {count !== undefined && (
+          <span className="text-caption tabular-nums text-ink-600">{count} ta yozuv</span>
+        )}
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>
@@ -59,10 +72,16 @@ export function EmployeeHistorySections({
 
   const attendanceColumns: Column<EmployeeAttendanceRow>[] = [
     { key: "date", header: "Sana", cell: (row) => formatDate(row.work_date) },
-    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    {
+      key: "branch",
+      header: "Filial",
+      hideOnMobile: true,
+      cell: (row) => row.branch_name,
+    },
     {
       key: "shift",
       header: "Smena",
+      hideOnMobile: true,
       cell: (row) =>
         row.shift_start
           ? formatRange(formatTime(row.shift_start), formatTime(row.shift_end))
@@ -79,19 +98,21 @@ export function EmployeeHistorySections({
     {
       key: "break",
       header: "Tanaffus",
+      hideOnMobile: true,
       cell: (row) => formatMinutes(row.break_minutes),
       numeric: true,
     },
     {
       key: "late",
       header: "Kechikish",
+      hideOnMobile: true,
       cell: (row) => formatMinutes(row.late_minutes),
       numeric: true,
     },
     {
       key: "status",
       header: "Holat",
-      cell: (row) => <AttendanceStatusBadge status={row.status as never} />,
+      cell: (row) => <AttendanceStatusBadge status={row.status} />,
     },
   ];
 
@@ -102,11 +123,28 @@ export function EmployeeHistorySections({
       header: "Vaqt",
       cell: (row) => formatRange(formatTime(row.start), formatTime(row.end)),
     },
-    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    { key: "branch", header: "Filial", hideOnMobile: true, cell: (row) => row.branch_name },
     {
       key: "status",
       header: "Holat",
-      cell: (row) => (row.status === "SCHEDULED" ? "Rejalashtirilgan" : "Bekor qilingan"),
+      cell: (row) => (
+        <StatusBadge
+          tone={row.status === "SCHEDULED" ? "info" : row.status === "CANCELLED" ? "off" : "off"}
+          icon={
+            row.status === "SCHEDULED" ? (
+              <CalendarClock size={14} aria-hidden="true" />
+            ) : (
+              <XCircle size={14} aria-hidden="true" />
+            )
+          }
+        >
+          {row.status === "SCHEDULED"
+            ? "Rejalashtirilgan"
+            : row.status === "CANCELLED"
+              ? "Bekor qilingan"
+              : statusLabel(row.status)}
+        </StatusBadge>
+      ),
     },
   ];
 
@@ -119,8 +157,21 @@ export function EmployeeHistorySections({
       cell: (row) => formatMinutes(row.duration_minutes),
       numeric: true,
     },
-    { key: "type", header: "Turi", cell: (row) => (row.is_paid ? "Haqli" : "Haqsiz") },
-    { key: "session", header: "Sessiya", cell: (row) => row.attendance.slice(0, 8) },
+    {
+      key: "type",
+      header: "Turi",
+      cell: (row) => (
+        <StatusBadge tone={row.is_paid ? "info" : "off"}>
+          {row.is_paid ? "Haqli" : "Haqsiz"}
+        </StatusBadge>
+      ),
+    },
+    {
+      key: "session",
+      header: "Sessiya",
+      hideOnMobile: true,
+      cell: (row) => <span className="font-mono text-label">{row.attendance.slice(0, 8)}</span>,
+    },
   ];
 
   const productivityColumns: Column<EmployeeProductivityRow>[] = [
@@ -128,6 +179,7 @@ export function EmployeeHistorySections({
     {
       key: "period",
       header: "Davr",
+      hideOnMobile: true,
       cell: (row) => formatRange(formatDate(row.period_start), formatDate(row.period_end)),
     },
     {
@@ -139,22 +191,36 @@ export function EmployeeHistorySections({
   ];
 
   const activityColumns: Column<EmployeeActivityItem>[] = [
-    { key: "at", header: "Vaqt", cell: (row) => formatDate(row.at) + " " + formatTime(row.at) },
+    {
+      key: "at",
+      header: "Vaqt",
+      cell: (row) => (
+        <span className="whitespace-nowrap font-mono text-label">
+          {formatDate(row.at)} {formatTime(row.at)}
+        </span>
+      ),
+    },
     { key: "event", header: "Hodisa", cell: (row) => row.label },
-    { key: "source", header: "Manba", cell: (row) => row.source },
+    { key: "source", header: "Manba", hideOnMobile: true, cell: (row) => row.source },
   ];
 
   return (
     <div className="space-y-4">
-      <Section title="Davomat tarixi" icon={<History size={18} className="text-ink-600" />}>
-        {attendance.isLoading && <LoadingState />}
+      <Section
+        title="Davomat tarixi"
+        icon={<History size={18} />}
+        count={attendance.data?.results.length}
+      >
         {attendance.isError && (
           <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />
         )}
-        {!attendance.isLoading && !attendance.isError && (
+        {!attendance.isError && (
           <DataTable
+            bare
+            loading={attendance.isLoading}
             columns={attendanceColumns}
             rows={attendance.data?.results ?? []}
+            caption="Davomat tarixi"
             empty={
               <EmptyState title="Davomat yo‘q" description="Tanlangan davrda yozuv topilmadi." />
             }
@@ -162,15 +228,21 @@ export function EmployeeHistorySections({
         )}
       </Section>
 
-      <Section title="Smenalar tarixi" icon={<Timer size={18} className="text-ink-600" />}>
-        {shifts.isLoading && <LoadingState />}
+      <Section
+        title="Smenalar tarixi"
+        icon={<Timer size={18} />}
+        count={shifts.data?.results.length}
+      >
         {shifts.isError && (
           <ErrorState error={shifts.error} onRetry={() => void shifts.refetch()} />
         )}
-        {!shifts.isLoading && !shifts.isError && (
+        {!shifts.isError && (
           <DataTable
+            bare
+            loading={shifts.isLoading}
             columns={shiftColumns}
             rows={shifts.data?.results ?? []}
+            caption="Smenalar tarixi"
             empty={
               <EmptyState title="Smena yo‘q" description="Tanlangan davrda smena topilmadi." />
             }
@@ -178,15 +250,21 @@ export function EmployeeHistorySections({
         )}
       </Section>
 
-      <Section title="Tanaffuslar tarixi" icon={<Coffee size={18} className="text-ink-600" />}>
-        {breaks.isLoading && <LoadingState />}
+      <Section
+        title="Tanaffuslar tarixi"
+        icon={<Coffee size={18} />}
+        count={breaks.data?.results.length}
+      >
         {breaks.isError && (
           <ErrorState error={breaks.error} onRetry={() => void breaks.refetch()} />
         )}
-        {!breaks.isLoading && !breaks.isError && (
+        {!breaks.isError && (
           <DataTable
+            bare
+            loading={breaks.isLoading}
             columns={breakColumns}
             rows={breaks.data?.results ?? []}
+            caption="Tanaffuslar tarixi"
             empty={
               <EmptyState
                 title="Tanaffus yo‘q"
@@ -197,15 +275,21 @@ export function EmployeeHistorySections({
         )}
       </Section>
 
-      <Section title="Unumdorlik" icon={<Gauge size={18} className="text-ink-600" />}>
-        {productivity.isLoading && <LoadingState />}
+      <Section
+        title="Unumdorlik"
+        icon={<Gauge size={18} />}
+        count={productivity.data?.results.length}
+      >
         {productivity.isError && (
           <ErrorState error={productivity.error} onRetry={() => void productivity.refetch()} />
         )}
-        {!productivity.isLoading && !productivity.isError && (
+        {!productivity.isError && (
           <DataTable
+            bare
+            loading={productivity.isLoading}
             columns={productivityColumns}
             rows={productivity.data?.results ?? []}
+            caption="Unumdorlik ko‘rsatkichlari"
             empty={
               <EmptyState
                 title="Ko‘rsatkich yo‘q"
@@ -216,18 +300,20 @@ export function EmployeeHistorySections({
         )}
       </Section>
 
-      <Section title="Faoliyat vaqti" icon={<Activity size={18} className="text-ink-600" />}>
-        {activity.isLoading && <LoadingState />}
+      <Section title="Faoliyat vaqti" icon={<Activity size={18} />} count={activity.data?.length}>
         {activity.isError && (
           <ErrorState error={activity.error} onRetry={() => void activity.refetch()} />
         )}
-        {!activity.isLoading && !activity.isError && (
+        {!activity.isError && (
           <DataTable
+            bare
+            loading={activity.isLoading}
             columns={activityColumns}
             rows={(activity.data ?? []).map((item, index) => ({
               id: `${item.type}-${index}`,
               ...item,
             }))}
+            caption="Faoliyat vaqti"
             empty={
               <EmptyState title="Hodisa yo‘q" description="Hali kuzatiladigan faoliyat yo‘q." />
             }

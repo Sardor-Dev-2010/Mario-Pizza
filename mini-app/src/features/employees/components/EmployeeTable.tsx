@@ -1,15 +1,33 @@
 /**Employee directory table with server-provided pagination.*/
 
+import { CheckCircle2, Clock3, MinusCircle, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { panelForRole } from "@/app/guards/panel";
 import { DataTable, type Column } from "@/components/data-display";
 import { AttendanceStatusBadge, RoleBadge, StatusBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
 import { useAuthStore } from "@/stores/auth";
 import { formatDate, formatMinutes, initials, EMPTY_TEXT } from "@/utils/format";
 
-import type { EmployeeDirectoryRow } from "../types";
+import type { EmployeeDirectoryRow, EmploymentStatus } from "../types";
+
+const EMPLOYMENT: Record<
+  EmploymentStatus,
+  { tone: "present" | "late" | "off" | "absent"; icon: React.ReactNode }
+> = {
+  ACTIVE: { tone: "present", icon: <CheckCircle2 size={14} aria-hidden="true" /> },
+  INACTIVE: { tone: "off", icon: <MinusCircle size={14} aria-hidden="true" /> },
+  SUSPENDED: { tone: "late", icon: <Clock3 size={14} aria-hidden="true" /> },
+  TERMINATED: { tone: "absent", icon: <XCircle size={14} aria-hidden="true" /> },
+};
+
+const EMPLOYMENT_LABELS: Record<EmploymentStatus, string> = {
+  ACTIVE: "Faol",
+  INACTIVE: "Faol emas",
+  SUSPENDED: "To‘xtatilgan",
+  TERMINATED: "Ishdan chiqarilgan",
+};
 
 export function EmployeeTable({
   rows,
@@ -31,14 +49,17 @@ export function EmployeeTable({
       key: "employee",
       header: "Xodim",
       cell: (row) => (
-        <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-powder text-caption font-bold text-ink">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-powder text-label font-bold text-brand-700"
+          >
             {initials(row.full_name)}
           </span>
           <div className="min-w-0">
             <Link
               to={`/${panel}/employees/${row.employee_id}`}
-              className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline md:min-h-6"
+              className="inline-flex min-h-11 min-w-11 items-center font-semibold text-brand-600 hover:underline"
             >
               {row.full_name}
             </Link>
@@ -60,20 +81,10 @@ export function EmployeeTable({
       header: "Ish holati",
       cell: (row) => (
         <StatusBadge
-          tone={
-            row.employment_status === "ACTIVE"
-              ? "present"
-              : row.employment_status === "SUSPENDED"
-                ? "late"
-                : "off"
-          }
+          tone={EMPLOYMENT[row.employment_status]?.tone ?? "off"}
+          icon={EMPLOYMENT[row.employment_status]?.icon}
         >
-          {{
-            ACTIVE: "Faol",
-            INACTIVE: "Faol emas",
-            SUSPENDED: "To‘xtatilgan",
-            TERMINATED: "Ishdan chiqarilgan",
-          }[row.employment_status] ?? row.employment_status}
+          {EMPLOYMENT_LABELS[row.employment_status] ?? row.employment_status}
         </StatusBadge>
       ),
     },
@@ -82,7 +93,7 @@ export function EmployeeTable({
       header: "Oxirgi davomat",
       cell: (row) =>
         row.latest_attendance_status ? (
-          <AttendanceStatusBadge status={row.latest_attendance_status as never} />
+          <AttendanceStatusBadge status={row.latest_attendance_status} />
         ) : (
           EMPTY_TEXT
         ),
@@ -93,30 +104,35 @@ export function EmployeeTable({
       cell: (row) => formatMinutes(row.worked_minutes),
       numeric: true,
     },
-    { key: "joined", header: "Qo‘shilgan", cell: (row) => formatDate(row.date_joined) },
+    {
+      key: "joined",
+      header: "Qo‘shilgan",
+      hideOnMobile: true,
+      cell: (row) => formatDate(row.date_joined),
+    },
   ];
 
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
   return (
     <div className="space-y-3">
-      <DataTable columns={columns} rows={rows} />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <DataTable
+        bare
+        columns={columns}
+        rows={rows}
+        caption="Xodimlar ro‘yxati: ism, rol, filial, holat va ish vaqti"
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-fog pt-3">
         <span className="text-label text-ink-600">
-          {count} ta xodim · Sahifa {page} / {totalPages}
+          <span className="font-semibold tabular-nums text-ink">{count}</span> ta xodim
         </span>
-        {count > pageSize && (
-          <div className="flex gap-2">
-            <Button variant="secondary" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-              Oldingi
-            </Button>
-            <Button
-              variant="secondary"
-              disabled={page >= totalPages}
-              onClick={() => onPageChange(page + 1)}
-            >
-              Keyingi
-            </Button>
-          </div>
+        {totalPages > 1 && (
+          <Pagination
+            page={page}
+            hasNext={page < totalPages}
+            hasPrevious={page > 1}
+            onChange={onPageChange}
+            totalPages={totalPages}
+          />
         )}
       </div>
     </div>

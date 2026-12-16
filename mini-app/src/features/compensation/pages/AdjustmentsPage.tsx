@@ -4,11 +4,13 @@ import { isManagerRole } from "@/types/api";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
+import { Gift, MinusCircle, Plus, SlidersHorizontal } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { ErrorState } from "@/components/ui/feedback";
 import { branchesApi } from "@/services/api/branches";
 import { employeesApi } from "@/services/api/employees";
 import { useAuthStore } from "@/stores/auth";
@@ -24,10 +26,9 @@ export function AdjustmentsPage() {
   const [creating, setCreating] = useState(false);
   const isBonuses = location.pathname.endsWith("/bonuses");
   const isPenalties = location.pathname.endsWith("/penalties");
-  const isAdvances = location.pathname.endsWith("/manager/advances");
   const adjustmentType = isBonuses ? "BONUS" : isPenalties ? "DEDUCTION" : undefined;
   const adjustments = useAdjustments(
-    adjustmentType ? { adjustment_type: adjustmentType } : undefined,
+    isPenalties ? "penalties" : adjustmentType ? { adjustment_type: adjustmentType } : undefined,
   );
   const action = useAdjustmentAction();
   const employees = useQuery({
@@ -39,50 +40,59 @@ export function AdjustmentsPage() {
     queryFn: () => branchesApi.list({ is_active: true }),
   });
 
-  if (isAdvances) {
-    return (
-      <section className="space-y-5">
-        <PageHeader title="Avanslar" description="Xodim avanslari va qaytarimlari." />
-        <EmptyState
-          title="Avanslar hozircha ulanmagan"
-          description="Mavjud bonus, jarima va tuzatishlar bilan aralashtirilmaydi. Alohida avans hisob-kitobi biznes qoidasi tasdiqlanmagan."
-        />
-      </section>
-    );
-  }
-
   const title = isBonuses ? "Bonuslar" : isPenalties ? "Jarimalar" : "Mukofot va chegirmalar";
   const actionLabel = isBonuses ? "Yangi bonus" : isPenalties ? "Yangi jarima" : "Yangi tuzatish";
+  const listTitle = isBonuses
+    ? "Bonuslar ro‘yxati"
+    : isPenalties
+      ? "Jarimalar ro‘yxati"
+      : "Yozuvlar";
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title={title}
-        description="Faqat tasdiqlangan yozuvlar maosh hisobiga kiritiladi. Tuzatishlar qaytarish yozuvi bilan tuzatiladi."
+        description={
+          isBonuses
+            ? "Smenadan keyingi har to‘liq daqiqa uchun 1 000 so‘m taklif qilinadi. Boshqa rahbar tasdiqlagach maoshga qo‘shiladi."
+            : isPenalties
+              ? "Dastlabki 10 daqiqa jarimasiz. Keyingi to‘liq daqiqalar uchun jarima boshqa rahbar tasdiqlagach maoshdan ayriladi."
+              : "Faqat tasdiqlangan yozuvlar maoshga ta’sir qiladi."
+        }
         actions={
-          canManage ? <Button onClick={() => setCreating(true)}>{actionLabel}</Button> : undefined
+          canManage ? (
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={18} aria-hidden="true" /> {actionLabel}
+            </Button>
+          ) : undefined
         }
       />
       <Card>
         <CardHeader>
-          <CardTitle>
-            {isBonuses ? "Bonus yozuvlari" : isPenalties ? "Jarima yozuvlari" : "Tuzatishlar"}
-          </CardTitle>
+          <div className="flex items-center gap-2">
+            {isPenalties ? (
+              <MinusCircle size={18} aria-hidden="true" className="text-ink-600" />
+            ) : isBonuses ? (
+              <Gift size={18} aria-hidden="true" className="text-ink-600" />
+            ) : (
+              <SlidersHorizontal size={18} aria-hidden="true" className="text-ink-600" />
+            )}
+            <CardTitle>{listTitle}</CardTitle>
+          </div>
+          {adjustments.data && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {adjustments.data.count} ta yozuv
+            </span>
+          )}
         </CardHeader>
         <CardContent>
-          {adjustments.isLoading && <LoadingState />}
           {adjustments.isError && (
             <ErrorState error={adjustments.error} onRetry={() => void adjustments.refetch()} />
           )}
-          {adjustments.data && adjustments.data.results.length === 0 && !adjustments.isLoading && (
-            <EmptyState
-              title="Yozuv yo‘q"
-              description="Boshqa filtrlar yoki yangi yozuv tekshiring."
-            />
-          )}
-          {adjustments.data && adjustments.data.results.length > 0 && (
+          {!adjustments.isError && (
             <AdjustmentTable
-              rows={adjustments.data.results}
+              rows={adjustments.data?.results ?? []}
+              loading={adjustments.isLoading}
               canApprove={canManage}
               onAction={(id, name, payload) =>
                 void action.mutateAsync({ id, action: name, payload })
@@ -101,6 +111,6 @@ export function AdjustmentsPage() {
         }))}
         branches={asRows(branches.data).map((branch) => ({ id: branch.id, name: branch.name }))}
       />
-    </section>
+    </Page>
   );
 }

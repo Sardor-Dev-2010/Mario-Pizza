@@ -1,6 +1,6 @@
 /**Frontend types for Employee 360. Mirrors backend serializers.*/
 
-import type { UserRole } from "@/types/api";
+import type { AttendanceRecordStatus, UserRole } from "@/types/api";
 
 export type EmploymentStatus = "ACTIVE" | "INACTIVE" | "SUSPENDED" | "TERMINATED";
 
@@ -23,7 +23,7 @@ export interface EmployeeDirectoryRow {
   branches: EmployeeBranch[];
   position: string;
   employment_status: EmploymentStatus;
-  latest_attendance_status: string | null;
+  latest_attendance_status: AttendanceRecordStatus | null;
   worked_minutes: string;
   check_in?: string | null;
   check_out?: string | null;
@@ -86,7 +86,7 @@ export interface EmployeeAttendanceRow {
   shift: string | null;
   shift_start: string | null;
   shift_end: string | null;
-  status: string;
+  status: AttendanceRecordStatus;
   check_in: string | null;
   check_out: string | null;
   worked_minutes: string;

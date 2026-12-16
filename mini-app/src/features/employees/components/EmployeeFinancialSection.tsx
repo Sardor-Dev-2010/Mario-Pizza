@@ -15,6 +15,7 @@ import {
 import type { PayrollRecordRow } from "@/features/compensation/types";
 import { advancesApi } from "@/services/api/advances";
 import type { Advance } from "@/types/api";
+import { statusLabel } from "@/utils/labels";
 
 export function EmployeeFinancialSection({ employeeId }: { employeeId: string }) {
   const adjustments = useAdjustments({ employee_id: employeeId, page_size: 100 });
@@ -82,7 +83,7 @@ export function EmployeeFinancialSection({ employeeId }: { employeeId: string })
                     <span className="tabular-nums">
                       {Number(row.amount).toLocaleString("uz-UZ")} {row.currency}
                     </span>
-                    <span className="text-ink-600">{row.status}</span>
+                    <span className="text-ink-600">{statusLabel(row.status)}</span>
                   </li>
                 ))}
               </ul>

@@ -106,20 +106,17 @@ describe("role navigation", () => {
       "Profil",
     ]);
     expect(groups.find((g) => g.section === "Ish vaqtim")?.items.map((i) => i.label)).toEqual([
-      "Filiallar",
       "Davomatim",
       "Smenalarim",
       "Yuz tekshiruvi",
     ]);
     expect(groups.find((g) => g.section === "Mening ishlarim")?.items.map((i) => i.label)).toEqual([
-      "Unumdorlik",
       "Vazifalarim",
     ]);
     expect(
       groups.find((g) => g.section === "Moliya va so‘rovlar")?.items.map((i) => i.label),
     ).toEqual(["Maoshim", "Avanslarim", "Dam olishlarim", "Bildirishnomalar"]);
     expect(groups.find((g) => g.section === "Profil")?.items.map((i) => i.label)).toEqual([
-      "Sozlamalar",
       "Shaxsiy ma’lumotlar",
     ]);
     // Admin panels use the seven product modules.

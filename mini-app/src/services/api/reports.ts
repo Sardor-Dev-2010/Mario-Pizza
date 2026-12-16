@@ -8,6 +8,7 @@ import { endpoints } from "./endpoints";
 export interface AttendanceReportRow {
   date: string;
   present: number;
+  open?: number;
   late: number;
   absent: number;
   pending: number;
@@ -21,6 +22,21 @@ export interface EmployeeMetricRow {
   late_minutes?: number;
   sessions: number;
 }
+
+export type TeamDay = Partial<
+  Record<
+    | "open"
+    | "on_time"
+    | "late"
+    | "missing"
+    | "expected"
+    | "off"
+    | "unscheduled"
+    | "pending"
+    | "worked_minutes",
+    number
+  >
+>;
 
 export interface CoverageRow {
   date: string;
@@ -38,6 +54,10 @@ export interface ProductivityReportRow {
 }
 
 export const reportsApi = {
+  teamDay: (day: string, branch_id?: string) =>
+    api.get<{ rows: TeamDay[] }>(endpoints.reports.attendance, {
+      params: { view: "team", date_from: day, date_to: day, branch_id },
+    }),
   attendance: (params?: ApiListParams) =>
     api.get<{ rows: AttendanceReportRow[]; date_from: string; date_to: string }>(
       endpoints.reports.attendance,

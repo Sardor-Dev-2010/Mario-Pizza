@@ -1,15 +1,18 @@
 /**Day-off management for OWNER/MANAGER: scoped list, review and self-service create (Phase 22).*/
 
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { AnalyticsLink } from "@/features/analytics/components/AnalyticsLink";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { FieldError, Input, Label, Select } from "@/components/ui/input";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
+import { Input, Label, Select } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { asRows, useDebounced } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { dayOffsApi, type DayOffParams } from "@/services/api/dayoffs";
@@ -87,7 +90,7 @@ export function DayOffsPage() {
       employeeApi.list({
         ...(params.branch_id ? { branch_id: params.branch_id } : {}),
         page_size: 100,
-      } as never),
+      }),
   });
 
   const invalidate = () => {
@@ -207,13 +210,16 @@ export function DayOffsPage() {
       key: "dates",
       header: "Sanalar",
       cell: (row) => (
-        <span className="tabular-nums">{humanizedCopy.range(row.start_date, row.end_date)}</span>
+        <span className="whitespace-nowrap tabular-nums">
+          {humanizedCopy.range(row.start_date, row.end_date)}
+        </span>
       ),
     },
     {
       key: "type",
       header: "Turi",
       cell: (row) => DAY_OFF_TYPE_LABELS[row.day_off_type],
+      hideOnMobile: true,
     },
     {
       key: "status",
@@ -224,36 +230,38 @@ export function DayOffsPage() {
       key: "actions",
       header: "",
       cell: (row) => (
-        <div className="flex justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-1">
           {row.status === "PENDING" && (
             <>
-              <button
-                className="text-label text-ok hover:underline"
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => setActing({ row, action: "approve" })}
               >
                 Tasdiqlash
-              </button>
-              <button
-                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-absent hover:bg-absent-bg hover:text-absent"
                 onClick={() => setActing({ row, action: "reject" })}
               >
                 Rad etish
-              </button>
-              <button
-                className="text-label text-ink-600 hover:underline"
-                onClick={() => openEdit(row)}
-              >
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
                 {humanizedCopy.edit}
-              </button>
+              </Button>
             </>
           )}
           {row.status === "APPROVED" && (
-            <button
-              className="text-label text-ink-600 hover:underline"
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-ink-600 hover:text-ink"
               onClick={() => setActing({ row, action: "cancel" })}
             >
               Bekor qilish
-            </button>
+            </Button>
           )}
         </div>
       ),
@@ -261,188 +269,173 @@ export function DayOffsPage() {
   ];
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Dam olish so‘rovlari"
         description="Xodimlarining dam olish va ta‘til so‘rovlari, tasdiqlash va rad etish."
         actions={
           <>
             <Button onClick={openCreate} type="button">
-              <Plus size={18} /> Yangi so‘rov
+              <Plus size={18} aria-hidden="true" /> Yangi so‘rov
             </Button>
             <AnalyticsLink module="day-offs" />
           </>
         }
       />
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="relative min-w-56 flex-1">
-          <Label htmlFor="dayoff-search">Qidirish</Label>
-          <Input
-            id="dayoff-search"
-            value={params.search ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
-            }
-            placeholder="Xodim ismi yoki sabab"
-            aria-label="Dam olish so‘rovlarini qidirish"
-          />
-        </div>
-        <div>
-          <Label htmlFor="dayoff-branch">Filial bo‘yicha</Label>
-          <Select
-            id="dayoff-branch"
-            value={params.branch_id ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                branch_id: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-44"
-          >
-            <option value="">Barchasi</option>
-            {asRows(branches.data).map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="dayoff-department">Bo‘lim bo‘yicha</Label>
-          <Select
-            id="dayoff-department"
-            value={params.department_id ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                department_id: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-44"
-          >
-            <option value="">Barchasi</option>
-            {asRows(departments.data).map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="dayoff-status">Holat</Label>
-          <Select
-            id="dayoff-status"
-            value={params.status ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                status: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-40"
-          >
-            <option value="">Barchasi</option>
-            {(Object.keys(DAY_OFF_STATUS_LABELS) as DayOffStatus[]).map((status) => (
-              <option key={status} value={status}>
-                {DAY_OFF_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="dayoff-type">Turi</Label>
-          <Select
-            id="dayoff-type"
-            value={params.day_off_type ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                day_off_type: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-44"
-          >
-            <option value="">Barchasi</option>
-            {Object.entries(DAY_OFF_TYPE_LABELS).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="dayoff-from">Dan</Label>
-          <Input
-            id="dayoff-from"
-            type="date"
-            value={params.date_from ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                date_from: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-          />
-        </div>
-        <div>
-          <Label htmlFor="dayoff-to">Gacha</Label>
-          <Input
-            id="dayoff-to"
-            type="date"
-            value={params.date_to ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                date_to: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-          />
+      <div className="rounded-card border border-fog bg-white p-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="sm:col-span-2">
+            <div>
+              <Label htmlFor="dayoff-search">Qidirish</Label>
+              <div className="relative">
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+                />
+                <Input
+                  id="dayoff-search"
+                  value={params.search ?? ""}
+                  onChange={(event) =>
+                    setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
+                  }
+                  placeholder="Xodim ismi yoki sabab"
+                  aria-label="Dam olish so‘rovlarini qidirish"
+                  className="pl-9"
+                />
+              </div>
+            </div>
+          </div>
+          <Field label="Filial bo‘yicha" htmlFor="dayoff-branch">
+            <Select
+              value={params.branch_id ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  branch_id: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {asRows(branches.data).map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Bo‘lim bo‘yicha" htmlFor="dayoff-department">
+            <Select
+              value={params.department_id ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  department_id: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {asRows(departments.data).map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Holat" htmlFor="dayoff-status">
+            <Select
+              value={params.status ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  status: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {(Object.keys(DAY_OFF_STATUS_LABELS) as DayOffStatus[]).map((status) => (
+                <option key={status} value={status}>
+                  {DAY_OFF_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Turi" htmlFor="dayoff-type">
+            <Select
+              value={params.day_off_type ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  day_off_type: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {Object.entries(DAY_OFF_TYPE_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Dan" htmlFor="dayoff-from">
+            <Input
+              type="date"
+              value={params.date_from ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  date_from: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            />
+          </Field>
+          <Field label="Gacha" htmlFor="dayoff-to">
+            <Input
+              type="date"
+              value={params.date_to ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  date_to: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            />
+          </Field>
         </div>
       </div>
 
-      {dayOffs.isPending && <LoadingState label="So‘rovlar yuklanmoqda…" />}
       {dayOffs.isError && (
         <ErrorState error={dayOffs.error} onRetry={() => void dayOffs.refetch()} />
       )}
-      {!dayOffs.isPending && !dayOffs.isError && !rows.length && (
-        <EmptyState
-          title="Dam olish so‘rovi topilmadi"
-          description="Filtrlarni o‘zgartirib ko‘ring yoki yangi so‘rov yarating."
-          icon={<CalendarDays size={32} strokeWidth={1.75} />}
-        />
-      )}
-      {rows.length > 0 && (
+      {!dayOffs.isError && (
         <div className="space-y-3">
-          <DataTable columns={columns} rows={rows} />
-          {count > pageSize && (
-            <div className="flex items-center justify-between gap-2">
-              <Button
-                variant="secondary"
-                disabled={page <= 1}
-                onClick={() => setParams((previous) => ({ ...previous, page: page - 1 }))}
-              >
-                Oldingi
-              </Button>
-              <span className="text-label text-ink-600">
-                {page} / {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                disabled={page >= totalPages}
-                onClick={() => setParams((previous) => ({ ...previous, page: page + 1 }))}
-              >
-                Keyingi
-              </Button>
-            </div>
-          )}
+          <DataTable
+            columns={columns}
+            rows={rows}
+            loading={dayOffs.isPending}
+            caption="Dam olish so‘rovlari"
+            empty={
+              <EmptyState
+                title="Dam olish so‘rovi topilmadi"
+                description="Filtrlarni o‘zgartirib ko‘ring yoki yangi so‘rov yarating."
+                icon={<CalendarDays size={32} strokeWidth={1.75} />}
+              />
+            }
+          />
+          <Pagination
+            page={page}
+            hasNext={page < totalPages}
+            onChange={(next) => setParams((previous) => ({ ...previous, page: next }))}
+            totalPages={totalPages}
+          />
         </div>
       )}
 
@@ -453,10 +446,8 @@ export function DayOffsPage() {
       >
         <div className="space-y-3">
           {!isManager && (
-            <div>
-              <Label htmlFor="dayoff-employee">Xodim</Label>
+            <Field label="Xodim" htmlFor="dayoff-employee">
               <Select
-                id="dayoff-employee"
                 value={form.employee}
                 onChange={(event) => setForm({ ...form, employee: event.target.value })}
                 disabled={Boolean(editing)}
@@ -468,12 +459,10 @@ export function DayOffsPage() {
                   </option>
                 ))}
               </Select>
-            </div>
+            </Field>
           )}
-          <div>
-            <Label htmlFor="dayoff-form-branch">Filial</Label>
+          <Field label="Filial" htmlFor="dayoff-form-branch">
             <Select
-              id="dayoff-form-branch"
               value={form.branch}
               onChange={(event) => setForm({ ...form, branch: event.target.value })}
               disabled={Boolean(editing)}
@@ -485,31 +474,25 @@ export function DayOffsPage() {
                 </option>
               ))}
             </Select>
-          </div>
+          </Field>
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="dayoff-start">Boshlanish</Label>
+            <Field label="Boshlanish" htmlFor="dayoff-start">
               <Input
-                id="dayoff-start"
                 type="date"
                 value={form.start_date}
                 onChange={(event) => setForm({ ...form, start_date: event.target.value })}
               />
-            </div>
-            <div>
-              <Label htmlFor="dayoff-end">Tugash</Label>
+            </Field>
+            <Field label="Tugash" htmlFor="dayoff-end">
               <Input
-                id="dayoff-end"
                 type="date"
                 value={form.end_date}
                 onChange={(event) => setForm({ ...form, end_date: event.target.value })}
               />
-            </div>
+            </Field>
           </div>
-          <div>
-            <Label htmlFor="dayoff-form-type">Turi</Label>
+          <Field label="Turi" htmlFor="dayoff-form-type">
             <Select
-              id="dayoff-form-type"
               value={form.day_off_type}
               onChange={(event) => setForm({ ...form, day_off_type: event.target.value })}
             >
@@ -519,18 +502,23 @@ export function DayOffsPage() {
                 </option>
               ))}
             </Select>
-          </div>
-          <div>
-            <Label htmlFor="dayoff-reason">Sabab</Label>
+          </Field>
+          <Field label="Sabab" htmlFor="dayoff-reason">
             <Input
-              id="dayoff-reason"
               value={form.reason}
               onChange={(event) => setForm({ ...form, reason: event.target.value })}
               placeholder="Ixtiyoriy sabab"
             />
-          </div>
-          {formError && <FieldError message={formError} />}
-          <Button className="w-full" type="button" disabled={saveDayOff.isPending} onClick={submit}>
+          </Field>
+          {formError && (
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 border-l-2 border-absent pl-2 text-label text-absent"
+            >
+              {formError}
+            </p>
+          )}
+          <Button className="w-full" type="button" loading={saveDayOff.isPending} onClick={submit}>
             {saveDayOff.isPending ? "Saqlanmoqda…" : editing ? "Saqlash" : "Yuborish"}
           </Button>
         </div>
@@ -551,6 +539,6 @@ export function DayOffsPage() {
         confirmLabel={acting ? ACTION_LABELS[acting.action] : ""}
         destructive={acting?.action !== "approve"}
       />
-    </section>
+    </Page>
   );
 }

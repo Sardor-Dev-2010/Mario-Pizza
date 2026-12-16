@@ -4,20 +4,25 @@ import {
   BarChart3,
   Banknote,
   Bell,
+  Calculator,
   CalendarDays,
   ChartNoAxesCombined,
   CheckCheck,
+  CircleMinus,
   ClipboardList,
   Coins,
   Folders,
   Gauge,
+  Gift,
   History,
+  Landmark,
   LayoutDashboard,
   ListTodo,
   MapPinned,
   ScanFace,
   Settings2,
   Store,
+  UserCog,
   UserPlus,
   UserRound,
   Users,
@@ -53,8 +58,8 @@ export type NavSection =
   | "Moliya va so‘rovlar"
   | "Profil";
 
-/**The seven product modules of the reference video; every sub-route stays reachable
- * through the in-page module tabs, so the sidebar carries one entry per module.
+/**The seven product modules of the reference video. Every module sub-page is a
+ * sidebar entry of its own, so navigation never depends on in-page tabs.
  * Employees keep their five personal sections (see EMPLOYEE_SECTION_ORDER).*/
 export const NAV_SECTION_ORDER: NavSection[] = [
   "Nazorat",
@@ -66,7 +71,7 @@ export const NAV_SECTION_ORDER: NavSection[] = [
   "Tizim",
 ];
 
-/**Where the sidebar link of each module lands; the rest of the module is exposed as tabs.*/
+/**Where a collapsed module's sidebar link lands (its hub page).*/
 const MODULE_PRIMARY: Record<string, string> = {
   Nazorat: "/",
   Xodimlar: "/employees",
@@ -77,8 +82,8 @@ const MODULE_PRIMARY: Record<string, string> = {
   Tizim: "/settings",
 };
 
-/**Routes that belong to a module but are never navigation items (aliases, detail
- * pages, module sub-routes). Longest-prefix nav matching handles the rest.*/
+/**Routes that belong to a module even when no sidebar entry matches exactly
+ * (aliases and detail pages). Longest-prefix nav matching handles the rest.*/
 const MODULE_ROUTE_PREFIXES: [string, NavSection][] = [
   ["/payroll", "Oylik"],
   ["/bonuses", "Oylik"],
@@ -116,6 +121,13 @@ export const navigation: NavItem[] = [
     path: "/employees",
     icon: Users,
     roles: MANAGER_AND_OWNER,
+    section: "Xodimlar",
+  },
+  {
+    label: "Menejerlar",
+    path: "/managers",
+    icon: UserCog,
+    roles: ["OWNER"],
     section: "Xodimlar",
   },
   {
@@ -254,7 +266,7 @@ export const navigation: NavItem[] = [
     section: "Hisobotlar",
   },
 
-  // 5 — Oylik: one module entry; its sub-pages live in the in-page tabs.
+  // 5 — Oylik: the payroll hub and every sub-page as its own sidebar entry.
   {
     label: "Oylik",
     path: "/compensation",
@@ -263,10 +275,53 @@ export const navigation: NavItem[] = [
     section: "Oylik",
   },
   {
+    label: "Oylik hisoblash",
+    path: "/payroll",
+    icon: Calculator,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Maoshlar",
+    path: "/compensation/salaries",
+    icon: Wallet,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Bonuslar",
+    path: "/bonuses",
+    icon: Gift,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Jarimalar",
+    path: "/penalties",
+    icon: CircleMinus,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
+    label: "Moliya",
+    path: "/finance",
+    icon: Landmark,
+    roles: MANAGER_AND_OWNER,
+    section: "Oylik",
+  },
+  {
     label: "Mening maoshim",
     path: "/compensation/me",
     icon: Wallet,
     roles: ["EMPLOYEE"],
+    section: "Oylik",
+  },
+  {
+    label: "Mening maoshim",
+    tabLabel: "Shaxsiy maosh",
+    path: "/compensation/me",
+    icon: Wallet,
+    roles: MANAGER_AND_OWNER,
     section: "Oylik",
   },
   {
@@ -305,6 +360,13 @@ export const navigation: NavItem[] = [
     path: "/analytics/compensation",
     icon: Coins,
     roles: ["OWNER"],
+    section: "Oylik",
+  },
+  {
+    label: "Avanslar analitikasi",
+    path: "/analytics/advances",
+    icon: Banknote,
+    roles: MANAGER_AND_OWNER,
     section: "Oylik",
   },
 
@@ -415,16 +477,13 @@ const EMPLOYEE_SECTION_BY_PATH: Record<string, NavSection> = {
   "/dashboard": "Asosiy",
   "/attendance": "Ish vaqtim",
   "/shifts": "Ish vaqtim",
-  "/branches": "Ish vaqtim",
   "/face": "Ish vaqtim",
   "/tasks/my": "Mening ishlarim",
-  "/productivity": "Mening ishlarim",
   "/compensation/me": "Moliya va so‘rovlar",
   "/advances": "Moliya va so‘rovlar",
-  "/notifications": "Moliya va so‘rovlar",
   "/day-offs": "Moliya va so‘rovlar",
+  "/notifications": "Moliya va so‘rovlar",
   "/profile": "Profil",
-  "/settings": "Profil",
 };
 
 const EMPLOYEE_LABELS: Record<string, string> = {
@@ -433,14 +492,16 @@ const EMPLOYEE_LABELS: Record<string, string> = {
 };
 
 function employeeSections(): NavSectionGroup[] {
-  const items = itemsForRole("EMPLOYEE").map((item) => {
-    const suffix = item.path.replace("/employee", "");
-    return {
-      ...item,
-      section: EMPLOYEE_SECTION_BY_PATH[suffix] ?? item.section,
-      label: EMPLOYEE_LABELS[suffix] ?? item.label,
-    };
-  });
+  const items = itemsForRole("EMPLOYEE")
+    .filter((item) => EMPLOYEE_SECTION_BY_PATH[item.path.replace("/employee", "")])
+    .map((item) => {
+      const suffix = item.path.replace("/employee", "");
+      return {
+        ...item,
+        section: EMPLOYEE_SECTION_BY_PATH[suffix] ?? item.section,
+        label: EMPLOYEE_LABELS[suffix] ?? item.label,
+      };
+    });
   return EMPLOYEE_SECTION_ORDER.map((section) => ({
     section,
     items: items.filter((item) => item.section === section),

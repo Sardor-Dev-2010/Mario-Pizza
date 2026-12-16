@@ -1,14 +1,16 @@
 /**Manager employee onboarding: create EMPLOYEE + one-time password; issue optional invite.*/
 
-import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, KeyRound, ShieldAlert } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Dialog } from "@/components/ui/dialog";
-import { Input, Label, Select } from "@/components/ui/input";
+import { Dialog, DialogFooter } from "@/components/ui/dialog";
+import { Field } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/input";
 import { toast } from "@/stores/ui";
+import { todayIso } from "@/utils/format";
 
-import { useCreateEmployee, useInviteEmployee } from "../hooks/employee.queries";
+import { useChangeRole, useCreateEmployee, useInviteEmployee } from "../hooks/employee.queries";
 
 type BranchOption = { id: string; name: string };
 
@@ -26,21 +28,25 @@ export function EmployeeOnboardingDialog({
   open,
   onClose,
   branches,
+  role = "EMPLOYEE",
 }: {
   open: boolean;
   onClose: () => void;
   branches: BranchOption[];
+  /**OWNER-only manager creation: create the user, then promote to MANAGER. */
+  role?: "EMPLOYEE" | "MANAGER";
 }) {
   const create = useCreateEmployee();
   const invite = useInviteEmployee();
+  const changeRole = useChangeRole();
   const [form, setForm] = useState({
     full_name: "",
     phone: "",
     additional_phone: "",
     birth_date: "",
-    position: "Xodim",
+    position: role === "MANAGER" ? "Menejer" : "Xodim",
     branch_id: branches[0]?.id ?? "",
-    hire_date: new Date().toISOString().slice(0, 10),
+    hire_date: todayIso(),
     notes: "",
     work_start: "09:00",
     work_end: "18:00",
@@ -51,9 +57,20 @@ export function EmployeeOnboardingDialog({
   const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // Branches load asynchronously and the dialog stays mounted: keep the selected
+  // branch valid instead of freezing the first render's empty value.
+  useEffect(() => {
+    setForm((previous) => {
+      if (previous.branch_id && branches.some((branch) => branch.id === previous.branch_id)) {
+        return previous;
+      }
+      const fallback = branches[0]?.id ?? "";
+      return previous.branch_id === fallback ? previous : { ...previous, branch_id: fallback };
+    });
+  }, [branches]);
   const set = (key: keyof typeof form, value: string) =>
     setForm((previous) => ({ ...previous, [key]: value }));
-  const busy = create.isPending || invite.isPending;
+  const busy = create.isPending || invite.isPending || changeRole.isPending;
 
   const resetLocal = () => {
     setTemporaryPassword(null);
@@ -105,9 +122,14 @@ export function EmployeeOnboardingDialog({
             ? { start: form.work_start, end: form.work_end, weekdays: workDays }
             : undefined,
         bonus: form.bonus ? { amount: form.bonus, reason: "Boshlang‘ich bonus" } : undefined,
+        role,
       });
       const generatedPassword = employee.temporary_password;
       create.reset(); // raw password was returned once; clear React Query mutation state
+      // Backend always creates an EMPLOYEE; promote only after creation succeeds.
+      if (role === "MANAGER") {
+        await changeRole.mutateAsync({ id: employee.employee_id, role: "MANAGER" });
+      }
       setTemporaryPassword(generatedPassword);
       setCopied(false);
 
@@ -138,109 +160,105 @@ export function EmployeeOnboardingDialog({
   };
 
   return (
-    <Dialog open={open} onClose={handleClose} title="Xodim qo‘shish" size="lg">
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      title={role === "MANAGER" ? "Menejer qo‘shish" : "Xodim qo‘shish"}
+      size="lg"
+    >
       {!temporaryPassword ? (
-        <div className="space-y-3">
-          <div>
-            <Label htmlFor="emp-fullname">Ism va familiya</Label>
-            <Input
-              id="emp-fullname"
-              value={form.full_name}
-              onChange={(e) => set("full_name", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="emp-phone">Telefon raqami</Label>
-            <Input
-              id="emp-phone"
-              type="tel"
-              placeholder="+998"
-              value={form.phone}
-              onChange={(e) => set("phone", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="emp-additional-phone">Qo‘shimcha raqam</Label>
-            <Input
-              id="emp-additional-phone"
-              type="tel"
-              value={form.additional_phone}
-              onChange={(e) => set("additional_phone", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="emp-birth-date">Tug‘ilgan sana</Label>
-            <Input
-              id="emp-birth-date"
-              type="date"
-              value={form.birth_date}
-              onChange={(e) => set("birth_date", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="emp-position">Lavozim</Label>
-            <Input
-              id="emp-position"
-              value={form.position}
-              onChange={(e) => set("position", e.target.value)}
-            />
-          </div>
-          <div>
-            <Label htmlFor="emp-branch">Taklif filiali</Label>
-            <Select
-              id="emp-branch"
-              value={form.branch_id}
-              onChange={(e) => set("branch_id", e.target.value)}
-            >
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.name}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="emp-hire">Ishga kirgan sana</Label>
-            <Input
-              id="emp-hire"
-              type="date"
-              value={form.hire_date}
-              onChange={(e) => set("hire_date", e.target.value)}
-            />
-          </div>
-          <fieldset className="space-y-3 rounded-input border border-fog p-3">
-            <legend className="px-1 text-label font-semibold text-ink">Ish sharti</legend>
+        <div className="space-y-5">
+          <section className="space-y-3" aria-label="Asosiy ma’lumotlar">
+            <h3 className="text-label text-ink-600">Asosiy ma’lumotlar</h3>
+            <Field label="Ism va familiya" htmlFor="emp-fullname">
+              <Input
+                value={form.full_name}
+                onChange={(e) => set("full_name", e.target.value)}
+                autoComplete="name"
+              />
+            </Field>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="emp-work-start">Ish boshlanishi</Label>
+              <Field label="Telefon raqami" htmlFor="emp-phone">
                 <Input
-                  id="emp-work-start"
+                  type="tel"
+                  placeholder="+998"
+                  value={form.phone}
+                  onChange={(e) => set("phone", e.target.value)}
+                  autoComplete="tel"
+                />
+              </Field>
+              <Field label="Qo‘shimcha raqam" htmlFor="emp-additional-phone">
+                <Input
+                  type="tel"
+                  value={form.additional_phone}
+                  onChange={(e) => set("additional_phone", e.target.value)}
+                />
+              </Field>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Tug‘ilgan sana" htmlFor="emp-birth-date">
+                <Input
+                  type="date"
+                  value={form.birth_date}
+                  onChange={(e) => set("birth_date", e.target.value)}
+                />
+              </Field>
+              <Field label="Lavozim" htmlFor="emp-position">
+                <Input value={form.position} onChange={(e) => set("position", e.target.value)} />
+              </Field>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Taklif filiali" htmlFor="emp-branch">
+                <Select value={form.branch_id} onChange={(e) => set("branch_id", e.target.value)}>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Ishga kirgan sana" htmlFor="emp-hire">
+                <Input
+                  type="date"
+                  value={form.hire_date}
+                  onChange={(e) => set("hire_date", e.target.value)}
+                />
+              </Field>
+            </div>
+          </section>
+
+          <fieldset className="space-y-3 rounded-card border border-fog p-4">
+            <legend className="px-1 text-label text-ink-600">Ish sharti</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Ish boshlanishi" htmlFor="emp-work-start">
+                <Input
                   type="time"
                   value={form.work_start}
                   onChange={(e) => set("work_start", e.target.value)}
                 />
-              </div>
-              <div>
-                <Label htmlFor="emp-work-end">Ish tugashi</Label>
+              </Field>
+              <Field label="Ish tugashi" htmlFor="emp-work-end">
                 <Input
-                  id="emp-work-end"
                   type="time"
                   value={form.work_end}
                   onChange={(e) => set("work_end", e.target.value)}
                 />
-              </div>
+              </Field>
             </div>
             <div>
-              <p className="text-label text-ink">Ish kunlari</p>
-              <div className="mt-1 flex flex-wrap gap-2">
+              <p className="mb-1 text-label text-ink-600" id="emp-workdays-label">
+                Ish kunlari
+              </p>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-labelledby="emp-workdays-label"
+              >
                 {WEEKDAYS.map((day) => (
-                  <label
-                    key={day.value}
-                    className="flex min-h-11 items-center gap-2 rounded-input border border-fog px-3 text-label text-ink"
-                  >
+                  <label key={day.value} className="cursor-pointer">
                     <input
                       type="checkbox"
-                      className="h-5 w-5 accent-indigo"
+                      className="peer sr-only"
                       checked={workDays.includes(day.value)}
                       onChange={() =>
                         setWorkDays((previous) =>
@@ -250,75 +268,93 @@ export function EmployeeOnboardingDialog({
                         )
                       }
                     />
-                    {day.label}
+                    <span className="flex min-h-11 items-center rounded-pill border border-fog bg-white px-4 text-label text-ink-600 transition-colors duration-brand hover:bg-mist peer-checked:border-indigo peer-checked:bg-indigo peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-cornflower">
+                      {day.label}
+                    </span>
                   </label>
                 ))}
               </div>
             </div>
           </fieldset>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="emp-salary">Oylik maosh (UZS)</Label>
-              <Input
-                id="emp-salary"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                value={form.salary}
-                onChange={(e) => set("salary", e.target.value)}
-              />
+
+          <section className="space-y-3" aria-label="To‘lov">
+            <h3 className="text-label text-ink-600">To‘lov</h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label="Oylik maosh (UZS)" htmlFor="emp-salary">
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  value={form.salary}
+                  onChange={(e) => set("salary", e.target.value)}
+                />
+              </Field>
+              <Field label="Bonus (UZS, ixtiyoriy)" htmlFor="emp-bonus">
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  value={form.bonus}
+                  onChange={(e) => set("bonus", e.target.value)}
+                />
+              </Field>
             </div>
-            <div>
-              <Label htmlFor="emp-bonus">Bonus (UZS, ixtiyoriy)</Label>
-              <Input
-                id="emp-bonus"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                value={form.bonus}
-                onChange={(e) => set("bonus", e.target.value)}
-              />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="emp-notes">Izoh</Label>
-            <Input
-              id="emp-notes"
-              value={form.notes}
-              onChange={(e) => set("notes", e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
+            <Field label="Izoh" htmlFor="emp-notes">
+              <Input value={form.notes} onChange={(e) => set("notes", e.target.value)} />
+            </Field>
+          </section>
+
+          <DialogFooter className="mt-0">
             <Button variant="secondary" onClick={handleClose} type="button">
               Yopish
             </Button>
-            <Button onClick={() => void submit()} disabled={busy} type="button">
-              {busy ? "Saqlanmoqda…" : "Xodim yaratish"}
+            <Button onClick={() => void submit()} loading={busy} type="button">
+              {role === "MANAGER" ? "Menejer yaratish" : "Xodim yaratish"}
             </Button>
-          </div>
+          </DialogFooter>
         </div>
       ) : (
-        <div className="space-y-3">
-          <p className="text-base text-ink-600">
-            Xodim yaratildi. Xodim o‘z telefon raqami va quyidagi vaqtinchalik parol bilan kiradi,
-            birinchi kirishda doimiy parol o‘rnatadi.
-          </p>
-          <div className="rounded-input border border-fog bg-powder p-3" role="status">
-            <p className="break-all font-mono text-base text-ink">{temporaryPassword}</p>
+        <div className="space-y-4">
+          <div className="flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-present-bg text-present"
+            >
+              <Check size={20} />
+            </span>
+            <p className="text-base text-ink-600">
+              {role === "MANAGER" ? "Menejer yaratildi." : "Xodim yaratildi."}{" "}
+              {role === "MANAGER" ? "Menejer" : "Xodim"} o‘z telefon raqami va quyidagi vaqtinchalik
+              parol bilan kiradi, birinchi kirishda doimiy parol o‘rnatadi.
+            </p>
           </div>
-          <p className="text-label text-brand-600" role="alert">
-            Bu parol faqat bir marta ko‘rsatiladi. Uni xodimga yetkazing. Birinchi kirishda doimiy
-            parol o‘rnatiladi.
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-input border border-fog bg-mist p-3"
+            role="status"
+          >
+            <span className="flex items-center gap-2 text-label text-ink-600">
+              <KeyRound size={16} aria-hidden="true" /> Vaqtinchalik parol
+            </span>
+            <p className="break-all font-mono text-base font-semibold text-ink">
+              {temporaryPassword}
+            </p>
+          </div>
+          <p className="flex items-start gap-2 text-label text-brand-600" role="alert">
+            <ShieldAlert size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span>
+              Bu parol faqat bir marta ko‘rsatiladi. Uni xodimga yetkazing. Birinchi kirishda doimiy
+              parol o‘rnatiladi.
+            </span>
           </p>
           <p className="text-caption text-ink-600">
             Muddati 72 soat. Dialog yopilgach ko‘rib bo‘lmaydi.
           </p>
           {inviteUrl && (
-            <p className="rounded-input bg-powder p-3 text-label text-ink" role="status">
+            <p className="rounded-input bg-mist p-3 text-label text-ink" role="status">
               Telegram taklif havolasi ham yaratildi.
             </p>
           )}
-          <div className="flex justify-end gap-2 pt-2">
+          <DialogFooter className="mt-0">
             <Button variant="secondary" type="button" onClick={() => void copyPassword()}>
               {copied ? <Check size={18} /> : <Copy size={18} />}{" "}
               {copied ? "Nusxalandi" : "Nusxalash"}
@@ -326,7 +362,7 @@ export function EmployeeOnboardingDialog({
             <Button type="button" onClick={handleClose}>
               Yopish
             </Button>
-          </div>
+          </DialogFooter>
         </div>
       )}
     </Dialog>

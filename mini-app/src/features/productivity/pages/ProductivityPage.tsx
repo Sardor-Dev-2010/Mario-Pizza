@@ -14,13 +14,13 @@ import { asRows } from "@/hooks";
 import { productivityApi } from "@/services/api/productivity";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { monthBounds } from "@/utils/format";
+import { currentMonthIso, monthBounds } from "@/utils/format";
 
 export function ProductivityPage() {
   const role = useAuthStore((s) => s.user?.role);
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const isManager = isManagerRole(role);
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => currentMonthIso());
   const bounds = monthBounds(new Date(`${month}-01`));
 
   const results = useQuery({
@@ -109,7 +109,7 @@ export function ProductivityPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(0, 12).map((row) => (
+                {rows.map((row) => (
                   <tr key={row.id} className="border-b border-fog last:border-0">
                     <td className="py-2">
                       {row.metric_name} · {row.employee_name}

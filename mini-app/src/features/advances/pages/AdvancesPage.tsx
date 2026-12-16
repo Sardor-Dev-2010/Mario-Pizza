@@ -1,15 +1,18 @@
 /**Advance management for OWNER/MANAGER: scoped list, review, payout (Phase 22).*/
 
-import { Plus, Wallet } from "lucide-react";
+import { Plus, Search, Wallet } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { AnalyticsLink } from "@/features/analytics/components/AnalyticsLink";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { FieldError, Input, Label, Select } from "@/components/ui/input";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
+import { Input, Label, Select } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { asRows, useDebounced } from "@/hooks";
 import { compensationApi } from "@/features/compensation/api/compensation.api";
 import { employeeApi } from "@/features/employees/api/employee.api";
@@ -108,6 +111,9 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
     if (!acting || acting.action !== "mark-paid") return [];
     const advance = acting.row;
     return periodRows.filter((period) => {
+      // Only draft periods are safe: a calculated period would create a deduction
+      // that is not reflected in its already-computed net amounts.
+      if (period.status !== "DRAFT") return false;
       if (period.branch !== advance.branch) return false;
       if (period.currency && period.currency !== advance.currency) return false;
       return (
@@ -247,8 +253,9 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
     {
       key: "amount",
       header: "Summa",
+      numeric: true,
       cell: (row) => (
-        <span className="font-semibold tabular-nums">
+        <span className="whitespace-nowrap font-mono font-semibold tabular-nums">
           {Number(row.amount).toLocaleString("uz-UZ")} {row.currency}
         </span>
       ),
@@ -257,6 +264,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
     {
       key: "payroll",
       header: "Payroll",
+      hideOnMobile: true,
       cell: (row) =>
         row.has_payroll_deduction ? (
           <span className="text-caption text-ink-600">
@@ -270,52 +278,57 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
       key: "actions",
       header: "",
       cell: (row) => (
-        <div className="flex flex-wrap justify-end gap-3">
+        <div className="flex flex-wrap justify-end gap-1">
           {row.status === "PENDING" && (
             <>
-              <button
-                className="text-label text-ok hover:underline"
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => setActing({ row, action: "approve" })}
               >
                 Tasdiqlash
-              </button>
-              <button
-                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-absent hover:bg-absent-bg hover:text-absent"
                 onClick={() => setActing({ row, action: "reject" })}
               >
                 Rad etish
-              </button>
-              <button
-                className="text-label text-ink-600 hover:underline"
-                onClick={() => openEdit(row)}
-              >
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
                 {humanizedCopy.edit}
-              </button>
-              <button
-                className="text-label text-ink-600 hover:underline"
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-ink-600 hover:text-ink"
                 onClick={() => setActing({ row, action: "cancel" })}
               >
                 Bekor qilish
-              </button>
+              </Button>
             </>
           )}
           {row.status === "APPROVED" && (
             <>
-              <button
-                className="text-label text-ok hover:underline"
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => {
                   setPayrollPeriodId("");
                   setActing({ row, action: "mark-paid" });
                 }}
               >
                 To‘langan deb belgilash
-              </button>
-              <button
-                className="text-label text-ink-600 hover:underline"
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-ink-600 hover:text-ink"
                 onClick={() => setActing({ row, action: "cancel" })}
               >
                 Bekor qilish
-              </button>
+              </Button>
             </>
           )}
         </div>
@@ -324,7 +337,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
   ];
 
   return (
-    <section className="space-y-5">
+    <Page>
       {embedded ? (
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -336,7 +349,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button onClick={openCreate} type="button">
-              <Plus size={18} /> Yangi avans
+              <Plus size={18} aria-hidden="true" /> Yangi avans
             </Button>
             <AnalyticsLink module="advances" />
           </div>
@@ -348,7 +361,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
           actions={
             <>
               <Button onClick={openCreate} type="button">
-                <Plus size={18} /> Yangi avans
+                <Plus size={18} aria-hidden="true" /> Yangi avans
               </Button>
               <AnalyticsLink module="advances" />
             </>
@@ -356,157 +369,145 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
         />
       )}
 
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="relative min-w-56 flex-1">
-          <Label htmlFor="advance-search">Qidirish</Label>
-          <Input
-            id="advance-search"
-            value={params.search ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
-            }
-            placeholder="Xodim, sabab yoki izoh"
-            aria-label="Avanslarni qidirish"
-          />
-        </div>
-        <div>
-          <Label htmlFor="advance-branch">Filial bo‘yicha</Label>
-          <Select
-            id="advance-branch"
-            value={params.branch_id ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                branch_id: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-44"
-          >
-            <option value="">Barchasi</option>
-            {asRows(branches.data).map((branch) => (
-              <option key={branch.id} value={branch.id}>
-                {branch.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="advance-department">Bo‘lim bo‘yicha</Label>
-          <Select
-            id="advance-department"
-            value={params.department_id ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                department_id: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-44"
-          >
-            <option value="">Barchasi</option>
-            {asRows(departments.data).map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="advance-status">Holat</Label>
-          <Select
-            id="advance-status"
-            value={params.status ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                status: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-            className="w-44"
-          >
-            <option value="">Barchasi</option>
-            {(Object.keys(ADVANCE_STATUS_LABELS) as AdvanceStatus[]).map((status) => (
-              <option key={status} value={status}>
-                {ADVANCE_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </Select>
-        </div>
-        <div>
-          <Label htmlFor="advance-from">Dan</Label>
-          <Input
-            id="advance-from"
-            type="date"
-            value={params.date_from ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                date_from: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-          />
-        </div>
-        <div>
-          <Label htmlFor="advance-to">Gacha</Label>
-          <Input
-            id="advance-to"
-            type="date"
-            value={params.date_to ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({
-                ...previous,
-                date_to: event.target.value || undefined,
-                page: 1,
-              }))
-            }
-          />
+      <div className="rounded-card border border-fog bg-white p-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <div className="sm:col-span-2 lg:col-span-1 xl:col-span-2">
+            <div>
+              <Label htmlFor="advance-search">Qidirish</Label>
+              <div className="relative">
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+                />
+                <Input
+                  id="advance-search"
+                  value={params.search ?? ""}
+                  onChange={(event) =>
+                    setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
+                  }
+                  placeholder="Xodim, sabab yoki izoh"
+                  aria-label="Avanslarni qidirish"
+                  className="pl-9"
+                />
+              </div>
+            </div>
+          </div>
+          <Field label="Filial bo‘yicha" htmlFor="advance-branch">
+            <Select
+              value={params.branch_id ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  branch_id: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {asRows(branches.data).map((branch) => (
+                <option key={branch.id} value={branch.id}>
+                  {branch.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Bo‘lim bo‘yicha" htmlFor="advance-department">
+            <Select
+              value={params.department_id ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  department_id: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {asRows(departments.data).map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Holat" htmlFor="advance-status">
+            <Select
+              value={params.status ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  status: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            >
+              <option value="">Barchasi</option>
+              {(Object.keys(ADVANCE_STATUS_LABELS) as AdvanceStatus[]).map((status) => (
+                <option key={status} value={status}>
+                  {ADVANCE_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Dan" htmlFor="advance-from">
+            <Input
+              type="date"
+              value={params.date_from ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  date_from: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            />
+          </Field>
+          <Field label="Gacha" htmlFor="advance-to">
+            <Input
+              type="date"
+              value={params.date_to ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({
+                  ...previous,
+                  date_to: event.target.value || undefined,
+                  page: 1,
+                }))
+              }
+            />
+          </Field>
         </div>
       </div>
 
-      {advances.isPending && <LoadingState label="Avanslar yuklanmoqda…" />}
       {advances.isError && (
         <ErrorState error={advances.error} onRetry={() => void advances.refetch()} />
       )}
-      {!advances.isPending && !advances.isError && !rows.length && (
-        <EmptyState
-          title="Avans topilmadi"
-          description="Filtrlarni o‘zgartirib ko‘ring yoki yangi avans yarating."
-          icon={<Wallet size={32} strokeWidth={1.75} />}
-          action={
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus size={18} /> Yangi avans
-            </Button>
-          }
-        />
-      )}
-      {rows.length > 0 && (
+      {!advances.isError && (
         <div className="space-y-3">
-          <DataTable columns={columns} rows={rows} />
-          {count > pageSize && (
-            <div className="flex items-center justify-between gap-2">
-              <Button
-                variant="secondary"
-                disabled={page <= 1}
-                onClick={() => setParams((previous) => ({ ...previous, page: page - 1 }))}
-              >
-                Oldingi
-              </Button>
-              <span className="text-label text-ink-600">
-                {page} / {totalPages}
-              </span>
-              <Button
-                variant="secondary"
-                disabled={page >= totalPages}
-                onClick={() => setParams((previous) => ({ ...previous, page: page + 1 }))}
-              >
-                Keyingi
-              </Button>
-            </div>
-          )}
+          <DataTable
+            columns={columns}
+            rows={rows}
+            loading={advances.isPending}
+            caption="Avanslar ro‘yxati"
+            empty={
+              <EmptyState
+                title="Avans topilmadi"
+                description="Filtrlarni o‘zgartirib ko‘ring yoki yangi avans yarating."
+                icon={<Wallet size={32} strokeWidth={1.75} />}
+                action={
+                  <Button onClick={() => setCreateOpen(true)}>
+                    <Plus size={18} aria-hidden="true" /> Yangi avans
+                  </Button>
+                }
+              />
+            }
+          />
+          <Pagination
+            page={page}
+            hasNext={page < totalPages}
+            onChange={(next) => setParams((previous) => ({ ...previous, page: next }))}
+            totalPages={totalPages}
+          />
         </div>
       )}
 
@@ -519,10 +520,8 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
         <div className="space-y-3">
           {!editing && (
             <>
-              <div>
-                <Label htmlFor="advance-employee">Xodim</Label>
+              <Field label="Xodim" htmlFor="advance-employee">
                 <Select
-                  id="advance-employee"
                   value={form.employee}
                   onChange={(event) => setForm({ ...form, employee: event.target.value })}
                 >
@@ -533,11 +532,9 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                     </option>
                   ))}
                 </Select>
-              </div>
-              <div>
-                <Label htmlFor="advance-form-branch">Filial</Label>
+              </Field>
+              <Field label="Filial" htmlFor="advance-form-branch">
                 <Select
-                  id="advance-form-branch"
                   value={form.branch}
                   onChange={(event) => setForm({ ...form, branch: event.target.value })}
                 >
@@ -548,47 +545,44 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                     </option>
                   ))}
                 </Select>
-              </div>
+              </Field>
             </>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <Label htmlFor="advance-amount">Summa</Label>
+            <Field label="Summa" htmlFor="advance-amount">
               <Input
-                id="advance-amount"
                 type="number"
                 min={0.01}
                 step="0.01"
+                inputMode="decimal"
                 value={form.amount}
                 onChange={(event) => setForm({ ...form, amount: event.target.value })}
               />
-            </div>
-            <div>
-              <Label htmlFor="advance-form-date">Sana</Label>
+            </Field>
+            <Field label="Sana" htmlFor="advance-form-date">
               <Input
-                id="advance-form-date"
                 type="date"
                 value={form.advance_date}
                 onChange={(event) => setForm({ ...form, advance_date: event.target.value })}
               />
-            </div>
+            </Field>
           </div>
-          <div>
-            <Label htmlFor="advance-description">Sabab / izoh</Label>
+          <Field label="Sabab / izoh" htmlFor="advance-description">
             <Input
-              id="advance-description"
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
               placeholder="Avans sababi"
             />
-          </div>
-          {formError && <FieldError message={formError} />}
-          <Button
-            className="w-full"
-            type="button"
-            disabled={saveAdvance.isPending}
-            onClick={submit}
-          >
+          </Field>
+          {formError && (
+            <p
+              role="alert"
+              className="flex items-start gap-1.5 border-l-2 border-absent pl-2 text-label text-absent"
+            >
+              {formError}
+            </p>
+          )}
+          <Button className="w-full" type="button" loading={saveAdvance.isPending} onClick={submit}>
             {saveAdvance.isPending ? "Saqlanmoqda…" : editing ? "Saqlash" : "Yuborish"}
           </Button>
         </div>
@@ -615,20 +609,20 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
       >
         {acting?.action === "mark-paid" && (
           <div className="space-y-1.5">
-            <Label htmlFor="advance-payroll-period">Payroll davr (ixtiyoriy)</Label>
-            <Select
-              id="advance-payroll-period"
-              value={payrollPeriodId}
-              onChange={(event) => setPayrollPeriodId(event.target.value)}
-            >
-              <option value="">Faqat naqd / payrollga bog‘lamaslik</option>
-              {markPaidPeriods.map((period) => (
-                <option key={period.id} value={period.id}>
-                  {humanizedCopy.range(period.period_start, period.period_end)}
-                  {period.branch_name ? ` · ${period.branch_name}` : ""}
-                </option>
-              ))}
-            </Select>
+            <Field label="Payroll davr (ixtiyoriy)" htmlFor="advance-payroll-period">
+              <Select
+                value={payrollPeriodId}
+                onChange={(event) => setPayrollPeriodId(event.target.value)}
+              >
+                <option value="">Faqat naqd / payrollga bog‘lamaslik</option>
+                {markPaidPeriods.map((period) => (
+                  <option key={period.id} value={period.id}>
+                    {humanizedCopy.range(period.period_start, period.period_end)}
+                    {period.branch_name ? ` · ${period.branch_name}` : ""}
+                  </option>
+                ))}
+              </Select>
+            </Field>
             {periods.isPending && <p className="text-caption text-ink-600">Payroll davrlar…</p>}
             {!periods.isPending && markPaidPeriods.length === 0 && (
               <p className="text-caption text-ink-600">
@@ -638,7 +632,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
         )}
       </ConfirmDialog>
-    </section>
+    </Page>
   );
 }
 

@@ -1,30 +1,43 @@
 /**Shared Employee Statistics: real attendance/schedule data + filters + table + CSV.*/
 
 import { Download, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, type InputHTMLAttributes } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { DataTable, type Column } from "@/components/data-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
-import { Input, Label, Select } from "@/components/ui/input";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/pagination";
 import { employeeApi } from "@/features/employees/api/employee.api";
 import type { EmployeeDirectoryRow } from "@/features/employees/types";
 import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
 import { formatDateTime, formatRange, todayIso, NO_VALUE } from "@/utils/format";
 import { statusLabel } from "@/utils/labels";
+import { csvCell } from "@/utils/csv";
 
 const ATTENDANCE_STATUSES = [
   { value: "", label: "Barchasi" },
   { value: "PENDING", label: "Kutilmoqda" },
   { value: "OPEN", label: "Ochiq" },
   { value: "CLOSED", label: "Yopilgan / kelgan" },
-  { value: "REJECTED", label: "Rad etilgan / kelmagan" },
+  { value: "REJECTED", label: "Rad etilgan" },
   { value: "REVIEW", label: "Tekshiruvda" },
   { value: "NO_RECORD", label: "Davomat yozuvi yo‘q" },
 ];
+
+/**Forwards the id/aria props Field injects onto the real input inside the icon wrapper.*/
+function SearchInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="relative">
+      <Search size={16} aria-hidden="true" className="absolute left-3 top-3 text-ink-400" />
+      <Input {...props} className="pl-9" />
+    </div>
+  );
+}
 
 function schedule(row: EmployeeDirectoryRow): string {
   if (!row.schedule_start) return NO_VALUE;
@@ -46,21 +59,22 @@ function downloadCsv(rows: EmployeeDirectoryRow[]) {
     "Davomat",
     "Ish vaqti (daqiqa)",
   ];
-  const value = (input: string | number | null | undefined) => JSON.stringify(input ?? "");
   const csv = [
     headers.join(","),
     ...rows.map((row) =>
       [
-        value(row.full_name),
-        value(row.branch),
-        value(row.department),
-        value(row.position),
-        value(schedule(row)),
-        value(row.check_in ? formatDateTime(row.check_in) : null),
-        value(row.check_out ? formatDateTime(row.check_out) : null),
-        value(row.attendance ?? row.latest_attendance_status),
-        value(row.worked_minutes),
-      ].join(","),
+        row.full_name,
+        row.branch,
+        row.department,
+        row.position,
+        schedule(row),
+        row.check_in ? formatDateTime(row.check_in) : null,
+        row.check_out ? formatDateTime(row.check_out) : null,
+        row.attendance ?? row.latest_attendance_status,
+        row.worked_minutes,
+      ]
+        .map(csvCell)
+        .join(","),
     ),
   ].join("\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -71,16 +85,16 @@ function downloadCsv(rows: EmployeeDirectoryRow[]) {
   URL.revokeObjectURL(url);
 }
 
-export function EmployeeStatistics() {
+export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: string }) {
   const [search, setSearch] = useState("");
   const [date, setDate] = useState(todayIso());
-  const [branchId, setBranchId] = useState("");
+  const [branchId, setBranchId] = useState(initialBranch);
   const [attendanceStatus, setAttendanceStatus] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
   const branches = useQuery({
-    queryKey: ["branches", "list"],
+    queryKey: ["branches", "list", { is_active: true }],
     queryFn: () => branchesApi.list({ is_active: true }),
   });
   const params = {
@@ -109,6 +123,15 @@ export function EmployeeStatistics() {
             (row) => (row.attendance ?? row.latest_attendance_status) === attendanceStatus,
           );
 
+  const hasFilters = Boolean(search.trim() || branchId || attendanceStatus || date !== todayIso());
+  const resetFilters = () => {
+    setSearch("");
+    setDate(todayIso());
+    setBranchId(initialBranch);
+    setAttendanceStatus("");
+    setPage(1);
+  };
+
   const columns: Column<EmployeeDirectoryRow>[] = [
     {
       key: "name",
@@ -116,18 +139,38 @@ export function EmployeeStatistics() {
       cell: (row) => <span className="font-semibold text-ink">{row.full_name}</span>,
     },
     { key: "branch", header: "Filial", cell: (row) => row.branch ?? NO_VALUE },
-    { key: "department", header: "Bo‘lim", cell: (row) => row.department ?? NO_VALUE },
-    { key: "position", header: "Lavozim", cell: (row) => row.position || NO_VALUE },
-    { key: "schedule", header: "Ish vaqti", cell: schedule },
+    {
+      key: "department",
+      header: "Bo‘lim",
+      hideOnMobile: true,
+      cell: (row) => row.department ?? NO_VALUE,
+    },
+    {
+      key: "position",
+      header: "Lavozim",
+      hideOnMobile: true,
+      cell: (row) => row.position || NO_VALUE,
+    },
+    { key: "schedule", header: "Ish vaqti", hideOnMobile: true, cell: schedule },
     {
       key: "check_in",
       header: "Keldi",
-      cell: (row) => (row.check_in ? formatDateTime(row.check_in) : NO_VALUE),
+      cell: (row) =>
+        row.check_in ? (
+          <span className="font-mono text-label tabular-nums">{formatDateTime(row.check_in)}</span>
+        ) : (
+          NO_VALUE
+        ),
     },
     {
       key: "check_out",
       header: "Ketdi",
-      cell: (row) => (row.check_out ? formatDateTime(row.check_out) : NO_VALUE),
+      cell: (row) =>
+        row.check_out ? (
+          <span className="font-mono text-label tabular-nums">{formatDateTime(row.check_out)}</span>
+        ) : (
+          NO_VALUE
+        ),
     },
     {
       key: "attendance",
@@ -141,40 +184,47 @@ export function EmployeeStatistics() {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Xodimlar statistikasi</CardTitle>
+      <CardHeader className="flex-wrap">
+        <div className="min-w-0">
+          <CardTitle>Xodimlar statistikasi</CardTitle>
+          <p className="mt-1 text-caption text-ink-600">
+            Kunlik davomat, smena va ish vaqti bir jadvalda.
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
+          {hasFilters && (
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              Tozalash
+            </Button>
+          )}
           <Button
             variant="secondary"
+            size="sm"
             onClick={() => downloadCsv(visibleRows)}
             disabled={!visibleRows.length}
           >
-            <Download size={18} /> Hisobotni olish
+            <Download size={16} aria-hidden="true" /> Hisobotni olish
           </Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-56 flex-1">
-            <Label htmlFor="employee-stat-search">Qidiruv</Label>
-            <div className="relative">
-              <Search size={16} className="absolute left-3 top-3 text-ink-400" />
-              <Input
-                id="employee-stat-search"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setPage(1);
-                }}
-                className="pl-9"
-                placeholder="Ism, ID, filial, rol va ish holati"
-              />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="employee-stat-date">Sana</Label>
+        <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr] [&>*]:min-w-0">
+          <Field
+            label="Qidiruv"
+            htmlFor="employee-stat-search"
+            hint="Ism, ID, filial, rol yoki ish holati bo‘yicha."
+          >
+            <SearchInput
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Ism yoki ID"
+            />
+          </Field>
+          <Field label="Sana" htmlFor="employee-stat-date">
             <Input
-              id="employee-stat-date"
               type="date"
               value={date}
               onChange={(event) => {
@@ -182,17 +232,15 @@ export function EmployeeStatistics() {
                 setPage(1);
               }}
             />
-          </div>
-          <div>
-            <Label htmlFor="employee-stat-branch">Filial</Label>
+          </Field>
+          <Field label="Filial" htmlFor="employee-stat-branch">
             <Select
-              id="employee-stat-branch"
               value={branchId}
               onChange={(event) => {
                 setBranchId(event.target.value);
                 setPage(1);
               }}
-              className="w-48"
+              className="w-full"
             >
               <option value="">Barchasi</option>
               {asRows(branches.data).map((branch) => (
@@ -201,17 +249,15 @@ export function EmployeeStatistics() {
                 </option>
               ))}
             </Select>
-          </div>
-          <div>
-            <Label htmlFor="employee-stat-attendance">Davomat</Label>
+          </Field>
+          <Field label="Davomat" htmlFor="employee-stat-attendance">
             <Select
-              id="employee-stat-attendance"
               value={attendanceStatus}
               onChange={(event) => {
                 setAttendanceStatus(event.target.value);
                 setPage(1);
               }}
-              className="w-48"
+              className="w-full"
             >
               {ATTENDANCE_STATUSES.map((status) => (
                 <option key={status.value} value={status.value}>
@@ -219,14 +265,17 @@ export function EmployeeStatistics() {
                 </option>
               ))}
             </Select>
-          </div>
+          </Field>
         </div>
 
-        {list.isPending && <LoadingState />}
-        {list.isError && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
-        {list.data && (
+        {list.isError ? (
+          <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+        ) : (
           <>
             <DataTable
+              bare
+              loading={list.isPending}
+              caption="Xodimlar statistikasi"
               columns={columns}
               rows={visibleRows}
               rowClassName={(row) => {
@@ -240,30 +289,31 @@ export function EmployeeStatistics() {
                 <EmptyState
                   title="Xodim topilmadi"
                   description="Qidiruv, sana yoki filtrlarni o‘zgartiring."
+                  action={
+                    hasFilters ? (
+                      <Button variant="secondary" onClick={resetFilters}>
+                        Filtrlarni tozalash
+                      </Button>
+                    ) : undefined
+                  }
                 />
               }
             />
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-fog pt-3 text-label text-ink-600">
-              <span>
-                {count} ta xodim · Sahifa {page} / {pageCount}
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  variant="secondary"
-                  disabled={page <= 1 || list.isFetching}
-                  onClick={() => setPage((value) => Math.max(value - 1, 1))}
-                >
-                  Oldingi
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={page >= pageCount || list.isFetching}
-                  onClick={() => setPage((value) => Math.min(value + 1, pageCount))}
-                >
-                  Keyingi
-                </Button>
+            {list.data && (
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-fog pt-3">
+                <span className="text-label tabular-nums text-ink-600">
+                  {count} ta xodim · Sahifa {page} / {pageCount}
+                </span>
+                <Pagination
+                  page={page}
+                  hasNext={page < pageCount}
+                  hasPrevious={page > 1}
+                  totalPages={pageCount}
+                  onChange={setPage}
+                  label="Xodimlar statistikasi sahifalari"
+                />
               </div>
-            </div>
+            )}
           </>
         )}
       </CardContent>

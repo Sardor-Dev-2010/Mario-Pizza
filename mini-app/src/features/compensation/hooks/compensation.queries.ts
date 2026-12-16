@@ -39,10 +39,16 @@ export function useSalaries(params?: Record<string, string | number | boolean | 
   });
 }
 
-export function useAdjustments(params?: Record<string, string | number | boolean | undefined>) {
+export function useAdjustments(
+  params?: Record<string, string | number | boolean | undefined> | "penalties",
+) {
   return useQuery({
-    queryKey: compensationKeys.adjustments(params),
-    queryFn: () => compensationApi.adjustments(params),
+    queryKey:
+      params === "penalties"
+        ? ["compensation", "adjustments", "penalties"]
+        : compensationKeys.adjustments(params),
+    queryFn: () =>
+      params === "penalties" ? compensationApi.penalties() : compensationApi.adjustments(params),
   });
 }
 
@@ -88,7 +94,10 @@ export function useMyCompensationHistory(employeeId: string) {
 
 function useCompensationMutation() {
   const client = useQueryClient();
-  return () => void client.invalidateQueries({ queryKey: compensationKeys.all });
+  return () => {
+    void client.invalidateQueries({ queryKey: compensationKeys.all });
+    void client.invalidateQueries({ queryKey: ["finance"] });
+  };
 }
 
 export function useCreateSalary() {

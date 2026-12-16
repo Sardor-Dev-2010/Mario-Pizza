@@ -58,6 +58,8 @@ export function Dialog({
       aria-label={title}
       className={cn(
         "max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] overflow-y-auto overscroll-contain rounded-card border border-fog bg-card p-5 text-ink shadow-2 backdrop:bg-ink/40",
+        // Phones get a bottom sheet: thumb-reachable and full width.
+        "max-md:mb-0 max-md:mt-auto max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
         dialogSizes[size],
         className,
       )}
@@ -70,6 +72,22 @@ export function Dialog({
       </div>
       {children}
     </dialog>
+  );
+}
+
+export function DialogFooter({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn("mt-5 flex flex-wrap justify-end gap-2 border-t border-fog pt-4", className)}
+    >
+      {children}
+    </div>
   );
 }
 

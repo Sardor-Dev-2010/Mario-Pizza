@@ -27,6 +27,12 @@ const verificationLabels: Record<string, string> = {
   NOT_RUN: "Bajarilmagan",
 };
 
+const livenessLabels: Record<string, string> = {
+  PASS: "O‘tdi",
+  FAIL: "O‘tmadi",
+  NOT_RUN: "Bajarilmagan",
+};
+
 type RecentFaceCheck = FaceMonitoringStatus["recent"][number];
 
 function verificationTone(status: string): "present" | "late" | "absent" | "off" {
@@ -51,7 +57,11 @@ const recentColumns: Column<RecentFaceCheck>[] = [
       </StatusBadge>
     ),
   },
-  { key: "liveness", header: "Liveness", cell: (item) => item.liveness_status },
+  {
+    key: "liveness",
+    header: "Jonlilik",
+    cell: (item) => livenessLabels[item.liveness_status] ?? item.liveness_status,
+  },
   { key: "time", header: "Vaqt", cell: (item) => fmtTime(item.created_at) },
   {
     key: "reason",
@@ -64,7 +74,7 @@ export function FaceMonitoringPanel() {
   const statusQuery = useQuery({
     queryKey: ["face-monitoring-status"],
     queryFn: faceApi.getStatus,
-    refetchInterval: 10_000,
+    refetchInterval: 60_000,
     retry: false,
   });
 
@@ -80,11 +90,11 @@ export function FaceMonitoringPanel() {
         <span className="flex items-center gap-2 text-label">
           {online ? (
             <StatusBadge tone="present" icon={<CheckCircle2 size={14} aria-hidden="true" />}>
-              Online
+              Onlayn
             </StatusBadge>
           ) : (
             <StatusBadge tone="absent" icon={<XCircle size={14} aria-hidden="true" />}>
-              Offline
+              Oflayn
             </StatusBadge>
           )}
         </span>

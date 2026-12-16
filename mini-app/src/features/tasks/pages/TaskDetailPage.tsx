@@ -4,8 +4,19 @@ import { isManagerRole } from "@/types/api";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
+import {
+  AlertTriangle,
+  Ban,
+  CalendarClock,
+  CheckCircle2,
+  MessageSquare,
+  Play,
+  Send,
+  XCircle,
+} from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
@@ -43,9 +54,18 @@ export function TaskDetailPage() {
   const [rejecting, setRejecting] = useState(false);
   const [newItem, setNewItem] = useState("");
 
-  if (task.isLoading) return <LoadingState label="Vazifa yuklanmoqda…" />;
+  if (task.isLoading)
+    return (
+      <Page>
+        <LoadingState label="Vazifa yuklanmoqda…" />
+      </Page>
+    );
   if (task.isError || !task.data)
-    return <ErrorState error={task.error} onRetry={() => void task.refetch()} />;
+    return (
+      <Page>
+        <ErrorState error={task.error} onRetry={() => void task.refetch()} />
+      </Page>
+    );
 
   const detail = task.data;
   const isAssignee = (detail.assignments ?? []).some((a) => a.employee === user?.id);
@@ -57,34 +77,45 @@ export function TaskDetailPage() {
   };
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title={detail.title}
-        description={`${detail.branch_name} · ${formatDateTime(detail.due_at)}`}
+        description={`${detail.branch_name} · Muddat: ${formatDateTime(detail.due_at)}`}
+        actions={
+          <>
+            <TaskStatusBadge status={detail.status} />
+            <TaskPriorityBadge priority={detail.priority} />
+          </>
+        }
       />
       <Card>
         <CardHeader>
           <CardTitle>Tafsilotlar</CardTitle>
-          <div className="flex gap-2">
-            <TaskStatusBadge status={detail.status} />
-            <TaskPriorityBadge priority={detail.priority} />
-          </div>
         </CardHeader>
         <CardContent>
           <p className="text-base text-ink-600">{detail.description || "Tavsif yo‘q."}</p>
           {detail.rejection_reason && (
-            <p className="mt-3 rounded-input bg-mist p-3 text-label text-brand-600">
-              Rad etish sababi: {detail.rejection_reason}
+            <p className="mt-3 flex items-start gap-2 rounded-input bg-absent-bg p-3 text-label text-absent">
+              <AlertTriangle size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span>Rad etish sababi: {detail.rejection_reason}</span>
             </p>
           )}
           <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div>
-              <dt className="text-label text-ink-600">Boshlanishi</dt>
-              <dd className="font-mono text-label">{formatDateTime(detail.start_at)}</dd>
+            <div className="rounded-input border border-fog bg-ice p-3">
+              <dt className="flex items-center gap-1.5 text-label text-ink-600">
+                <CalendarClock size={14} aria-hidden="true" /> Boshlanishi
+              </dt>
+              <dd className="mt-1 font-mono text-label tabular-nums">
+                {formatDateTime(detail.start_at)}
+              </dd>
             </div>
-            <div>
-              <dt className="text-label text-ink-600">Muddati</dt>
-              <dd className="font-mono text-label">{formatDateTime(detail.due_at)}</dd>
+            <div className="rounded-input border border-fog bg-ice p-3">
+              <dt className="flex items-center gap-1.5 text-label text-ink-600">
+                <CalendarClock size={14} aria-hidden="true" /> Muddati
+              </dt>
+              <dd className="mt-1 font-mono text-label tabular-nums">
+                {formatDateTime(detail.due_at)}
+              </dd>
             </div>
           </dl>
           <div className="mt-4 flex flex-wrap gap-2">
@@ -93,7 +124,7 @@ export function TaskDetailPage() {
                 disabled={action.isPending}
                 onClick={() => void action.mutateAsync({ id: taskId, action: "start" })}
               >
-                Boshlash
+                <Play size={16} aria-hidden="true" /> Boshlash
               </Button>
             )}
             {canAct("submit") &&
@@ -102,7 +133,7 @@ export function TaskDetailPage() {
                   disabled={action.isPending}
                   onClick={() => void action.mutateAsync({ id: taskId, action: "submit" })}
                 >
-                  Tekshirishga yuborish
+                  <Send size={16} aria-hidden="true" /> Tekshirishga yuborish
                 </Button>
               )}
             {canAct("verify") && detail.status === "SUBMITTED" && (
@@ -110,7 +141,7 @@ export function TaskDetailPage() {
                 disabled={action.isPending}
                 onClick={() => void action.mutateAsync({ id: taskId, action: "verify" })}
               >
-                Tasdiqlash
+                <CheckCircle2 size={16} aria-hidden="true" /> Tasdiqlash
               </Button>
             )}
             {canAct("reject") && detail.status === "SUBMITTED" && (
@@ -119,7 +150,7 @@ export function TaskDetailPage() {
                 disabled={action.isPending}
                 onClick={() => setRejecting(true)}
               >
-                Rad etish
+                <XCircle size={16} aria-hidden="true" /> Rad etish
               </Button>
             )}
             {canAct("cancel") && !["COMPLETED", "CANCELLED"].includes(detail.status) && (
@@ -128,7 +159,7 @@ export function TaskDetailPage() {
                 disabled={action.isPending}
                 onClick={() => void action.mutateAsync({ id: taskId, action: "cancel" })}
               >
-                Bekor qilish
+                <Ban size={16} aria-hidden="true" /> Bekor qilish
               </Button>
             )}
           </div>
@@ -138,6 +169,12 @@ export function TaskDetailPage() {
       <Card>
         <CardHeader>
           <CardTitle>Tekshiruv ro‘yxati</CardTitle>
+          {detail.checklist.length > 0 && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {detail.checklist.filter((item) => item.completed).length} / {detail.checklist.length}{" "}
+              bajarilgan
+            </span>
+          )}
         </CardHeader>
         <CardContent className="space-y-3">
           <TaskChecklistView
@@ -155,6 +192,7 @@ export function TaskDetailPage() {
               />
               <Button
                 variant="secondary"
+                disabled={addItem.isPending}
                 onClick={() => {
                   if (newItem.trim()) {
                     void addItem.mutateAsync(newItem.trim());
@@ -171,7 +209,10 @@ export function TaskDetailPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Izohlar</CardTitle>
+          <div className="flex items-center gap-2">
+            <MessageSquare size={18} aria-hidden="true" className="text-ink-600" />
+            <CardTitle>Izohlar</CardTitle>
+          </div>
         </CardHeader>
         <CardContent>
           <TaskComments
@@ -198,7 +239,7 @@ export function TaskDetailPage() {
           void action.mutateAsync({ id: taskId, action: "reject", payload: { reason } })
         }
       />
-    </section>
+    </Page>
   );
 }
 
@@ -208,5 +249,7 @@ function TaskHistoryViewWrapper({ taskId }: { taskId: string }) {
     queryFn: () => tasksApi.history(taskId),
   });
   if (history.isLoading) return <LoadingState />;
+  if (history.isError)
+    return <ErrorState error={history.error} onRetry={() => void history.refetch()} />;
   return <TaskHistoryView entries={history.data ?? []} />;
 }

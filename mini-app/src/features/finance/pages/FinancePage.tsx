@@ -1,12 +1,26 @@
 /**Unified finance history: salary, penalty, bonus and advance in one place (video section 6).*/
 
-import { Coins, MinusCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  Clock3,
+  Coins,
+  Download,
+  Gift,
+  Info,
+  MinusCircle,
+  Send,
+  Wallet,
+  XCircle,
+} from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { Pagination } from "@/components/ui/pagination";
 import { compensationApi } from "@/features/compensation/api/compensation.api";
 import { ADVANCE_STATUS_LABELS } from "@/features/advances/components/advanceLabels";
 import { advancesApi } from "@/services/api/advances";
@@ -49,29 +63,41 @@ const TYPE_LABELS: Record<FinanceType, string> = {
   AVANS: "Avans",
 };
 
-const FILTERS: Array<{ key: FinanceType | "HAMMASI"; label: string }> = [
-  { key: "HAMMASI", label: "Hammasi" },
-  { key: "MAOSH", label: "Maosh" },
-  { key: "JARIMA", label: "Jarima" },
-  { key: "BONUS", label: "Bonus" },
-  { key: "AVANS", label: "Avans" },
-];
+const TYPE_ICONS: Record<FinanceType, typeof Coins> = {
+  MAOSH: Coins,
+  JARIMA: MinusCircle,
+  BONUS: Gift,
+  AVANS: Wallet,
+};
+
+const TONE_ICONS = {
+  present: <CheckCircle2 size={14} aria-hidden="true" />,
+  late: <Clock3 size={14} aria-hidden="true" />,
+  absent: <XCircle size={14} aria-hidden="true" />,
+  off: <MinusCircle size={14} aria-hidden="true" />,
+  info: <Info size={14} aria-hidden="true" />,
+};
 
 const columns: Column<FinanceRow>[] = [
   {
     key: "type",
     header: "Hisobot turi",
-    cell: (row) => (
-      <span className="inline-flex items-center gap-2 font-semibold text-ink">
-        {row.type === "JARIMA" ? <MinusCircle size={15} aria-hidden="true" /> : null}
-        {TYPE_LABELS[row.type]}
-      </span>
-    ),
+    cell: (row) => {
+      const Icon = TYPE_ICONS[row.type];
+      return (
+        <span className="inline-flex items-center gap-2 font-semibold text-ink">
+          <Icon size={15} aria-hidden="true" className="shrink-0 text-ink-600" />
+          {TYPE_LABELS[row.type]}
+        </span>
+      );
+    },
   },
   {
     key: "date",
     header: "Sana",
-    cell: (row) => (row.date ? formatDate(row.date) : "Ko‘rsatilmagan"),
+    cell: (row) => (
+      <span className="tabular-nums">{row.date ? formatDate(row.date) : "Ko‘rsatilmagan"}</span>
+    ),
   },
   {
     key: "employee",
@@ -81,30 +107,49 @@ const columns: Column<FinanceRow>[] = [
   {
     key: "amount",
     header: "Miqdor",
-    cell: (row) => (!row.amount ? "Ko‘rsatilmagan" : formatMoney(row.amount, row.currency)),
+    cell: (row) => (
+      <span className="whitespace-nowrap font-mono tabular-nums">
+        {!row.amount ? "Ko‘rsatilmagan" : formatMoney(row.amount, row.currency)}
+      </span>
+    ),
     numeric: true,
   },
   {
     key: "status",
     header: "Holat",
-    cell: (row) => <StatusBadge tone={row.tone}>{row.status || "Ko‘rsatilmagan"}</StatusBadge>,
+    cell: (row) => (
+      <StatusBadge tone={row.tone} icon={TONE_ICONS[row.tone]}>
+        {row.status || "Ko‘rsatilmagan"}
+      </StatusBadge>
+    ),
   },
   {
     key: "note",
     header: "Izoh",
-    cell: (row) => (row.description ? row.description : "Ko‘rsatilmagan"),
+    cell: (row) => (
+      <span className="line-clamp-2 max-w-xs" title={row.description}>
+        {row.description ? row.description : "Ko‘rsatilmagan"}
+      </span>
+    ),
+    hideOnMobile: true,
   },
 ];
 
 function parseDate(value: string | null | undefined): string {
   if (!value) return "";
-  return String(value).slice(0, 10);
+  // Date-only values are already local business dates; timestamps must be
+  // converted to the browser's local date instead of slicing the UTC string.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value).slice(0, 10);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 export function FinancePage() {
   const user = useAuthStore((s) => s.user);
   const canSendTelegram = Boolean(user?.telegram_id);
-  const [filter, setFilter] = useState<FinanceType | "HAMMASI">("HAMMASI");
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
 
   const download = async () => {
     try {
@@ -149,7 +194,7 @@ export function FinancePage() {
     void advances.refetch();
   };
 
-  const rows: FinanceRow[] = [
+  const combinedRows: FinanceRow[] = [
     ...(records.data?.results ?? []).map((row) => ({
       id: `maosh-${row.id}`,
       type: "MAOSH" as const,
@@ -159,18 +204,23 @@ export function FinancePage() {
       employee_name: row.employee_name,
       amount: row.net_amount,
       currency: row.currency,
-      description: "Maosh (karta orqali)",
+      description: "Hisoblangan maosh",
       status: statusLabel(row.status),
       tone: statusTone(row.status),
     })),
     ...(adjustments.data?.results ?? []).map((row) => ({
       id: `adjustment-${row.id}`,
-      type: (row.adjustment_type === "BONUS" ? "BONUS" : "JARIMA") as FinanceType,
+      type:
+        row.adjustment_type === "BONUS"
+          ? ("BONUS" as const)
+          : row.reason_code === "ADVANCE"
+            ? ("AVANS" as const)
+            : ("JARIMA" as const),
       date: parseDate(row.effective_date),
       employee_name: row.employee_name,
       amount: row.amount,
       currency: row.currency,
-      description: row.reason,
+      description: row.reason_code === "ADVANCE" ? `Maoshdan ushlanma · ${row.reason}` : row.reason,
       status: statusLabel(row.status),
       tone: statusTone(row.status),
     })),
@@ -185,35 +235,36 @@ export function FinancePage() {
       status: ADVANCE_STATUS_LABELS[row.status] ?? row.status,
       tone: statusTone(row.status),
     })),
-  ]
-    .filter((row) => (filter === "HAMMASI" ? true : row.type === filter))
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 100);
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+  // One unified history; each row carries its own type badge. The individual
+  // maosh/jarima/bonus/avans pages are sidebar entries of the Oylik module - no
+  // duplicate category filter is shown here.
+  const allRows = combinedRows;
+  const pageCount = Math.max(1, Math.ceil(allRows.length / pageSize));
+  const safePage = Math.min(page, pageCount);
+  const rows = allRows.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Moliya"
-        description="Maosh, avans, jarima va bonus bitta bo‘limda: barcha hisoblar va o‘zgarishlar tarixi saqlanadi."
+        description="Maosh, avans, jarima va bonuslar bo‘yicha umumiy moliyaviy tarix."
         actions={
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void download()}
-              className="flex min-h-11 items-center gap-2 rounded-btn border border-fog bg-white px-4 text-label font-semibold text-ink hover:bg-mist"
-            >
-              Excel yuklab olish
-            </button>
-            <div className="flex flex-col justify-center gap-1">
-              <button
-                type="button"
+          <div className="flex flex-wrap items-start gap-2">
+            <Button variant="secondary" onClick={() => void download()}>
+              <Download size={16} aria-hidden="true" /> Excel yuklab olish
+            </Button>
+            <div className="flex flex-col gap-1">
+              <Button
                 onClick={() => sendReport.mutate()}
-                disabled={sendReport.isPending || !canSendTelegram}
+                disabled={!canSendTelegram}
+                loading={sendReport.isPending}
                 title={canSendTelegram ? undefined : "Bu profilingizda Telegram chat ID yo‘q."}
-                className="flex min-h-11 items-center gap-2 rounded-btn bg-indigo px-4 text-label font-semibold text-white disabled:bg-fog disabled:text-ink-600"
               >
+                <Send size={16} aria-hidden="true" />
                 {sendReport.isPending ? "Yuborilmoqda…" : "Telegramga yuborish"}
-              </button>
+              </Button>
               {!canSendTelegram ? (
                 <span className="text-caption text-ink-600">Telegram chat ID mavjud emas</span>
               ) : null}
@@ -224,47 +275,45 @@ export function FinancePage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Hisobotlar</CardTitle>
+          <CardTitle>Barcha hisobotlar</CardTitle>
+          {!isLoading && !isError && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {allRows.length} ta yozuv
+            </span>
+          )}
         </CardHeader>
         <CardContent className="space-y-4">
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label="Hisobot turi bo‘yicha filtr"
-          >
-            {FILTERS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setFilter(item.key)}
-                aria-pressed={filter === item.key}
-                className={`min-h-11 rounded-btn px-4 text-label font-semibold ${
-                  filter === item.key
-                    ? "bg-indigo text-white"
-                    : "bg-mist text-ink-600 hover:bg-powder"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-
-          {isLoading && <LoadingState label="Moliya hisobotlari yuklanmoqda…" />}
           {isError && <ErrorState error={error} onRetry={refetch} />}
-          {!isLoading && !isError && rows.length === 0 && (
-            <EmptyState
-              title="Hisobot topilmadi"
-              description="Maosh, avans, bonus yoki jarima yozuvi paydo bo‘lganda shu yerda ko‘rinadi."
-              icon={<Coins size={32} strokeWidth={1.75} />}
+          {!isError && (
+            <DataTable
+              bare
+              columns={columns}
+              rows={rows}
+              loading={isLoading}
+              caption="Moliyaviy yozuvlar tarixi"
+              empty={
+                <EmptyState
+                  bare
+                  title="Hisobot topilmadi"
+                  description="Maosh, avans, bonus yoki jarima yozuvi paydo bo‘lganda shu yerda ko‘rinadi. Faqat sizga biriktirilgan filiallardagi yozuvlar ko‘rsatiladi."
+                  icon={<Coins size={32} strokeWidth={1.75} />}
+                />
+              }
             />
           )}
-          {rows.length > 0 && <DataTable bare columns={columns} rows={rows} />}
+          <Pagination
+            page={safePage}
+            hasNext={safePage < pageCount}
+            onChange={setPage}
+            totalPages={pageCount}
+          />
           <p className="text-caption text-ink-600">
-            Faqat tizimda saqlangan yozuvlar ko‘rsatiladi. Maosh summasi hisoblash qoidalari
-            o‘zgartirilmagan; bu sahifa faqat umumiy ko‘rinish va tarix.
+            Faqat tizimda saqlangan yozuvlar ko‘rsatiladi. Har bir turkum bo‘yicha so‘nggi 100 ta
+            yozuv yuklanadi; to‘liq ro‘yxat tegishli modulda va Excel hisobotida mavjud. Maosh
+            summasi hisoblash qoidalari o‘zgartirilmagan; bu sahifa faqat umumiy ko‘rinish va tarix.
           </p>
         </CardContent>
       </Card>
-    </section>
+    </Page>
   );
 }

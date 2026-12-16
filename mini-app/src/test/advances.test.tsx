@@ -338,6 +338,14 @@ describe("mark-paid payroll link", () => {
           currency: "UZS",
         },
         {
+          id: "p-calculated",
+          branch: "b-1",
+          period_start: "2026-12-01",
+          period_end: "2026-12-31",
+          status: "CALCULATED",
+          currency: "UZS",
+        },
+        {
           id: "p-other-branch",
           branch: "b-2",
           period_start: "2026-12-01",
@@ -360,10 +368,11 @@ describe("mark-paid payroll link", () => {
       expect(options.some((o) => o.textContent?.includes("2026-12-01"))).toBe(true);
     });
     const options = within(dialog).getAllByRole("option");
-    // closed + other-branch periods filtered out; only matching open period offered
+    // closed, calculated and other-branch periods filtered out; only matching draft offered
     const periodOption = options.find((o) => o.textContent?.includes("2026-12-01"));
     expect(periodOption).toBeDefined();
     expect(options.find((o) => (o as HTMLOptionElement).value === "p-closed")).toBeUndefined();
+    expect(options.find((o) => (o as HTMLOptionElement).value === "p-calculated")).toBeUndefined();
     expect(
       options.find((o) => (o as HTMLOptionElement).value === "p-other-branch"),
     ).toBeUndefined();

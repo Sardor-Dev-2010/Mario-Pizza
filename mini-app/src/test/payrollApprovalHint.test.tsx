@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 
 import { PayrollPeriodTable } from "@/features/compensation/components/CompensationComponents";
 import type { PayrollPeriodRow } from "@/features/compensation/types";
@@ -34,14 +34,34 @@ describe("payroll approval explanation (BD-001)", () => {
   it("explains the creator restriction instead of offering a dead action", () => {
     authenticate({ id: "user-1", role: "OWNER" });
     renderTable([row("user-1")]);
-    expect(screen.getAllByText(/boshqa administrator kerak/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/biznes egasi yoki shu filial menejeri/).length).toBeGreaterThan(0);
     expect(screen.queryAllByRole("button", { name: "Tasdiqlash" })).toHaveLength(0);
+  });
+
+  it("recalculates a reopened draft only after confirmation", async () => {
+    authenticate({ id: "user-1", role: "OWNER" });
+    const action = vi.fn();
+    renderWithProviders(
+      <PayrollPeriodTable
+        rows={[{ ...row("user-1"), status: "DRAFT" }]}
+        canManage
+        canClose
+        onSelect={vi.fn()}
+        onAction={action}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "Qayta hisoblash" })[0]);
+    expect(action).not.toHaveBeenCalled();
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Qayta hisoblash" }),
+    );
+    expect(action).toHaveBeenCalledWith("period-1", "calculate", { force: true });
   });
 
   it("keeps the approve action for a different administrator", () => {
     authenticate({ id: "user-2", role: "OWNER" });
     renderTable([row("user-1")]);
     expect(screen.getAllByRole("button", { name: "Tasdiqlash" }).length).toBeGreaterThan(0);
-    expect(screen.queryAllByText(/boshqa administrator kerak/)).toHaveLength(0);
+    expect(screen.queryAllByText(/biznes egasi yoki shu filial menejeri/)).toHaveLength(0);
   });
 });

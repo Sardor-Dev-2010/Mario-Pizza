@@ -1,19 +1,21 @@
 /**Shift schedules: employee calendar/list and manager assignment form.*/
 
-import { CalendarDays, Moon, Plus } from "lucide-react";
+import { CalendarClock, CalendarDays, CheckCircle2, Moon, Plus, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
-import { Input, Label, FieldError, Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
+import { StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
+import { Dialog, DialogFooter } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { Field } from "@/components/ui/field";
+import { Input, Select } from "@/components/ui/input";
 import { asRows, useDebounced } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
 import { employeesApi } from "@/services/api/employees";
@@ -22,10 +24,9 @@ import { errorMessage } from "@/services/api/client";
 import { toast } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { formatLongDate, formatTime } from "@/utils/format";
+import { currentMonthIso, formatLongDate, formatTime } from "@/utils/format";
 import type { Shift } from "@/types/api";
 import { isManagerRole } from "@/types/api";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 const schema = z.object({
   employee_id: z.string().min(1, "Xodim tanlanishi shart"),
@@ -41,7 +42,7 @@ export function ShiftsPage() {
   const role = useAuthStore((s) => s.user?.role);
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const isManager = isManagerRole(role);
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => currentMonthIso());
   const [creating, setCreating] = useState(false);
   const monthParam = useDebounced(month);
   const bounds = useMemo(() => {
@@ -79,43 +80,51 @@ export function ShiftsPage() {
     enabled: isManager,
   });
 
-  if (shifts.isLoading) return <LoadingState label="Smenalar yuklanmoqda…" />;
-  if (shifts.isError)
-    return <ErrorState error={shifts.error} onRetry={() => void shifts.refetch()} />;
-
   const rows = asRows(shifts.data);
   const grouped = rows.reduce<Record<string, Shift[]>>((acc, shift) => {
     const key = shift.start.slice(0, 10);
     (acc[key] ??= []).push(shift);
     return acc;
   }, {});
+  const days = Object.entries(grouped).sort(([a], [b]) => a.localeCompare(b));
+  const scheduled = rows.filter((shift) => shift.status === "SCHEDULED").length;
+  const cancelled = rows.length - scheduled;
+  const hasRows = rows.length > 0;
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title={isManager ? "Smenalar" : "Mening smenalarim"}
         description="Oylik ish jadvali va smena tafsilotlari."
         actions={
           isManager ? (
             <Button onClick={() => setCreating(true)}>
-              <Plus size={18} /> Smena qo‘shish
+              <Plus size={18} aria-hidden="true" /> Smena qo‘shish
             </Button>
           ) : undefined
         }
       />
 
-      <div className="flex items-center gap-2">
-        <Label htmlFor="month">Oy</Label>
-        <Input
-          id="month"
-          type="month"
-          value={month}
-          onChange={(e) => setMonth(e.target.value)}
-          className="max-w-48"
-        />
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Oy" htmlFor="month" className="w-full sm:w-56">
+          <Input
+            id="month"
+            type="month"
+            value={month}
+            onChange={(event) => setMonth(event.target.value)}
+          />
+        </Field>
+        {hasRows && (
+          <p className="pb-3 text-label tabular-nums text-ink-600">
+            {bounds.from} – {bounds.to} · {rows.length} smena
+          </p>
+        )}
       </div>
 
-      {!rows.length ? (
+      {shifts.isLoading && <LoadingState label="Smenalar yuklanmoqda…" />}
+      {shifts.isError && <ErrorState error={shifts.error} onRetry={() => void shifts.refetch()} />}
+
+      {!shifts.isLoading && !shifts.isError && !hasRows && (
         <EmptyState
           title="Smena yo‘q"
           description="Ushbu oy uchun rejalashtirilgan smena topilmadi."
@@ -123,51 +132,110 @@ export function ShiftsPage() {
           action={
             isManager ? (
               <Button onClick={() => setCreating(true)}>
-                <Plus size={18} /> Smena qo‘shish
+                <Plus size={18} aria-hidden="true" /> Smena qo‘shish
               </Button>
             ) : undefined
           }
         />
-      ) : (
-        <div className="space-y-4">
-          {Object.entries(grouped)
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([day, items]) => (
-              <Card key={day}>
-                <CardHeader>
-                  <CardTitle>{formatLongDate(`${day}T00:00:00`)}</CardTitle>
-                  <span className="text-caption text-ink-600">{items.length} smena</span>
-                </CardHeader>
-                <CardContent>
-                  <ul className="divide-y divide-line">
+      )}
+
+      {!shifts.isLoading && !shifts.isError && hasRows && (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <StatCard
+              label="Jami smena"
+              value={rows.length}
+              icon={<CalendarDays size={16} aria-hidden="true" />}
+            />
+            <StatCard
+              label="Rejalashtirilgan"
+              value={scheduled}
+              tone="present"
+              icon={<CheckCircle2 size={16} aria-hidden="true" />}
+            />
+            <StatCard
+              label="Bekor qilingan"
+              value={cancelled}
+              tone={cancelled > 0 ? "absent" : "neutral"}
+              icon={<XCircle size={16} aria-hidden="true" />}
+            />
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Oylik jadval</CardTitle>
+              <span className="text-caption tabular-nums text-ink-600">{days.length} kun</span>
+            </CardHeader>
+            <CardContent className="divide-y divide-fog">
+              {days.map(([day, items]) => (
+                <section key={day} className="space-y-2 py-4 first:pt-0 last:pb-0">
+                  <header className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 items-center justify-center rounded-input bg-mist text-sub font-bold tabular-nums text-ink"
+                      >
+                        {new Date(`${day}T00:00:00`).getDate()}
+                      </span>
+                      <div>
+                        <h3 className="font-semibold text-ink">
+                          {formatLongDate(`${day}T00:00:00`)}
+                        </h3>
+                        <p className="text-caption tabular-nums text-ink-600">
+                          {items.length} smena
+                        </p>
+                      </div>
+                    </div>
+                  </header>
+                  <ul className="divide-y divide-fog">
                     {items.map((shift) => (
                       <li
                         key={shift.id}
-                        className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-0 last:pb-0"
+                        className="flex flex-wrap items-center justify-between gap-2 py-3 last:pb-0"
                       >
-                        <div>
-                          <p className="font-semibold text-ink">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-ink">
                             {isManager ? shift.employee_name : (shift.template_name ?? "Smena")}
                           </p>
-                          <StatusBadge tone={shift.status === "SCHEDULED" ? "present" : "off"}>
-                            {shift.status === "SCHEDULED" ? "Rejalashtirilgan" : "Bekor qilingan"}
-                          </StatusBadge>
+                          {isManager && shift.template_name && (
+                            <p className="text-caption text-ink-600">{shift.template_name}</p>
+                          )}
+                          {shift.notes && (
+                            <p className="text-caption text-ink-600">{shift.notes}</p>
+                          )}
                         </div>
-                        <div className="flex items-center gap-3 font-mono text-label">
-                          <span>
-                            {formatTime(shift.start)} dan {formatTime(shift.end)} gacha
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-label tabular-nums text-ink">
+                            {formatTime(shift.start)}
+                            <span aria-hidden="true" className="text-ink-500">
+                              –
+                            </span>
+                            {formatTime(shift.end)}
+                            {shift.crosses_midnight && (
+                              <Moon size={14} aria-label="Tungi smena" className="text-ink-600" />
+                            )}
                           </span>
-                          {shift.crosses_midnight && (
-                            <Moon size={16} aria-label="Tungi smena" className="text-ink-600" />
+                          {shift.status === "SCHEDULED" ? (
+                            <StatusBadge
+                              tone="info"
+                              icon={<CalendarClock size={14} aria-hidden="true" />}
+                            >
+                              Rejalashtirilgan
+                            </StatusBadge>
+                          ) : (
+                            <StatusBadge tone="off" icon={<XCircle size={14} aria-hidden="true" />}>
+                              Bekor qilingan
+                            </StatusBadge>
                           )}
                         </div>
                       </li>
                     ))}
                   </ul>
-                </CardContent>
-              </Card>
-            ))}
-        </div>
+                </section>
+              ))}
+            </CardContent>
+          </Card>
+        </>
       )}
 
       {isManager && (
@@ -180,7 +248,7 @@ export function ShiftsPage() {
           defaultBranch={activeBranch}
         />
       )}
-    </section>
+    </Page>
   );
 }
 
@@ -240,9 +308,13 @@ function CreateShiftDialog({
         onSubmit={form.handleSubmit((values) => void mutation.mutateAsync(values))}
         className="space-y-3"
       >
-        <div>
-          <Label htmlFor="employee">Xodim</Label>
-          <Select id="employee" {...form.register("employee_id")}>
+        <Field
+          label="Xodim"
+          htmlFor="employee"
+          error={form.formState.errors.employee_id?.message}
+          required
+        >
+          <Select {...form.register("employee_id")}>
             <option value="">Tanlang</option>
             {employees.map((employee) => (
               <option key={employee.id} value={employee.id}>
@@ -250,11 +322,10 @@ function CreateShiftDialog({
               </option>
             ))}
           </Select>
-          <FieldError message={form.formState.errors.employee_id?.message} />
-        </div>
-        <div>
-          <Label htmlFor="template">Shablon (ixtiyoriy)</Label>
-          <Select id="template" {...form.register("template_id")}>
+        </Field>
+
+        <Field label="Shablon (ixtiyoriy)" htmlFor="template">
+          <Select {...form.register("template_id")}>
             <option value="">Tanlang</option>
             {templates.map((template) => (
               <option key={template.id} value={template.id}>
@@ -262,34 +333,32 @@ function CreateShiftDialog({
               </option>
             ))}
           </Select>
+        </Field>
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Sana" htmlFor="date" error={form.formState.errors.date?.message} required>
+            <Input type="date" {...form.register("date")} />
+          </Field>
+          <Field label="Boshlanishi" htmlFor="start">
+            <Input type="time" {...form.register("start_time")} />
+          </Field>
+          <Field label="Tugashi" htmlFor="end">
+            <Input type="time" {...form.register("end_time")} />
+          </Field>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <div>
-            <Label htmlFor="date">Sana</Label>
-            <Input id="date" type="date" {...form.register("date")} />
-            <FieldError message={form.formState.errors.date?.message} />
-          </div>
-          <div>
-            <Label htmlFor="start">Boshlanishi</Label>
-            <Input id="start" type="time" {...form.register("start_time")} />
-          </div>
-          <div>
-            <Label htmlFor="end">Tugashi</Label>
-            <Input id="end" type="time" {...form.register("end_time")} />
-          </div>
-        </div>
-        <div>
-          <Label htmlFor="notes">Izoh</Label>
-          <Input id="notes" {...form.register("notes")} />
-        </div>
-        <div className="flex justify-end gap-2 pt-2">
+
+        <Field label="Izoh" htmlFor="notes">
+          <Input {...form.register("notes")} />
+        </Field>
+
+        <DialogFooter>
           <Button type="button" variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={mutation.isPending}>
-            {mutation.isPending ? "Saqlanmoqda…" : "Saqlash"}
+          <Button type="submit" loading={mutation.isPending}>
+            Saqlash
           </Button>
-        </div>
+        </DialogFooter>
       </form>
     </Dialog>
   );

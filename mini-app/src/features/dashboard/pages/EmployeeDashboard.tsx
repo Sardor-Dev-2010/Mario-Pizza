@@ -1,79 +1,64 @@
-/**Employee home: greeting, current state, check-in action, today's shift, tasks and history.*/
+/**Employee home: greeting, one-tap check-in, quick actions and today's work.*/
 
-import { Bell, CalendarDays, Timer } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import {
+  Banknote,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardList,
+  ListTodo,
+  ScanFace,
+  Settings2,
+  Sun,
+  Wallet,
+} from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { monthBounds } from "@/utils/format";
 
-import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
-import { AttendanceStatusBadge } from "@/components/ui/badge";
+import { Page, PageSection } from "@/components/layout/page";
 import { PageHeader } from "@/components/data-display";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
-import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
 import { AttendanceHistory } from "@/features/attendance/components/AttendanceHistory";
-import { useAttendanceSummary } from "@/features/attendance/hooks/useAttendance";
+import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
+import {
+  useAttendanceSummary,
+  resolveAttendanceBranch,
+} from "@/features/attendance/hooks/useAttendance";
+import { QuickGrid, QuickTile } from "@/features/employee/components/MobileUI";
 import { TaskStatusBadge } from "@/features/tasks/components/TaskComponents";
 import { useMyTasks } from "@/features/tasks/hooks/tasks.queries";
-import { asRows } from "@/hooks";
-import { productivityApi } from "@/services/api/productivity";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { formatDateTime, formatLongDate, formatMinutes, formatTime } from "@/utils/format";
+import { formatDateTime, formatLongDate } from "@/utils/format";
 
 export function EmployeeDashboard() {
+  const [month, setMonth] = useState(() => new Date());
+  const period = monthBounds(month);
+  const changeMonth = (delta: number) =>
+    setMonth(new Date(month.getFullYear(), month.getMonth() + delta, 1));
   const user = useAuthStore((s) => s.user);
   const activeBranch = useBranchStore((s) => s.activeBranchId);
   const { data: summary, isLoading, isError, error, refetch } = useAttendanceSummary();
-  const productivity = useQuery({
-    queryKey: ["productivity", "results", "mine"],
-    queryFn: () => productivityApi.results({ page_size: 5 }),
-    enabled: Boolean(user),
-  });
   const tasks = useMyTasks({ page_size: 20 });
 
   if (isLoading) return <LoadingState label="Bosh sahifa yuklanmoqda…" />;
   if (isError || !summary) return <ErrorState error={error} onRetry={() => void refetch()} />;
 
-  const branchId = (summary.branch_id ?? activeBranch) as string | null;
-  const results = asRows(productivity.data);
+  const branchId = resolveAttendanceBranch(summary, activeBranch);
   const canCheckOut = summary.status === "OPEN";
   const taskRows = tasks.data?.results ?? [];
   const activeTasks = taskRows.filter((task) =>
     ["OPEN", "IN_PROGRESS", "SUBMITTED"].includes(task.status),
   );
-  const upcomingTasks = activeTasks.slice(0, 3);
 
   return (
-    <section className="space-y-5">
+    <Page className="space-y-5">
       <PageHeader
         title={`Assalomu alaykum, ${user?.full_name?.split(" ")[0] ?? ""}`}
-        description={`Bugun: ${formatLongDate()} · ${summary.branch_name ?? "Filial tanlanmagan"}`}
+        description={formatLongDate()}
       />
-
-      <div className="grid grid-cols-2 gap-3">
-        <StatCard
-          label="Joriy holat"
-          value={
-            <span>
-              <AttendanceStatusBadge status={summary.status} />
-            </span>
-          }
-          icon={<Timer size={16} />}
-        />
-        <Link
-          to="/employee/notifications"
-          className="min-w-0 rounded-card focus-visible:outline-none"
-        >
-          <Card className="h-full min-w-0 transition-colors hover:bg-ice">
-            <div className="flex items-center gap-2 text-caption text-ink-600">
-              <Bell size={16} aria-hidden="true" />
-              <span>O‘qilmagan xabar</span>
-            </div>
-            <div className="mt-2 text-stat tabular-nums text-ink">
-              {summary.unread_notifications}
-            </div>
-          </Card>
-        </Link>
-      </div>
 
       <CheckInPanel
         mode={canCheckOut ? "out" : "in"}
@@ -81,139 +66,96 @@ export function EmployeeDashboard() {
         attendanceId={summary.record_id}
         shiftId={summary.shift_id}
         pending={summary.check_in_pending || summary.check_out_pending}
-        branchName={summary.branch_name}
+        branchName={summary.branch_id === branchId ? summary.branch_name : undefined}
+        summary={summary}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Bugungi smena</CardTitle>
-          <span className="text-caption text-ink-600">
-            Keyingi smenalar: {summary.upcoming_shifts}
-          </span>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div>
-              <p className="text-label text-ink-600">Boshlanishi</p>
-              <p className="font-mono text-sub">
-                {summary.shift_start ? formatTime(summary.shift_start) : "—"}
-              </p>
-            </div>
-            <div>
-              <p className="text-label text-ink-600">Tugashi</p>
-              <p className="font-mono text-sub">
-                {summary.shift_end ? formatTime(summary.shift_end) : "—"}
-              </p>
-            </div>
-            <div>
-              <p className="text-label text-ink-600">Ishlangan</p>
-              <p className="font-mono text-sub">{formatMinutes(summary.worked_minutes)}</p>
-            </div>
-            <div>
-              <p className="text-label text-ink-600">Kechikish</p>
-              <p className="font-mono text-sub">{formatMinutes(summary.late_minutes)}</p>
-            </div>
-          </div>
-          {!summary.shift_start && (
-            <p className="mt-3 text-base text-ink-600">Bugun smena rejalashtirilmagan.</p>
-          )}
-        </CardContent>
-      </Card>
+      <PageSection title="Tezkor amallar">
+        <QuickGrid>
+          <QuickTile to="/employee/attendance" icon={ClipboardList} label="Davomatim" />
+          <QuickTile to="/employee/shifts" icon={CalendarDays} label="Smenalarim" />
+          <QuickTile to="/employee/tasks/my" icon={ListTodo} label="Vazifalarim" />
+          <QuickTile to="/employee/compensation/me" icon={Wallet} label="Maoshim" />
+          <QuickTile to="/employee/advances" icon={Banknote} label="Avanslarim" />
+          <QuickTile to="/employee/day-offs" icon={Sun} label="Dam olishlarim" />
+          <QuickTile to="/employee/face" icon={ScanFace} label="Yuz tekshiruvi" />
+          <QuickTile to="/employee/settings" icon={Settings2} label="Sozlamalar" />
+        </QuickGrid>
+      </PageSection>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Bugungi vazifalar</CardTitle>
+      <PageSection
+        title="Bugungi vazifalar"
+        actions={
           <Link
             to="/employee/tasks/my"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-btn text-label text-indigo hover:underline md:min-h-6 md:min-w-0"
+            className="inline-flex min-h-11 items-center text-label font-semibold text-brand-600 hover:underline"
           >
             Barchasi
           </Link>
-        </CardHeader>
-        <CardContent>
-          {tasks.isLoading ? (
-            <p className="text-base text-ink-600">Vazifalar yuklanmoqda…</p>
-          ) : upcomingTasks.length ? (
-            <ul className="divide-y divide-fog">
-              {upcomingTasks.map((task) => (
-                <li
-                  key={task.id}
-                  className="flex items-center justify-between gap-3 py-2 first:pt-0"
-                >
-                  <Link
-                    to={`/employee/tasks/${task.id}`}
-                    className="min-w-0 truncate text-label font-semibold text-ink hover:underline"
-                  >
-                    {task.title}
-                  </Link>
-                  <span className="flex shrink-0 items-center gap-2">
-                    <TaskStatusBadge status={task.status} />
-                    <span className="hidden text-caption text-ink-600 sm:inline">
-                      {formatDateTime(task.due_at)}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-base text-ink-600">Bugun uchun faol vazifa yo‘q.</p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Oxirgi davomat</CardTitle>
-          <CalendarDays size={18} className="text-ink-600" aria-hidden="true" />
-        </CardHeader>
-        <CardContent>
-          <AttendanceHistory limit={5} bare />
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 lg:grid-cols-2">
+        }
+      >
         <Card>
-          <CardHeader>
-            <CardTitle>Unumdorlik</CardTitle>
-          </CardHeader>
           <CardContent>
-            {results.length ? (
-              <ul className="space-y-2">
-                {results.slice(0, 3).map((result) => (
+            {tasks.isLoading && <LoadingState label="Vazifalar yuklanmoqda…" />}
+            {tasks.isError && (
+              <ErrorState error={tasks.error} onRetry={() => void tasks.refetch()} />
+            )}
+            {!tasks.isLoading && !tasks.isError && !activeTasks.length && (
+              <p className="text-base text-ink-600">Bugun uchun faol vazifa yo‘q.</p>
+            )}
+            {activeTasks.length > 0 && (
+              <ul className="divide-y divide-fog">
+                {activeTasks.slice(0, 3).map((task) => (
                   <li
-                    key={result.id}
-                    className="flex items-center justify-between gap-3 border-b border-fog pb-2 last:border-0 last:pb-0"
+                    key={task.id}
+                    className="flex items-start justify-between gap-3 py-2 first:pt-0"
                   >
-                    <span className="text-label text-ink-600">{result.metric_name}</span>
-                    <span className="font-mono text-label tabular-nums text-ink">
-                      {result.value}
-                    </span>
+                    <Link
+                      to={`/employee/tasks/${task.id}`}
+                      className="min-h-11 min-w-0 flex-1 py-3 text-label font-bold text-ink hover:underline"
+                    >
+                      {task.title}
+                      <span className="mt-0.5 block truncate text-caption font-normal text-ink-600">
+                        {formatDateTime(task.due_at)}
+                      </span>
+                    </Link>
+                    <TaskStatusBadge status={task.status} />
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="text-base text-ink-600">Hali unumdorlik ko‘rsatkichlari yo‘q.</p>
             )}
           </CardContent>
         </Card>
+      </PageSection>
 
+      <PageSection title="Ish kunlari">
         <Card>
-          <CardHeader>
-            <CardTitle>Mening bo‘limim</CardTitle>
-          </CardHeader>
+          <CardTitle className="mb-3">Oylik davomat</CardTitle>
           <CardContent>
-            <p className="text-sub font-semibold">
-              {user?.department_name || "Bo‘lim biriktirilmagan"}
-            </p>
-            <p className="mt-1 text-label text-ink-600">
-              {user?.branch_name ?? summary.branch_name ?? "Filial tanlanmagan"}
-            </p>
-            <p className="mt-2 text-caption text-ink-600">
-              Bo‘limni menejer yoki biznes egasi biriktiradi.
-            </p>
+            <div className="mb-3 flex items-center justify-between gap-2 rounded-input bg-ice">
+              <button
+                aria-label="Oldingi oy"
+                className="grid size-11 place-items-center rounded-input hover:bg-mist"
+                onClick={() => changeMonth(-1)}
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <span aria-live="polite" className="text-label font-bold capitalize">
+                {month.toLocaleDateString("uz-UZ", { month: "long", year: "numeric" })}
+              </span>
+              <button
+                aria-label="Keyingi oy"
+                className="grid size-11 place-items-center rounded-input hover:bg-mist disabled:text-ink-400"
+                disabled={period.from >= monthBounds().from}
+                onClick={() => changeMonth(1)}
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <AttendanceHistory key={period.from} period={period} limit={10} bare />
           </CardContent>
         </Card>
-      </div>
-    </section>
+      </PageSection>
+    </Page>
   );
 }

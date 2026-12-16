@@ -1,6 +1,6 @@
 /** Manager dashboard KPI coverage against backend-provided aggregates. */
 
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ManagerDashboard } from "@/features/dashboard/pages/ManagerDashboard";
@@ -19,7 +19,7 @@ vi.mock("@/features/analytics/api/analytics.api", () => ({
 }));
 vi.mock("@/services/api/attendance", () => ({ attendanceApi: { pendingEvents: vi.fn() } }));
 vi.mock("@/services/api/client", () => ({ api: { get: vi.fn() } }));
-vi.mock("@/services/api/reports", () => ({ reportsApi: { attendance: vi.fn() } }));
+vi.mock("@/services/api/reports", () => ({ reportsApi: { teamDay: vi.fn() } }));
 vi.mock("@/services/api/shifts", () => ({ shiftsApi: { list: vi.fn() } }));
 
 function kpi(label: string): HTMLElement {
@@ -35,10 +35,17 @@ beforeEach(() => {
   resetStores();
   authenticate({ role: "MANAGER" });
 
-  vi.mocked(reportsApi.attendance).mockResolvedValue({
-    rows: [{ date: "2026-12-07", present: 3, late: 1, absent: 0, pending: 0, worked_minutes: 480 }],
-    date_from: "2026-12-07",
-    date_to: "2026-12-07",
+  vi.mocked(reportsApi.teamDay).mockResolvedValue({
+    rows: [
+      {
+        on_time: 2,
+        open: 4,
+        late: 1,
+        missing: 2,
+        pending: 0,
+        worked_minutes: 480,
+      },
+    ],
   });
   vi.mocked(attendanceApi.pendingEvents).mockResolvedValue([]);
   vi.mocked(employeeApi.list).mockImplementation(
@@ -93,19 +100,30 @@ describe("manager dashboard", () => {
     renderWithProviders(<ManagerDashboard />, { route: "/manager/dashboard" });
 
     expect((await screen.findAllByText("Bugungi davomat")).length).toBeGreaterThan(0);
-    expect(within(kpi("Bugungi davomat")).getByText("3")).toBeInTheDocument();
-    expect(within(kpi("Kechikdi")).getByText("1")).toBeInTheDocument();
-    expect(within(kpi("Jami xodimlar")).getByText("4")).toBeInTheDocument();
-    expect(within(kpi("Faol xodimlar")).getByText("3")).toBeInTheDocument();
-    expect(within(kpi("Bugungi vazifalar")).getByText("3")).toBeInTheDocument();
-    expect(within(kpi("Bajarilgan vazifalar")).getByText("1")).toBeInTheDocument();
-    expect(within(kpi("Muddati o‘tgan vazifalar")).getByText("1")).toBeInTheDocument();
-    expect(kpi("Oylik ish haqi").textContent?.replace(/\s/g, " ")).toContain("1 200 000");
-    expect(kpi("Sof ish haqi").textContent?.replace(/\s/g, " ")).toContain("1 000 000");
-    expect(within(kpi("Faol smenalar")).getByText("2")).toBeInTheDocument();
-    expect(screen.getByText("Filiallar bo‘yicha samaradorlik")).toBeInTheDocument();
-    expect(screen.getByText("Toshkent")).toBeInTheDocument();
-    expect(screen.getByText("Xodim: Yaratildi")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Bugungi davomat (Jami xodim: 9)" }),
+    ).toBeInTheDocument();
+    expect(within(kpi("Ishda")).getByText("4")).toBeInTheDocument();
+    expect(within(kpi("Vaqtida")).getByText("2")).toBeInTheDocument();
+    expect(within(kpi("Kechikkan")).getByText("1")).toBeInTheDocument();
+    expect(within(kpi("Kelmadi")).getByText("2")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Batafsil ko‘rsatkichlar" }));
+    await waitFor(
+      () => {
+        expect(within(kpi("Jami xodimlar")).getByText("4")).toBeInTheDocument();
+        expect(within(kpi("Faol xodimlar")).getByText("3")).toBeInTheDocument();
+        expect(within(kpi("Bugungi vazifalar")).getByText("3")).toBeInTheDocument();
+        expect(within(kpi("Bajarilgan vazifalar")).getByText("1")).toBeInTheDocument();
+        expect(within(kpi("Muddati o‘tgan vazifalar")).getByText("1")).toBeInTheDocument();
+        expect(kpi("Oylik ish haqi").textContent?.replace(/\s/g, " ")).toContain("1 200 000");
+        expect(kpi("Sof ish haqi").textContent?.replace(/\s/g, " ")).toContain("1 000 000");
+        expect(within(kpi("Faol smenalar")).getByText("2")).toBeInTheDocument();
+        expect(screen.getByText("Filiallar bo‘yicha samaradorlik")).toBeInTheDocument();
+        expect(screen.getAllByText("Toshkent").length).toBeGreaterThan(0);
+        expect(screen.getByText("Xodim: Yaratildi")).toBeInTheDocument();
+      },
+      { timeout: 3000 },
+    );
 
     expect(analyticsApi.tasks).toHaveBeenCalled();
   });

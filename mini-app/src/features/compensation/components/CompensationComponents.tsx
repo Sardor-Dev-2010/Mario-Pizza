@@ -1,9 +1,20 @@
 /**Shared Compensation UI: tables, status badges, forms and dialogs.*/
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Info } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { useState } from "react";
+import {
+  Calculator,
+  CheckCircle2,
+  Clock3,
+  FileText,
+  Gift,
+  Info,
+  Lock,
+  MinusCircle,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { DataTable, type Column } from "@/components/data-display";
 import { StatusBadge } from "@/components/ui/badge";
@@ -11,9 +22,20 @@ import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth";
 import { Card, CardContent, CardHeader, CardTitle, StatCard } from "@/components/ui/card";
 import { ConfirmDialog, Dialog } from "@/components/ui/dialog";
-import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/feedback";
-import { formatAmount, formatDate, formatMinutes, EMPTY_TEXT, formatRange } from "@/utils/format";
+import { Switch } from "@/components/ui/switch";
+import {
+  currentMonthIso,
+  formatAmount,
+  formatDate,
+  formatMinutes,
+  EMPTY_TEXT,
+  formatRange,
+  todayIso,
+} from "@/utils/format";
+import { statusLabel } from "@/utils/labels";
 
 import {
   useActivateSalary,
@@ -41,55 +63,68 @@ import type {
   SalaryRow,
 } from "../types";
 
+type BadgeTone = "present" | "late" | "absent" | "off" | "info" | "brand";
+
 export function Money({ value, currency }: { value: string; currency: string }) {
   return (
-    <span className="font-mono tabular-nums">
-      {formatAmount(value)} <span className="text-caption text-ink-600">{currency}</span>
+    <span className="whitespace-nowrap font-mono tabular-nums">
+      {formatAmount(value)} <span className="font-sans text-caption text-ink-600">{currency}</span>
     </span>
   );
 }
 
+const PAYROLL_STATUS_META: Record<string, { tone: BadgeTone; icon: ReactNode }> = {
+  DRAFT: { tone: "off", icon: <FileText size={14} aria-hidden="true" /> },
+  CALCULATED: { tone: "info", icon: <Calculator size={14} aria-hidden="true" /> },
+  PENDING_APPROVAL: { tone: "late", icon: <Clock3 size={14} aria-hidden="true" /> },
+  APPROVED: { tone: "present", icon: <CheckCircle2 size={14} aria-hidden="true" /> },
+  CLOSED: { tone: "present", icon: <Lock size={14} aria-hidden="true" /> },
+};
+
 export function PayrollStatusBadge({ status }: { status: string }) {
-  const tone =
-    status === "CLOSED" || status === "APPROVED"
-      ? "present"
-      : status === "PENDING_APPROVAL"
-        ? "late"
-        : "off";
-  const labels: Record<string, string> = {
-    DRAFT: "Qoralama",
-    CALCULATED: "Hisoblangan",
-    PENDING_APPROVAL: "Tasdiqlash kutilmoqda",
-    APPROVED: "Tasdiqlangan",
-    CLOSED: "Yopilgan",
+  const meta = PAYROLL_STATUS_META[status] ?? {
+    tone: "off" as BadgeTone,
+    icon: <MinusCircle size={14} aria-hidden="true" />,
   };
-  return <StatusBadge tone={tone}>{labels[status] ?? status}</StatusBadge>;
+  return (
+    <StatusBadge tone={meta.tone} icon={meta.icon}>
+      {statusLabel(status)}
+    </StatusBadge>
+  );
 }
 
 export function SummaryCards({ report }: { report?: CompensationSummary }) {
   const totals = report?.totals;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       <StatCard
         label="Jami maosh"
         value={totals ? <Money value={totals.net_amount} currency="UZS" /> : EMPTY_TEXT}
+        icon={<Wallet size={16} aria-hidden="true" />}
+        tone="brand"
       />
-      <StatCard label="Xodimlar" value={totals?.employees ?? 0} />
+      <StatCard
+        label="Xodimlar"
+        value={totals?.employees ?? 0}
+        icon={<Users size={16} aria-hidden="true" />}
+      />
       <StatCard
         label="Mukofotlar"
         value={totals ? <Money value={totals.bonus_total} currency="UZS" /> : EMPTY_TEXT}
+        icon={<Gift size={16} aria-hidden="true" />}
       />
       <StatCard
         label="Chegirmalar"
         value={totals ? <Money value={totals.deduction_total} currency="UZS" /> : EMPTY_TEXT}
         tone="late"
         neutral={String(report?.totals.deduction_total ?? "0") === "0"}
+        icon={<MinusCircle size={16} aria-hidden="true" />}
       />
     </div>
   );
 }
 
-export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
+export function SalaryTable({ rows, loading = false }: { rows: SalaryRow[]; loading?: boolean }) {
   const activate = useActivateSalary();
   const columns: Column<SalaryRow>[] = [
     {
@@ -97,7 +132,7 @@ export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
       header: "Xodim",
       cell: (row) => <span className="font-semibold">{row.employee_name}</span>,
     },
-    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    { key: "branch", header: "Filial", cell: (row) => row.branch_name, hideOnMobile: true },
     {
       key: "type",
       header: "Turi",
@@ -111,12 +146,28 @@ export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
       ),
       numeric: true,
     },
-    { key: "effective", header: "Kuchga kiradi", cell: (row) => formatDate(row.effective_from) },
+    {
+      key: "effective",
+      header: "Kuchga kiradi",
+      cell: (row) => <span className="tabular-nums">{formatDate(row.effective_from)}</span>,
+      hideOnMobile: true,
+    },
     {
       key: "status",
       header: "Holat",
       cell: (row) => (
-        <StatusBadge tone={row.status === "ACTIVE" ? "present" : "off"}>{row.status}</StatusBadge>
+        <StatusBadge
+          tone={row.status === "ACTIVE" ? "present" : "off"}
+          icon={
+            row.status === "ACTIVE" ? (
+              <CheckCircle2 size={14} aria-hidden="true" />
+            ) : (
+              <Clock3 size={14} aria-hidden="true" />
+            )
+          }
+        >
+          {statusLabel(row.status)}
+        </StatusBadge>
       ),
     },
     {
@@ -124,46 +175,66 @@ export function SalaryTable({ rows }: { rows: SalaryRow[] }) {
       header: "",
       cell: (row) =>
         row.status === "DRAFT" ? (
-          <button
-            className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+          <Button
+            size="sm"
+            variant="ghost"
+            loading={activate.isPending}
             onClick={() => void activate.mutateAsync(row.id)}
           >
             Faollashtirish
-          </button>
+          </Button>
         ) : (
           EMPTY_TEXT
         ),
     },
   ];
-  if (!rows.length)
+  if (!rows.length && !loading)
     return (
       <EmptyState
         title="Maosh shartnomasi yo‘q"
         description="Yangi shartnoma yaratish uchun formani to‘ldiring."
       />
     );
-  return <DataTable columns={columns} rows={rows} />;
+  return (
+    <DataTable columns={columns} rows={rows} loading={loading} caption="Maosh shartnomalari" />
+  );
 }
 
 export function AdjustmentTable({
   rows,
   canApprove,
   onAction,
+  loading = false,
 }: {
   rows: AdjustmentRow[];
   canApprove: boolean;
   onAction: (id: string, action: string, payload?: object) => void;
+  loading?: boolean;
 }) {
+  const currentUserId = useAuthStore((state) => state.user?.id);
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [rejectNote, setRejectNote] = useState("");
   const [reversing, setReversing] = useState<string | null>(null);
   const [reversalReason, setReversalReason] = useState("");
   const columns: Column<AdjustmentRow>[] = [
-    { key: "employee", header: "Xodim", cell: (row) => row.employee_name },
+    {
+      key: "employee",
+      header: "Xodim",
+      cell: (row) => <span className="font-semibold">{row.employee_name}</span>,
+    },
     {
       key: "type",
       header: "Turi",
-      cell: (row) => (row.adjustment_type === "BONUS" ? "Mukofot" : "Chegirma"),
+      cell: (row) => (
+        <span className="inline-flex items-center gap-1.5 text-ink-600">
+          {row.adjustment_type === "BONUS" ? (
+            <Gift size={14} aria-hidden="true" />
+          ) : (
+            <MinusCircle size={14} aria-hidden="true" />
+          )}
+          {row.adjustment_type === "BONUS" ? "Mukofot" : "Chegirma"}
+        </span>
+      ),
     },
     {
       key: "amount",
@@ -175,68 +246,95 @@ export function AdjustmentTable({
       key: "reason",
       header: "Sabab",
       cell: (row) => (
-        <span className="line-clamp-2 max-w-xs">
+        <span className="line-clamp-2 max-w-xs" title={row.reason}>
           {row.reason}
-          {row.reason_code ? ` · ${row.reason_code}` : ""}
         </span>
       ),
+      hideOnMobile: true,
     },
-    { key: "date", header: "Sana", cell: (row) => formatDate(row.effective_date) },
+    {
+      key: "date",
+      header: "Sana",
+      cell: (row) => <span className="tabular-nums">{formatDate(row.effective_date)}</span>,
+    },
     {
       key: "status",
       header: "Holat",
-      cell: (row) => (
-        <StatusBadge
-          tone={
-            row.status === "APPROVED" ? "present" : row.status === "REJECTED" ? "absent" : "off"
-          }
-        >
-          {row.status}
-        </StatusBadge>
-      ),
+      cell: (row) => {
+        const tone: BadgeTone =
+          row.status === "APPROVED" ? "present" : row.status === "REJECTED" ? "absent" : "late";
+        return (
+          <StatusBadge
+            tone={tone}
+            icon={
+              row.status === "APPROVED" ? (
+                <CheckCircle2 size={14} aria-hidden="true" />
+              ) : row.status === "REJECTED" ? (
+                <MinusCircle size={14} aria-hidden="true" />
+              ) : (
+                <Clock3 size={14} aria-hidden="true" />
+              )
+            }
+          >
+            {statusLabel(row.status)}
+          </StatusBadge>
+        );
+      },
     },
     {
       key: "actions",
       header: "",
       cell: (row) => (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap justify-end gap-1">
           {canApprove && row.status === "PENDING" && (
             <>
-              <button
-                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
-                onClick={() => onAction(row.id, "approve", { note: "" })}
-              >
-                Tasdiqlash
-              </button>
-              <button
-                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+              {currentUserId && row.created_by === currentUserId ? (
+                <span className="inline-flex items-center gap-1.5 text-caption text-ink-600">
+                  <Info size={14} aria-hidden="true" className="shrink-0" />
+                  Boshqa rahbar tasdig‘i kerak
+                </span>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onAction(row.id, "approve", { note: "" })}
+                >
+                  Tasdiqlash
+                </Button>
+              )}
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-absent hover:bg-absent-bg hover:text-absent"
                 onClick={() => {
                   setRejecting(row.id);
                   setRejectNote("");
                 }}
               >
                 Rad etish
-              </button>
+              </Button>
             </>
           )}
           {canApprove && row.status === "APPROVED" && (
             <>
-              <button
-                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() => onAction(row.id, "mark-paid", { note: "" })}
               >
                 To‘langan
-              </button>
+              </Button>
               {!row.reverses && (
-                <button
-                  className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+                <Button
+                  size="sm"
+                  variant="ghost"
                   onClick={() => {
                     setReversing(row.id);
                     setReversalReason("");
                   }}
                 >
                   Qaytarish
-                </button>
+                </Button>
               )}
             </>
           )}
@@ -244,11 +342,11 @@ export function AdjustmentTable({
       ),
     },
   ];
-  if (!rows.length)
+  if (!rows.length && !loading)
     return <EmptyState title="Tuzatish yo‘q" description="Mukofot yoki chegirma yaratilmagan." />;
   return (
     <>
-      <DataTable columns={columns} rows={rows} />
+      <DataTable columns={columns} rows={rows} loading={loading} caption="Mukofot va chegirmalar" />
       <ConfirmDialog
         open={Boolean(rejecting)}
         onClose={() => setRejecting(null)}
@@ -297,12 +395,14 @@ export function PayrollPeriodTable({
   onAction,
   canManage,
   canClose,
+  loading = false,
 }: {
   rows: PayrollPeriodRow[];
   onSelect: (id: string) => void;
   onAction: (id: string, action: string, payload?: object) => void;
   canManage: boolean;
   canClose: boolean;
+  loading?: boolean;
 }) {
   const currentUserId = useAuthStore((state) => state.user?.id);
   const [pending, setPending] = useState<{
@@ -313,60 +413,94 @@ export function PayrollPeriodTable({
     destructive?: boolean;
   } | null>(null);
   const columns: Column<PayrollPeriodRow>[] = [
-    { key: "branch", header: "Filial", cell: (row) => row.branch_name },
+    {
+      key: "branch",
+      header: "Filial",
+      cell: (row) => <span className="font-semibold">{row.branch_name}</span>,
+    },
     {
       key: "range",
       header: "Davr",
-      cell: (row) => formatRange(formatDate(row.period_start), formatDate(row.period_end)),
+      cell: (row) => (
+        <span className="tabular-nums">
+          {formatRange(formatDate(row.period_start), formatDate(row.period_end))}
+        </span>
+      ),
     },
     { key: "status", header: "Holat", cell: (row) => <PayrollStatusBadge status={row.status} /> },
-    { key: "records", header: "Xodimlar", cell: (row) => row.record_count, numeric: true },
-    { key: "currency", header: "Valyuta", cell: (row) => row.currency || "belgilanmagan" },
+    {
+      key: "records",
+      header: "Xodimlar",
+      cell: (row) => (
+        <span className="inline-flex items-center gap-1.5 tabular-nums">
+          <Users size={14} aria-hidden="true" className="text-ink-400" />
+          {row.record_count}
+        </span>
+      ),
+      numeric: true,
+    },
+    {
+      key: "currency",
+      header: "Valyuta",
+      cell: (row) => (
+        <span className="font-mono text-label text-ink-600">{row.currency || "belgilanmagan"}</span>
+      ),
+      hideOnMobile: true,
+    },
     {
       key: "actions",
       header: "",
       cell: (row) => (
-        <div className="flex flex-wrap gap-2">
-          <button
-            className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
-            onClick={() => onSelect(row.id)}
-          >
+        <div className="flex flex-wrap justify-end gap-1">
+          <Button size="sm" variant="ghost" onClick={() => onSelect(row.id)}>
             Batafsil
-          </button>
+          </Button>
           {canManage && row.status === "DRAFT" && (
-            <button
-              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
-              onClick={() => onAction(row.id, "calculate")}
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                row.record_count > 0
+                  ? setPending({
+                      id: row.id,
+                      action: "calculate",
+                      label: "Qayta hisoblash",
+                      description: "Mavjud hisoblar yangilanadi. Davom etasizmi?",
+                    })
+                  : onAction(row.id, "calculate")
+              }
             >
-              Hisoblash
-            </button>
+              {row.record_count > 0 ? "Qayta hisoblash" : "Hisoblash"}
+            </Button>
           )}
           {canManage && row.status === "CALCULATED" && (
-            <button
-              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={() =>
                 setPending({
                   id: row.id,
                   action: "submit",
                   label: "Yuborish",
                   description:
-                    "Davr tasdiqlash uchun yuboriladi va o‘zgartirish uchun yopiladi. Davom etasizmi?",
+                    "Yuborilgach, davrni tahrirlab bo‘lmaydi. Uni davrni yaratmagan biznes egasi yoki shu filial menejeri tasdiqlashi kerak. Davom etasizmi?",
                 })
               }
             >
               Yuborish
-            </button>
+            </Button>
           )}
           {canManage &&
             row.status === "PENDING_APPROVAL" &&
             (row.created_by === currentUserId ? (
               <p className="flex basis-full items-start gap-1.5 text-caption text-ink-600">
                 <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-                Siz yaratgansiz - tasdiqlash uchun boshqa administrator kerak.
+                Siz yaratgan davrni boshqa biznes egasi yoki shu filial menejeri tasdiqlashi kerak.
               </p>
             ) : (
-              <button
-                className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+              <Button
+                size="sm"
+                variant="ghost"
                 onClick={() =>
                   setPending({
                     id: row.id,
@@ -378,11 +512,12 @@ export function PayrollPeriodTable({
                 }
               >
                 Tasdiqlash
-              </button>
+              </Button>
             ))}
           {canClose && row.status === "APPROVED" && (
-            <button
-              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={() =>
                 setPending({
                   id: row.id,
@@ -393,11 +528,12 @@ export function PayrollPeriodTable({
               }
             >
               Yopish
-            </button>
+            </Button>
           )}
           {canClose && row.status === "CLOSED" && (
-            <button
-              className="inline-flex min-h-11 items-center text-label text-brand-600 hover:underline md:min-h-6"
+            <Button
+              size="sm"
+              variant="ghost"
               onClick={() =>
                 setPending({
                   id: row.id,
@@ -408,13 +544,13 @@ export function PayrollPeriodTable({
               }
             >
               Qayta ochish
-            </button>
+            </Button>
           )}
         </div>
       ),
     },
   ];
-  if (!rows.length)
+  if (!rows.length && !loading)
     return (
       <EmptyState
         title="Maosh davri yo‘q"
@@ -423,12 +559,14 @@ export function PayrollPeriodTable({
     );
   return (
     <>
-      <DataTable columns={columns} rows={rows} />
+      <DataTable columns={columns} rows={rows} loading={loading} caption="Maosh davrlari" />
       <ConfirmDialog
         open={!!pending}
         onClose={() => setPending(null)}
         onConfirm={() => {
-          if (pending) onAction(pending.id, pending.action);
+          if (pending?.action === "calculate")
+            onAction(pending.id, pending.action, { force: true });
+          else if (pending) onAction(pending.id, pending.action);
         }}
         title={pending?.label ?? "Tasdiqlash"}
         description={pending?.description ?? ""}
@@ -439,9 +577,19 @@ export function PayrollPeriodTable({
   );
 }
 
-export function PayrollRecordTable({ rows }: { rows: PayrollRecordRow[] }) {
+export function PayrollRecordTable({
+  rows,
+  loading = false,
+}: {
+  rows: PayrollRecordRow[];
+  loading?: boolean;
+}) {
   const columns: Column<PayrollRecordRow>[] = [
-    { key: "employee", header: "Xodim", cell: (row) => row.employee_name },
+    {
+      key: "employee",
+      header: "Xodim",
+      cell: (row) => <span className="font-semibold">{row.employee_name}</span>,
+    },
     {
       key: "worked",
       header: "Ish vaqti",
@@ -453,6 +601,7 @@ export function PayrollRecordTable({ rows }: { rows: PayrollRecordRow[] }) {
       header: "Qo‘shimcha",
       cell: (row) => formatMinutes(row.overtime_minutes),
       numeric: true,
+      hideOnMobile: true,
     },
     {
       key: "bonus",
@@ -471,22 +620,29 @@ export function PayrollRecordTable({ rows }: { rows: PayrollRecordRow[] }) {
       header: "Jami",
       cell: (row) => <Money value={row.gross_amount} currency={row.currency} />,
       numeric: true,
+      hideOnMobile: true,
     },
     {
       key: "net",
       header: "To‘lanadigan",
-      cell: (row) => <Money value={row.net_amount} currency={row.currency} />,
+      cell: (row) => (
+        <span className="font-semibold">
+          <Money value={row.net_amount} currency={row.currency} />
+        </span>
+      ),
       numeric: true,
     },
   ];
-  if (!rows.length)
+  if (!rows.length && !loading)
     return (
       <EmptyState
         title="Yozuv yo‘q"
         description="Davr hisoblanganda xodimlar bo‘yicha natijalar paydo bo‘ladi."
       />
     );
-  return <DataTable columns={columns} rows={rows} />;
+  return (
+    <DataTable columns={columns} rows={rows} loading={loading} caption="Xodimlar bo‘yicha maosh" />
+  );
 }
 
 export function SalaryForm({
@@ -508,21 +664,24 @@ export function SalaryForm({
       branch_id: "",
       salary_type: "MONTHLY",
       base_salary: "",
-      effective_from: new Date().toISOString().slice(0, 10),
+      effective_from: todayIso(),
     },
   });
   return (
     <Dialog open={open} onClose={onClose} title="Yangi maosh shartnomasi" size="lg">
       <form
         onSubmit={form.handleSubmit(async (values) => {
-          await create.mutateAsync(values as never);
+          await create.mutateAsync(values);
           onClose();
         })}
         className="space-y-3"
       >
-        <div>
-          <Label htmlFor="salary-employee">Xodim</Label>
-          <Select id="salary-employee" {...form.register("employee_id")}>
+        <Field
+          label="Xodim"
+          htmlFor="salary-employee"
+          error={form.formState.errors.employee_id?.message}
+        >
+          <Select {...form.register("employee_id")}>
             <option value="">Tanlang</option>
             {employees.map((item) => (
               <option key={item.id} value={item.id}>
@@ -530,11 +689,13 @@ export function SalaryForm({
               </option>
             ))}
           </Select>
-          <FieldError message={form.formState.errors.employee_id?.message} />
-        </div>
-        <div>
-          <Label htmlFor="salary-branch">Filial</Label>
-          <Select id="salary-branch" {...form.register("branch_id")}>
+        </Field>
+        <Field
+          label="Filial"
+          htmlFor="salary-branch"
+          error={form.formState.errors.branch_id?.message}
+        >
+          <Select {...form.register("branch_id")}>
             <option value="">Tanlang</option>
             {branches.map((item) => (
               <option key={item.id} value={item.id}>
@@ -542,37 +703,41 @@ export function SalaryForm({
               </option>
             ))}
           </Select>
-          <FieldError message={form.formState.errors.branch_id?.message} />
-        </div>
-        <div>
-          <Label htmlFor="salary-type">Maosh turi</Label>
-          <Select id="salary-type" {...form.register("salary_type")}>
+        </Field>
+        <Field label="Maosh turi" htmlFor="salary-type">
+          <Select {...form.register("salary_type")}>
             <option value="MONTHLY">Oylik</option>
             <option value="HOURLY">Soatlik</option>
           </Select>
-        </div>
+        </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="salary-base">Oylik maosh</Label>
-            <Input id="salary-base" inputMode="decimal" {...form.register("base_salary")} />
-            <FieldError message={form.formState.errors.base_salary?.message} />
-          </div>
-          <div>
-            <Label htmlFor="salary-rate">Soatlik stavka</Label>
-            <Input id="salary-rate" inputMode="decimal" {...form.register("hourly_rate")} />
-            <FieldError message={form.formState.errors.hourly_rate?.message} />
-          </div>
+          <Field
+            label="Oylik maosh"
+            htmlFor="salary-base"
+            error={form.formState.errors.base_salary?.message}
+          >
+            <Input inputMode="decimal" {...form.register("base_salary")} />
+          </Field>
+          <Field
+            label="Soatlik stavka"
+            htmlFor="salary-rate"
+            error={form.formState.errors.hourly_rate?.message}
+          >
+            <Input inputMode="decimal" {...form.register("hourly_rate")} />
+          </Field>
         </div>
-        <div>
-          <Label htmlFor="salary-from">Kuchga kirish sanasi</Label>
-          <Input id="salary-from" type="date" {...form.register("effective_from")} />
-          <FieldError message={form.formState.errors.effective_from?.message} />
-        </div>
-        <div className="flex justify-end gap-2">
+        <Field
+          label="Kuchga kirish sanasi"
+          htmlFor="salary-from"
+          error={form.formState.errors.effective_from?.message}
+        >
+          <Input type="date" {...form.register("effective_from")} />
+        </Field>
+        <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={create.isPending}>
+          <Button type="submit" loading={create.isPending}>
             Saqlash
           </Button>
         </div>
@@ -604,9 +769,10 @@ export function AdjustmentForm({
       amount: "",
       reason: "",
       reason_code: "OTHER",
-      effective_date: new Date().toISOString().slice(0, 10),
+      effective_date: todayIso(),
     },
   });
+  const selectedType = useWatch({ control: form.control, name: "adjustment_type" });
   return (
     <Dialog
       open={open}
@@ -622,14 +788,17 @@ export function AdjustmentForm({
     >
       <form
         onSubmit={form.handleSubmit(async (values) => {
-          await create.mutateAsync(values as never);
+          await create.mutateAsync(values);
           onClose();
         })}
         className="space-y-3"
       >
-        <div>
-          <Label htmlFor="adj-employee">Xodim</Label>
-          <Select id="adj-employee" {...form.register("employee_id")}>
+        <Field
+          label="Xodim"
+          htmlFor="adj-employee"
+          error={form.formState.errors.employee_id?.message}
+        >
+          <Select {...form.register("employee_id")}>
             <option value="">Tanlang</option>
             {employees.map((item) => (
               <option key={item.id} value={item.id}>
@@ -637,11 +806,9 @@ export function AdjustmentForm({
               </option>
             ))}
           </Select>
-          <FieldError message={form.formState.errors.employee_id?.message} />
-        </div>
-        <div>
-          <Label htmlFor="adj-branch">Filial</Label>
-          <Select id="adj-branch" {...form.register("branch_id")}>
+        </Field>
+        <Field label="Filial" htmlFor="adj-branch" error={form.formState.errors.branch_id?.message}>
+          <Select {...form.register("branch_id")}>
             <option value="">Tanlang</option>
             {branches.map((item) => (
               <option key={item.id} value={item.id}>
@@ -649,34 +816,33 @@ export function AdjustmentForm({
               </option>
             ))}
           </Select>
-          <FieldError message={form.formState.errors.branch_id?.message} />
-        </div>
+        </Field>
         {!lockedAdjustmentType && (
-          <div>
-            <Label htmlFor="adj-type">Turi</Label>
-            <Select id="adj-type" {...form.register("adjustment_type")}>
+          <Field label="Turi" htmlFor="adj-type">
+            <Select
+              {...form.register("adjustment_type", {
+                onChange: () => form.setValue("reason_code", "OTHER"),
+              })}
+            >
               <option value="BONUS">Mukofot</option>
               <option value="DEDUCTION">Chegirma</option>
             </Select>
-          </div>
+          </Field>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="adj-amount">Miqdor</Label>
-            <Input id="adj-amount" inputMode="decimal" {...form.register("amount")} />
-            <FieldError message={form.formState.errors.amount?.message} />
-          </div>
-          <div>
-            <Label htmlFor="adj-date">Sana</Label>
-            <Input id="adj-date" type="date" {...form.register("effective_date")} />
-          </div>
+          <Field label="Miqdor" htmlFor="adj-amount" error={form.formState.errors.amount?.message}>
+            <Input inputMode="decimal" {...form.register("amount")} />
+          </Field>
+          <Field label="Sana" htmlFor="adj-date">
+            <Input type="date" {...form.register("effective_date")} />
+          </Field>
         </div>
-        <div>
-          <Label htmlFor="adj-reason-code">
-            {lockedAdjustmentType === "BONUS" ? "Bonus turi" : "Jarima turi"}
-          </Label>
-          <Select id="adj-reason-code" {...form.register("reason_code")}>
-            {(lockedAdjustmentType === "BONUS"
+        <Field
+          label={selectedType === "BONUS" ? "Bonus turi" : "Jarima turi"}
+          htmlFor="adj-reason-code"
+        >
+          <Select {...form.register("reason_code")}>
+            {(selectedType === "BONUS"
               ? [
                   ["PERFORMANCE", "Samaradorlik"],
                   ["KPI", "KPI"],
@@ -699,17 +865,15 @@ export function AdjustmentForm({
               </option>
             ))}
           </Select>
-        </div>
-        <div>
-          <Label htmlFor="adj-reason">Sabab</Label>
-          <Textarea id="adj-reason" {...form.register("reason")} />
-          <FieldError message={form.formState.errors.reason?.message} />
-        </div>
-        <div className="flex justify-end gap-2">
+        </Field>
+        <Field label="Sabab" htmlFor="adj-reason" error={form.formState.errors.reason?.message}>
+          <Textarea {...form.register("reason")} />
+        </Field>
+        <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={create.isPending}>
+          <Button type="submit" loading={create.isPending}>
             Yaratish
           </Button>
         </div>
@@ -728,12 +892,13 @@ export function PeriodForm({
   branches: { id: string; name: string }[];
 }) {
   const create = useCreatePeriod();
+  const today = todayIso();
   const form = useForm<PeriodPayloadShape>({
     resolver: zodResolver(periodSchema),
     defaultValues: {
       branch_id: "",
-      period_start: `${new Date().toISOString().slice(0, 7)}-01`,
-      period_end: new Date().toISOString().slice(0, 10),
+      period_start: `${currentMonthIso()}-01`,
+      period_end: today,
     },
   });
   return (
@@ -745,9 +910,12 @@ export function PeriodForm({
         })}
         className="space-y-3"
       >
-        <div>
-          <Label htmlFor="period-branch">Filial</Label>
-          <Select id="period-branch" {...form.register("branch_id")}>
+        <Field
+          label="Filial"
+          htmlFor="period-branch"
+          error={form.formState.errors.branch_id?.message}
+        >
+          <Select {...form.register("branch_id")}>
             <option value="">Tanlang</option>
             {branches.map((item) => (
               <option key={item.id} value={item.id}>
@@ -755,29 +923,39 @@ export function PeriodForm({
               </option>
             ))}
           </Select>
-          <FieldError message={form.formState.errors.branch_id?.message} />
-        </div>
+        </Field>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <Label htmlFor="period-start">Boshlanishi</Label>
-            <Input id="period-start" type="date" {...form.register("period_start")} />
-          </div>
-          <div>
-            <Label htmlFor="period-end">Tugashi</Label>
-            <Input id="period-end" type="date" {...form.register("period_end")} />
-          </div>
+          <Field label="Boshlanishi" htmlFor="period-start">
+            <Input type="date" {...form.register("period_start")} />
+          </Field>
+          <Field label="Tugashi" htmlFor="period-end">
+            <Input type="date" {...form.register("period_end")} />
+          </Field>
         </div>
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="secondary" onClick={onClose}>
             Bekor qilish
           </Button>
-          <Button type="submit" disabled={create.isPending}>
+          <Button type="submit" loading={create.isPending}>
             Yaratish
           </Button>
         </div>
       </form>
     </Dialog>
   );
+}
+
+function policyDefaults(policy?: CompensationPolicyData | null): PolicyPayloadShape {
+  return {
+    currency: policy?.currency === "USD" ? "USD" : "UZS",
+    monthly_proration:
+      (policy?.monthly_proration as PolicyPayloadShape["monthly_proration"]) ?? "FULL_PERIOD",
+    minutes_per_hour: policy?.minutes_per_hour ?? 60,
+    working_days_per_month: policy?.working_days_per_month ?? 27,
+    hours_per_day: policy?.hours_per_day ?? 8,
+    overtime_enabled: policy?.overtime_enabled ?? false,
+    overtime_multiplier: policy?.overtime_multiplier ?? "",
+  };
 }
 
 export function PolicyCard({
@@ -792,21 +970,32 @@ export function PolicyCard({
   const update = useUpdatePolicy();
   const form = useForm<PolicyPayloadShape>({
     resolver: zodResolver(policySchema),
-    defaultValues: {
-      currency: policy?.currency === "USD" ? "USD" : "UZS",
-      monthly_proration: (policy?.monthly_proration as "FULL_PERIOD") ?? "FULL_PERIOD",
-      minutes_per_hour: policy?.minutes_per_hour ?? 60,
-      working_days_per_month: policy?.working_days_per_month ?? 27,
-      hours_per_day: policy?.hours_per_day ?? 8,
-      overtime_enabled: policy?.overtime_enabled ?? false,
-    },
+    defaultValues: policyDefaults(policy),
   });
+  // The query resolves after mount and the branch can change: keep the form in
+  // sync instead of freezing the first-render defaults.
+  useEffect(() => {
+    form.reset(policyDefaults(policy));
+  }, [policy, form]);
+  const overtimeEnabled = useWatch({ control: form.control, name: "overtime_enabled" });
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Moliyaviy siyosat</CardTitle>
+        <div className="flex items-center gap-2">
+          <Wallet size={18} aria-hidden="true" className="text-ink-600" />
+          <CardTitle>Moliyaviy siyosat</CardTitle>
+        </div>
         {policy && (
-          <StatusBadge tone={policy.is_complete ? "present" : "late"}>
+          <StatusBadge
+            tone={policy.is_complete ? "present" : "late"}
+            icon={
+              policy.is_complete ? (
+                <CheckCircle2 size={14} aria-hidden="true" />
+              ) : (
+                <Clock3 size={14} aria-hidden="true" />
+              )
+            }
+          >
             {policy.is_complete ? "To‘liq" : "To‘ldirilmagan"}
           </StatusBadge>
         )}
@@ -819,70 +1008,96 @@ export function PolicyCard({
         ) : (
           <form
             onSubmit={form.handleSubmit(async (values) => {
-              await update.mutateAsync({ branchId, payload: values as never });
+              await update.mutateAsync({
+                branchId,
+                payload: {
+                  currency: values.currency,
+                  monthly_proration: values.monthly_proration,
+                  minutes_per_hour: values.minutes_per_hour,
+                  working_days_per_month: values.working_days_per_month,
+                  hours_per_day: values.hours_per_day,
+                  overtime_enabled: values.overtime_enabled,
+                  ...(values.overtime_enabled && values.overtime_multiplier
+                    ? { overtime_multiplier: values.overtime_multiplier }
+                    : {}),
+                },
+              });
             })}
             className="space-y-3"
           >
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="policy-currency">Valyuta</Label>
-                <Select id="policy-currency" {...form.register("currency")}>
+              <Field label="Valyuta" htmlFor="policy-currency">
+                <Select {...form.register("currency")}>
                   <option value="UZS">UZS</option>
                   <option value="USD">USD</option>
                 </Select>
-              </div>
-              <div>
-                <Label htmlFor="policy-proration">Oylik hisoblash</Label>
-                <Select id="policy-proration" {...form.register("monthly_proration")}>
+              </Field>
+              <Field label="Oylik hisoblash" htmlFor="policy-proration">
+                <Select {...form.register("monthly_proration")}>
                   <option value="FULL_PERIOD">To‘liq davr</option>
                   <option value="CALENDAR_DAYS">Kalendar kunlari</option>
                   <option value="SCHEDULED_DAYS">Ish kunlari</option>
                 </Select>
-              </div>
+              </Field>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <div>
-                <Label htmlFor="policy-working-days">Ish kuni / oy</Label>
+              <Field label="Ish kuni / oy" htmlFor="policy-working-days">
                 <Input
-                  id="policy-working-days"
                   type="number"
                   min={1}
-                  {...form.register("working_days_per_month")}
+                  {...form.register("working_days_per_month", { valueAsNumber: true })}
                 />
-              </div>
-              <div>
-                <Label htmlFor="policy-hours-day">Soat / ish kuni</Label>
+              </Field>
+              <Field label="Soat / ish kuni" htmlFor="policy-hours-day">
                 <Input
-                  id="policy-hours-day"
                   type="number"
                   min={1}
-                  {...form.register("hours_per_day")}
+                  {...form.register("hours_per_day", { valueAsNumber: true })}
                 />
-              </div>
-              <div>
-                <Label htmlFor="policy-minutes-hour">Daqiqa / soat</Label>
+              </Field>
+              <Field label="Daqiqa / soat" htmlFor="policy-minutes-hour">
                 <Input
-                  id="policy-minutes-hour"
                   type="number"
                   min={1}
-                  {...form.register("minutes_per_hour")}
+                  {...form.register("minutes_per_hour", { valueAsNumber: true })}
                 />
-              </div>
+              </Field>
             </div>
-            <div className="flex items-center gap-2">
-              <input
-                id="policy-overtime"
-                type="checkbox"
-                {...form.register("overtime_enabled")}
-                className="h-5 w-5 accent-indigo"
-              />
-              <Label htmlFor="policy-overtime">Qo‘shimcha ish vaqtini hisoblash</Label>
-            </div>
-            <p className="text-caption text-ink-600">
+            <Controller
+              control={form.control}
+              name="overtime_enabled"
+              render={({ field }) => (
+                <Switch
+                  id="policy-overtime"
+                  checked={Boolean(field.value)}
+                  onChange={field.onChange}
+                  label="Qo‘shimcha ish vaqtini hisoblash"
+                />
+              )}
+            />
+            {overtimeEnabled && (
+              <div className="max-w-xs">
+                <Field
+                  label="Koeffitsiyent"
+                  htmlFor="policy-overtime-multiplier"
+                  error={form.formState.errors.overtime_multiplier?.message}
+                >
+                  <Input
+                    type="number"
+                    step="0.1"
+                    min="1"
+                    max="10"
+                    {...form.register("overtime_multiplier")}
+                  />
+                </Field>
+              </div>
+            )}
+            <p className="flex items-start gap-1.5 text-caption text-ink-600">
+              <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
               Kechikish va kelmaganlik uchun avtomatik pul chegirma qilinmaydi. Faqat tasdiqlangan
               tuzatishlar hisobga olinadi.
             </p>
-            <Button type="submit" disabled={update.isPending}>
+            <Button type="submit" loading={update.isPending}>
               Siyosatni saqlash
             </Button>
           </form>

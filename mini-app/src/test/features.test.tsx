@@ -51,6 +51,7 @@ vi.mock("@/services/api/productivity", () => ({
 vi.mock("@/services/api/reports", () => ({
   reportsApi: {
     attendance: vi.fn(),
+    teamDay: vi.fn(),
     lateness: vi.fn(),
     workedTime: vi.fn(),
     shiftCoverage: vi.fn(),
@@ -173,21 +174,30 @@ describe("feature rendering", () => {
   it("renders the employee dashboard with live summary data", async () => {
     renderWithProviders(<EmployeeDashboard />);
     expect(await screen.findByText(/Assalomu alaykum/i)).toBeInTheDocument();
-    // The dashboard header and the "Mening bo‘limim" card both show the branch.
-    expect(screen.getAllByText("Toshkent").length).toBeGreaterThan(0);
-    expect(screen.getByText("Ketganimni belgilash")).toBeInTheDocument();
+    expect(screen.getByText("Toshkent")).toBeInTheDocument();
+    expect(screen.getByText("Bugungi smena")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ketdim" })).toBeInTheDocument();
     expect(attendanceApi.summary).toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Keyingi oy" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Oldingi oy" }));
+    const now = new Date();
+    const previous = new Date(now.getFullYear(), now.getMonth(), 0);
+    const prefix = `${previous.getFullYear()}-${String(previous.getMonth() + 1).padStart(2, "0")}`;
+    await waitFor(() =>
+      expect(attendanceApi.records).toHaveBeenCalledWith(
+        expect.objectContaining({
+          date_from: `${prefix}-01`,
+          date_to: `${prefix}-${previous.getDate()}`,
+        }),
+      ),
+    );
   });
 
   it("renders the manager dashboard counters", async () => {
     authenticate({ ...mockUser, role: "MANAGER" });
-    vi.mocked(reportsApi.attendance).mockResolvedValue({
-      rows: [
-        { date: "2026-12-05", present: 3, late: 1, absent: 0, pending: 0, worked_minutes: 480 },
-      ],
-      date_from: "2026-12-01",
-      date_to: "2026-12-05",
-    } as never);
+    vi.mocked(reportsApi.teamDay).mockResolvedValue({
+      rows: [{ on_time: 2, late: 1, worked_minutes: 480 }],
+    });
     renderWithProviders(<ManagerDashboard />);
     expect(await screen.findByText("Boshqaruv paneli")).toBeInTheDocument();
     expect(screen.getAllByText("Ishda").length).toBeGreaterThan(0);
@@ -228,6 +238,13 @@ describe("feature rendering", () => {
     expect(screen.getByLabelText("Xodim qidirish")).toBeInTheDocument();
   });
 
+  it("renders the owner manager directory with a manager-create action", async () => {
+    authenticate({ ...mockUser, role: "OWNER" });
+    renderWithProviders(<EmployeesPage initialRole="MANAGER" createRole="MANAGER" />);
+    expect(screen.getByRole("heading", { name: "Menejerlar" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Menejer qo‘shish" })).toBeInTheDocument();
+  });
+
   it("renders branch list with a valid branch selection", async () => {
     useBranchStore.setState({ activeBranchId: "b-1" });
     renderWithProviders(<BranchesPage />);
@@ -247,5 +264,30 @@ describe("feature rendering", () => {
   it("renders notifications with an empty state", async () => {
     renderWithProviders(<NotificationsPage />);
     expect(await screen.findByText(/Xabar yo‘q/)).toBeInTheDocument();
+  });
+
+  it("paginates older notifications", async () => {
+    vi.mocked(notificationsApi.list).mockResolvedValue({
+      count: 60,
+      next: "http://api/?page=2",
+      previous: null,
+      results: [
+        {
+          id: "n-1",
+          title: "Xabar",
+          body: "",
+          read_at: null,
+          created_at: "2026-12-01T10:00:00Z",
+          type_label: "Tizim",
+        },
+      ],
+    } as never);
+    renderWithProviders(<NotificationsPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Keyingi" }));
+
+    await waitFor(() =>
+      expect(notificationsApi.list).toHaveBeenLastCalledWith({ page: 2, page_size: 50 }),
+    );
   });
 });

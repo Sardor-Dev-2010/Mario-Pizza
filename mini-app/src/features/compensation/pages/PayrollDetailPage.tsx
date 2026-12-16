@@ -2,78 +2,127 @@
 
 import { useParams } from "react-router-dom";
 
-import { PageHeader } from "@/components/data-display";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { DataTable, PageHeader, type Column } from "@/components/data-display";
+import { Page, PageSection } from "@/components/layout/page";
+import { ErrorState } from "@/components/ui/feedback";
 
-import { PayrollRecordTable } from "../components/CompensationComponents";
+import { Money, PayrollRecordTable } from "../components/CompensationComponents";
 import { usePayrollRecords } from "../hooks/compensation.queries";
+import type { PayrollRecordRow } from "../types";
 
 export function PayrollDetailPage() {
   const { periodId = "" } = useParams();
   const records = usePayrollRecords({ payroll_period_id: periodId, page_size: 100 });
 
+  const detailColumns: Column<PayrollRecordRow>[] = [
+    {
+      key: "employee",
+      header: "Xodim",
+      cell: (record) => <span className="font-semibold">{record.employee_name}</span>,
+    },
+    {
+      key: "salary",
+      header: "Asosiy summa",
+      numeric: true,
+      cell: (record) => (
+        <Money
+          value={String(record.calculation_details.salary_amount ?? "0.00")}
+          currency={record.currency}
+        />
+      ),
+    },
+    {
+      key: "bonus",
+      header: "Bonus",
+      numeric: true,
+      cell: (record) => <Money value={record.bonus_total} currency={record.currency} />,
+    },
+    {
+      key: "penalty",
+      header: "Jarima",
+      numeric: true,
+      cell: (record) => (
+        <Money
+          value={String(record.calculation_details.penalty_total ?? "0.00")}
+          currency={record.currency}
+        />
+      ),
+    },
+    {
+      key: "advance",
+      header: "Avans",
+      numeric: true,
+      cell: (record) => (
+        <Money
+          value={String(record.calculation_details.advance_deduction_total ?? "0.00")}
+          currency={record.currency}
+        />
+      ),
+    },
+    {
+      key: "other",
+      header: "Boshqa chegirma",
+      numeric: true,
+      hideOnMobile: true,
+      cell: (record) => (
+        <Money
+          value={String(record.calculation_details.other_deduction_total ?? "0.00")}
+          currency={record.currency}
+        />
+      ),
+    },
+    {
+      key: "deduction",
+      header: "Jami chegirma",
+      numeric: true,
+      cell: (record) => <Money value={record.deduction_total} currency={record.currency} />,
+    },
+    {
+      key: "gross",
+      header: "Jami hisoblangan",
+      numeric: true,
+      hideOnMobile: true,
+      cell: (record) => <Money value={record.gross_amount} currency={record.currency} />,
+    },
+    {
+      key: "net",
+      header: "Qo‘lga tegadi",
+      numeric: true,
+      cell: (record) => (
+        <span className="font-semibold">
+          <Money value={record.net_amount} currency={record.currency} />
+        </span>
+      ),
+    },
+  ];
+
+  const rows = records.data?.results ?? [];
+
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Maosh tafsiloti"
         description="Saqlangan hisoblash snapshotlari; yopilgan davr qayta hisoblanmaydi."
       />
-      <Card>
-        <CardHeader>
-          <CardTitle>Xodimlar bo‘yicha natijalar</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {records.isLoading && <LoadingState />}
-          {records.isError && (
-            <ErrorState error={records.error} onRetry={() => void records.refetch()} />
-          )}
-          {records.data && <PayrollRecordTable rows={records.data.results} />}
-        </CardContent>
-      </Card>
-      {records.data && records.data.results.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Maosh hisobi tafsiloti</CardTitle>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-base">
-              <thead>
-                <tr className="border-b border-fog text-caption text-ink-600">
-                  <th className="py-2">Xodim</th>
-                  <th className="py-2">Asosiy summa</th>
-                  <th className="py-2">Bonus</th>
-                  <th className="py-2">Jarima</th>
-                  <th className="py-2">Avans</th>
-                  <th className="py-2">Boshqa chegirma</th>
-                  <th className="py-2">Jami chegirma</th>
-                  <th className="py-2">Jami hisoblangan</th>
-                  <th className="py-2">Qo‘lga tegadi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.data.results.map((record) => {
-                  const details = record.calculation_details;
-                  const num = (key: string) => String(details[key] ?? "0.00");
-                  return (
-                    <tr key={record.id} className="border-b border-powder">
-                      <td className="py-2 font-semibold">{record.employee_name}</td>
-                      <td className="py-2 tabular-nums">{num("salary_amount")}</td>
-                      <td className="py-2 tabular-nums">{record.bonus_total}</td>
-                      <td className="py-2 tabular-nums">{num("penalty_total")}</td>
-                      <td className="py-2 tabular-nums">{num("advance_deduction_total")}</td>
-                      <td className="py-2 tabular-nums">{num("other_deduction_total")}</td>
-                      <td className="py-2 tabular-nums">{record.deduction_total}</td>
-                      <td className="py-2 tabular-nums">{record.gross_amount}</td>
-                      <td className="py-2 font-semibold tabular-nums">{record.net_amount}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+      {records.isError && (
+        <ErrorState error={records.error} onRetry={() => void records.refetch()} />
       )}
-    </section>
+      {!records.isError && (
+        <PageSection
+          title="Xodimlar bo‘yicha natijalar"
+          description="Har bir xodim uchun hisoblangan ish vaqti, mukofot va chegirmalar."
+        >
+          <PayrollRecordTable rows={rows} loading={records.isLoading} />
+        </PageSection>
+      )}
+      {rows.length > 0 && (
+        <PageSection
+          title="Maosh hisobi tafsiloti"
+          description="Hisoblash tarkibi: asosiy summa, bonus, jarima, avans va boshqa chegirmalar."
+        >
+          <DataTable columns={detailColumns} rows={rows} caption="Maosh hisobi tafsiloti" />
+        </PageSection>
+      )}
+    </Page>
   );
 }

@@ -1,6 +1,6 @@
 /**Reusable hooks: geolocation, query result normalization, debounce.*/
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Paginated } from "@/types/api";
 
@@ -14,7 +14,6 @@ export function useGeolocation() {
   const [status, setStatus] = useState<"idle" | "locating" | "ready" | "error">("idle");
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const watchRef = useRef<number | null>(null);
 
   const locate = (): Promise<Coordinates | null> =>
     new Promise((resolve) => {
@@ -57,13 +56,6 @@ export function useGeolocation() {
         { enableHighAccuracy: true, timeout: 12_000, maximumAge: 0 },
       );
     });
-
-  useEffect(
-    () => () => {
-      if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
-    },
-    [],
-  );
 
   return { status, coordinates, error, locate };
 }

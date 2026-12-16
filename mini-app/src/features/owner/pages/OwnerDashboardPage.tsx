@@ -1,12 +1,25 @@
 /**OWNER dashboard: global business overview from real analytics data only.*/
 
+import {
+  Banknote,
+  Building2,
+  CheckCheck,
+  Clock3,
+  TrendingUp,
+  UserRound,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/data-display";
-import { Card, CardContent, StatCard } from "@/components/ui/card";
+import { Page, PageSection } from "@/components/layout/page";
+import { StatCard } from "@/components/ui/card";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { Tabs } from "@/components/ui/tabs";
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
-import { AttendanceDonutChart } from "@/features/analytics/components/AnalyticsShared";
+import { TodayAttendance } from "@/features/analytics/components/TodayAttendance";
 import { employeeApi } from "@/features/employees/api/employee.api";
 import { EmployeeStatistics } from "@/features/analytics/components/EmployeeStatistics";
 import { asRows } from "@/hooks";
@@ -38,9 +51,12 @@ function periodLabel(fromIso: string, toIso: string): string {
   return `${start} – ${end} ${to.getFullYear()}`;
 }
 
+type DashboardView = "today" | "month";
+
 export function OwnerDashboardPage() {
   const bounds = monthBounds();
   const params = { date_from: bounds.from, date_to: todayIso() };
+  const [view, setView] = useState<DashboardView>("today");
   const overview = useQuery({
     queryKey: ["analytics", "overview", params],
     queryFn: () => analyticsApi.overview(params),
@@ -63,7 +79,8 @@ export function OwnerDashboardPage() {
   });
   const today = useQuery({
     queryKey: ["owner", "attendance-today", todayIso()],
-    queryFn: () => reportsApi.attendance({ date_from: todayIso(), date_to: todayIso() }),
+    queryFn: () => reportsApi.teamDay(todayIso()),
+    refetchInterval: 60000,
   });
   const branchDirectory = useQuery({
     queryKey: ["branches", "list", { is_active: true }],
@@ -74,13 +91,6 @@ export function OwnerDashboardPage() {
   if (overview.isError)
     return <ErrorState error={overview.error} onRetry={() => void overview.refetch()} />;
 
-  const todayRows = today.data?.rows ?? [];
-  const todayPresent = todayRows.reduce((sum, row) => sum + row.present, 0);
-  const todayLate = todayRows.reduce((sum, row) => sum + row.late, 0);
-  const todayAbsent = todayRows.reduce((sum, row) => sum + row.absent, 0);
-  const todayPending = todayRows.reduce((sum, row) => sum + row.pending, 0);
-  // `present` already includes late arrivals, so split it to keep the donut slices exclusive.
-  const todayOnTime = Math.max(todayPresent - todayLate, 0);
   const activeBranches = asRows(branchDirectory.data).filter((branch) => branch.is_active);
   const totalBranches = asRows(branchDirectory.data).length;
   const rate = overview.data?.approval_rate;
@@ -88,119 +98,122 @@ export function OwnerDashboardPage() {
   const overdue = overview.data?.overdue_tasks ?? 0;
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
-        title="Biznes ko‘rinishi"
-        description={`${periodLabel(bounds.from, todayIso())} · barcha filiallar · tasdiqlangan operatsion ma’lumotlar`}
+        title="Jamoa nazorati"
+        description={`Barcha filiallar · ${periodLabel(bounds.from, todayIso())}`}
+      />
+      <Tabs
+        ariaLabel="Dashboard davri"
+        value={view}
+        onChange={(next) => setView(next as DashboardView)}
+        items={[
+          { value: "today", label: "Bugun" },
+          { value: "month", label: "Oylik ko‘rsatkichlar" },
+        ]}
+        className="w-fit"
       />
 
-      <section aria-labelledby="today-heading" className="space-y-3">
-        <h2 id="today-heading" className="text-sub text-ink">
-          Bugungi holat
-        </h2>
-        <Card>
-          <CardContent>
-            {today.isError ? (
-              <div className="space-y-2">
-                <p className="text-base text-brand-600">Bugungi davomat ma’lumoti yuklanmadi.</p>
-                <button
-                  type="button"
-                  onClick={() => void today.refetch()}
-                  className="min-h-11 font-semibold text-brand-600 underline"
-                >
-                  Qayta urinish
-                </button>
-              </div>
-            ) : (
-              <AttendanceDonutChart
-                compact
-                title="Bugungi davomat"
-                totalLabel="Jami yozuv"
-                emptyDescription="Bugun hali davomat yozuvi yo‘q. Xodimlar kelganida diagramma shu yerda to‘ldi."
-                rows={[
-                  { key: "on_time", label: "Vaqtida", value: todayOnTime },
-                  { key: "late", label: "Kechikkan", value: todayLate },
-                  { key: "absent", label: "Kelmagan", value: todayAbsent },
-                  { key: "pending", label: "Kutilmoqda", value: todayPending },
-                ]}
+      {view === "today" ? (
+        <>
+          {today.isLoading ? (
+            <LoadingState label="Bugungi davomat yuklanmoqda…" />
+          ) : today.isError ? (
+            <ErrorState error={today.error} onRetry={() => void today.refetch()} />
+          ) : (
+            <TodayAttendance rows={today.data?.rows ?? []} />
+          )}
+          <EmployeeStatistics />
+        </>
+      ) : (
+        <>
+          <PageSection title="Jamoa" description="Xodimlar va tasdiqlash ko‘rsatkichlari.">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <StatCard
+                label="Jami xodimlar"
+                value={overview.data?.employees ?? 0}
+                icon={<Users size={16} aria-hidden="true" />}
               />
-            )}
-          </CardContent>
-        </Card>
-      </section>
+              <StatCard
+                label="Faol xodimlar"
+                value={overview.data?.active_employees ?? 0}
+                hint={`Yangi: ${workforce.data?.new_hires ?? 0}`}
+                icon={<UserRound size={16} aria-hidden="true" />}
+              />
+              <StatCard
+                label="Tasdiqlash foizi"
+                value={rate == null ? EMPTY_TEXT : `${rate}%`}
+                icon={<CheckCheck size={16} aria-hidden="true" />}
+              />
+              <StatCard
+                label="Muddati o‘tgan vazifa"
+                value={overdue}
+                tone={overdue > 0 ? "absent" : "neutral"}
+                icon={<Clock3 size={16} aria-hidden="true" />}
+              />
+            </div>
+          </PageSection>
 
-      <section aria-labelledby="team-heading" className="space-y-3">
-        <h2 id="team-heading" className="text-sub text-ink">
-          Jamoa
-        </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Jami xodimlar" value={overview.data?.employees ?? 0} />
-          <StatCard
-            label="Faol xodimlar"
-            value={overview.data?.active_employees ?? 0}
-            hint={`Yangi: ${workforce.data?.new_hires ?? 0}`}
-          />
-          <StatCard label="Tasdiqlash foizi" value={rate == null ? EMPTY_TEXT : `${rate}%`} />
-          <StatCard
-            label="Muddati o‘tgan vazifa"
-            value={overdue}
-            tone={overdue > 0 ? "absent" : "neutral"}
-          />
-        </div>
-      </section>
+          <PageSection title="Filiallar" description="Tashkilot qamrovi va jamoa sig‘imi.">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <StatCard
+                label="Jami filiallar"
+                value={totalBranches}
+                icon={<Building2 size={16} aria-hidden="true" />}
+              />
+              <StatCard
+                label="Faol filiallar"
+                value={activeBranches.length}
+                icon={<Building2 size={16} aria-hidden="true" />}
+              />
+              <StatCard
+                label="Faol menejerlar"
+                value={managers.isError ? EMPTY_TEXT : (managers.data?.count ?? 0)}
+                icon={<UserRound size={16} aria-hidden="true" />}
+              />
+              <StatCard
+                label="Vazifa bajarilishi"
+                value={completion == null ? EMPTY_TEXT : `${completion}%`}
+                icon={<TrendingUp size={16} aria-hidden="true" />}
+              />
+            </div>
+          </PageSection>
 
-      <section aria-labelledby="branches-heading" className="space-y-3">
-        <h2 id="branches-heading" className="text-sub text-ink">
-          Filiallar
-        </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard label="Jami filiallar" value={totalBranches} />
-          <StatCard label="Faol filiallar" value={activeBranches.length} />
-          <StatCard
-            label="Faol menejerlar"
-            value={managers.isError ? EMPTY_TEXT : (managers.data?.count ?? 0)}
-          />
-          <StatCard
-            label="Vazifa bajarilishi"
-            value={completion == null ? EMPTY_TEXT : `${completion}%`}
-          />
-        </div>
-      </section>
-
-      <section aria-labelledby="money-heading" className="space-y-3">
-        <h2 id="money-heading" className="text-sub text-ink">
-          Moliya
-        </h2>
-        <Card>
-          <CardContent>
+          <PageSection title="Moliya" description="Tasdiqlangan oylik davrlari bo‘yicha.">
             {payroll.isError ? (
               <ErrorState error={payroll.error} onRetry={() => void payroll.refetch()} />
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                  <StatCard label="Tasdiqlangan jami" value={formatMoney(payroll.data?.gross)} />
-                  <StatCard label="To‘lanadigan" value={formatMoney(payroll.data?.net)} />
-                  <StatCard label="Mukofotlar" value={formatMoney(payroll.data?.bonuses)} />
-                  <StatCard label="Chegirmalar" value={formatMoney(payroll.data?.deductions)} />
+                  <StatCard
+                    label="Tasdiqlangan jami"
+                    value={formatMoney(payroll.data?.gross)}
+                    icon={<Wallet size={16} aria-hidden="true" />}
+                  />
+                  <StatCard
+                    label="To‘lanadigan"
+                    value={formatMoney(payroll.data?.net)}
+                    icon={<Banknote size={16} aria-hidden="true" />}
+                  />
+                  <StatCard
+                    label="Mukofotlar"
+                    value={formatMoney(payroll.data?.bonuses)}
+                    icon={<TrendingUp size={16} aria-hidden="true" />}
+                  />
+                  <StatCard
+                    label="Chegirmalar"
+                    value={formatMoney(payroll.data?.deductions)}
+                    icon={<Banknote size={16} aria-hidden="true" />}
+                  />
                 </div>
-                <p className="mt-3 text-caption text-ink-600">
-                  Faqat APPROVED va CLOSED payroll davrlari. Tushum, sof foyda va rentabellik uchun
-                  ma’lumot mavjud emas.
+                <p className="text-caption text-ink-600">
+                  Faqat tasdiqlangan va yopilgan oylik davrlari hisobga olingan.
                 </p>
               </>
             )}
-          </CardContent>
-        </Card>
-      </section>
-
-      <details className="rounded-card border border-fog bg-card shadow-1">
-        <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-5 py-4 text-sub font-semibold text-ink">
-          Batafsil xodimlar statistikasi
-        </summary>
-        <div className="border-t border-fog p-4 md:p-5">
-          <EmployeeStatistics />
-        </div>
-      </details>
-    </section>
+          </PageSection>
+        </>
+      )}
+    </Page>
   );
 }

@@ -20,6 +20,11 @@ vi.mock("@/features/attendance/hooks/useAttendance", () => ({
     error: null,
     refetch: vi.fn(),
   }),
+  resolveAttendanceBranch: (
+    summary: { record_id?: string | null; branch_id?: string | null } | undefined,
+    active: string | null,
+  ) =>
+    summary?.record_id ? (summary.branch_id ?? active) : (active ?? summary?.branch_id ?? null),
 }));
 
 vi.mock("@/features/attendance/components/CheckInPanel", () => ({ CheckInPanel: () => null }));
@@ -51,8 +56,9 @@ describe("Kunlik tafsilot", () => {
 
     renderWithProviders(<AttendancePage />, { route: "/employee/attendance" });
     expect(await screen.findByText("Kunlik tafsilot")).toBeInTheDocument();
-    expect(screen.getByText("Jami ish vaqti")).toBeInTheDocument();
-    expect(screen.getByText("Xaqiqiy ish vaqti")).toBeInTheDocument();
+    expect(await screen.findByText("Jami ish vaqti")).toBeInTheDocument();
+    expect(screen.getByText("Haqiqiy ish vaqti")).toBeInTheDocument();
+    expect(screen.getByText("Kunlik asosiy haq")).toBeInTheDocument();
     expect(screen.getByText("Kech qolish")).toBeInTheDocument();
     expect(screen.getByText("Jarima summasi")).toBeInTheDocument();
     expect(screen.getByText("Berilgan avans")).toBeInTheDocument();
@@ -78,6 +84,7 @@ describe("Kunlik tafsilot", () => {
     } as never);
     renderWithProviders(<AttendancePage />, { route: "/employee/attendance" });
     expect(await screen.findByText("Kunlik tafsilot")).toBeInTheDocument();
+    expect(await screen.findByText("Jarima summasi")).toBeInTheDocument();
     expect(screen.getAllByText("Ma’lumot yo‘q").length).toBeGreaterThan(0);
     // Real zero minutes/adjustments are shown as 0; only missing money fields are unavailable.
     expect(screen.getByText("Jarima summasi").nextElementSibling?.textContent).toContain("0 UZS");

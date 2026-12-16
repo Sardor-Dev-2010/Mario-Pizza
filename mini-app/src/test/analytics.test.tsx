@@ -1,9 +1,11 @@
 /**Phase 6 Module 4 — Analytics frontend tests.*/
 
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { useLocation } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { analyticsApi } from "@/features/analytics/api/analytics.api";
+import { useAnalyticsFilters } from "@/features/analytics/hooks/useAnalyticsFilters";
 import { AnalyticsOverviewPage } from "@/features/analytics/pages/AnalyticsOverviewPage";
 import { AttendanceAnalyticsPage } from "@/features/analytics/pages/AttendanceAnalyticsPage";
 import { BranchComparisonPage } from "@/features/analytics/pages/BranchComparisonPage";
@@ -12,9 +14,11 @@ import { ProductivityAnalyticsPage } from "@/features/analytics/pages/Productivi
 import { TaskAnalyticsPage } from "@/features/analytics/pages/TaskAnalyticsPage";
 import { WorkforceAnalyticsPage } from "@/features/analytics/pages/WorkforceAnalyticsPage";
 import { branchesApi } from "@/services/api/branches";
+import { reportsApi } from "@/services/api/reports";
 
 import { authenticate, mockUser, renderWithProviders, resetStores } from "./helpers";
 
+vi.mock("@/services/api/reports", () => ({ reportsApi: { attendance: vi.fn() } }));
 vi.mock("@/features/analytics/api/analytics.api", () => ({
   analyticsApi: {
     overview: vi.fn(),
@@ -114,7 +118,26 @@ beforeEach(() => {
 
 describe("analytics pages", () => {
   it("renders overview KPIs from real API", async () => {
+    vi.mocked(reportsApi.attendance).mockResolvedValueOnce({
+      date_from: "2026-12-01",
+      date_to: "2026-12-06",
+      rows: [
+        {
+          date: "2026-12-05",
+          present: 2,
+          late: 1,
+          absent: 1,
+          pending: 0,
+          open: 2,
+          worked_minutes: 80,
+        },
+      ],
+    });
     renderWithProviders(<AnalyticsOverviewPage />, { route: "/analytics" });
+    expect(await screen.findByText("Ochiq smenalar")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("region", { name: "Davomat" })).getByText("Rad etilgan"),
+    ).toBeInTheDocument();
     expect(await screen.findByText("Jami xodimlar")).toBeInTheDocument();
     expect(screen.getByText("Tasdiqlash foizi")).toBeInTheDocument();
     expect(screen.getByText("Bajarish foizi")).toBeInTheDocument();
@@ -159,8 +182,33 @@ describe("analytics pages", () => {
   });
 
   it("shows empty state when no trend data", async () => {
-    vi.mocked(analyticsApi.trends).mockResolvedValue([] as never);
+    vi.mocked(reportsApi.attendance).mockResolvedValueOnce({
+      date_from: "2026-12-01",
+      date_to: "2026-12-06",
+      rows: [],
+    });
     renderWithProviders(<AnalyticsOverviewPage />, { route: "/analytics" });
     expect(await screen.findByText(/Tendensiya yo‘q/)).toBeInTheDocument();
+  });
+
+  it("shows a retry instead of zero counts when the report fails", async () => {
+    vi.mocked(reportsApi.attendance).mockRejectedValueOnce(new Error("Offline"));
+    renderWithProviders(<AnalyticsOverviewPage />, { route: "/analytics" });
+    const attendance = within(await screen.findByRole("region", { name: "Davomat" }));
+    expect(await attendance.findByRole("button", { name: "Qaytadan" })).toBeInTheDocument();
+    expect(attendance.queryByText("Ochiq smenalar")).not.toBeInTheDocument();
+  });
+});
+
+describe("analytics URL filters", () => {
+  function FilterProbe() {
+    useAnalyticsFilters();
+    return <output data-testid="search">{useLocation().search}</output>;
+  }
+
+  it("keeps branch_id when defaulting missing dates", async () => {
+    renderWithProviders(<FilterProbe />, { route: "/analytics?branch_id=b-1" });
+    await waitFor(() => expect(screen.getByTestId("search")).toHaveTextContent("branch_id=b-1"));
+    expect(screen.getByTestId("search")).toHaveTextContent("date_from=");
   });
 });

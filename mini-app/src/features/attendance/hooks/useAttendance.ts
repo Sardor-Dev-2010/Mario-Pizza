@@ -9,7 +9,7 @@ import {
 } from "@/services/api/attendance";
 import { toast } from "@/stores/ui";
 import { errorMessage } from "@/services/api/client";
-import type { ApiListParams } from "@/types/api";
+import type { ApiListParams, AttendanceSummary } from "@/types/api";
 
 export const attendanceKeys = {
   summary: ["attendance", "summary"] as const,
@@ -17,6 +17,24 @@ export const attendanceKeys = {
   record: (id: string) => ["attendance", "record", id] as const,
   pending: ["attendance", "pending"] as const,
 };
+
+/**
+ * Branch used by the check-in/out panel.
+ *
+ * An active session owns its branch (check-out and retries must stay on it).
+ * For a fresh check-in the employee's selected branch wins over the summary
+ * fallback, which is just the first membership branch.
+ */
+export function resolveAttendanceBranch(
+  summary: AttendanceSummary | undefined,
+  activeBranchId: string | null,
+): string | null {
+  if (!summary) return activeBranchId;
+  const hasActiveSession =
+    Boolean(summary.record_id) && ["PENDING", "OPEN", "REVIEW"].includes(summary.status);
+  if (hasActiveSession) return summary.branch_id ?? activeBranchId;
+  return activeBranchId ?? summary.branch_id ?? null;
+}
 
 export function useAttendanceSummary() {
   return useQuery({

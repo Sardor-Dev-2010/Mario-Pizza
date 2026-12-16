@@ -3,11 +3,13 @@ import { isManagerRole } from "@/types/api";
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { FileSignature, Plus, Search } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { ErrorState } from "@/components/ui/feedback";
 import { Input, Label } from "@/components/ui/input";
 import { asRows, useDebounced } from "@/hooks";
 import { branchesApi } from "@/services/api/branches";
@@ -38,36 +40,54 @@ export function SalaryManagementPage() {
   });
 
   return (
-    <section className="space-y-5">
+    <Page>
       <PageHeader
         title="Maosh shartnomali"
         description="Har bir shartnoma o‘zining kuchga kirish sanasiga ega. Tarixiy qiymatlar o‘zgartirilmaydi."
         actions={
           isManagerRole(role) ? (
-            <Button onClick={() => setCreating(true)}>Yangi shartnoma</Button>
+            <Button onClick={() => setCreating(true)}>
+              <Plus size={18} aria-hidden="true" /> Yangi shartnoma
+            </Button>
           ) : undefined
         }
       />
       <Card>
         <CardHeader>
-          <CardTitle>Shartnomalar</CardTitle>
-          <div>
-            <Label htmlFor="salary-search">Qidirish</Label>
-            <Input
-              id="salary-search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Xodim ismi"
-              className="w-56"
-            />
+          <div className="flex items-center gap-2">
+            <FileSignature size={18} aria-hidden="true" className="text-ink-600" />
+            <CardTitle>Shartnomalar</CardTitle>
           </div>
+          {salaries.data && (
+            <span className="text-caption tabular-nums text-ink-600">
+              {salaries.data.count} ta shartnoma
+            </span>
+          )}
         </CardHeader>
-        <CardContent>
-          {salaries.isLoading && <LoadingState />}
+        <CardContent className="space-y-4">
+          <div className="max-w-sm">
+            <Label htmlFor="salary-search">Qidirish</Label>
+            <div className="relative">
+              <Search
+                size={16}
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400"
+              />
+              <Input
+                id="salary-search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Xodim ismi"
+                className="pl-9"
+              />
+            </div>
+          </div>
           {salaries.isError && (
             <ErrorState error={salaries.error} onRetry={() => void salaries.refetch()} />
           )}
-          {salaries.data && <SalaryTable rows={salaries.data.results} />}
+          {!salaries.isError && (
+            <SalaryTable rows={salaries.data?.results ?? []} loading={salaries.isLoading} />
+          )}
         </CardContent>
       </Card>
       <SalaryForm
@@ -79,6 +99,6 @@ export function SalaryManagementPage() {
         }))}
         branches={asRows(branches.data).map((branch) => ({ id: branch.id, name: branch.name }))}
       />
-    </section>
+    </Page>
   );
 }

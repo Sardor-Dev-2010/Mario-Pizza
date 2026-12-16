@@ -20,9 +20,13 @@ export function useAnalyticsFilters(): [
   };
 
   useEffect(() => {
-    if (!params.get("date_from")) {
-      setParams({ date_from: bounds.from, date_to: todayIso() }, { replace: true });
-    }
+    const missing = !params.get("date_from") || !params.get("date_to");
+    if (!missing) return;
+    // Copy existing params: replacing the URL used to drop branch_id.
+    const next = new URLSearchParams(params);
+    if (!next.get("date_from")) next.set("date_from", bounds.from);
+    if (!next.get("date_to")) next.set("date_to", todayIso());
+    setParams(next, { replace: true });
   }, [params, setParams, bounds.from]);
 
   const update = (patch: Partial<AnalyticsParams>) => {

@@ -43,6 +43,7 @@ export const faceApi = {
   grantConsent: () => api.post<BiometricConsent>(endpoints.face.consent, { consent_given: true }),
   refuseOrWithdrawConsent: () => api.post<BiometricConsent>(endpoints.face.consentWithdraw, {}),
   enroll: (frame: string) => api.post<FaceEnrollmentStatus>(endpoints.face.enrollment, { frame }),
+  getEnrollment: () => api.get<FaceEnrollmentStatus>(endpoints.face.enrollment),
   verify: (eventId: string, frame: string) =>
     api.post<FaceVerificationStatus>(endpoints.face.verify, { event_id: eventId, frame }),
   getStatus: () => api.get<FaceMonitoringStatus>(endpoints.face.status),
