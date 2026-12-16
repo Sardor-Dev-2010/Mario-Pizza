@@ -1,5 +1,6 @@
 """Compensation API views. All business logic stays in services."""
 
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Q, Sum
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
@@ -103,9 +104,15 @@ class PolicyView(APIView):
         branch = Branch.objects.filter(pk=branch_id).first()
         if branch is None:
             raise NotFound("Branch not found.")
-        policy, _ = CompensationPolicy.objects.update_or_create(
-            branch=branch, defaults=serializer.validated_data
-        )
+        try:
+            with transaction.atomic():
+                policy, _ = CompensationPolicy.objects.update_or_create(
+                    branch=branch, defaults=serializer.validated_data
+                )
+        except IntegrityError as exc:
+            raise ValidationError(
+                "Compensation policy values are inconsistent with the configured rules."
+            ) from exc
         return Response(CompensationPolicySerializer(policy).data)
 
 
@@ -195,12 +202,11 @@ class SalaryActivateView(APIView):
     serializer_class = SalaryDetailSerializer
 
     @extend_schema(
-        responses={200: SalaryDetailSerializer, 403: None, 409: None},
+        responses={200: SalaryDetailSerializer, 403: None, 404: None, 409: None},
         description=(
             "Activate a draft salary agreement, expiring the previous one without overwriting it."
         ),
     )
-    @extend_schema(responses={200: None, 403: None, 404: None, 409: None})
     def post(self, request, salary_id):
         salary = SalaryProfile.objects.filter(pk=salary_id).first()
         if salary is None:

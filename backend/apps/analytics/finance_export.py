@@ -13,6 +13,7 @@ from apps.accounts.models import User
 from apps.advances.models import Advance
 from apps.branches.selectors import get_manager_branch_ids
 from apps.compensation.models import CompensationAdjustment, PayrollRecord
+from common.exceptions.domain import ValidationError
 from common.permissions.roles import is_business_owner
 
 HEADERS = ["Hisobot turi", "Sana", "Xodim", "Miqdor", "Valyuta", "Holat", "Izoh"]
@@ -26,22 +27,27 @@ def _branch_filter(user: User) -> Q:
     return Q(employee_id=user.pk)
 
 
-def _date_bounds(date_from: str | None, date_to: str | None) -> tuple[date | None, date | None]:
+def finance_date_bounds(
+    date_from: str | None, date_to: str | None
+) -> tuple[date | None, date | None]:
     def parse(value: str | None) -> date | None:
-        if not value:
+        if value is None or value == "":
             return None
         try:
-            return date.fromisoformat(value[:10])
-        except ValueError:
-            return None
+            return date.fromisoformat(value)
+        except (ValueError, TypeError) as exc:
+            raise ValidationError("Sanani YYYY-MM-DD shaklida kiriting.") from exc
 
-    return parse(date_from), parse(date_to)
+    start, end = parse(date_from), parse(date_to)
+    if start and end and start > end:
+        raise ValidationError("Boshlanish sanasi tugash sanasidan keyin bo‘lishi mumkin emas.")
+    return start, end
 
 
 def build_finance_xlsx(
     *, user: User, date_from: str | None = None, date_to: str | None = None
 ) -> bytes:
-    start, end = _date_bounds(date_from, date_to)
+    start, end = finance_date_bounds(date_from, date_to)
     scope = _branch_filter(user)
     rows: list[list[str]] = []
 
@@ -62,8 +68,8 @@ def build_finance_xlsx(
                 record.employee.full_name,
                 str(record.net_amount),
                 record.currency,
-                record.status,
-                "Maosh (karta orqali)",
+                record.payroll_period.status,
+                "Hisoblangan maosh",
             ]
         )
 
@@ -78,6 +84,8 @@ def build_finance_xlsx(
         adjustments = adjustments.filter(effective_date__lte=end)
     for item in adjustments:
         label = "Bonus" if item.adjustment_type == "BONUS" else "Jarima"
+        if item.adjustment_type == "DEDUCTION" and item.reason_code == "ADVANCE":
+            label = "Avans ushlanmasi"
         rows.append(
             [
                 label,

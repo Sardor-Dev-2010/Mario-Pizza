@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from apps.recruitment.api_views import CandidateDetailView, CandidateListView
+from apps.recruitment.api_views import CandidateConvertView, CandidateDetailView, CandidateListView
 
 urlpatterns = [
     path("recruitment/candidates/", CandidateListView.as_view(), name="candidate-list"),
@@ -10,5 +10,10 @@ urlpatterns = [
         "recruitment/candidates/<uuid:pk>/",
         CandidateDetailView.as_view(),
         name="candidate-detail",
+    ),
+    path(
+        "recruitment/candidates/<uuid:pk>/convert/",
+        CandidateConvertView.as_view(),
+        name="candidate-convert",
     ),
 ]

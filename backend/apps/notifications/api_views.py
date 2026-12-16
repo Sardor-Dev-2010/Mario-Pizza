@@ -76,7 +76,6 @@ class MarkAllReadView(APIView):
         responses={200: UnreadCountSerializer},
         description="Marks all of the user's notifications as read.",
     )
-    @extend_schema(responses={200: None})
     def post(self, request):
         Notification.objects.filter(recipient=request.user, read_at__isnull=True).update(
             read_at=timezone.now(), updated_at=timezone.now()

@@ -19,7 +19,10 @@ def visible_employees(user: User) -> QuerySet[User]:
         branch_ids = get_manager_branch_ids(user)
         if not branch_ids:
             return User.objects.filter(pk=user.pk)
-        return User.objects.filter(branch_memberships__branch_id__in=branch_ids)
+        return User.objects.filter(
+            branch_memberships__branch_id__in=branch_ids,
+            branch_memberships__is_active=True,
+        ).distinct()
     return User.objects.filter(pk=user.pk)
 
 

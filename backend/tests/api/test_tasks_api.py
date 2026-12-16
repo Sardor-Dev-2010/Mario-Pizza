@@ -185,12 +185,24 @@ def test_dashboard_and_reports(task, manager, employee) -> None:
     assert api(employee).get("/api/v1/tasks/reports/branches/").status_code == 403
 
 
-def test_my_tasks(task, manager, employee) -> None:
+def test_my_tasks(task, manager, employee, other_branch) -> None:
     assert api(employee).get("/api/v1/me/tasks/").data["count"] == 0
     assign_employee(actor=manager, task=task, employee=employee)
     response = api(employee).get("/api/v1/me/tasks/")
     assert response.data["count"] == 1
     assert api(employee).get(f"/api/v1/me/tasks/{task.pk}/").status_code == 200
+    # The employee page sends the same filters as the manager list.
+    branch_filter = {"branch_id": str(task.branch_id)}
+    assert api(employee).get("/api/v1/me/tasks/", branch_filter).data["count"] == 1
+    other_filter = {"branch_id": str(other_branch.pk)}
+    assert api(employee).get("/api/v1/me/tasks/", other_filter).data["count"] == 0
+    assert api(employee).get("/api/v1/me/tasks/", {"priority": task.priority}).data["count"] == 1
+    assert api(employee).get("/api/v1/me/tasks/", {"priority": "URGENT"}).data["count"] == 0
+    # The employee page renders the same search box as the manager list.
+    assert api(employee).get("/api/v1/me/tasks/", {"search": task.title}).data["count"] == 1
+    assert (
+        api(employee).get("/api/v1/me/tasks/", {"search": "topilmaydigan-matn"}).data["count"] == 0
+    )
 
 
 def test_unauthenticated(task) -> None:

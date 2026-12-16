@@ -14,6 +14,10 @@ DEBUG = False
 
 # Fail fast: no fallback secret in production.
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+if len(SECRET_KEY) < 32:
+    raise ImproperlyConfigured(
+        "DJANGO_SECRET_KEY must be at least 32 characters for HS256 JWT signing."
+    )
 
 # The operator supplies the written consent text through this path.
 # No legal wording is embedded in source or inferred by the application.

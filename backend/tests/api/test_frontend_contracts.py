@@ -150,6 +150,86 @@ def test_pending_events_require_manager(client, branch, employee, manager) -> No
     assert any(row["employee_name"] == "API Employee" for row in response.data)
 
 
+def test_team_absence_starts_at_shift_end(client, employee, branch, manager, monkeypatch):
+    from datetime import UTC, datetime, timedelta
+
+    start = datetime(2026, 12, 4, 21, tzinfo=UTC)
+    schedule = MonthlySchedule.objects.create(
+        branch=branch,
+        month="2026-12-01",
+        status=MonthlyScheduleStatus.PUBLISHED,
+        created_by=manager,
+        published_at=start,
+    )
+    end = start + timedelta(hours=8)
+    Shift.objects.create(schedule=schedule, employee=employee, start=start, end=end)
+    client.force_authenticate(manager)
+    url = "/api/v1/reports/attendance/?date_from=2026-12-05&date_to=2026-12-05&view=team"
+    monkeypatch.setattr("django.utils.timezone.now", lambda: end - timedelta(seconds=1))
+    assert client.get(url).data["rows"][0]["expected"] == 1
+    monkeypatch.setattr("django.utils.timezone.now", lambda: end)
+    assert client.get(url).data["rows"][0]["missing"] == 1
+
+
+def test_coverage_uses_local_day_and_counts_one_matching_shift(client, employee, branch):
+    from datetime import UTC, datetime, timedelta
+
+    start = datetime(2026, 12, 4, 21, tzinfo=UTC)
+    schedule = MonthlySchedule.objects.create(
+        branch=branch,
+        month="2026-12-01",
+        status=MonthlyScheduleStatus.PUBLISHED,
+        created_by=employee,
+        published_at=start,
+    )
+    for hour in (0, 6, 12):
+        Shift.objects.create(
+            schedule=schedule,
+            employee=employee,
+            start=start + timedelta(hours=hour),
+            end=start + timedelta(hours=hour + 3),
+            status=ShiftStatus.CANCELLED if hour == 12 else ShiftStatus.SCHEDULED,
+        )
+    record = AttendanceRecord.objects.create(
+        employee=employee,
+        branch=branch,
+        work_date="2026-12-05",
+        status=AttendanceRecordStatus.OPEN,
+        idempotency_key="coverage",
+    )
+    url = "/api/v1/reports/shift-coverage/?date_from=2026-12-05&date_to=2026-12-05"
+    assert client.get(url).data["rows"] == [{"date": "2026-12-05", "scheduled": 2, "checked_in": 1}]
+    record.branch = Branch.objects.create(name="Other branch")
+    record.save()
+    assert client.get(url).data["rows"][0]["checked_in"] == 0
+
+
+def test_report_counts_open_sessions_separately(client, employee, branch):
+    AttendanceRecord.objects.create(
+        employee=employee,
+        branch=branch,
+        work_date="2026-12-05",
+        status=AttendanceRecordStatus.OPEN,
+        idempotency_key="report-open",
+    )
+    response = client.get("/api/v1/reports/attendance/?date_from=2026-12-05&date_to=2026-12-05")
+    row = response.data["rows"][0]
+    assert row["open"] == 1
+    assert row["present"] == row["absent"] == row["pending"] == 0
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {"branch_id": "invalid"},
+        {"date_from": "2026-02-30"},
+        {"date_from": "2026-12-06", "date_to": "2026-12-05"},
+    ],
+)
+def test_report_rejects_invalid_filters(client, params):
+    assert client.get("/api/v1/reports/attendance/", params).status_code == 400
+
+
 def test_report_endpoints_are_read_only(client) -> None:
     for path in (
         "/api/v1/reports/attendance/",

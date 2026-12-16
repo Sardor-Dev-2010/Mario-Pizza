@@ -43,6 +43,7 @@ def create_adjustment(
     reason: str,
     effective_date,
     reason_code: str = "",
+    source_attendance=None,
     payroll_period: PayrollPeriod | None = None,
 ) -> CompensationAdjustment:
     assert_compensation_access(actor, branch, level="manage")
@@ -61,6 +62,7 @@ def create_adjustment(
         amount=amount,
         reason=reason.strip(),
         reason_code=reason_code.strip()[:32],
+        source_attendance=source_attendance,
         effective_date=effective_date,
         status__in=(AdjustmentStatus.DRAFT, AdjustmentStatus.PENDING, AdjustmentStatus.APPROVED),
     ).exists()
@@ -77,6 +79,7 @@ def create_adjustment(
         reason_code=reason_code.strip()[:32],
         effective_date=effective_date,
         payroll_period=payroll_period,
+        source_attendance=source_attendance,
         status=AdjustmentStatus.DRAFT,
         created_by=actor,
     )
@@ -89,6 +92,8 @@ def create_adjustment(
         branch=branch,
     )
     append_adjustment_ledger(adjustment=adjustment, event_type="CREATED", actor=actor)
+    if source_attendance is not None:
+        return adjustment  # The immediate submission sends the pending notification.
     safe_create_notification(
         recipient=adjustment.employee,
         branch=adjustment.branch,

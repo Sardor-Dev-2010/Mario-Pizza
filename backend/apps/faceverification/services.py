@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from apps.attendance.models import AttendanceVerification
 from apps.audit.services import record_audit_event
-from apps.faceverification.adapters import MockFaceAdapter
+from apps.faceverification.adapters import get_face_adapter
 from apps.faceverification.consent import consent_sha256, load_consent_text
 from apps.faceverification.models import (
     BiometricConsent,
@@ -25,7 +25,7 @@ from apps.faceverification.models import (
     LivenessStatus,
     VerificationStatus,
 )
-from common.exceptions.domain import PermissionDeniedError
+from common.exceptions.domain import ConfigurationRequiredError, PermissionDeniedError
 
 
 def _template_reference(frame: bytes) -> str:
@@ -46,6 +46,26 @@ def has_active_consent(employee) -> bool:
         consent.consent_version == current_version
         and consent.consent_text_hash == current_version
         and consent.consented_at is not None
+    )
+
+
+def count_active_consents(employee_ids) -> int:
+    """Count employees with active consent in one query (monitoring views)."""
+    try:
+        current_version = consent_sha256()
+    except Exception:  # noqa: BLE001 - consent checks always fail closed
+        return 0
+    return (
+        BiometricConsent.objects.filter(
+            employee_id__in=employee_ids,
+            consent_status=ConsentStatus.GRANTED,
+            consent_version=current_version,
+            consent_text_hash=current_version,
+            consented_at__isnull=False,
+        )
+        .values("employee_id")
+        .distinct()
+        .count()
     )
 
 
@@ -230,6 +250,10 @@ def enroll_employee(*, employee, frame: bytes | None, actor=None) -> FaceEnrollm
     load_consent_text()
     if not has_active_consent(employee):
         raise PermissionDeniedError("Active biometric consent is required.")
+    if not get_face_adapter().available:
+        raise ConfigurationRequiredError(
+            "Face verification provider is not configured; biometric enrollment is disabled."
+        )
     if not frame:
         raise ValueError("face frame is required")
 
@@ -244,7 +268,7 @@ def enroll_employee(*, employee, frame: bytes | None, actor=None) -> FaceEnrollm
 
 
 def verify_attendance_face(event, frame: bytes | None, adapter=None) -> FaceVerificationResult:
-    adapter = adapter or MockFaceAdapter()
+    adapter = adapter or get_face_adapter()
     try:
         load_consent_text()
     except Exception as exc:  # noqa: BLE001 - fail closed, safe error class only

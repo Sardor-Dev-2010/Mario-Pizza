@@ -159,9 +159,11 @@ class SendFinanceReportView(APIView):
             return Response(
                 {"detail": "Bu foydalanuvchining Telegram chat ID si yo‘q."}, status=400
             )
+        from apps.analytics.finance_export import finance_date_bounds
         from apps.analytics.tasks import send_finance_report_to_telegram
 
         date_from = request.data.get("date_from")
         date_to = request.data.get("date_to")
+        finance_date_bounds(date_from, date_to)
         send_finance_report_to_telegram.delay(str(request.user.pk), date_from, date_to)
         return Response({"status": "QUEUED"}, status=202)

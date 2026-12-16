@@ -171,6 +171,19 @@ def test_directory_hides_other_branch_employee(employee, manager, other_branch) 
     assert response.data["count"] == 0
 
 
+def test_directory_hides_inactive_membership(employee, manager, branch) -> None:
+    inactive = User.objects.create_user(
+        username="e360_inactive", full_name="Inactive Membership", role="EMPLOYEE"
+    )
+    BranchMembership.objects.create(
+        user=inactive, branch=branch, role=BranchRole.MEMBER, is_active=False
+    )
+
+    response = api(manager).get("/api/v1/employees/", {"search": "Inactive Membership"})
+
+    assert response.data["count"] == 0
+
+
 def test_employee_cannot_view_another_profile(employee, admin_user) -> None:
     response = api(employee).get(f"/api/v1/employees/{admin_user.pk}/")
     assert response.status_code == 404

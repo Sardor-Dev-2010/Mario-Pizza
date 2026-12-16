@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 
-from apps.accounts.models import User
+from apps.accounts.models import BranchMembership, User
 from apps.audit.services import record_audit_event
 from apps.branches.models import Branch
 from apps.compensation.models import (
@@ -44,6 +44,8 @@ def create_salary(
     effective_until=None,
 ) -> SalaryProfile:
     assert_compensation_access(actor, branch, level="manage")
+    if not BranchMembership.objects.filter(user=employee, branch=branch, is_active=True).exists():
+        raise ValidationError("Employee is not assigned to this branch.")
     if salary_type not in SalaryType.values:
         raise ValidationError("Invalid salary type.")
     if salary_type == SalaryType.MONTHLY:
@@ -97,13 +99,26 @@ def activate_salary(*, actor: User, salary: SalaryProfile) -> SalaryProfile:
     locked = SalaryProfile.objects.select_for_update().get(pk=salary.pk)
     if locked.status != SalaryStatus.DRAFT:
         raise ConflictError("Only a draft salary agreement can be activated.")
-    overlapping = SalaryProfile.objects.filter(
-        employee=locked.employee,
-        branch=locked.branch,
-        status=SalaryStatus.ACTIVE,
-        effective_from__lte=locked.effective_from,
-    ).filter(Q(effective_until__isnull=True) | Q(effective_until__gte=locked.effective_from))
-    for previous in overlapping.select_for_update():
+    overlapping = list(
+        SalaryProfile.objects.filter(
+            employee=locked.employee,
+            branch=locked.branch,
+            status=SalaryStatus.ACTIVE,
+            effective_from__lte=locked.effective_from,
+        )
+        .filter(Q(effective_until__isnull=True) | Q(effective_until__gte=locked.effective_from))
+        .select_for_update()
+    )
+    for previous in overlapping:
+        # The previous agreement is expired the day before the new one starts and
+        # effective_until must stay strictly after effective_from (DB constraint).
+        # Same-day or next-day starts would produce an invalid range.
+        if locked.effective_from <= previous.effective_from + timedelta(days=1):
+            raise ConflictError(
+                "New salary agreement must start at least two days after the active "
+                "agreement's start date. Choose a later effective date."
+            )
+    for previous in overlapping:
         previous.effective_until = locked.effective_from - timedelta(days=1)
         previous.status = SalaryStatus.EXPIRED
         previous.updated_by = actor

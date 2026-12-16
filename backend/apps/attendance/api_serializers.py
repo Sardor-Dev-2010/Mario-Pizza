@@ -43,7 +43,6 @@ class AttendanceLocationSerializer(serializers.Serializer):
         return attrs
 
 
-
 class AttendanceApprovalSerializer(serializers.ModelSerializer):
     approver_name = serializers.CharField(source="approver.full_name", read_only=True)
 

@@ -51,6 +51,23 @@ class PolicyUpdateSerializer(serializers.Serializer):
         max_digits=8, decimal_places=4, required=False, allow_null=True
     )
 
+    def validate(self, attrs):
+        overtime_enabled = attrs.get("overtime_enabled")
+        multiplier = attrs.get("overtime_multiplier")
+        if overtime_enabled and multiplier is None:
+            raise serializers.ValidationError(
+                {
+                    "overtime_multiplier": (
+                        "Qo‘shimcha ish vaqti yoqilganda koeffitsiyent kiritilishi shart."
+                    )
+                }
+            )
+        if multiplier is not None and multiplier <= 0:
+            raise serializers.ValidationError(
+                {"overtime_multiplier": "Koeffitsiyent noldan katta bo‘lishi kerak."}
+            )
+        return attrs
+
 
 class SalaryListSerializer(serializers.ModelSerializer):
     employee_name = serializers.CharField(source="employee.full_name", read_only=True)
@@ -187,6 +204,7 @@ class PayrollPeriodCreateSerializer(serializers.Serializer):
 
 
 class PayrollRecordSerializer(serializers.ModelSerializer):
+    status = serializers.CharField(source="payroll_period.status", read_only=True)
     employee_name = serializers.CharField(source="employee.full_name", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True)
 

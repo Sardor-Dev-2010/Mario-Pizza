@@ -499,8 +499,11 @@ class AdvanceActionView(APIView):
                 raise ValidationError("Payroll period not found.")
             if period.branch_id != advance.branch_id:
                 raise ValidationError("Payroll period belongs to another branch.")
-            if period.status == PayrollStatus.CLOSED:
-                raise ConflictError("Closed payroll periods cannot receive advances.")
+            if period.status != PayrollStatus.DRAFT:
+                raise ConflictError(
+                    "Only draft payroll periods can receive advances. "
+                    "Choose the next draft period or reopen this one before linking."
+                )
             if not (period.period_start <= advance.advance_date <= period.period_end):
                 raise ValidationError("advance_date must fall inside the payroll period dates.")
             if period.currency and period.currency != advance.currency:

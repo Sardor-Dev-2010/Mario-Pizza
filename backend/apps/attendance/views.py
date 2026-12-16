@@ -12,8 +12,9 @@ from apps.attendance.models import (
     AttendanceEvent,
     AttendanceEventType,
     AttendanceRecord,
+    GPSStatus,
 )
-from apps.attendance.selectors import get_active_break
+from apps.attendance.selectors import get_active_break, shift_for_check_in
 from apps.attendance.serializers import (
     AttendanceEventApprovalSerializer,
     AttendanceEventSerializer,
@@ -35,7 +36,6 @@ from apps.attendance.services import (
     record_break,
     submit_attendance_event,
 )
-from apps.scheduling.models import Shift
 from common.exceptions.domain import PermissionDeniedError, ValidationError
 from common.permissions.permissions import HasBranchAccess, IsManagerOrAbove
 from common.permissions.roles import is_business_owner
@@ -65,19 +65,12 @@ class CheckInView(APIView):
         gps_verified = data.get("_gps_verified", False)
         distance_meters = data.get("_distance_meters")
 
-        # Get shift if provided
-        shift = None
-        if shift_id:
-            try:
-                shift = Shift.objects.select_related("schedule__branch").get(pk=shift_id)
-                if shift.schedule.branch_id != branch.pk:
-                    raise ValidationError("Shift belongs to a different branch.")
-            except Shift.DoesNotExist as exc:
-                raise ValidationError("Shift not found.") from exc
-
         from common.utils.dates import branch_local_date
 
         work_date = branch_local_date(branch)
+        shift = shift_for_check_in(request.user, branch, work_date)
+        if shift_id and (not shift or shift.pk != shift_id):
+            raise ValidationError("Smena o‘zgardi. Sahifani yangilang.")
 
         # Create or get attendance record
         record = create_attendance_record(
@@ -145,6 +138,13 @@ class CheckOutView(APIView):
             ).exists()
             if not (is_privileged or is_manager):
                 raise PermissionDeniedError("You can only check out your own attendance sessions.")
+            # The approver's device is not the employee's device: never store the
+            # manager's coordinates as the employee's attendance location.
+            latitude = longitude = accuracy = distance_meters = None
+            gps_verified = False
+            gps_status = GPSStatus.LOCATION_REVIEW_REQUIRED
+        else:
+            gps_status = data.get("_gps_status")
 
         event = submit_attendance_event(
             record=record,
@@ -156,7 +156,7 @@ class CheckOutView(APIView):
             gps_accuracy_meters=accuracy,
             gps_verified=gps_verified,
             distance_meters=distance_meters,
-            gps_status=data.get("_gps_status"),
+            gps_status=gps_status,
         )
 
         return Response(

@@ -197,13 +197,17 @@ CELERY_BEAT_SCHEDULE = {
 }
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
-TELEGRAM_AUTH_MAX_AGE_SECONDS = int(os.environ.get("TELEGRAM_AUTH_MAX_AGE_SECONDS", "300"))
+TELEGRAM_AUTH_MAX_AGE_SECONDS = int(os.environ.get("TELEGRAM_AUTH_MAX_AGE_SECONDS", "3600"))
 MINI_APP_URL = os.environ.get("MINI_APP_URL", "http://localhost:5173")
 TELEGRAM_WEBAPP_URL = os.environ.get(
     "TELEGRAM_WEBAPP_URL", os.environ.get("MINI_APP_URL", "http://localhost:5173")
 )
 TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "")
 FACE_CONSENT_TEXT_PATH = os.environ.get("FACE_CONSENT_TEXT_PATH", "")
+# Biometric provider selection. The mock adapter is only accepted when DEBUG is on
+# (tests/local development) or when explicitly allowed; otherwise verification fails closed.
+FACE_VERIFICATION_ADAPTER = os.environ.get("FACE_VERIFICATION_ADAPTER", "")
+FACE_VERIFICATION_ALLOW_MOCK = env_bool("FACE_VERIFICATION_ALLOW_MOCK", False)
 
 LOGGING = {
     "version": 1,

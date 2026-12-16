@@ -298,7 +298,7 @@ def create_employee(
     if not username:
         raise ValidationError("Username is required.")
     if User.objects.filter(username=username).exists():
-        raise ValidationError("Username already taken.")
+        raise ValidationError("Foydalanuvchi nomi allaqachon band.")
     if phone:
         normalized = normalize_phone(phone)
         if User.objects.filter(phone=normalized).exists():

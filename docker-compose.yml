@@ -66,6 +66,8 @@ services:
     volumes:
       - ./backend:/app:z
       - ./docs:/docs:z
+      - ./THIRD_PARTY_NOTICES.md:/THIRD_PARTY_NOTICES.md:ro,z
+      - ./mini-app:/mini-app:ro,z
     ports:
       - "${BACKEND_PORT:-8000}:8000"
     depends_on:

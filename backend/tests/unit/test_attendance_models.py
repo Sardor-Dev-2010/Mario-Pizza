@@ -102,6 +102,65 @@ def _check_out(record, at: datetime, key: str) -> AttendanceEvent:
 
 
 @pytest.mark.django_db
+def test_shift_proposals_require_financial_approval(attendance_setup):
+    from apps.attendance.services import get_session_calculations
+    from apps.compensation.models import (
+        CompensationAdjustment,
+        CompensationPolicy,
+        PayrollRecord,
+        SalaryProfile,
+    )
+    from apps.compensation.services.adjustments import approve_adjustment
+    from apps.compensation.services.payroll import calculate_period, create_period
+
+    branch, manager, employee, _, shift = attendance_setup
+    SalaryProfile.objects.create(
+        employee=employee,
+        branch=branch,
+        salary_type="MONTHLY",
+        base_salary=5400000,
+        currency="UZS",
+        effective_from=date(2026, 1, 1),
+        status="ACTIVE",
+        created_by=manager,
+        updated_by=manager,
+    )
+    record = _create_record(employee, branch, shift=shift)
+    approve_event(
+        event=_check_in(record, dt(5, 9, 15), "arrival"), approver=manager, decision="APPROVED"
+    )
+    record.refresh_from_db()
+    assert not CompensationAdjustment.objects.exists()
+    approve_event(
+        event=_check_out(record, dt(5, 18), "departure"), approver=manager, decision="APPROVED"
+    )
+    proposals = CompensationAdjustment.objects.filter(employee=employee, status="PENDING")
+    assert dict(proposals.values_list("reason_code", "amount")) == {
+        "LATE": 2083,
+        "EXTRA_WORK": 60000,
+    }
+    assert get_session_calculations(record)["total"] == 200000
+    CompensationPolicy.objects.create(
+        branch=branch,
+        currency="UZS",
+        monthly_proration="FULL_PERIOD",
+        overtime_enabled=True,
+        overtime_multiplier=Decimal("1.5"),
+    )
+    period = create_period(
+        actor=manager, branch=branch, period_start=date(2026, 1, 1), period_end=date(2026, 1, 31)
+    )
+    calculate_period(actor=manager, period=period)
+    assert PayrollRecord.objects.get(employee=employee).net_amount == 5400000
+    owner = User.objects.create_user(username="pay-owner", full_name="Owner", role=Role.OWNER)
+    for item in proposals:
+        approve_adjustment(actor=owner, adjustment=item)
+    assert get_session_calculations(record)["total"] == 257917
+    calculate_period(actor=manager, period=period, force=True)
+    assert PayrollRecord.objects.get(employee=employee).net_amount == 5457917
+
+
+@pytest.mark.django_db
 def test_attendance_uuid_and_active_day_uniqueness(attendance_setup) -> None:
     branch, manager, employee, schedule, shift = attendance_setup
     assert shift.pk is not None
@@ -178,7 +237,7 @@ def test_approve_check_in_opens_session_and_check_out_closes(attendance_setup) -
 
 
 @pytest.mark.django_db
-def test_rejected_check_out_rejects_session(attendance_setup) -> None:
+def test_rejected_check_out_keeps_session_open(attendance_setup) -> None:
     branch, manager, employee, schedule, shift = attendance_setup
     record = _create_record(employee, branch, shift=shift)
     check_in = _check_in(record, dt(5, 9, 10), f"ev-{uuid.uuid4()}")
@@ -188,7 +247,10 @@ def test_rejected_check_out_rejects_session(attendance_setup) -> None:
         event=check_out, approver=manager, decision=ApprovalDecision.REJECTED, note="late"
     )
     record.refresh_from_db()
-    assert record.status == AttendanceRecordStatus.REJECTED
+    assert record.status == AttendanceRecordStatus.OPEN
+    # The employee is still clocked in: a corrected check-out can be submitted.
+    retry = _check_out(record, dt(5, 17, 35), f"ev-{uuid.uuid4()}")
+    assert retry.event_type == AttendanceEventType.CHECK_OUT
 
 
 @pytest.mark.django_db

@@ -51,7 +51,9 @@ class EmployeeInvitationView(APIView):
                 "invitation_url": (
                     f"https://t.me/{settings.TELEGRAM_BOT_USERNAME}?startapp={raw}"
                     if settings.TELEGRAM_BOT_USERNAME
-                    else f"/join?token={raw}"
+                    # Without a bot the token cannot be redeemed: never hand out
+                    # a dead web link. The raw token is returned for manual delivery.
+                    else ""
                 ),
                 "expires_at": record.expires_at.isoformat(),
                 "raw_token": raw,

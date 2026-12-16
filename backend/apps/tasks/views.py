@@ -287,7 +287,6 @@ class ChecklistItemView(APIView):
         responses={200: None, 403: None, 404: None},
         description="Mark a checklist item complete for the caller's assignment.",
     )
-    @extend_schema(responses={200: None, 403: None, 404: None})
     def post(self, request, task_id, item_id, action):
         task = _task_or_404(request.user, task_id)
         item = task.checklist.filter(pk=item_id).first()
@@ -343,15 +342,24 @@ class MyTasksView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
-        parameters=[OpenApiParameter("status", str, location=OpenApiParameter.QUERY)],
+        parameters=[
+            OpenApiParameter("status", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("branch_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("priority", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("search", str, location=OpenApiParameter.QUERY),
+        ],
         responses={200: TaskListSerializer(many=True)},
         description="Tasks assigned to the authenticated employee only.",
     )
     def get(self, request):
         qs = visible_tasks(request.user)
-        status = request.query_params.get("status")
-        if status:
-            qs = qs.filter(status=status)
+        params = request.query_params
+        for key in ("branch_id", "status", "priority"):
+            if params.get(key):
+                qs = qs.filter(**{key: params[key]})
+        search = params.get("search", "").strip()
+        if search:
+            qs = qs.filter(Q(title__icontains=search) | Q(description__icontains=search))
         return paginated_response(
             request,
             qs.order_by("-due_at", "pk").annotate(assignee_count=Count("assignments")),

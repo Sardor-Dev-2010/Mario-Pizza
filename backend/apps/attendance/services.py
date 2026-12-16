@@ -201,6 +201,8 @@ def approve_event(
     assert_branch_access(approver, event.record.branch, require_manager=True)
     locked_event = AttendanceEvent.objects.select_for_update().get(pk=event.pk)
     record = AttendanceRecord.objects.select_for_update().get(pk=event.record_id)
+    if approver.pk == record.employee_id:
+        raise PermissionDeniedError("You cannot decide your own attendance event.")
     if locked_event.status != AttendanceEventStatus.PENDING:
         raise ConflictError("Only a pending event can be decided.")
     if decision not in ApprovalDecision.values:
@@ -227,10 +229,19 @@ def approve_event(
             else AttendanceRecordStatus.CLOSED
         )
     elif decision == ApprovalDecision.REJECTED:
-        record.status = AttendanceRecordStatus.REJECTED
+        # A rejected check-out must not end the session: the employee is still
+        # clocked in and has to submit a corrected check-out event. Rejecting a
+        # check-in keeps the previous terminal behaviour.
+        if locked_event.event_type != AttendanceEventType.CHECK_OUT:
+            record.status = AttendanceRecordStatus.REJECTED
     else:
         record.status = AttendanceRecordStatus.REVIEW
     record.save(update_fields=["status", "updated_at"])
+
+    if record.status == AttendanceRecordStatus.CLOSED and record.shift_id:
+        from apps.compensation.services.shift_proposals import propose_for_shift
+
+        propose_for_shift(record, approver)
 
     verification, _created = AttendanceVerification.objects.get_or_create(
         event=locked_event,

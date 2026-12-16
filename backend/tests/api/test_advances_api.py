@@ -617,6 +617,12 @@ def test_payroll_period_validation(setup):
     closed.save(update_fields=["status"])
     assert attempt(closed).status_code == 409
 
+    # calculated period: the deduction would not be reflected in already-computed nets
+    calculated = make_period(
+        own, manager, start=TODAY - timedelta(days=1), end=TODAY, status=PayrollStatus.CALCULATED
+    )
+    assert attempt(calculated).status_code == 409
+
     # advance_date outside period
     past_period = make_period(
         own,

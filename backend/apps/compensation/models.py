@@ -185,6 +185,14 @@ class CompensationAdjustment(BaseModel):
     currency = models.CharField(max_length=8, blank=True)
     reason = models.TextField()
     reason_code = models.CharField(max_length=32, blank=True, default="")
+    source_attendance = models.ForeignKey(
+        "attendance.AttendanceRecord",
+        null=True,
+        blank=True,
+        editable=False,
+        on_delete=models.PROTECT,
+        related_name="proposals",
+    )
     effective_date = models.DateField()
     payroll_period = models.ForeignKey(
         "compensation.PayrollPeriod",
@@ -215,6 +223,9 @@ class CompensationAdjustment(BaseModel):
         db_table = "compensation_adjustment"
         ordering = ["-effective_date", "-created_at"]
         constraints = [
+            models.UniqueConstraint(
+                fields=["source_attendance", "reason_code"], name="comp_unique_shift_proposal"
+            ),
             models.CheckConstraint(
                 condition=Q(amount__gt=0), name="comp_adjustment_amount_positive"
             ),

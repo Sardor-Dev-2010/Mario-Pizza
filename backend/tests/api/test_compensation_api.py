@@ -113,6 +113,9 @@ def test_manager_can_list_branch_salaries(employee, branch, manager, policy) -> 
 
 
 def test_manager_cannot_see_other_branch_salary(employee, other_branch, manager, policy) -> None:
+    BranchMembership.objects.create(
+        user=employee, branch=other_branch, role=BranchRole.MEMBER, is_active=True
+    )
     create_salary(
         actor=User.objects.create_superuser(username="tmp_admin", full_name="Tmp", password="x"),
         employee=employee,
@@ -266,6 +269,35 @@ def test_policy_requires_admin(employee, manager, admin_user, branch, policy) ->
         .status_code
         == 200
     )
+
+
+def test_policy_overtime_requires_multiplier(admin_user, branch, policy) -> None:
+    response = api(admin_user).put(
+        f"/api/v1/compensation/policy/?branch_id={branch.pk}",
+        {"currency": "UZS", "monthly_proration": "FULL_PERIOD", "overtime_enabled": True},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "overtime_multiplier" in response.data
+    policy.refresh_from_db()
+    assert policy.overtime_enabled is False
+
+
+def test_policy_overtime_with_multiplier_saves(admin_user, branch, policy) -> None:
+    response = api(admin_user).put(
+        f"/api/v1/compensation/policy/?branch_id={branch.pk}",
+        {
+            "currency": "UZS",
+            "monthly_proration": "FULL_PERIOD",
+            "overtime_enabled": True,
+            "overtime_multiplier": "1.5",
+        },
+        format="json",
+    )
+    assert response.status_code == 200, response.data
+    policy.refresh_from_db()
+    assert policy.overtime_enabled is True
+    assert policy.overtime_multiplier == Decimal("1.5")
 
 
 def test_unauthenticated_denied(branch) -> None:

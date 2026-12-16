@@ -16,7 +16,7 @@ from rest_framework.views import APIView
 from apps.accounts.models import Role, User
 from apps.accounts.services.employee import assert_employee_view
 from apps.attendance.models import AttendanceEvent
-from apps.faceverification.adapters import MockFaceAdapter
+from apps.faceverification.adapters import get_face_adapter
 from apps.faceverification.consent import load_consent_text
 from apps.faceverification.models import (
     BiometricConsent,
@@ -35,6 +35,7 @@ from apps.faceverification.serializers import (
     FaceVerifyInputSerializer,
 )
 from apps.faceverification.services import (
+    count_active_consents,
     enroll_employee,
     grant_consent,
     has_active_consent,
@@ -185,7 +186,7 @@ class FaceStatusView(APIView):
             employee_id__in=employee_ids, consent_status=ConsentStatus.GRANTED
         )
         consent_granted_count = consent_granted_qs.count()
-        consent_active_count = sum(1 for employee in employees if has_active_consent(employee))
+        consent_active_count = count_active_consents(employee_ids)
 
         try:
             consent_text_loaded = bool(load_consent_text())
@@ -219,10 +220,11 @@ class FaceStatusView(APIView):
             for result in results[:8]
         ]
 
+        adapter = get_face_adapter()
         return Response(
             {
-                "service_online": True,
-                "adapter": type(MockFaceAdapter()).__name__,
+                "service_online": adapter.available,
+                "adapter": adapter.name,
                 "consent_text_loaded": consent_text_loaded,
                 "checked_at": now,
                 "total_employees": total_employees,

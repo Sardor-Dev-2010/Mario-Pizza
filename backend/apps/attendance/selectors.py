@@ -1,6 +1,8 @@
 """Read queries for attendance sessions and their immutable events."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
+
+from django.utils import timezone
 
 from apps.attendance.models import (
     AttendanceEvent,
@@ -8,6 +10,22 @@ from apps.attendance.models import (
     AttendanceEventType,
     BreakRecord,
 )
+from apps.scheduling.models import Shift, ShiftStatus
+from common.utils.dates import branch_local_midnight
+
+
+def shift_for_check_in(employee, branch, day):
+    if not branch:
+        return None
+    now = timezone.now()
+    candidates = Shift.objects.filter(
+        employee=employee,
+        schedule__branch=branch,
+        status=ShiftStatus.SCHEDULED,
+        start__gte=branch_local_midnight(branch, day),
+        start__lt=branch_local_midnight(branch, day + timedelta(days=1)),
+    ).order_by("start")
+    return candidates.filter(end__gt=now).first() or candidates.last()
 
 
 def get_approved_event_time(record, event_type: str) -> datetime | None:

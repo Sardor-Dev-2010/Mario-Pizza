@@ -14,6 +14,7 @@ from apps.attendance.models import (
     GPSStatus,
 )
 from apps.branches.models import Branch
+from common.utils.dates import branch_local_date
 
 pytestmark = pytest.mark.django_db
 
@@ -46,7 +47,7 @@ def _record(employee, branch, key):
     return AttendanceRecord.objects.create(
         employee=employee,
         branch=branch,
-        work_date=timezone.localdate(),
+        work_date=branch_local_date(branch),
         status=AttendanceRecordStatus.OPEN,
         idempotency_key=key,
     )
@@ -94,7 +95,7 @@ def test_online_tracking_uses_latest_real_event(api_client, owner, employee, bra
 def test_online_tracking_hides_other_days(api_client, owner, employee, branch):
     record = _record(employee, branch, "online-record-old-day")
     AttendanceRecord.objects.filter(pk=record.pk).update(
-        work_date=timezone.localdate() - timezone.timedelta(days=1)
+        work_date=branch_local_date(branch) - timezone.timedelta(days=1)
     )
     api_client.force_authenticate(owner)
     response = api_client.get("/api/v1/attendance/online/")

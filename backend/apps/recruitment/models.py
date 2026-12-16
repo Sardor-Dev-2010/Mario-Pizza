@@ -29,6 +29,13 @@ class Candidate(BaseModel):
     created_by = models.ForeignKey(
         "accounts.User", on_delete=models.PROTECT, related_name="candidates_created"
     )
+    converted_employee = models.OneToOneField(
+        "accounts.User",
+        on_delete=models.SET_NULL,
+        related_name="converted_candidate",
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         db_table = "recruitment_candidate"

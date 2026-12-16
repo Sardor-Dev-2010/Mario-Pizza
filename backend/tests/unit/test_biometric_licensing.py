@@ -2,7 +2,8 @@ from pathlib import Path
 
 from apps.faceverification.licensing import find_restricted_models, is_restricted_model
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = BACKEND_ROOT.parent
 
 
 def test_shape_predictor_68_commercial_restriction_is_detected(tmp_path):
@@ -31,4 +32,6 @@ def test_restricted_model_inventory_and_notices_exist():
     assert "Boost Software License 1.0" in licenses
     assert "Apache License 2.0" in licenses
     assert "CC0 1.0" in licenses
-    assert find_restricted_models([REPO_ROOT / "backend", REPO_ROOT / "mini-app"]) == []
+    frontend_root = REPO_ROOT / "mini-app"
+    assert (frontend_root / "src").is_dir()
+    assert find_restricted_models([BACKEND_ROOT, frontend_root]) == []

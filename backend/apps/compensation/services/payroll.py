@@ -28,6 +28,7 @@ from apps.compensation.services.calculator import (
     calculate_payroll_amounts,
     calendar_days_in_period,
 )
+from apps.compensation.services.shift_proposals import EXTRA_RATE
 from apps.notifications.integrations import safe_create_notification
 from apps.notifications.models import NotificationType
 from apps.scheduling.models import Shift
@@ -137,7 +138,9 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
             record.save(update_fields=["status", "updated_at"])
 
     employees = User.objects.filter(
-        branch_memberships__branch=locked.branch, branch_memberships__is_active=True
+        branch_memberships__branch=locked.branch,
+        branch_memberships__is_active=True,
+        is_active=True,
     ).distinct()
     included_ids = set(employees.values_list("pk", flat=True))
     if force and existing:
@@ -169,7 +172,20 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
             (item.amount for item in adjustments if item.adjustment_type == "DEDUCTION"),
             Decimal("0"),
         )
+        # A pending or approved shift bonus replaces automatic overtime so the same
+        # minutes are never paid twice. A rejected proposal pays overtime as usual.
+        extra_amounts = CompensationAdjustment.objects.filter(
+            source_attendance__status=AttendanceRecordStatus.CLOSED,
+            employee=employee,
+            branch=locked.branch,
+            reason_code="EXTRA_WORK",
+            status__in=(AdjustmentStatus.APPROVED, AdjustmentStatus.PENDING),
+            effective_date__range=(locked.period_start, locked.period_end),
+            currency=policy.currency,
+        ).values_list("amount", flat=True)
+        extra_minutes = sum(extra_amounts, Decimal(0)) / EXTRA_RATE
         figures = calculate_payroll_amounts(
+            proposal_minutes=extra_minutes,
             salary=salary,
             policy=policy,
             worked_minutes=worked,
@@ -297,14 +313,19 @@ def _transition(
     if locked.status != expected:
         raise ConflictError(f"Only {expected} payroll can transition to {target}.")
     locked.status = target
-    if target == PayrollStatus.PENDING_APPROVAL:
-        pass
+    if target == PayrollStatus.DRAFT:
+        locked.approved_by = None
+        locked.approved_at = None
+        locked.closed_at = None
     if target == PayrollStatus.APPROVED:
         locked.approved_by = actor
         locked.approved_at = timezone.now()
     if target == PayrollStatus.CLOSED:
         locked.closed_at = timezone.now()
     locked.save()
+    PayrollRecord.objects.filter(payroll_period=locked).update(
+        status=target, updated_at=timezone.now()
+    )
     record_audit_event(
         actor=actor,
         action=f"compensation.period.{target.lower()}",

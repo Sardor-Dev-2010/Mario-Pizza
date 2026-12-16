@@ -297,6 +297,63 @@ def test_approve_check_out_closes_session(
     assert record.status == AttendanceRecordStatus.CLOSED
 
 
+def test_reject_check_out_keeps_session_open(
+    employee_with_membership, manager_with_membership, branch_with_geofence
+):
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.now().date(),
+        idempotency_key="test-key-7b",
+    )
+    check_in = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=timezone.now(),
+        idempotency_key="test-key-7b:in",
+    )
+    approve_event(event=check_in, approver=manager_with_membership, decision="APPROVED")
+
+    check_out = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        occurred_at=timezone.now(),
+        idempotency_key="test-key-7b:out",
+    )
+    approve_event(event=check_out, approver=manager_with_membership, decision="REJECTED")
+
+    record.refresh_from_db()
+    check_out.refresh_from_db()
+    assert check_out.status == AttendanceEventStatus.REJECTED
+    # The employee is still clocked in: the session must stay open for a retry.
+    assert record.status == AttendanceRecordStatus.OPEN
+    retry = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        occurred_at=timezone.now(),
+        idempotency_key="test-key-7b:out:retry",
+    )
+    assert retry.event_type == AttendanceEventType.CHECK_OUT
+
+
+def test_manager_cannot_approve_own_event(manager_with_membership, branch_with_geofence):
+    record = create_attendance_record(
+        employee=manager_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.now().date(),
+        idempotency_key="test-key-self",
+    )
+    event = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=timezone.now(),
+        idempotency_key="test-key-self:in",
+    )
+
+    with pytest.raises(PermissionDeniedError):
+        approve_event(event=event, approver=manager_with_membership, decision="APPROVED")
+
+
 def test_calculate_worked_minutes(
     employee_with_membership, branch_with_geofence, shift, manager_with_membership
 ):

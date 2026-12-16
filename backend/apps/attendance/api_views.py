@@ -29,6 +29,7 @@ from apps.attendance.selectors import (
     get_active_break,
     get_approved_check_in,
     get_approved_check_out,
+    shift_for_check_in,
 )
 from apps.attendance.serializers import AttendanceRecordSerializer
 from apps.attendance.services import (
@@ -209,20 +210,15 @@ class AttendanceSummaryView(APIView):
         # The branch on today's record is preferred. Before the first check-in
         # there is no record, so the active membership is used instead.
         resolved_branch = record.branch if record else fallback_branch
+        shift = record.shift if record else shift_for_check_in(user, resolved_branch, today)
         data = {
             "has_record": record is not None,
             "record_id": record.pk if record else None,
             "status": record.status if record else "NONE",
             "work_date": today,
-            "shift_id": record.shift_id
-            if record
-            else (upcoming.first().pk if upcoming.exists() else None),
-            "shift_start": record.shift.start
-            if record and record.shift_id
-            else (upcoming.first().start if upcoming.exists() else None),
-            "shift_end": record.shift.end
-            if record and record.shift_id
-            else (upcoming.first().end if upcoming.exists() else None),
+            "shift_id": shift.pk if shift else None,
+            "shift_start": shift.start if shift else None,
+            "shift_end": shift.end if shift else None,
             "check_in": check_in,
             "check_out": check_out,
             "check_in_pending": pending_in,
@@ -245,18 +241,27 @@ class OnlineTrackingView(APIView):
     permission_classes = [IsAuthenticated, IsManagerOrAbove]
 
     def get(self, request):
+        from common.utils.dates import branch_local_date
+
+        now = timezone.now()
         records = (
             _scoped_records(request.user)
-            .filter(work_date=timezone.localdate(), employee__is_active=True)
+            .filter(
+                work_date__range=(now.date() - timedelta(days=1), now.date() + timedelta(days=1)),
+                employee__is_active=True,
+            )
             .select_related("employee", "branch")
             .order_by("employee__full_name")
         )
-        fresh_after = timezone.now() - timedelta(minutes=10)
+        fresh_after = now - timedelta(minutes=10)
         rows = []
         for record in records:
+            if record.work_date != branch_local_date(record.branch, now):
+                continue
+            sharing = record.status == AttendanceRecordStatus.OPEN and record.location_sharing
             event = AttendanceEvent.objects.filter(record=record).order_by("-occurred_at").first()
             live = (
-                record.location_sharing
+                sharing
                 and record.last_location_at is not None
                 and record.last_location_at >= fresh_after
                 and record.last_latitude is not None
@@ -269,7 +274,7 @@ class OnlineTrackingView(APIView):
                     "branch_name": record.branch.name,
                     "session_status": record.status,
                     "open_session": record.status == AttendanceRecordStatus.OPEN,
-                    "location_sharing": record.location_sharing,
+                    "location_sharing": sharing,
                     "live_location": (
                         {
                             "latitude": float(record.last_latitude),
@@ -312,9 +317,7 @@ class AttendanceLocationView(APIView):
         description="Share the current coordinates (or stop sharing) while checked in.",
     )
     def post(self, request, attendance_id):
-        record = AttendanceRecord.objects.filter(
-            pk=attendance_id, employee=request.user
-        ).first()
+        record = AttendanceRecord.objects.filter(pk=attendance_id, employee=request.user).first()
         if record is None:
             raise NotFound("Attendance record not found.")
         if record.status != AttendanceRecordStatus.OPEN:

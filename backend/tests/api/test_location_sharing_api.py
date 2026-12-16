@@ -1,6 +1,6 @@
 """Live location sharing: employee toggle, ownership, freshness and online visibility."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from django.utils import timezone
@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Role, User
 from apps.attendance.models import AttendanceRecord, AttendanceRecordStatus
 from apps.branches.models import Branch
+from common.utils.dates import branch_local_date
 
 pytestmark = pytest.mark.django_db
 
@@ -39,7 +40,7 @@ def _record(employee, branch, key, status=AttendanceRecordStatus.OPEN):
     return AttendanceRecord.objects.create(
         employee=employee,
         branch=branch,
-        work_date=timezone.localdate(),
+        work_date=branch_local_date(branch),
         status=status,
         idempotency_key=key,
     )
@@ -47,6 +48,22 @@ def _record(employee, branch, key, status=AttendanceRecordStatus.OPEN):
 
 def _share(api_client, record, payload):
     return api_client.post(f"/api/v1/attendance/{record.pk}/location/", payload, format="json")
+
+
+def test_online_uses_branch_day_and_stops_showing_location_on_close(
+    api_client, employee, owner, branch, monkeypatch
+):
+    now = datetime(2026, 12, 4, 21, tzinfo=UTC)
+    monkeypatch.setattr(timezone, "now", lambda: now)
+    record = _record(employee, branch, "local-night", AttendanceRecordStatus.CLOSED)
+    record.last_location_at = now
+    record.last_latitude, record.last_longitude = 41, 69
+    record.location_sharing = True
+    record.save()
+    api_client.force_authenticate(owner)
+    row = api_client.get("/api/v1/attendance/online/").json()["rows"][0]
+    assert row["live_location"] is None
+    assert row["location_sharing"] is False
 
 
 def test_employee_shares_location_and_owner_sees_it(api_client, employee, owner, branch):

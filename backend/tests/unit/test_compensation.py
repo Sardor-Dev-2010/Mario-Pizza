@@ -217,9 +217,46 @@ def test_salary_history_preserves_old_values(employee, branch, manager, monthly_
     assert SalaryProfile.objects.get(pk=old_id).base_salary == old_base
 
 
+@pytest.mark.parametrize("offset_days", [0, 1])
+def test_activation_rejects_same_or_next_day_start(
+    employee, branch, manager, monthly_salary, offset_days
+) -> None:
+    new = create_salary(
+        actor=manager,
+        employee=employee,
+        branch=branch,
+        salary_type=SalaryType.MONTHLY,
+        base_salary=Decimal("3500000"),
+        currency="UZS",
+        effective_from=monthly_salary.effective_from + timedelta(days=offset_days),
+    )
+
+    with pytest.raises(ConflictError):
+        activate_salary(actor=manager, salary=new)
+
+    monthly_salary.refresh_from_db()
+    new.refresh_from_db()
+    assert monthly_salary.status == SalaryStatus.ACTIVE
+    assert monthly_salary.effective_until is None
+    assert new.status == SalaryStatus.DRAFT
+
+
 def test_active_salary_cannot_be_edited(employee, branch, manager, monthly_salary) -> None:
     with pytest.raises(ConflictError):
         update_salary(actor=manager, salary=monthly_salary, base_salary=Decimal("1"))
+
+
+def test_salary_requires_employee_branch_membership(employee, other_branch, admin_user) -> None:
+    with pytest.raises(ValidationError):
+        create_salary(
+            actor=admin_user,
+            employee=employee,
+            branch=other_branch,
+            salary_type=SalaryType.MONTHLY,
+            base_salary=Decimal("3000000"),
+            currency="UZS",
+            effective_from=timezone.now().date(),
+        )
 
 
 def test_adjustment_lifecycle_and_audit(employee, branch, manager, approver, policy) -> None:
@@ -356,6 +393,23 @@ def test_monthly_full_period_calculation(
     assert record.salary_snapshot["base_salary"] == "3000000.00"
 
 
+def test_inactive_employee_excluded_from_payroll(
+    employee, branch, manager, monthly_salary, policy
+) -> None:
+    employee.is_active = False
+    employee.save(update_fields=["is_active"])
+    period = create_period(
+        actor=manager,
+        branch=branch,
+        period_start=timezone.now().date().replace(day=1),
+        period_end=timezone.now().date(),
+    )
+
+    calculate_period(actor=manager, period=period)
+
+    assert not PayrollRecord.objects.filter(payroll_period=period, employee=employee).exists()
+
+
 def test_hourly_calculation_uses_approved_minutes(
     employee, branch, manager, approver, policy
 ) -> None:
@@ -480,17 +534,23 @@ def test_approval_workflow_and_self_approval(
     )
     calculate_period(actor=manager, period=period)
     submit_period(actor=manager, period=period)
+    records = PayrollRecord.objects.filter(payroll_period=period)
+    assert records.get().status == PayrollStatus.PENDING_APPROVAL
     with pytest.raises(ValidationError):
         approve_period(actor=manager, period=period)
     approve_period(actor=approver, period=period)
+    assert records.get().status == PayrollStatus.APPROVED
     close_period(actor=admin_user, period=period)
     period.refresh_from_db()
     assert period.status == PayrollStatus.CLOSED
+    assert records.get().status == PayrollStatus.CLOSED
     with pytest.raises(ConflictError):
         calculate_period(actor=manager, period=period)
     reopen_period(actor=admin_user, period=period)
     period.refresh_from_db()
     assert period.status == PayrollStatus.DRAFT
+    assert records.get().status == PayrollStatus.DRAFT
+    assert period.approved_at is period.approved_by_id is period.closed_at is None
     with pytest.raises(PermissionDeniedError):
         close_period(actor=manager, period=period)
 

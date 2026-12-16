@@ -69,6 +69,30 @@ def test_face_status_reports_real_counts(api_client, owner, employee):
     assert "hmac-template-ref" not in serialized
 
 
+def test_face_status_counts_active_consent(api_client, owner, employee, settings, tmp_path):
+    from django.utils import timezone
+
+    from apps.faceverification.consent import consent_sha256
+
+    consent_path = tmp_path / "consent.txt"
+    consent_path.write_text("Rozilik matni", encoding="utf-8")
+    settings.FACE_CONSENT_TEXT_PATH = str(consent_path)
+    version = consent_sha256()
+    BiometricConsent.objects.create(
+        employee=employee,
+        consent_version=version,
+        consent_status=ConsentStatus.GRANTED,
+        consent_text_hash=version,
+        consented_at=timezone.now(),
+    )
+
+    api_client.force_authenticate(owner)
+    response = api_client.get("/api/v1/face/status/")
+
+    assert response.status_code == 200
+    assert response.json()["consent_active_count"] == 1
+
+
 def test_face_status_today_counts_are_not_duplicated_by_ordering(api_client, owner, employee):
     from django.utils import timezone
 

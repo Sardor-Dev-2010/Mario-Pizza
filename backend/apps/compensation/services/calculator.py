@@ -32,6 +32,7 @@ def calculate_payroll_amounts(
     bonus_total: Decimal,
     deduction_total: Decimal,
     currency: str,
+    proposal_minutes: Decimal = Decimal(0),
 ) -> dict:
     """Return snapshot-ready figures. Caller stores them verbatim."""
     if not policy.is_complete():
@@ -46,14 +47,22 @@ def calculate_payroll_amounts(
     overtime_minutes = Decimal("0")
     overtime_pay = Decimal("0")
     if policy.overtime_enabled and scheduled_minutes > 0 and worked_minutes > scheduled_minutes:
-        overtime_minutes = worked_minutes - scheduled_minutes
-        if salary.salary_type != SalaryType.HOURLY:
+        # Minutes covered by a pending or approved shift bonus are paid through that
+        # bonus, not through automatic overtime; base hourly pay still applies.
+        overtime_minutes = max(Decimal("0"), worked_minutes - scheduled_minutes - proposal_minutes)
+        if overtime_minutes and salary.salary_type != SalaryType.HOURLY:
             raise ConfigurationRequiredError(
                 "Monthly overtime formula is not configured; only hourly overtime is supported."
             )
-        overtime_pay = _quantize(
-            (overtime_minutes / minutes_per_hour) * salary.hourly_rate * policy.overtime_multiplier,
-            places,
+        overtime_pay = (
+            _quantize(
+                (overtime_minutes / minutes_per_hour)
+                * salary.hourly_rate
+                * policy.overtime_multiplier,
+                places,
+            )
+            if overtime_minutes
+            else Decimal("0")
         )
 
     if salary.salary_type == SalaryType.HOURLY:
@@ -112,6 +121,7 @@ def calculate_payroll_amounts(
             "calendar_days": calendar_days,
             "scheduled_days": scheduled_days,
             "overtime_pay": str(overtime_pay),
+            "proposal_minutes": str(proposal_minutes),
             "salary_amount": str(salary_amount),
             "calculation_version": "v1",
         },
