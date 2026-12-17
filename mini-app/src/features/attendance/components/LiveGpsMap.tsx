@@ -14,6 +14,20 @@ type LeafletModule = typeof import("leaflet");
 type LeafletMap = import("leaflet").Map;
 type LeafletLayerGroup = import("leaflet").LayerGroup;
 
+function buildPopup(name: string, branchName: string, status: string, event?: string): HTMLElement {
+  // Leaflet's bindPopup accepts an HTMLElement. Build it with textContent so
+  // employee/branch names can never be interpreted as HTML (stored XSS).
+  const node = document.createElement("div");
+  const strong = document.createElement("strong");
+  strong.textContent = name;
+  node.append(strong, document.createElement("br"), document.createTextNode(branchName));
+  node.append(document.createElement("br"), document.createTextNode(status));
+  if (event) {
+    node.append(document.createElement("br"), document.createTextNode(event));
+  }
+  return node;
+}
+
 export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LeafletMap | null>(null);
@@ -77,7 +91,7 @@ export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
     };
   }, []);
 
-  // Refresh markers only; the viewport is fitted once and then left to the user.
+  // Leaflet's bindPopup accepts an HTMLElement built with textContent (no XSS).
   useEffect(() => {
     const L = leafletRef.current;
     const map = mapRef.current;
@@ -95,7 +109,12 @@ export function LiveGpsMap({ rows }: { rows: OnlineTrackingRow[] }) {
         fillOpacity: 0.9,
       })
         .bindPopup(
-          `<strong>${point.row.full_name}</strong><br>${point.row.branch_name}<br>${statusLabel(point.status)}${point.event ? `<br>${statusLabel(point.event)}` : ""}`,
+          buildPopup(
+            point.row.full_name,
+            point.row.branch_name,
+            statusLabel(point.status),
+            point.event ? statusLabel(point.event) : undefined,
+          ),
         )
         .addTo(markers);
     });
