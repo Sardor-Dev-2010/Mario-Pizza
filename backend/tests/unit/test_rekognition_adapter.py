@@ -70,7 +70,11 @@ def test_liveness_session_and_result(rekognition_settings, monkeypatch):
 
     adapter = RekognitionFaceAdapter()
     session = adapter.create_liveness_session()
-    assert session == {"session_id": "s-1", "authorization_token": "token-1"}
+    assert session == {
+        "session_id": "s-1",
+        "authorization_token": "token-1",
+        "region": rekognition_settings.FACE_REKOGNITION_REGION,
+    }
     result = adapter.get_liveness_result("s-1")
     assert result["real"] is True and result["frame"] == b"selfie"
 

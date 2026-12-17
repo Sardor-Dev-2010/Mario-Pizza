@@ -4,6 +4,7 @@ from apps.faceverification.api_views import (
     FaceConsentView,
     FaceConsentWithdrawView,
     FaceEnrollmentView,
+    FaceLivenessCredentialsView,
     FaceLivenessResultView,
     FaceLivenessSessionView,
     FaceStatusView,
@@ -24,6 +25,11 @@ urlpatterns = [
         "face/liveness/session/",
         FaceLivenessSessionView.as_view(),
         name="face-liveness-session",
+    ),
+    path(
+        "face/liveness/credentials/",
+        FaceLivenessCredentialsView.as_view(),
+        name="face-liveness-credentials",
     ),
     path(
         "face/liveness/result/",

@@ -45,6 +45,7 @@ def test_liveness_session_requires_consent(api, employee, settings, monkeypatch)
     response = api.post("/api/v1/face/liveness/session/")
     assert response.status_code == 200
     assert response.data["session_id"] and response.data["authorization_token"]
+    assert response.data["region"]
 
 
 def test_liveness_result_is_owner_scoped(api, employee, settings, monkeypatch):
@@ -73,6 +74,43 @@ def test_liveness_result_is_owner_scoped(api, employee, settings, monkeypatch):
     response = api.post("/api/v1/face/liveness/result/", {"session_id": sid}, format="json")
     assert response.status_code == 200 and response.data["real"] is True
     assert cache.get(f"face:liveness:frame:{sid}") == b"selfie"
+
+
+def test_liveness_credentials_are_session_scoped(api, employee, settings, monkeypatch):
+    settings.FACE_VERIFICATION_ADAPTER = "rekognition"
+    settings.FACE_REKOGNITION_COLLECTION_ID = "c"
+    settings.FACE_REKOGNITION_REGION = "ap-south-1"
+    settings.FACE_LIVENESS_ROLE_ARN = "arn:aws:iam::123456789012:role/face-liveness"
+    grant_consent(employee=employee)
+    sid = str(uuid.uuid4())
+    cache.set(f"face:liveness:owner:{sid}", str(employee.pk), timeout=60)
+
+    other = User.objects.create_user(username="cred_other", full_name="Other", role=Role.EMPLOYEE)
+    api.force_authenticate(other)
+    assert (
+        api.post(
+            "/api/v1/face/liveness/credentials/", {"session_id": sid}, format="json"
+        ).status_code
+        == 403
+    )
+
+    sts = MagicMock()
+    sts.assume_role.return_value = {
+        "Credentials": {
+            "AccessKeyId": "AK",
+            "SecretAccessKey": "SK",
+            "SessionToken": "ST",
+            "Expiration": "2026-12-17T03:00:00Z",
+        }
+    }
+    fake_boto3 = MagicMock()
+    fake_boto3.client.return_value = sts
+    monkeypatch.setitem(sys.modules, "boto3", fake_boto3)
+    api.force_authenticate(employee)
+    response = api.post("/api/v1/face/liveness/credentials/", {"session_id": sid}, format="json")
+    assert response.status_code == 200 and response.data["access_key_id"] == "AK"
+    policy = sts.assume_role.call_args.kwargs["Policy"]
+    assert sid in policy and "rekognition:StartFaceLivenessSession" in policy
 
 
 def test_liveness_fails_closed_without_provider(api, employee, settings):

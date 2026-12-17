@@ -39,6 +39,18 @@ class FaceVerifyInputSerializer(serializers.Serializer):
 class FaceLivenessSessionSerializer(serializers.Serializer):
     session_id = serializers.CharField()
     authorization_token = serializers.CharField()
+    region = serializers.CharField()
+
+
+class FaceLivenessCredentialsInputSerializer(serializers.Serializer):
+    session_id = serializers.UUIDField()
+
+
+class FaceLivenessCredentialsSerializer(serializers.Serializer):
+    access_key_id = serializers.CharField()
+    secret_access_key = serializers.CharField()
+    session_token = serializers.CharField()
+    expiration = serializers.DateTimeField()
 
 
 class FaceLivenessResultInputSerializer(serializers.Serializer):

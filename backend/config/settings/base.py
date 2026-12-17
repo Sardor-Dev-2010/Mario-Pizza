@@ -215,6 +215,8 @@ FACE_VERIFICATION_ALLOW_MOCK = env_bool("FACE_VERIFICATION_ALLOW_MOCK", False)
 FACE_REKOGNITION_COLLECTION_ID = os.environ.get("FACE_REKOGNITION_COLLECTION_ID", "")
 FACE_REKOGNITION_REGION = os.environ.get("FACE_REKOGNITION_REGION", "")
 FACE_REKOGNITION_THRESHOLD = float(os.environ.get("FACE_REKOGNITION_THRESHOLD", "90"))
+# STS role assumed by the client to stream the liveness video to Rekognition.
+FACE_LIVENESS_ROLE_ARN = os.environ.get("FACE_LIVENESS_ROLE_ARN", "")
 
 LOGGING = {
     "version": 1,

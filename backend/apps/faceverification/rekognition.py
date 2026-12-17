@@ -76,6 +76,7 @@ class RekognitionFaceAdapter:
         return {
             "session_id": response["SessionId"],
             "authorization_token": response["AuthorizationToken"],
+            "region": settings.FACE_REKOGNITION_REGION,
         }
 
     def get_liveness_result(self, session_id: str) -> dict:

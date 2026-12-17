@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+import logging
 from pathlib import Path
 
 from django.conf import settings
@@ -33,6 +34,8 @@ from apps.faceverification.serializers import (
     BiometricConsentSerializer,
     FaceEnrollInputSerializer,
     FaceEnrollmentSerializer,
+    FaceLivenessCredentialsInputSerializer,
+    FaceLivenessCredentialsSerializer,
     FaceLivenessResultInputSerializer,
     FaceLivenessResultSerializer,
     FaceLivenessSessionSerializer,
@@ -49,6 +52,8 @@ from apps.faceverification.services import (
 )
 from common.exceptions.domain import ConfigurationRequiredError
 from common.permissions.permissions import IsOwner
+
+logger = logging.getLogger(__name__)
 
 
 def _decode_frame(value: str) -> bytes:
@@ -240,6 +245,65 @@ class FaceLivenessResultView(APIView):
                 "session_id": session_id,
                 "real": result["real"],
                 "liveness_decision": result["liveness_decision"],
+            }
+        )
+
+
+class FaceLivenessCredentialsView(APIView):
+    """Short-lived, session-scoped AWS credentials for the liveness stream."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=FaceLivenessCredentialsInputSerializer,
+        responses={200: FaceLivenessCredentialsSerializer},
+    )
+    def post(self, request):
+        serializer = FaceLivenessCredentialsInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session_id = str(serializer.validated_data["session_id"])
+        if cache.get(f"face:liveness:owner:{session_id}") != str(request.user.pk):
+            raise PermissionDenied("Bu liveness sessiyasi sizga tegishli emas.")
+        role_arn = settings.FACE_LIVENESS_ROLE_ARN
+        if not role_arn or not settings.FACE_REKOGNITION_REGION:
+            raise ConfigurationRequiredError("Liveness credentials are not configured.")
+
+        import json
+
+        import boto3
+
+        policy = {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Action": "rekognition:StartFaceLivenessSession",
+                    "Resource": "*",
+                    "Condition": {
+                        "StringEquals": {
+                            "rekognition:SessionId": session_id,
+                        }
+                    },
+                }
+            ],
+        }
+        try:
+            creds = boto3.client("sts", region_name=settings.FACE_REKOGNITION_REGION).assume_role(
+                RoleArn=role_arn,
+                RoleSessionName=f"face-liveness-{request.user.pk.hex[:8]}",
+                Policy=json.dumps(policy),
+                DurationSeconds=900,
+            )["Credentials"]
+        except Exception as exc:  # noqa: BLE001 - never leak AWS errors to the client
+            logger.error("Liveness STS assume_role failed")
+            raise ConfigurationRequiredError("Liveness credentials unavailable.") from exc
+
+        return Response(
+            {
+                "access_key_id": creds["AccessKeyId"],
+                "secret_access_key": creds["SecretAccessKey"],
+                "session_token": creds["SessionToken"],
+                "expiration": creds["Expiration"],
             }
         )
 
