@@ -17,6 +17,9 @@ export const endpoints = {
     enrollment: "/face/enrollment/",
     verify: "/face/verify/",
     status: "/face/status/",
+    livenessSession: "/face/liveness/session/",
+    livenessCredentials: "/face/liveness/credentials/",
+    livenessResult: "/face/liveness/result/",
   },
   finance: {
     xlsx: "/analytics/finance/xlsx/",

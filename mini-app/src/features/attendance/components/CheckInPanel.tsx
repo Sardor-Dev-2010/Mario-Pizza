@@ -9,11 +9,12 @@ import {
   ScanFace,
   ShieldAlert,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
+import { LoadingState } from "@/components/ui/feedback";
 import { FaceScanner } from "@/features/faceverification/components/FaceScanner";
 import { faceApi } from "@/services/api/faceverification";
 import { useGeolocation, type Coordinates } from "@/hooks";
@@ -23,6 +24,16 @@ import { formatDistance, formatTime, formatMinutes } from "@/utils/format";
 import type { AttendanceSummary } from "@/types/api";
 import { toBackendCoordinate } from "@/utils/geo";
 import type { AttendanceGPSStatus } from "@/services/api/attendance";
+
+const REAL_LIVENESS_ENABLED = import.meta.env.VITE_FACE_LIVENESS_ENABLED === "true";
+
+const LivenessFaceScanner = REAL_LIVENESS_ENABLED
+  ? lazy(() =>
+      import("@/features/faceverification/components/LivenessFaceScanner").then((module) => ({
+        default: module.LivenessFaceScanner,
+      })),
+    )
+  : null;
 
 interface Props {
   summary?: AttendanceSummary;
@@ -108,6 +119,32 @@ export function CheckInPanel({
       ? locationPayload(coordinates)
       : { gps_status: gpsStatus ?? noLocationStatus(geo.error) }),
   });
+
+  const submitCheckInWithLiveness = async (sessionId: string) => {
+    if (!branchId) return;
+    const idempotencyKey = idempotency.get();
+    setFaceMessage(null);
+    const coordinates = await geo.locate();
+    const result = await checkIn.mutateAsync({
+      branch_id: branchId,
+      idempotency_key: idempotencyKey,
+      ...checkInLocation(coordinates),
+      ...(shiftId ? { shift_id: shiftId } : {}),
+    });
+    const eventId = result?.event?.id;
+    if (eventId) {
+      try {
+        const verification = await faceApi.verifyWithSession(eventId, sessionId);
+        setFaceMessage(
+          verification.status === "VERIFIED"
+            ? "Jonli yuz tekshiruvi muvaffaqiyatli. Davomat tasdiqlashni kutmoqda."
+            : verification.reason || "Jonli yuz tekshiruvi aniqlanmadi.",
+        );
+      } catch {
+        setFaceMessage("Jonli yuz tekshiruvi natijasi olinmadi.");
+      }
+    }
+  };
 
   const beginCheckIn = async () => {
     if (faceConsentActive === false) return;
@@ -392,6 +429,10 @@ export function CheckInPanel({
                 <p className="rounded-input border border-fog bg-mist p-3 text-label text-ink-600">
                   Biometrik rozilik yo‘q. Qo‘lda tekshiruvni so‘rash mumkin.
                 </p>
+              ) : LivenessFaceScanner ? (
+                <Suspense fallback={<LoadingState label="Jonli tekshiruv yuklanmoqda…" />}>
+                  <LivenessFaceScanner onSessionComplete={submitCheckInWithLiveness} />
+                </Suspense>
               ) : (
                 <FaceScanner label="Yuzni skanerlash" onFrame={submitCheckInWithFace} />
               )}

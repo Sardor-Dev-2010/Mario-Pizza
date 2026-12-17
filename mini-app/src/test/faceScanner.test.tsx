@@ -15,9 +15,9 @@ describe("FaceScanner", () => {
     });
     getUserMedia.mockResolvedValue({ getTracks: () => [{ stop }] });
     vi.spyOn(HTMLVideoElement.prototype, "play").mockResolvedValue(undefined);
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
-      drawImage: vi.fn(),
-    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(
+      () => ({ drawImage: vi.fn() }) as never,
+    );
     vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue(
       "data:image/jpeg;base64,aGVsbG8=",
     );

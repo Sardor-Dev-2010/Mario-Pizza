@@ -38,6 +38,25 @@ export interface FaceVerificationStatus {
   created_at: string;
 }
 
+export interface LivenessSession {
+  session_id: string;
+  authorization_token: string;
+  region: string;
+}
+
+export interface LivenessCredentials {
+  access_key_id: string;
+  secret_access_key: string;
+  session_token: string;
+  expiration: string;
+}
+
+export interface LivenessResult {
+  session_id: string;
+  real: boolean;
+  liveness_decision: string;
+}
+
 export const faceApi = {
   getConsent: () => api.get<BiometricConsent>(endpoints.face.consent),
   grantConsent: () => api.post<BiometricConsent>(endpoints.face.consent, { consent_given: true }),
@@ -46,6 +65,18 @@ export const faceApi = {
   getEnrollment: () => api.get<FaceEnrollmentStatus>(endpoints.face.enrollment),
   verify: (eventId: string, frame: string) =>
     api.post<FaceVerificationStatus>(endpoints.face.verify, { event_id: eventId, frame }),
+  verifyWithSession: (eventId: string, sessionId: string) =>
+    api.post<FaceVerificationStatus>(endpoints.face.verify, {
+      event_id: eventId,
+      liveness_session_id: sessionId,
+    }),
+  livenessSession: () => api.post<LivenessSession>(endpoints.face.livenessSession),
+  livenessCredentials: (sessionId: string) =>
+    api.post<LivenessCredentials>(endpoints.face.livenessCredentials, {
+      session_id: sessionId,
+    }),
+  livenessResult: (sessionId: string) =>
+    api.post<LivenessResult>(endpoints.face.livenessResult, { session_id: sessionId }),
   getStatus: () => api.get<FaceMonitoringStatus>(endpoints.face.status),
 };
 
