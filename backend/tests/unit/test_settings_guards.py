@@ -27,3 +27,10 @@ def test_production_rejects_short_secret_key(monkeypatch) -> None:
 def test_production_accepts_long_secret_key(monkeypatch) -> None:
     module = _import_production(monkeypatch, "x" * 32)
     assert module.SECRET_KEY == "x" * 32
+
+
+def test_production_requires_telegram_webhook_secret(monkeypatch) -> None:
+    monkeypatch.setenv("TELEGRAM_WEBHOOK_URL", "https://example.com/telegram/webhook")
+    monkeypatch.delenv("TELEGRAM_WEBHOOK_SECRET", raising=False)
+    with pytest.raises(ImproperlyConfigured):
+        _import_production(monkeypatch, "x" * 32)

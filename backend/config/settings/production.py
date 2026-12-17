@@ -36,6 +36,14 @@ if not CORS_ALLOWED_ORIGINS:
     raise ImproperlyConfigured("CORS_ALLOWED_ORIGINS must be set in production.")
 CORS_ALLOW_CREDENTIALS = False
 
+# Telegram webhook must be authenticated with the Bot API secret token.
+if os.environ.get("TELEGRAM_WEBHOOK_URL", "").strip() and not os.environ.get(
+    "TELEGRAM_WEBHOOK_SECRET"
+):
+    raise ImproperlyConfigured(
+        "TELEGRAM_WEBHOOK_SECRET must be set when TELEGRAM_WEBHOOK_URL is configured."
+    )
+
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
