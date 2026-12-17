@@ -13,6 +13,7 @@ from aiogram import Bot, Dispatcher
 from django.conf import settings
 
 from bot.handlers.help import router as help_router
+from bot.handlers.notifications import router as notifications_router
 from bot.handlers.onboarding import router as onboarding_router
 from bot.handlers.profile import router as profile_router
 from bot.handlers.start import router as start_router
@@ -35,6 +36,7 @@ def create_dispatcher() -> Dispatcher:
     dp = Dispatcher()
     dp.include_router(start_router)
     dp.include_router(help_router)
+    dp.include_router(notifications_router)
     dp.include_router(profile_router)
     dp.include_router(onboarding_router)
     return dp

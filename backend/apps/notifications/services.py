@@ -3,6 +3,7 @@
 import logging
 
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.branches.models import Branch
@@ -24,6 +25,33 @@ def _enqueue_delivery(notification_id: str) -> None:
         deliver_notification.delay(notification_id)
     except Exception:  # noqa: BLE001 - safe log, no payload/user data
         logger.warning("Notification enqueue failed")
+
+
+def _enqueue_read_sync(notification_id: str) -> None:
+    """Best-effort: reflect the in-app read state on the Telegram message too."""
+    try:
+        from apps.notifications.delivery import sync_telegram_read
+
+        sync_telegram_read.delay(notification_id)
+    except Exception:  # noqa: BLE001
+        logger.warning("Read-state sync enqueue failed")
+
+
+def mark_notification_read(*, recipient, notification_id):
+    """Mark one notification read for its recipient; return None when not found.
+
+    Read state is owned by the backend, so both the mini app and the Telegram
+    callback button use this single function and stay consistent.
+    """
+    notification = Notification.objects.filter(pk=notification_id, recipient=recipient).first()
+    if notification is None:
+        return None
+    if notification.read_at is None:
+        notification.read_at = timezone.now()
+        notification.save(update_fields=["read_at", "updated_at"])
+        if notification.telegram_message_id:
+            _enqueue_read_sync(str(notification.pk))
+    return notification
 
 
 def create_notification(

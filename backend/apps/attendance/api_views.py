@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -235,10 +235,18 @@ class AttendanceSummaryView(APIView):
         return Response(AttendanceSummarySerializer(data).data)
 
 
+class OnlineTrackingSerializer(serializers.Serializer):
+    """Schema-only serializer for the online tracking snapshot response."""
+
+    checked_at = serializers.DateTimeField()
+    rows = serializers.ListField(child=serializers.DictField())
+
+
 class OnlineTrackingView(APIView):
     """Today's attendance/GPS events for manager+ panels. No live map or invented presence."""
 
     permission_classes = [IsAuthenticated, IsManagerOrAbove]
+    serializer_class = OnlineTrackingSerializer
 
     def get(self, request):
         from common.utils.dates import branch_local_date

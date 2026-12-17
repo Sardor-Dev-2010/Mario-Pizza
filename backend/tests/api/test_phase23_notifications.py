@@ -173,7 +173,7 @@ def test_delivery_repeated_after_sent_does_not_send_twice(recipient, branch, set
     bot = MagicMock(send_message=AsyncMock(return_value=fake_msg))
     bot.session.close = AsyncMock()
 
-    with patch("aiogram.Bot", return_value=bot):
+    with patch("apps.notifications.delivery.Bot", return_value=bot):
         first = deliver_notification.run(str(notification.pk))
         second = deliver_notification.run(str(notification.pk))
 

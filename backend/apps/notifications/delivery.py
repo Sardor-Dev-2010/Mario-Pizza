@@ -6,9 +6,12 @@ Delivery is idempotent (only PENDING notifications are sent), retryable and reco
 a safe error category — never the raw Telegram error payload or user data.
 """
 
+import asyncio
 import logging
 
+from aiogram import Bot
 from aiogram.exceptions import TelegramAPIError, TelegramForbiddenError, TelegramNotFound
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from celery import shared_task
 from django.conf import settings
 from django.utils import timezone
@@ -53,10 +56,6 @@ def deliver_notification(self, notification_id: str):
         notification.save(update_fields=["status", "error_category", "updated_at"])
         return {"status": "NO_CHAT_ID"}
 
-    import asyncio
-
-    from aiogram import Bot
-
     token = settings.TELEGRAM_BOT_TOKEN
     if not token:
         notification.status = NotificationStatus.FAILED
@@ -65,11 +64,27 @@ def deliver_notification(self, notification_id: str):
         return {"status": "BOT_NOT_CONFIGURED"}
 
     text = f"{notification.title}\n{notification.body}".strip()
+    if notification.read_at:
+        text = f"{text}\n\n✅ O‘qilgan"
+    markup = (
+        InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text="✅ O‘qilgan deb belgilash",
+                        callback_data=f"notifread:{notification.pk}",
+                    )
+                ]
+            ]
+        )
+        if not notification.read_at
+        else None
+    )
 
     async def _send() -> int:
         bot = Bot(token=token)
         try:
-            message = await bot.send_message(chat_id=chat_id, text=text)
+            message = await bot.send_message(chat_id=chat_id, text=text, reply_markup=markup)
             return message.message_id
         finally:
             await bot.session.close()
@@ -101,3 +116,45 @@ def deliver_notification(self, notification_id: str):
     notification.delivered_at = timezone.now()
     notification.save(update_fields=["status", "telegram_message_id", "delivered_at", "updated_at"])
     return {"status": "SENT"}
+
+
+@shared_task(bind=True, max_retries=MAX_ATTEMPTS - 1, default_retry_delay=60)
+def sync_telegram_read(self, notification_id: str):
+    """Edit the delivered Telegram message once it is read in the mini app.
+
+    Bot API has no read receipts for bot messages; editing the message text and
+    dropping the inline button is the visible, verifiable sync mechanism.
+    """
+    notification = (
+        Notification.objects.select_related("recipient").filter(pk=notification_id).first()
+    )
+    if notification is None or notification.read_at is None:
+        return {"status": "SKIPPED"}
+    if not notification.telegram_message_id or not notification.recipient.telegram_id:
+        return {"status": "NO_MESSAGE"}
+    token = settings.TELEGRAM_BOT_TOKEN
+    if not token:
+        return {"status": "BOT_NOT_CONFIGURED"}
+
+    text = f"{notification.title}\n{notification.body}".strip()
+    text = f"{text}\n\n✅ O‘qilgan"
+
+    async def _edit() -> None:
+        bot = Bot(token=token)
+        try:
+            await bot.edit_message_text(
+                chat_id=notification.recipient.telegram_id,
+                message_id=notification.telegram_message_id,
+                text=text,
+            )
+        finally:
+            await bot.session.close()
+
+    try:
+        asyncio.run(_edit())
+    except Exception as exc:  # noqa: BLE001 - categorized, never logged raw
+        category = _category(exc)
+        if category in {"BOT_BLOCKED", "CHAT_NOT_FOUND"}:
+            return {"status": "FAILED", "category": category}
+        raise self.retry(exc=exc) from exc
+    return {"status": "SYNCED"}

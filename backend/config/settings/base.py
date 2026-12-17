@@ -157,6 +157,9 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "v1",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "SECURITY_SCHEMA": {
+        "JWTAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+    },
 }
 
 CORS_ALLOWED_ORIGINS = env_list(
@@ -208,6 +211,10 @@ FACE_CONSENT_TEXT_PATH = os.environ.get("FACE_CONSENT_TEXT_PATH", "")
 # (tests/local development) or when explicitly allowed; otherwise verification fails closed.
 FACE_VERIFICATION_ADAPTER = os.environ.get("FACE_VERIFICATION_ADAPTER", "")
 FACE_VERIFICATION_ALLOW_MOCK = env_bool("FACE_VERIFICATION_ALLOW_MOCK", False)
+# AWS Rekognition: a real biometric provider. Requires an existing Collection.
+FACE_REKOGNITION_COLLECTION_ID = os.environ.get("FACE_REKOGNITION_COLLECTION_ID", "")
+FACE_REKOGNITION_REGION = os.environ.get("FACE_REKOGNITION_REGION", "")
+FACE_REKOGNITION_THRESHOLD = float(os.environ.get("FACE_REKOGNITION_THRESHOLD", "90"))
 
 LOGGING = {
     "version": 1,

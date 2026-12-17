@@ -1,0 +1,84 @@
+"""Liveness session API: consent-gated, owner-scoped, fail-closed."""
+
+import base64
+import sys
+import uuid
+from unittest.mock import MagicMock
+
+import pytest
+from django.core.cache import cache
+from rest_framework.test import APIClient
+
+from apps.accounts.models import Role, User
+from apps.faceverification.services import grant_consent
+
+pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def api():
+    return APIClient()
+
+
+@pytest.fixture
+def employee():
+    return User.objects.create_user(
+        username="live_emp", full_name="Live Employee", role=Role.EMPLOYEE
+    )
+
+
+def test_liveness_session_requires_consent(api, employee, settings, monkeypatch):
+    monkeypatch.setitem(sys.modules, "boto3", MagicMock())
+    client = MagicMock()
+    client.create_face_liveness_session.return_value = {
+        "SessionId": "s-1",
+        "AuthorizationToken": "token-1",
+    }
+    monkeypatch.setattr("apps.faceverification.rekognition._client", lambda: client)
+    settings.FACE_VERIFICATION_ADAPTER = "rekognition"
+    settings.FACE_REKOGNITION_COLLECTION_ID = "c"
+    settings.FACE_REKOGNITION_REGION = "ap-south-1"
+    api.force_authenticate(employee)
+    assert api.post("/api/v1/face/liveness/session/").status_code == 403
+
+    grant_consent(employee=employee)
+    response = api.post("/api/v1/face/liveness/session/")
+    assert response.status_code == 200
+    assert response.data["session_id"] and response.data["authorization_token"]
+
+
+def test_liveness_result_is_owner_scoped(api, employee, settings, monkeypatch):
+    monkeypatch.setitem(sys.modules, "boto3", MagicMock())
+    settings.FACE_VERIFICATION_ADAPTER = "rekognition"
+    settings.FACE_REKOGNITION_COLLECTION_ID = "c"
+    settings.FACE_REKOGNITION_REGION = "ap-south-1"
+    grant_consent(employee=employee)
+    sid = str(uuid.uuid4())
+    cache.set(f"face:liveness:owner:{sid}", str(employee.pk), timeout=60)
+
+    other = User.objects.create_user(username="live_other", full_name="Other", role=Role.EMPLOYEE)
+    api.force_authenticate(other)
+    assert (
+        api.post("/api/v1/face/liveness/result/", {"session_id": sid}, format="json").status_code
+        == 403
+    )
+
+    client = MagicMock()
+    client.get_face_liveness_session_results.return_value = {
+        "LivenessDecision": "REAL",
+        "SelfieImage": {"Bytes": base64.b64encode(b"selfie").decode()},
+    }
+    monkeypatch.setattr("apps.faceverification.rekognition._client", lambda: client)
+    api.force_authenticate(employee)
+    response = api.post("/api/v1/face/liveness/result/", {"session_id": sid}, format="json")
+    assert response.status_code == 200 and response.data["real"] is True
+    assert cache.get(f"face:liveness:frame:{sid}") == b"selfie"
+
+
+def test_liveness_fails_closed_without_provider(api, employee, settings):
+    settings.FACE_VERIFICATION_ADAPTER = "rekognition"
+    settings.FACE_REKOGNITION_COLLECTION_ID = ""
+    settings.FACE_REKOGNITION_REGION = ""
+    grant_consent(employee=employee)
+    api.force_authenticate(employee)
+    assert api.post("/api/v1/face/liveness/session/").status_code == 409

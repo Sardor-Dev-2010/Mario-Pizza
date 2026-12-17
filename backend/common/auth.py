@@ -1,5 +1,6 @@
 """JWT authentication aware of restricted first-login sessions."""
 
+from drf_spectacular.extensions import OpenApiAuthenticationExtension
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
@@ -26,3 +27,18 @@ class PasswordSetupAwareJWTAuthentication(JWTAuthentication):
             if token_version != current_version:
                 raise AuthenticationFailed("Vaqtinchalik parol yangilangan; qayta kiring.")
         return result
+
+
+class PasswordSetupAwareJWTAuthenticationScheme(OpenApiAuthenticationExtension):
+    """Teach drf-spectacular about the project's custom JWT authentication class."""
+
+    target_class = "common.auth.PasswordSetupAwareJWTAuthentication"
+    name = "JWTAuth"
+    match_subclasses = True
+    priority = 1
+
+    def get_security_requirement(self, auto_schema):
+        return {self.name: []}
+
+    def get_security_definition(self, auto_schema):
+        return {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}

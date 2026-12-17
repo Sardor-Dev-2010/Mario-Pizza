@@ -30,7 +30,25 @@ class FaceVerificationSerializer(serializers.ModelSerializer):
 
 class FaceVerifyInputSerializer(serializers.Serializer):
     event_id = serializers.UUIDField()
-    frame = serializers.CharField(write_only=True)
+    frame = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    # Real providers: the frame comes from a completed AWS liveness session and
+    # is read from server-side cache; the client never sends it a second time.
+    liveness_session_id = serializers.UUIDField(write_only=True, required=False)
+
+
+class FaceLivenessSessionSerializer(serializers.Serializer):
+    session_id = serializers.CharField()
+    authorization_token = serializers.CharField()
+
+
+class FaceLivenessResultInputSerializer(serializers.Serializer):
+    session_id = serializers.UUIDField()
+
+
+class FaceLivenessResultSerializer(serializers.Serializer):
+    session_id = serializers.UUIDField()
+    real = serializers.BooleanField()
+    liveness_decision = serializers.CharField()
 
 
 class BiometricConsentGrantSerializer(serializers.Serializer):

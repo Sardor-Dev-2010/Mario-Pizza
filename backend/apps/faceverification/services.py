@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import logging
 import shutil
 from pathlib import Path
 
@@ -26,6 +27,8 @@ from apps.faceverification.models import (
     VerificationStatus,
 )
 from common.exceptions.domain import ConfigurationRequiredError, PermissionDeniedError
+
+logger = logging.getLogger(__name__)
 
 
 def _template_reference(frame: bytes) -> str:
@@ -205,6 +208,7 @@ def _delete_object_storage_artifacts(employee) -> None:
 def delete_biometric_data(*, employee, actor=None) -> None:
     """Idempotently erase employee-scoped biometric data; never attendance/payroll."""
     enrollment = FaceEnrollment.objects.select_for_update().filter(employee=employee).first()
+    template = enrollment.template_reference if enrollment else ""
     if enrollment is not None:
         enrollment.template_reference = ""
         enrollment.consent_sha256 = ""
@@ -223,6 +227,12 @@ def delete_biometric_data(*, employee, actor=None) -> None:
         )
 
     FaceVerificationResult.objects.filter(event__record__employee=employee).delete()
+    # Real provider templates live outside this database and must be erased too.
+    if template and getattr(get_face_adapter(), "remote_templates", False):
+        try:
+            get_face_adapter().delete_template(template)
+        except Exception:  # noqa: BLE001 - deletion is logged; local erase still proceeds
+            logger.warning("Remote biometric template deletion failed")
     _delete_local_artifacts(employee)
     _delete_object_storage_artifacts(employee)
     _invalidate_biometric_caches(employee)
@@ -250,7 +260,8 @@ def enroll_employee(*, employee, frame: bytes | None, actor=None) -> FaceEnrollm
     load_consent_text()
     if not has_active_consent(employee):
         raise PermissionDeniedError("Active biometric consent is required.")
-    if not get_face_adapter().available:
+    adapter = get_face_adapter()
+    if not adapter.available:
         raise ConfigurationRequiredError(
             "Face verification provider is not configured; biometric enrollment is disabled."
         )
@@ -260,7 +271,11 @@ def enroll_employee(*, employee, frame: bytes | None, actor=None) -> FaceEnrollm
     enrollment, _created = FaceEnrollment.objects.get_or_create(employee=employee)
     enrollment.status = EnrollmentStatus.VERIFIED
     enrollment.consent_sha256 = consent_sha256()
-    enrollment.template_reference = _template_reference(frame)
+    enrollment.template_reference = (
+        adapter.enroll(employee=employee, frame=frame)
+        if getattr(adapter, "remote_templates", False)
+        else _template_reference(frame)
+    )
     enrollment.enrolled_at = timezone.now()
     enrollment.revoked_at = None
     enrollment.save()

@@ -18,6 +18,7 @@ from apps.notifications.models import (
     NotificationChannel,
     NotificationPreference,
 )
+from apps.notifications.services import mark_notification_read
 from common.api import paginated_response
 
 
@@ -57,14 +58,11 @@ class MarkReadView(APIView):
         description="Marks a single notification as read.",
     )
     def post(self, request, notification_id):
-        notification = Notification.objects.filter(
-            pk=notification_id, recipient=request.user
-        ).first()
+        notification = mark_notification_read(
+            recipient=request.user, notification_id=notification_id
+        )
         if notification is None:
             raise NotFound("Notification not found.")
-        if notification.read_at is None:
-            notification.read_at = timezone.now()
-            notification.save(update_fields=["read_at", "updated_at"])
         return Response(NotificationSerializer(notification).data)
 
 

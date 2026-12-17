@@ -5,9 +5,11 @@ import binascii
 from pathlib import Path
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import models
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -31,6 +33,9 @@ from apps.faceverification.serializers import (
     BiometricConsentSerializer,
     FaceEnrollInputSerializer,
     FaceEnrollmentSerializer,
+    FaceLivenessResultInputSerializer,
+    FaceLivenessResultSerializer,
+    FaceLivenessSessionSerializer,
     FaceVerificationSerializer,
     FaceVerifyInputSerializer,
 )
@@ -42,6 +47,7 @@ from apps.faceverification.services import (
     verify_attendance_face,
     withdraw_consent,
 )
+from common.exceptions.domain import ConfigurationRequiredError
 from common.permissions.permissions import IsOwner
 
 
@@ -160,14 +166,89 @@ class FaceVerificationView(APIView):
             assert_employee_view(request.user, event.record.employee)
         except Exception as exc:
             raise PermissionDenied("Bu hodisaning yuz tekshiruvini ko‘ra olmaysiz.") from exc
-        result = verify_attendance_face(event, _decode_frame(serializer.validated_data["frame"]))
+        session_id = serializer.validated_data.get("liveness_session_id")
+        if session_id:
+            frame = cache.get(f"face:liveness:frame:{session_id}")
+            cache.delete(f"face:liveness:frame:{session_id}")
+            if not frame:
+                raise ValidationError("Liveness sessiyasi topilmadi yoki muddati tugagan.")
+        else:
+            raw_frame = serializer.validated_data.get("frame")
+            if not raw_frame:
+                raise ValidationError("Kadr yoki liveness sessiyasi talab qilinadi.")
+            frame = _decode_frame(raw_frame)
+        result = verify_attendance_face(event, frame)
         return Response(FaceVerificationSerializer(result).data)
+
+
+class FaceStatusSerializer(serializers.Serializer):
+    """Schema-only serializer for the OWNER monitoring snapshot."""
+
+    service_online = serializers.BooleanField()
+    adapter = serializers.CharField()
+    checked_at = serializers.DateTimeField()
+    total_employees = serializers.IntegerField()
+    enrolled_count = serializers.IntegerField()
+    consent_granted_count = serializers.IntegerField()
+    consent_active_count = serializers.IntegerField()
+
+
+class FaceLivenessSessionView(APIView):
+    """Start an AWS Face Liveness session for an employee with active consent."""
+
+    permission_classes = [IsAuthenticated]
+    serializer_class = FaceLivenessSessionSerializer
+
+    @extend_schema(responses={200: FaceLivenessSessionSerializer})
+    def post(self, request):
+        if not has_active_consent(request.user):
+            raise PermissionDenied("Active biometric consent is required.")
+        adapter = get_face_adapter()
+        if not adapter.available or not hasattr(adapter, "create_liveness_session"):
+            raise ConfigurationRequiredError(
+                "Real liveness provider is not configured; biometric check-in is disabled."
+            )
+        session = adapter.create_liveness_session()
+        cache.set(f"face:liveness:owner:{session['session_id']}", str(request.user.pk), timeout=600)
+        return Response(session)
+
+
+class FaceLivenessResultView(APIView):
+    """Resolve a completed liveness session and cache its selfie for one verification."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=FaceLivenessResultInputSerializer,
+        responses={200: FaceLivenessResultSerializer},
+    )
+    def post(self, request):
+        serializer = FaceLivenessResultInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session_id = str(serializer.validated_data["session_id"])
+        owner_key = f"face:liveness:owner:{session_id}"
+        if cache.get(owner_key) != str(request.user.pk):
+            raise PermissionDenied("Bu liveness sessiyasi sizga tegishli emas.")
+        adapter = get_face_adapter()
+        if not adapter.available or not hasattr(adapter, "get_liveness_result"):
+            raise ConfigurationRequiredError("Real liveness provider is not configured.")
+        result = adapter.get_liveness_result(session_id)
+        if result["real"] and result["frame"]:
+            cache.set(f"face:liveness:frame:{session_id}", result["frame"], timeout=300)
+        return Response(
+            {
+                "session_id": session_id,
+                "real": result["real"],
+                "liveness_decision": result["liveness_decision"],
+            }
+        )
 
 
 class FaceStatusView(APIView):
     """OWNER-only live Face ID monitoring snapshot. No biometric data is exposed."""
 
     permission_classes = [IsAuthenticated, IsOwner]
+    serializer_class = FaceStatusSerializer
 
     def get(self, request):
         from django.utils import timezone

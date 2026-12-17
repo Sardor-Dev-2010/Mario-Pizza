@@ -1,6 +1,7 @@
 """Analytics API: thin views, services own all calculations."""
 
 from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -149,10 +150,15 @@ class FinanceXlsxView(APIView):
         return response
 
 
+class FinanceReportResultSerializer(serializers.Serializer):
+    status = serializers.CharField()
+
+
 class SendFinanceReportView(APIView):
     """Enqueue Telegram delivery of the XLSX report to the caller's private chat."""
 
     permission_classes = [IsAuthenticated, IsManagerOrAbove]
+    serializer_class = FinanceReportResultSerializer
 
     def post(self, request):
         if not request.user.telegram_id:
