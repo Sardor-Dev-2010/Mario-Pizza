@@ -32,10 +32,13 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
     employment_status = serializers.SerializerMethodField()
     latest_attendance_status = serializers.SerializerMethodField()
     worked_minutes = serializers.SerializerMethodField()
+    late_minutes = serializers.SerializerMethodField()
     check_in = serializers.SerializerMethodField()
     check_out = serializers.SerializerMethodField()
     schedule_start = serializers.SerializerMethodField()
     schedule_end = serializers.SerializerMethodField()
+    work_start = serializers.SerializerMethodField()
+    work_end = serializers.SerializerMethodField()
     attendance = serializers.SerializerMethodField()
     branch = serializers.SerializerMethodField()
     department = serializers.SerializerMethodField()
@@ -62,10 +65,13 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
             "employment_status",
             "latest_attendance_status",
             "worked_minutes",
+            "late_minutes",
             "check_in",
             "check_out",
             "schedule_start",
             "schedule_end",
+            "work_start",
+            "work_end",
             "attendance",
             "branch",
             "branch_id",
@@ -99,6 +105,19 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
         records = getattr(obj, "_phase6_records", [])
         total = sum((calculate_worked_minutes(record) for record in records), 0)
         return str(total)
+
+    def get_late_minutes(self, obj) -> str:
+        records = getattr(obj, "_phase6_records", [])
+        total = sum((calculate_late_minutes(record) for record in records), 0)
+        return str(total)
+
+    def get_work_start(self, obj) -> str | None:
+        profile = getattr(obj, "employee_profile", None)
+        return profile.work_start.strftime("%H:%M") if profile and profile.work_start else None
+
+    def get_work_end(self, obj) -> str | None:
+        profile = getattr(obj, "employee_profile", None)
+        return profile.work_end.strftime("%H:%M") if profile and profile.work_end else None
 
     def _first_record(self, obj):
         records = getattr(obj, "_phase6_records", [])

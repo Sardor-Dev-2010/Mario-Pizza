@@ -3,7 +3,9 @@
 import { Download, Search } from "lucide-react";
 import { useState, type InputHTMLAttributes } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
+import { panelForRole } from "@/app/guards/panel";
 import { DataTable, type Column } from "@/components/data-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,9 +17,10 @@ import { employeeApi } from "@/features/employees/api/employee.api";
 import type { EmployeeDirectoryRow } from "@/features/employees/types";
 import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
-import { formatDateTime, formatRange, todayIso, NO_VALUE } from "@/utils/format";
+import { formatDateTime, formatMinutes, formatRange, todayIso, NO_VALUE } from "@/utils/format";
 import { statusLabel } from "@/utils/labels";
 import { buildXlsx, type CellValue } from "@/utils/xlsx";
+import { useAuthStore } from "@/stores/auth";
 import { toast } from "@/stores/ui";
 import { saveFile } from "@/utils/download";
 
@@ -42,10 +45,15 @@ function SearchInput(props: InputHTMLAttributes<HTMLInputElement>) {
 }
 
 function schedule(row: EmployeeDirectoryRow): string {
-  if (!row.schedule_start) return NO_VALUE;
-  const start = formatDateTime(row.schedule_start);
-  const end = row.schedule_end ? formatDateTime(row.schedule_end) : "";
-  return end ? formatRange(start, end) : start;
+  if (row.schedule_start) {
+    const start = formatDateTime(row.schedule_start);
+    const end = row.schedule_end ? formatDateTime(row.schedule_end) : "";
+    return end ? formatRange(start, end) : start;
+  }
+  if (row.work_start) {
+    return row.work_end ? `${row.work_start} – ${row.work_end}` : row.work_start;
+  }
+  return NO_VALUE;
 }
 
 async function downloadExcel(rows: EmployeeDirectoryRow[]) {
@@ -57,6 +65,7 @@ async function downloadExcel(rows: EmployeeDirectoryRow[]) {
     "Lavozim",
     "Ish vaqti",
     "Keldi",
+    "Kechikish (daq)",
     "Ketdi",
     "Davomat",
     "Ish vaqti (daqiqa)",
@@ -73,6 +82,7 @@ async function downloadExcel(rows: EmployeeDirectoryRow[]) {
           row.position,
           schedule(row),
           row.check_in ? formatDateTime(row.check_in) : "",
+          Number(row.late_minutes ?? 0),
           row.check_out ? formatDateTime(row.check_out) : "",
           row.attendance ?? row.latest_attendance_status,
           row.worked_minutes,
@@ -85,6 +95,8 @@ async function downloadExcel(rows: EmployeeDirectoryRow[]) {
 }
 
 export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: string }) {
+  const role = useAuthStore((s) => s.user?.role);
+  const panel = panelForRole(role);
   const [search, setSearch] = useState("");
   const [date, setDate] = useState(todayIso());
   const [branchId, setBranchId] = useState(initialBranch);
@@ -159,7 +171,14 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
     {
       key: "name",
       header: "Ism va familiya",
-      cell: (row) => <span className="font-semibold text-ink">{row.full_name}</span>,
+      cell: (row) => (
+        <Link
+          to={`/${panel}/employees/${row.employee_id}`}
+          className="inline-flex min-h-11 items-center font-semibold text-brand-600 hover:underline"
+        >
+          {row.full_name}
+        </Link>
+      ),
     },
     { key: "branch", header: "Filial", cell: (row) => row.branch ?? NO_VALUE },
     {
@@ -184,6 +203,23 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
         ) : (
           NO_VALUE
         ),
+    },
+    {
+      key: "late_minutes",
+      header: "Kechikish",
+      cell: (row) => {
+        const mins = Number(row.late_minutes ?? 0);
+        if (mins > 0) {
+          return (
+            <span className="font-semibold text-late tabular-nums">{formatMinutes(mins)}</span>
+          );
+        }
+        return row.check_in ? (
+          <span className="text-present">O‘z vaqtida</span>
+        ) : (
+          NO_VALUE
+        );
+      },
     },
     {
       key: "check_out",

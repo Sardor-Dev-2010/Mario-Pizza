@@ -25,10 +25,13 @@ export interface EmployeeDirectoryRow {
   employment_status: EmploymentStatus;
   latest_attendance_status: AttendanceRecordStatus | null;
   worked_minutes: string;
+  late_minutes?: string;
   check_in?: string | null;
   check_out?: string | null;
   schedule_start?: string | null;
   schedule_end?: string | null;
+  work_start?: string | null;
+  work_end?: string | null;
   attendance?: string | null;
   branch?: string | null;
   department?: string | null;
