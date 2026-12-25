@@ -75,12 +75,12 @@ export function EmptyState({
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   return (
-    <div className="rounded-card border border-powder bg-mist p-5" role="alert">
-      <div className="flex items-start gap-2 text-brand-600">
+    <div className="rounded-card border border-absent/25 bg-absent-bg/60 p-5" role="alert">
+      <div className="flex items-start gap-2.5 text-absent">
         <AlertCircle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <div>
+        <div className="min-w-0">
           <h3 className="font-semibold">Ma’lumot yuklanmadi</h3>
-          <p className="mt-1 text-base">{errorMessage(error)}</p>
+          <p className="mt-1 text-base text-ink">{errorMessage(error)}</p>
           {onRetry && (
             <Button variant="secondary" className="mt-3" onClick={onRetry}>
               <RefreshCw size={16} aria-hidden="true" /> Qaytadan

@@ -44,7 +44,9 @@ export function AttendancePage() {
   const calculationQuery = useQuery({
     queryKey: ["attendance", "calculations", summary?.record_id],
     queryFn: () => attendanceApi.calculations(summary!.record_id!),
-    enabled: Boolean(summary?.record_id && summary.status === "CLOSED"),
+    enabled: Boolean(
+      summary?.record_id && (summary.status === "OPEN" || summary.status === "CLOSED"),
+    ),
   });
 
   if (isLoading) return <LoadingState label="Davomat ma’lumotlari yuklanmoqda…" />;

@@ -16,6 +16,7 @@ import { Input, Label, Select } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CandidateConvertDialog } from "@/features/recruitment/components/CandidateConvertDialog";
 import { api } from "@/services/api/client";
+import { endpoints } from "@/services/api/endpoints";
 import { useBranchStore } from "@/stores/branch";
 import { toast } from "@/stores/ui";
 import { humanizedCopy } from "@/utils/copy";
@@ -52,7 +53,7 @@ export function ManagerRecruitmentPage() {
   const list = useQuery({
     queryKey: ["recruitment", "candidates", activeBranch],
     queryFn: () =>
-      api.get<{ results: Candidate[] }>("/recruitment/candidates/", {
+      api.get<{ results: Candidate[] }>(endpoints.recruitment.candidates, {
         params: activeBranch ? { branch_id: activeBranch } : undefined,
       }),
   });
@@ -72,7 +73,7 @@ export function ManagerRecruitmentPage() {
   const invalidate = () => void client.invalidateQueries({ queryKey: ["recruitment"] });
   const create = useMutation({
     mutationFn: () =>
-      api.post("/recruitment/candidates/", {
+      api.post(endpoints.recruitment.candidates, {
         ...form,
         ...(activeBranch ? { branch: activeBranch } : {}),
       }),

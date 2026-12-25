@@ -19,7 +19,7 @@ import { formatMonthYear, monthBounds } from "@/utils/format";
 import { Page, PageSection } from "@/components/layout/page";
 import { PageHeader } from "@/components/data-display";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { AttendanceHistory } from "@/features/attendance/components/AttendanceHistory";
 import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
 import {
@@ -101,25 +101,31 @@ export function EmployeeDashboard() {
               <ErrorState error={tasks.error} onRetry={() => void tasks.refetch()} />
             )}
             {!tasks.isLoading && !tasks.isError && !activeTasks.length && (
-              <p className="text-base text-ink-600">Bugun uchun faol vazifa yo‘q.</p>
+              <EmptyState
+                bare
+                title="Bugun uchun faol vazifa yo‘q"
+                description="Yangi vazifa biriktirilganda shu yerda ko‘rinadi."
+              />
             )}
             {activeTasks.length > 0 && (
               <ul className="divide-y divide-fog">
                 {activeTasks.slice(0, 3).map((task) => (
                   <li
                     key={task.id}
-                    className="flex items-start justify-between gap-3 py-2 first:pt-0"
+                    className="flex items-center justify-between gap-3 py-2 first:pt-0"
                   >
                     <Link
                       to={`/employee/tasks/${task.id}`}
-                      className="min-h-11 min-w-0 flex-1 py-3 text-label font-bold text-ink hover:underline"
+                      className="min-h-11 min-w-0 flex-1 py-2 text-label font-bold text-ink hover:underline"
                     >
                       {task.title}
                       <span className="mt-0.5 block truncate text-caption font-normal text-ink-600">
                         {formatDateTime(task.due_at)}
                       </span>
                     </Link>
-                    <TaskStatusBadge status={task.status} />
+                    <span className="shrink-0">
+                      <TaskStatusBadge status={task.status} />
+                    </span>
                   </li>
                 ))}
               </ul>

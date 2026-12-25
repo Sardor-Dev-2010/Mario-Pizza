@@ -12,6 +12,7 @@ import { formatDate, initials } from "@/utils/format";
 
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { PanelSidebar } from "./PanelSidebar";
+import "./owner-layout.css";
 
 export function EmployeeShell() {
   const user = useAuthStore((s) => s.user);
@@ -20,7 +21,7 @@ export function EmployeeShell() {
   const firstName = user?.full_name?.split(" ")[0] ?? "Xodim";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background md:flex-row">
+    <div data-panel="employee" className="flex min-h-dvh flex-col bg-background md:flex-row">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-btn focus:bg-indigo focus:px-4 focus:py-2 focus:text-white"

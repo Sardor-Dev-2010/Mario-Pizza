@@ -1,37 +1,36 @@
-/* Owner-panel-only refinements. Scoped to [data-panel="owner"] so MANAGER and
-   EMPLOYEE surfaces are untouched. Palette and type come from DESIGN.md. */
+/* Panel-wide layout refinements (owner, manager, employee). Palette and type come from DESIGN.md. */
 
-[data-panel="owner"] p {
+[data-panel] p {
   text-wrap: pretty;
 }
 
 /* Keep every report tab reachable on 320–430px screens instead of hiding it
    behind horizontal scrolling (WCAG 2.2 discoverability). */
-[data-panel="owner"] [role="tablist"] {
+[data-panel] [role="tablist"] {
   flex-wrap: wrap;
   overflow-x: visible;
 }
 
-[data-panel="owner"] [role="tablist"] > button {
+[data-panel] [role="tablist"] > button {
   flex: 1 1 auto;
   text-align: center;
 }
 
 /* Anchored headings must not sit under the sticky header. */
-[data-panel="owner"] :is(h1, h2, h3, h4) {
+[data-panel] :is(h1, h2, h3, h4) {
   scroll-margin-top: 6rem;
 }
 
 /* Tablet data tables: make the horizontal scroll affordance visible with
    existing DESIGN.md tokens (no new color or decoration). */
-[data-panel="owner"] .overflow-x-auto {
+[data-panel] .overflow-x-auto {
   scrollbar-width: thin;
   scrollbar-color: var(--indigo) var(--fog);
   overscroll-behavior-x: contain;
 }
 
-[data-panel="owner"] button,
-[data-panel="owner"] a {
+[data-panel] button,
+[data-panel] a {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }

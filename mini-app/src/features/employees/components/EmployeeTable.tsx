@@ -1,15 +1,18 @@
 /**Employee directory table with server-provided pagination.*/
 
-import { CheckCircle2, Clock3, MinusCircle, XCircle } from "lucide-react";
+import { CheckCircle2, Clock3, ListPlus, MinusCircle, XCircle } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { panelForRole } from "@/app/guards/panel";
 import { DataTable, type Column } from "@/components/data-display";
 import { AttendanceStatusBadge, RoleBadge, StatusBadge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { useAuthStore } from "@/stores/auth";
 import { formatDate, formatMinutes, initials, EMPTY_TEXT } from "@/utils/format";
 
+import { AssignTaskDialog } from "./AssignTaskDialog";
 import type { EmployeeDirectoryRow, EmploymentStatus } from "../types";
 
 const EMPLOYMENT: Record<
@@ -46,6 +49,7 @@ export function EmployeeTable({
 }) {
   const role = useAuthStore((s) => s.user?.role);
   const panel = panelForRole(role);
+  const [taskTarget, setTaskTarget] = useState<EmployeeDirectoryRow | null>(null);
   const columns: Column<EmployeeDirectoryRow>[] = [
     {
       key: "employee",
@@ -116,6 +120,20 @@ export function EmployeeTable({
       hideOnMobile: true,
       cell: (row) => formatDate(row.date_joined),
     },
+    {
+      key: "actions",
+      header: "Harakatlar",
+      cell: (row) => (
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => setTaskTarget(row)}
+          aria-label={`${row.full_name} ga vazifa biriktirish`}
+        >
+          <ListPlus size={16} aria-hidden="true" /> Vazifa
+        </Button>
+      ),
+    },
   ];
 
   const totalPages = Math.max(1, Math.ceil(count / pageSize));
@@ -141,6 +159,15 @@ export function EmployeeTable({
           />
         )}
       </div>
+      {taskTarget && (
+        <AssignTaskDialog
+          open={Boolean(taskTarget)}
+          onClose={() => setTaskTarget(null)}
+          employeeId={taskTarget.employee_id}
+          employeeName={taskTarget.full_name}
+          branchId={taskTarget.branches[0]?.id}
+        />
+      )}
     </div>
   );
 }

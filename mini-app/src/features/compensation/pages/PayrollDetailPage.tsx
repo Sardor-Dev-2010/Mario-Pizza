@@ -2,9 +2,11 @@
 
 import { useParams } from "react-router-dom";
 
+import { panelForRole } from "@/app/guards/panel";
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { Page, PageSection } from "@/components/layout/page";
 import { ErrorState } from "@/components/ui/feedback";
+import { useAuthStore } from "@/stores/auth";
 
 import { Money, PayrollRecordTable } from "../components/CompensationComponents";
 import { usePayrollRecords } from "../hooks/compensation.queries";
@@ -12,6 +14,7 @@ import type { PayrollRecordRow } from "../types";
 
 export function PayrollDetailPage() {
   const { periodId = "" } = useParams();
+  const role = useAuthStore((s) => s.user?.role);
   const records = usePayrollRecords({ payroll_period_id: periodId, page_size: 100 });
 
   const detailColumns: Column<PayrollRecordRow>[] = [
@@ -103,6 +106,10 @@ export function PayrollDetailPage() {
       <PageHeader
         title="Maosh tafsiloti"
         description="Saqlangan hisoblash snapshotlari; yopilgan davr qayta hisoblanmaydi."
+        backTo={{
+          label: "Oylik davrlariga qaytish",
+          to: `/${panelForRole(role)}/compensation/payroll`,
+        }}
       />
       {records.isError && (
         <ErrorState error={records.error} onRetry={() => void records.refetch()} />

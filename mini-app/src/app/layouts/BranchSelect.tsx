@@ -36,6 +36,7 @@ export function BranchSelect({
     <label className="relative flex items-center gap-1">
       <span className="sr-only">Faol filial</span>
       <select
+        aria-label="Faol filial"
         value={active ?? ""}
         onChange={(event) => {
           onChange(event.target.value || null);

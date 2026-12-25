@@ -267,9 +267,9 @@ export function CheckInPanel({
       className="rounded-card border border-fog bg-card p-4 shadow-1 sm:p-5 md:p-6"
       aria-labelledby="checkin-title"
     >
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="whitespace-nowrap text-sub text-ink" id="checkin-title">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[19px] font-semibold leading-snug text-ink sm:text-sub" id="checkin-title">
             {isIn ? "Ish boshlanishi" : "Ish tugashi"}
           </h2>
           <p className="mt-1 font-mono text-[28px] font-medium tabular-nums text-ink md:text-stat">
@@ -300,10 +300,10 @@ export function CheckInPanel({
       </div>
 
       {summary && (
-        <div className="mt-4 grid grid-cols-2 gap-3 rounded-input bg-brand-600 p-3 text-white sm:grid-cols-3 sm:gap-4 sm:p-4">
-          <div className="col-span-2 sm:col-span-1">
+        <div className="mt-4 grid grid-cols-2 gap-3 rounded-input bg-brand-600 p-3 text-white lg:grid-cols-3 sm:gap-4 sm:p-4">
+          <div className="col-span-2 min-w-0 lg:col-span-1">
             <p className="text-caption">Bugungi smena</p>
-            <p className="text-sub tabular-nums">
+            <p className="truncate text-sub tabular-nums">
               {summary.shift_start
                 ? `${formatTime(summary.shift_start)} – ${summary.shift_end ? formatTime(summary.shift_end) : "—"}`
                 : "Rejalashtirilmagan"}

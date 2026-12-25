@@ -160,4 +160,11 @@ export const endpoints = {
     shiftCoverage: "/reports/shift-coverage/",
     productivity: "/reports/productivity/",
   },
+  audit: {
+    list: "/audit/",
+  },
+  recruitment: {
+    candidates: "/recruitment/candidates/",
+    candidateAction: (id: string, action: string) => `/recruitment/candidates/${id}/${action}/`,
+  },
 } as const;

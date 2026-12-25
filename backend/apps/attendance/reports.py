@@ -108,26 +108,42 @@ def _team_day(user, branch_id, day, records):
         elif states[shift.employee_id] != "expected":
             states[shift.employee_id] = "missing"
     minutes = 0
+    late_active = 0
+    late_minutes_total = 0
     for record in records:
         employee = record.employee_id
         if (record.branch_id, employee) not in pairs:
             continue
+        rec_late = calculate_late_minutes(record)
+        late_minutes_total += rec_late
         if record.status == AttendanceRecordStatus.OPEN:
             states[employee] = "open"
+            if rec_late > 0:
+                late_active += 1
         elif record.status == AttendanceRecordStatus.CLOSED:
             minutes += calculate_worked_minutes(record)
             if states[employee] not in ("open", "late"):
-                states[employee] = "late" if calculate_late_minutes(record) > 0 else "on_time"
+                states[employee] = "late" if rec_late > 0 else "on_time"
         elif record.status in (
             AttendanceRecordStatus.PENDING,
             AttendanceRecordStatus.REVIEW,
         ) and states[employee] not in ("open", "late", "on_time"):
             if get_approved_check_in(record):
                 states[employee] = "open"
+                if rec_late > 0:
+                    late_active += 1
             elif states[employee] not in ("missing", "off"):
                 states[employee] = "pending"
 
-    return {"date": day, "worked_minutes": minutes, **Counter(states.values())}
+    counts = Counter(states.values())
+    return {
+        "date": day,
+        "worked_minutes": minutes,
+        "late_active": late_active,
+        "late_total": counts.get("late", 0) + late_active,
+        "late_minutes": late_minutes_total,
+        **counts,
+    }
 
 
 class AttendanceReportView(APIView):

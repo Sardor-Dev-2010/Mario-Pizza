@@ -22,11 +22,22 @@ export function TodayAttendance({ rows }: { rows: TeamDay[] }) {
             <p className="text-caption text-ink-600">Kim ishda, kim kelmadi: hozirgi holat.</p>
           </div>
         </div>
-        <span className="inline-flex min-h-8 items-center gap-1.5 rounded-pill bg-mist px-3 text-label text-ink-600">
-          <Clock3 size={14} aria-hidden="true" />
-          Jami ish vaqti ·{" "}
-          <span className="tabular-nums text-ink">{formatMinutes(day.worked_minutes ?? 0)}</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-pill bg-mist px-3 text-label text-ink-600">
+            Faol ishda · <span className="tabular-nums text-ink">{day.open ?? 0}</span>
+          </span>
+          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-pill bg-mist px-3 text-label text-ink-600">
+            Kechikkan ·{" "}
+            <span className="tabular-nums text-ink">
+              {day.late_total ?? day.late ?? 0} ({formatMinutes(day.late_minutes ?? 0)})
+            </span>
+          </span>
+          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-pill bg-mist px-3 text-label text-ink-600">
+            <Clock3 size={14} aria-hidden="true" />
+            Jami ish vaqti ·{" "}
+            <span className="tabular-nums text-ink">{formatMinutes(day.worked_minutes ?? 0)}</span>
+          </span>
+        </div>
       </div>
       <div className="mt-4">
         <AttendanceDonutChart

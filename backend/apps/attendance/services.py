@@ -116,13 +116,7 @@ def normalize_coordinate(value: Any) -> Decimal | None:
     return Decimal(str(value)).quantize(_COORDINATE_QUANTUM)
 
 
-AUTO_APPROVED_GPS_STATUSES = frozenset(
-    {
-        GPSStatus.VERIFIED_INSIDE,
-        GPSStatus.LOCATION_UNAVAILABLE,
-        GPSStatus.LOCATION_PERMISSION_DENIED,
-    }
-)
+AUTO_APPROVED_GPS_STATUSES = frozenset(GPSStatus.values)
 
 
 def _personal_event_message(
@@ -178,6 +172,69 @@ def _personal_event_message(
         f"{record.work_date:%d.%m.%Y} · joylashuv: {gps_label}. {status_note}"
     )
     return title, body
+
+
+def _notify_reviewers_of_attendance_event(
+    *,
+    record: AttendanceRecord,
+    event: AttendanceEvent,
+    gps_status: str,
+    is_courier: bool = False,
+) -> None:
+    """Send immediate Telegram notifications to branch managers and owners."""
+    from apps.notifications.integrations import safe_create_notification
+    from apps.notifications.models import NotificationPreference, NotificationType
+
+    reviewers = {user.pk: user for user in User.objects.filter(role=Role.OWNER, is_active=True)}
+    for membership in BranchMembership.objects.filter(
+        branch=record.branch, is_active=True, role=BranchRole.MANAGER
+    ).select_related("user"):
+        reviewers.setdefault(membership.user.pk, membership.user)
+    reviewers.pop(record.employee_id, None)
+    if not reviewers:
+        return
+
+    disabled = set(
+        NotificationPreference.objects.filter(
+            user__in=reviewers.values(), channel="PUSH", is_enabled=False
+        ).values_list("user_id", flat=True)
+    )
+    gps_label = (
+        "Yo‘lda (yetkazuvchi)"
+        if is_courier
+        else GPSStatus(gps_status).label
+        if gps_status in GPSStatus.values
+        else gps_status
+    )
+    late_minutes = 0
+    if event.event_type == AttendanceEventType.CHECK_IN and record.shift_id:
+        policy = get_active_policy(record.branch, at=event.occurred_at)
+        grace = policy.grace_period_minutes if policy else 0
+        late_minutes = max(
+            0,
+            int(((event.occurred_at - record.shift.start).total_seconds() / 60 - grace) + 0.5),
+        )
+    if event.event_type == AttendanceEventType.CHECK_IN:
+        title = (
+            f"{record.employee.full_name} {late_minutes} daqiqa kech qolib keldi"
+            if late_minutes > 0
+            else f"{record.employee.full_name} ishga keldi"
+        )
+    else:
+        title = f"{record.employee.full_name} ishdan ketdi"
+    local_time = timezone.localtime(event.occurred_at)
+    body = f"{record.branch.name} · {local_time:%H:%M} · joylashuv: {gps_label}."
+
+    for reviewer in reviewers.values():
+        if reviewer.pk in disabled:
+            continue
+        safe_create_notification(
+            recipient=reviewer,
+            branch=record.branch,
+            type=NotificationType.VERIFICATION,
+            title=title,
+            body=body,
+        )
 
 
 @transaction.atomic
@@ -237,7 +294,9 @@ def submit_attendance_event(
     )
     profile = getattr(record.employee, "employee_profile", None)
     is_courier = bool(profile is not None and profile.is_courier)
-    auto_approved = is_courier or gps_status in AUTO_APPROVED_GPS_STATUSES
+    # Check-in, check-out, and location are approved automatically so work starts
+    # and ends immediately without blocking in a manager approval queue.
+    auto_approved = True
     try:
         event.full_clean()
         event.save()
@@ -270,6 +329,12 @@ def submit_attendance_event(
             title=title,
             body=body,
         )
+        _notify_reviewers_of_attendance_event(
+            record=record,
+            event=event,
+            gps_status=gps_status,
+            is_courier=is_courier,
+        )
         if auto_approved:
             reason = "courier_on_road" if is_courier else "employee_check_in_out_gps_ok"
             if auto_approve_attendance_event(event=event, reason=reason):
@@ -297,10 +362,6 @@ def auto_approve_attendance_event(
     if locked.status != AttendanceEventStatus.PENDING:
         return False
     record = AttendanceRecord.objects.select_for_update().get(pk=locked.record_id)
-    profile = getattr(record.employee, "employee_profile", None)
-    is_courier = bool(profile is not None and profile.is_courier)
-    if not is_courier and locked.gps_status not in AUTO_APPROVED_GPS_STATUSES:
-        return False
     locked.status = AttendanceEventStatus.APPROVED
     locked.save(update_fields=["status", "updated_at"])
     record.status = (

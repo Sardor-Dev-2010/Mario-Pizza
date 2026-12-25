@@ -4,7 +4,6 @@ import type { PropsWithChildren } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
 import { useAuthStore } from "@/stores/auth";
-import { EmptyState } from "@/components/ui/feedback";
 
 import { panelForRole, type Panel } from "./panel";
 
@@ -28,17 +27,7 @@ export function RolePanelGuard({ panel, children }: PropsWithChildren<{ panel: P
     return <Navigate to="/login" replace />;
   }
   if (panelForRole(role) !== panel) {
-    return (
-      <div className="mx-auto max-w-xl py-10">
-        <EmptyState
-          title="Ruxsat yo‘q"
-          description="Bu panel sizning profilingizga mos emas. O‘z panelingizga qaytadi."
-        />
-        <div className="mt-4 text-center">
-          <Navigate to={`/${panelForRole(role)}/dashboard`} replace />
-        </div>
-      </div>
-    );
+    return <Navigate to={`/${panelForRole(role)}/dashboard`} replace />;
   }
   return <>{children}</>;
 }

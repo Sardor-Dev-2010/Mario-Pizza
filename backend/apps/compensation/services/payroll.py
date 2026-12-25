@@ -72,6 +72,10 @@ def create_period(*, actor: User, branch: Branch, period_start, period_end) -> P
 
 
 def _worked_for(employee, branch, period) -> tuple[Decimal, int]:
+    from datetime import timedelta
+
+    from apps.dayoffs.models import DayOff, DayOffStatus, DayOffType
+
     records = AttendanceRecord.objects.filter(
         employee=employee,
         branch=branch,
@@ -80,11 +84,31 @@ def _worked_for(employee, branch, period) -> tuple[Decimal, int]:
         status=AttendanceRecordStatus.CLOSED,
     ).prefetch_related("events", "breaks")
     total = Decimal("0")
-    days = 0
+    worked_dates = set()
     for record in records:
         total += calculate_worked_minutes(record)
-        days += 1
-    return total, days
+        worked_dates.add(record.work_date)
+
+    # Company-paid day offs ("Ishxona nomidan") preserve monthly salary days;
+    # unpaid day offs ("O'z oyligidan") are not added and therefore prorate down.
+    paid_leave_days = set()
+    paid_leaves = DayOff.objects.filter(
+        employee=employee,
+        branch=branch,
+        status=DayOffStatus.APPROVED,
+        day_off_type=DayOffType.PAID_LEAVE,
+        start_date__lte=period.period_end,
+        end_date__gte=period.period_start,
+    )
+    for leave in paid_leaves:
+        cur = max(leave.start_date, period.period_start)
+        last = min(leave.end_date, period.period_end)
+        while cur <= last:
+            if cur not in worked_dates:
+                paid_leave_days.add(cur)
+            cur += timedelta(days=1)
+
+    return total, len(worked_dates) + len(paid_leave_days)
 
 
 def _scheduled_for(employee, branch, period) -> tuple[Decimal, int]:
@@ -355,7 +379,7 @@ def submit_period(*, actor: User, period: PayrollPeriod) -> PayrollPeriod:
 
 @transaction.atomic
 def approve_period(*, actor: User, period: PayrollPeriod) -> PayrollPeriod:
-    if period.created_by_id == actor.pk:
+    if period.created_by_id == actor.pk and not is_business_owner(actor):
         raise ValidationError("You cannot approve payroll you created.")
     result = _transition(
         actor=actor,
@@ -394,10 +418,15 @@ def close_period(*, actor: User, period: PayrollPeriod) -> PayrollPeriod:
 def reopen_period(*, actor: User, period: PayrollPeriod) -> PayrollPeriod:
     if not is_business_owner(actor):
         raise PermissionDeniedError("Only administrators can reopen payroll.")
+    expected = (
+        PayrollStatus.PENDING_APPROVAL
+        if period.status == PayrollStatus.PENDING_APPROVAL
+        else PayrollStatus.CLOSED
+    )
     return _transition(
         actor=actor,
         period=period,
-        expected=PayrollStatus.CLOSED,
+        expected=expected,
         target=PayrollStatus.DRAFT,
         level="admin",
     )

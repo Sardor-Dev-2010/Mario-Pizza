@@ -121,7 +121,7 @@ export function ExcuseRequestCard({ branchId }: { branchId: string | null }) {
             <Input
               type="date"
               value={workDate}
-              max={todayIso()}
+              max={mode === "minutes" ? todayIso() : undefined}
               onChange={(event) => setWorkDate(event.target.value)}
             />
           </Field>

@@ -118,15 +118,16 @@ export function PenaltyRulesCard({
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="max-w-[70ch] text-caption text-ink-600">
-          Kechikish uchun daqiqa boshiga summa belgilansa, jarima maosh formulasidan emas, shu
-          shablondan hisoblanadi.
+          Shablon bo‘lmasa, kechikish jarimasi har bir xodimning o‘z oyligi va o‘sha kundagi ish
+          soatiga mutanosib hisoblanadi. Boshliq «Kechikish» shabloni kiritsa, shu stavka
+          qo‘llanadi.
         </p>
         {rules.isLoading && <LoadingState label="Shablonlar yuklanmoqda…" />}
         {!rules.isLoading && !rows.length && (
           <EmptyState
             bare
             title="Shablon yo‘q"
-            description="Hozir jarima xodim maoshi asosida hisoblanadi. Aniq qoida kerak bo‘lsa, shablon qo‘shing."
+            description="Hozir jarima har bir xodimning o‘z oyligi va kunlik ish soati asosida hisoblanadi. Boshliq alohida stavka belgilamoqchi bo‘lsa, shablon qo‘shing."
           />
         )}
         {rows.length > 0 && (

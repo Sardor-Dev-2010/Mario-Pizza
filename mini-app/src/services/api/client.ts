@@ -56,7 +56,12 @@ async function request<T>(
       signal: controller.signal,
     });
 
-    if (response.status === 401 && !skipAuth && !options.anonymous && !path.startsWith("/auth/")) {
+    const isPublicAuthPath =
+      path.startsWith("/auth/login/") ||
+      path.startsWith("/auth/telegram/") ||
+      path.startsWith("/auth/refresh/") ||
+      path.startsWith("/auth/dev-login/");
+    if (response.status === 401 && !skipAuth && !options.anonymous && !isPublicAuthPath) {
       const refreshed = await coordinateRefresh();
       if (refreshed) {
         const retryHeaders = { ...headers, Authorization: `Bearer ${getAccess() ?? ""}` };

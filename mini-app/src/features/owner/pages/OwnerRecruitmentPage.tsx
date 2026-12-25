@@ -16,6 +16,7 @@ import { Input, Label, Select } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { CandidateConvertDialog } from "@/features/recruitment/components/CandidateConvertDialog";
 import { api } from "@/services/api/client";
+import { endpoints } from "@/services/api/endpoints";
 import { toast } from "@/stores/ui";
 import { humanizedCopy } from "@/utils/copy";
 import { statusLabel } from "@/utils/labels";
@@ -54,11 +55,11 @@ export function OwnerRecruitmentPage() {
   const [convertTarget, setConvertTarget] = useState<Candidate | null>(null);
   const list = useQuery({
     queryKey: ["recruitment", "candidates", "owner"],
-    queryFn: () => api.get<{ results: Candidate[] }>("/recruitment/candidates/"),
+    queryFn: () => api.get<{ results: Candidate[] }>(endpoints.recruitment.candidates),
   });
   const branches = useQuery({
     queryKey: ["branches", "list", "recruitment"],
-    queryFn: () => api.get<BranchOption[] | { results: BranchOption[] }>("/branches/"),
+    queryFn: () => api.get<BranchOption[] | { results: BranchOption[] }>(endpoints.branches.list),
   });
   const branchOptions = Array.isArray(branches.data)
     ? branches.data
@@ -80,7 +81,7 @@ export function OwnerRecruitmentPage() {
   const invalidate = () => void client.invalidateQueries({ queryKey: ["recruitment"] });
   const create = useMutation({
     mutationFn: () =>
-      api.post("/recruitment/candidates/", {
+      api.post(endpoints.recruitment.candidates, {
         full_name: form.full_name,
         phone: form.phone,
         position: form.position,

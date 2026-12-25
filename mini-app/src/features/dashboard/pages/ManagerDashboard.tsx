@@ -29,6 +29,7 @@ import { employeeApi } from "@/features/employees/api/employee.api";
 import { usePendingEvents } from "@/features/attendance/hooks/useAttendance";
 import { shiftsApi } from "@/services/api/shifts";
 import { api } from "@/services/api/client";
+import { endpoints } from "@/services/api/endpoints";
 import { reportsApi } from "@/services/api/reports";
 import { useBranchStore } from "@/stores/branch";
 import { monthBounds, todayIso, EMPTY_TEXT, formatDateTime, formatMoney } from "@/utils/format";
@@ -94,9 +95,12 @@ export function ManagerDashboard() {
   const activity = useQuery({
     queryKey: ["manager", "activity", activeBranch],
     queryFn: () =>
-      api.get<{ results: { id: string; action: string; created_at: string }[] }>("/audit/", {
-        params: { page_size: 5, branch_id: activeBranch ?? undefined },
-      }),
+      api.get<{ results: { id: string; action: string; created_at: string }[] }>(
+        endpoints.audit.list,
+        {
+          params: { page_size: 5, branch_id: activeBranch ?? undefined },
+        },
+      ),
   });
 
   if (attendance.isLoading) return <LoadingState label="Boshqaruv paneli yuklanmoqda…" />;
@@ -154,6 +158,7 @@ export function ManagerDashboard() {
         role="tabpanel"
         id={`manager-dash-panel-${view}`}
         aria-labelledby={`manager-dash-tab-${view}`}
+        className="space-y-6"
       >
         {view === "today" ? (
           <>

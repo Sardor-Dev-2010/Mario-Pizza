@@ -236,8 +236,8 @@ def test_verified_face_without_gps_auto_approves(settings, tmp_path, attendance_
     assert attendance_event.record.status == AttendanceRecordStatus.OPEN
 
 
-def test_verified_face_with_low_accuracy_gps_stays_pending(settings, tmp_path, attendance_event):
-    from apps.attendance.models import GPSStatus
+def test_verified_face_with_low_accuracy_gps_auto_approves(settings, tmp_path, attendance_event):
+    from apps.attendance.models import AttendanceRecordStatus, GPSStatus
 
     _verified_face_setup(settings, tmp_path, attendance_event)
     attendance_event.gps_status = GPSStatus.LOW_ACCURACY
@@ -246,12 +246,14 @@ def test_verified_face_with_low_accuracy_gps_stays_pending(settings, tmp_path, a
     result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
 
     attendance_event.refresh_from_db()
+    attendance_event.record.refresh_from_db()
     assert result.status == "VERIFIED"
-    assert attendance_event.status == "PENDING"
+    assert attendance_event.status == "APPROVED"
+    assert attendance_event.record.status == AttendanceRecordStatus.OPEN
 
 
-def test_verified_face_outside_gps_stays_pending(settings, tmp_path, attendance_event):
-    from apps.attendance.models import GPSStatus
+def test_verified_face_outside_gps_auto_approves(settings, tmp_path, attendance_event):
+    from apps.attendance.models import AttendanceRecordStatus, GPSStatus
 
     _verified_face_setup(settings, tmp_path, attendance_event)
     attendance_event.gps_status = GPSStatus.OUTSIDE_GEOFENCE
@@ -260,8 +262,10 @@ def test_verified_face_outside_gps_stays_pending(settings, tmp_path, attendance_
     result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
 
     attendance_event.refresh_from_db()
+    attendance_event.record.refresh_from_db()
     assert result.status == "VERIFIED"
-    assert attendance_event.status == "PENDING"
+    assert attendance_event.status == "APPROVED"
+    assert attendance_event.record.status == AttendanceRecordStatus.OPEN
 
 
 def test_repeated_verification_is_idempotent(settings, tmp_path, attendance_event):

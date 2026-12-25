@@ -42,10 +42,6 @@ def _lookup(telegram_id: int) -> User | None:
     return User.objects.filter(telegram_id=telegram_id).only("is_active").first()
 
 
-def _is_start(message: Message) -> bool:
-    return (message.text or "").startswith("/start")
-
-
 class RegisteredStaffMiddleware(BaseMiddleware):
     """Outer middleware: gate every message and callback on a linked staff user."""
 
@@ -63,13 +59,9 @@ class RegisteredStaffMiddleware(BaseMiddleware):
 
         user = await sync_to_async(_lookup)(from_user.id)
         if user is None:
-            if isinstance(event, Message) and _is_start(event):
-                await event.answer(UNREGISTERED_TEXT)
             logger.info("Ignored update from unregistered telegram_id=%s", from_user.id)
             return None
         if not user.is_active:
-            if isinstance(event, Message) and _is_start(event):
-                await event.answer(INACTIVE_TEXT)
             logger.info("Ignored update from inactive telegram_id=%s", from_user.id)
             return None
         return await handler(event, data)

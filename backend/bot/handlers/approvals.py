@@ -175,7 +175,20 @@ async def handle_approval_callback(callback: CallbackQuery) -> None:
 
     if isinstance(callback.message, Message):
         existing = callback.message.text or ""
-        await callback.message.edit_text(f"{existing}\n\n{result}")
+        item_prefix = f"appr:{kind}:{object_id}:"
+        remaining_rows = [
+            row
+            for row in (
+                callback.message.reply_markup.inline_keyboard
+                if callback.message.reply_markup
+                else []
+            )
+            if not any((btn.callback_data or "").startswith(item_prefix) for btn in row)
+        ]
+        next_markup = (
+            InlineKeyboardMarkup(inline_keyboard=remaining_rows) if remaining_rows else None
+        )
+        await callback.message.edit_text(f"{existing}\n\n{result}", reply_markup=next_markup)
     await callback.answer("Qaror saqlandi")
 
 

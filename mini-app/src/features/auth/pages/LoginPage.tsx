@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { authApi } from "@/services/api/auth";
+import { errorMessage } from "@/services/api/client";
 import { setTokens } from "@/services/api/session";
 import { getTelegramContext } from "@/services/telegram";
 import { useAuthStore } from "@/stores/auth";
@@ -174,7 +175,7 @@ export function LoginPage() {
       useAuthStore.setState({ status: "authenticated", error: null });
       finish(result.user.role, result.restricted);
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "Kirish amalga oshmadi.");
+      setLocalError(errorMessage(err));
     } finally {
       setBusy(false);
       inflight.current = false;
@@ -203,7 +204,7 @@ export function LoginPage() {
       toast.success("Doimiy parol o‘rnatildi.");
       navigate(`/${panelForRole(result.user.role)}/dashboard`, { replace: true });
     } catch (err) {
-      setLocalError(err instanceof Error ? err.message : "Parol saqlanmadi.");
+      setLocalError(errorMessage(err));
     } finally {
       setBusy(false);
       inflight.current = false;

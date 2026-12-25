@@ -11,6 +11,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import { api } from "@/services/api/client";
+import { endpoints } from "@/services/api/endpoints";
 import { formatDateTime } from "@/utils/format";
 import { auditActionLabel } from "@/utils/labels";
 
@@ -72,7 +73,7 @@ export function OwnerAuditLogsPage() {
   const query = useQuery({
     queryKey: ["owner", "audit", params, page],
     queryFn: () =>
-      api.get<AuditPage>("/audit/", {
+      api.get<AuditPage>(endpoints.audit.list, {
         params: { ...params, page },
       }),
   });
@@ -80,7 +81,7 @@ export function OwnerAuditLogsPage() {
   // Real action keys from the append-only log, used as filter suggestions.
   const actions = useQuery({
     queryKey: ["owner", "audit", "action-options"],
-    queryFn: () => api.get<AuditPage>("/audit/", { params: { page_size: 100 } }),
+    queryFn: () => api.get<AuditPage>(endpoints.audit.list, { params: { page_size: 100 } }),
   });
   const actionOptions = [...new Set((actions.data?.results ?? []).map((row) => row.action))].sort();
 

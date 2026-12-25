@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { PageHeader } from "@/components/data-display";
+import { panelForRole } from "@/app/guards/panel";
 import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,6 +82,10 @@ export function TaskDetailPage() {
       <PageHeader
         title={detail.title}
         description={`${detail.branch_name} · Muddat: ${formatDateTime(detail.due_at)}`}
+        backTo={{
+          label: "Vazifalarga qaytish",
+          to: role === "EMPLOYEE" ? "/employee/tasks/my" : `/${panelForRole(role)}/tasks`,
+        }}
         actions={
           <>
             <TaskStatusBadge status={detail.status} />

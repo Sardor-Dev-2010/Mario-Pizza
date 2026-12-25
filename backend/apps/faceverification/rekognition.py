@@ -53,15 +53,15 @@ class RekognitionFaceAdapter:
         response = _client().search_faces_by_image(
             CollectionId=self._collection(),
             Image={"Bytes": frame},
-            FaceId=template_reference,
-            Threshold=settings.FACE_REKOGNITION_THRESHOLD,
-            MaxFaces=1,
+            FaceMatchThreshold=settings.FACE_REKOGNITION_THRESHOLD,
+            MaxFaces=5,
         )
         matches = response.get("FaceMatches") or []
-        if not matches:
-            return False
-        similarity = float(matches[0]["Similarity"])
-        return similarity >= settings.FACE_REKOGNITION_THRESHOLD
+        return any(
+            match.get("Face", {}).get("FaceId") == template_reference
+            and float(match.get("Similarity", 0)) >= settings.FACE_REKOGNITION_THRESHOLD
+            for match in matches
+        )
 
     def delete_template(self, template_reference: str) -> None:
         if not template_reference:
@@ -75,7 +75,6 @@ class RekognitionFaceAdapter:
         )
         return {
             "session_id": response["SessionId"],
-            "authorization_token": response["AuthorizationToken"],
             "region": settings.FACE_REKOGNITION_REGION,
         }
 

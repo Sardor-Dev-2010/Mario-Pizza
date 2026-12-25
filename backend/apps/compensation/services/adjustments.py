@@ -64,6 +64,14 @@ def create_adjustment(
 
     if adjustment_type == AdjustmentType.DEDUCTION and is_commission_staff(employee):
         raise ValidationError("Foizli xodimdan maosh ushlab qolish mumkin emas.")
+    profile = getattr(employee, "employee_profile", None)
+    if (
+        adjustment_type == AdjustmentType.DEDUCTION
+        and reason_code.strip() == "OUTSIDE"
+        and profile is not None
+        and profile.is_courier
+    ):
+        raise ValidationError("Yetkazuvchi xodimga hududdan tashqari jarima yozilmaydi.")
 
     currency = _currency(actor, branch, currency)
     duplicate = CompensationAdjustment.objects.filter(
@@ -159,13 +167,17 @@ def submit_adjustment(
 
 @transaction.atomic
 def approve_adjustment(
-    *, actor: User, adjustment: CompensationAdjustment, note: str = ""
+    *, actor: User, adjustment: CompensationAdjustment, note: str = "", auto: bool = False
 ) -> CompensationAdjustment:
-    assert_compensation_access(actor, adjustment.branch, level="approve")
+    if auto:
+        if not actor.is_active:
+            raise ValidationError("Inactive account cannot trigger automatic adjustments.")
+    else:
+        assert_compensation_access(actor, adjustment.branch, level="approve")
     locked = CompensationAdjustment.objects.select_for_update().get(pk=adjustment.pk)
     if locked.status != AdjustmentStatus.PENDING:
         raise ConflictError("Only pending adjustments can be approved.")
-    if locked.created_by_id == actor.pk:
+    if not auto and locked.created_by_id == actor.pk:
         raise ValidationError("You cannot approve your own adjustment.")
     locked.status = AdjustmentStatus.APPROVED
     locked.approved_by = actor

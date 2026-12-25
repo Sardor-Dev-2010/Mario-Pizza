@@ -8,7 +8,11 @@ from apps.attendance.services import calculate_fined_late_minutes
 from apps.branches.selectors import get_active_policy
 from apps.compensation.models import AdjustmentType, SalaryType
 from apps.compensation.selectors import active_salary, penalty_rule_for, policy_for
-from apps.compensation.services.adjustments import create_adjustment, submit_adjustment
+from apps.compensation.services.adjustments import (
+    approve_adjustment,
+    create_adjustment,
+    submit_adjustment,
+)
 
 MINUTE = timedelta(minutes=1)
 # Flat rate for extra-work proposals. Payroll reverses it to minutes, so changing
@@ -16,28 +20,52 @@ MINUTE = timedelta(minutes=1)
 EXTRA_RATE = Decimal(1000)
 
 
+def _scheduled_hours_for(record, policy) -> Decimal:
+    """Actual scheduled shift hours for that day, falling back to profile or policy."""
+    if getattr(record, "shift_id", None) and record.shift and record.shift.end > record.shift.start:
+        seconds = Decimal(str((record.shift.end - record.shift.start).total_seconds()))
+        hours = seconds / Decimal(3600)
+        if hours > 0:
+            return hours
+    profile = getattr(record.employee, "employee_profile", None)
+    if profile and profile.work_start and profile.work_end:
+        start_min = profile.work_start.hour * 60 + profile.work_start.minute
+        end_min = profile.work_end.hour * 60 + profile.work_end.minute
+        diff_min = end_min - start_min
+        if diff_min <= 0:
+            diff_min += 24 * 60
+        if diff_min > 0:
+            return Decimal(diff_min) / Decimal(60)
+    return Decimal((policy.hours_per_day if policy else None) or 8)
+
+
 def hourly_rate_for(record) -> Decimal | None:
-    """Salary-derived hourly rate, or None when no active agreement exists."""
+    """Salary- and shift-hours-derived hourly rate, or None when no active agreement exists."""
     policy = policy_for(record.branch)
     salary = active_salary(record.employee, record.branch, record.work_date)
     if salary is None:
         return None
     if salary.salary_type == SalaryType.MONTHLY:
-        days = (policy.working_days_per_month if policy else None) or 27
-        hours = (policy.hours_per_day if policy else None) or 8
+        days = Decimal((policy.working_days_per_month if policy else None) or 27)
+        hours = _scheduled_hours_for(record, policy)
         return (salary.base_salary or Decimal(0)) / (days * hours)
     return salary.hourly_rate or Decimal(0)
 
 
 def late_fine_amount(record, late_minutes: int) -> Decimal | None:
-    """Price late minutes: a configured LATE template first, else the hourly salary."""
+    """Price late minutes: boss-configured LATE rule first, else own salary & shift hours."""
     rule = penalty_rule_for(record.branch, "LATE")
-    if rule is not None and rule.per_minute_amount is not None:
-        return (rule.per_minute_amount * Decimal(late_minutes)).quantize(Decimal("0.01"))
+    if rule is not None:
+        if rule.per_minute_amount is not None:
+            return (rule.per_minute_amount * Decimal(late_minutes)).quantize(Decimal("0.01"))
+        if rule.fixed_amount is not None:
+            return rule.fixed_amount.quantize(Decimal("0.01"))
     hourly = hourly_rate_for(record)
     if hourly is None:
         return None
-    return (hourly * late_minutes / 60).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    return (hourly * Decimal(late_minutes) / Decimal(60)).quantize(
+        Decimal(1), rounding=ROUND_HALF_UP
+    )
 
 
 def propose_late_fine(record, actor) -> None:
@@ -65,6 +93,12 @@ def propose_late_fine(record, actor) -> None:
             auto=True,
         )
         submit_adjustment(actor=actor, adjustment=item, auto=True)
+        approve_adjustment(
+            actor=actor,
+            adjustment=item,
+            note="Kechikish jarimasi avtomatik qo‘llandi",
+            auto=True,
+        )
 
 
 def propose_for_shift(record, actor):
@@ -100,6 +134,12 @@ def propose_for_shift(record, actor):
             auto=True,
         )
         submit_adjustment(actor=actor, adjustment=item, auto=True)
+        approve_adjustment(
+            actor=actor,
+            adjustment=item,
+            note="Kechikish jarimasi avtomatik qo‘llandi",
+            auto=True,
+        )
 
     # Single source of truth: the fined minutes already account for the
     # permission window (arrival inside it = 0, after it = overdue minutes).
@@ -157,7 +197,10 @@ def refresh_late_proposal(*, record, actor) -> None:
         if adjustment is None or adjustment.status not in (
             AdjustmentStatus.DRAFT,
             AdjustmentStatus.PENDING,
+            AdjustmentStatus.APPROVED,
         ):
+            return
+        if adjustment.payroll_period_id and adjustment.payroll_period.status != "DRAFT":
             return
         late = int(calculate_fined_late_minutes(record))
         amount = late_fine_amount(record, late)

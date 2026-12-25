@@ -145,6 +145,7 @@ export function OwnerDashboardPage() {
         role="tabpanel"
         id={`owner-dash-panel-${view}`}
         aria-labelledby={`owner-dash-tab-${view}`}
+        className="space-y-6"
       >
         {view === "today" ? (
           <>

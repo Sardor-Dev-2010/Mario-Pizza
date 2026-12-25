@@ -1,6 +1,8 @@
 /**Page header, data table and shared formatting helpers.*/
 
+import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 import { EmptyState, TableSkeleton } from "@/components/ui/feedback";
 import { cn } from "@/utils/cn";
@@ -9,20 +11,38 @@ export function PageHeader({
   title,
   description,
   actions,
+  backTo,
+  badge,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
+  backTo?: { label: string; to: string };
+  badge?: ReactNode;
 }) {
   return (
-    <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-balance text-title-sm text-ink md:text-title">{title}</h1>
-        {description && (
-          <p className="mt-1 max-w-[70ch] text-pretty text-base text-ink-600">{description}</p>
-        )}
+    <header className="mb-5 space-y-2">
+      {backTo && (
+        <Link
+          to={backTo.to}
+          className="inline-flex min-h-9 items-center gap-1.5 text-label font-semibold text-ink-600 transition-colors hover:text-indigo"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          <span>{backTo.label}</span>
+        </Link>
+      )}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-balance text-title-sm text-ink md:text-title">{title}</h1>
+            {badge}
+          </div>
+          {description && (
+            <p className="mt-1 max-w-[70ch] text-pretty text-base text-ink-600">{description}</p>
+          )}
+        </div>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
   );
 }
@@ -128,22 +148,31 @@ export function DataTable<T extends object>({
       </div>
       <div className="divide-y divide-line md:hidden">
         {rows.map((row, index) => (
-          <div key={rowKey(row, index)} className={cn("space-y-1 p-4", rowClassName?.(row))}>
+          <div key={rowKey(row, index)} className={cn("space-y-2.5 p-4", rowClassName?.(row))}>
             {columns
               .filter((column) => !column.hideOnMobile)
-              .map((column) => (
-                <div key={column.key} className="flex items-start justify-between gap-3">
-                  <span className="text-label text-ink-600">{column.header}</span>
-                  <span
-                    className={cn(
-                      "min-w-0 break-words text-right text-base text-ink",
-                      column.numeric && "font-mono text-label",
-                    )}
+              .map((column) =>
+                column.key === "actions" ? (
+                  <div
+                    key={column.key}
+                    className="flex flex-wrap items-center justify-end gap-2 border-t border-fog/70 pt-2.5"
                   >
                     {column.cell(row)}
-                  </span>
-                </div>
-              ))}
+                  </div>
+                ) : (
+                  <div key={column.key} className="flex items-start justify-between gap-3">
+                    <span className="shrink-0 text-label text-ink-600">{column.header}</span>
+                    <span
+                      className={cn(
+                        "min-w-0 break-words text-right text-base text-ink",
+                        column.numeric && "font-mono text-label",
+                      )}
+                    >
+                      {column.cell(row)}
+                    </span>
+                  </div>
+                ),
+              )}
           </div>
         ))}
       </div>

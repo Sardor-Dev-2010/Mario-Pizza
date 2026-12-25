@@ -48,7 +48,11 @@ export function SidebarSection({
           aria-current={isActive ? "page" : undefined}
           className={cn(
             "flex min-h-11 flex-1 items-center gap-3 rounded-input text-label font-semibold transition-colors",
-            drawer ? "px-3" : "justify-center px-2 lg:justify-start lg:px-3",
+            drawer
+              ? "px-3"
+              : rail
+                ? "justify-center px-2 lg:justify-start lg:px-3"
+                : "justify-start px-3",
             isActive ? "bg-indigo text-white" : "text-ink-600 hover:bg-powder",
           )}
         >

@@ -11,7 +11,7 @@ import { ManagerLayout } from "@/app/layouts/ManagerLayout";
 import { OwnerLayout } from "@/app/layouts/OwnerLayout";
 import { useAuthStore } from "@/stores/auth";
 import type { UserRole } from "@/types/api";
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter, Navigate, useLocation } from "react-router-dom";
 
 import {
   AdjustmentsPage,
@@ -273,7 +273,18 @@ const legacyRedirects = [
 ].map((path) => ({ path, element: <LegacyRedirect /> }));
 
 function LegacyRedirect() {
-  return <RoleRedirect />;
+  const role = useAuthStore((s) => s.user?.role);
+  const status = useAuthStore((s) => s.status);
+  const location = useLocation();
+  if (status === "idle" || status === "loading") {
+    return (
+      <div className="py-10 text-center text-label text-ink-600" role="status">
+        Yuklanmoqda…
+      </div>
+    );
+  }
+  if (status !== "authenticated") return <Navigate to="/login" replace />;
+  return <Navigate to={`/${panelForRole(role)}${location.pathname}${location.search}`} replace />;
 }
 
 // Every top-level branch gets the app's own error screen: without it React

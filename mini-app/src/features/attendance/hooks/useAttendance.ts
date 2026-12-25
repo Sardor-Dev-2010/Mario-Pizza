@@ -96,8 +96,12 @@ export function useCheckIn() {
   const { invalidate } = useAttendanceMutations();
   return useMutation({
     mutationFn: (data: CheckInRequest) => attendanceApi.checkIn(data),
-    onSuccess: () => {
-      toast.success("Kelgan vaqtingiz yuborildi. Tasdiqlash kutilmoqda.");
+    onSuccess: (res) => {
+      toast.success(
+        res.event.status === "APPROVED"
+          ? "Kelgan vaqtingiz qayd etildi. Ish boshlandi."
+          : "Kelgan vaqtingiz yuborildi. Tasdiqlash kutilmoqda.",
+      );
       invalidate();
     },
     onError: (error) => toast.error(errorMessage(error)),
@@ -108,8 +112,12 @@ export function useCheckOut() {
   const { invalidate } = useAttendanceMutations();
   return useMutation({
     mutationFn: (data: CheckOutRequest) => attendanceApi.checkOut(data),
-    onSuccess: () => {
-      toast.success("Ketgan vaqtingiz yuborildi. Tasdiqlash kutilmoqda.");
+    onSuccess: (res) => {
+      toast.success(
+        res.event.status === "APPROVED"
+          ? "Ketgan vaqtingiz qayd etildi. Ish yakunlandi."
+          : "Ketgan vaqtingiz yuborildi. Tasdiqlash kutilmoqda.",
+      );
       invalidate();
     },
     onError: (error) => toast.error(errorMessage(error)),
