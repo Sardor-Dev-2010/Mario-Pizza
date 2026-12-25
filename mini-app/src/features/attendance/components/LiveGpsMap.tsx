@@ -64,6 +64,7 @@ export function LiveGpsMap({
               row,
               lat: row.live_location.latitude,
               lon: row.live_location.longitude,
+              accuracy: row.live_location.accuracy_meters,
               // Already human text: never run it through statusLabel().
               statusText: "Jonli joylashuv",
               event: "",
@@ -76,6 +77,7 @@ export function LiveGpsMap({
             row,
             lat: Number(event.latitude),
             lon: Number(event.longitude),
+            accuracy: null as number | null,
             statusText: statusLabel(event.gps_status),
             event: event.event_type,
             // Same colour language as the legend: inside indigo, outside amber.
@@ -133,6 +135,15 @@ export function LiveGpsMap({
     const latlngs: Array<[number, number]> = [];
     points.forEach((point) => {
       latlngs.push([point.lat, point.lon]);
+      if (point.accuracy && point.accuracy > 0 && typeof L.circle === "function") {
+        L.circle([point.lat, point.lon], {
+          radius: point.accuracy,
+          color: point.color,
+          weight: 1,
+          fillColor: point.color,
+          fillOpacity: 0.1,
+        }).addTo(markers);
+      }
       L.circleMarker([point.lat, point.lon], {
         radius: 8,
         color: "#ffffff",

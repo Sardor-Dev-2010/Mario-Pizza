@@ -17,12 +17,11 @@ logger = logging.getLogger(__name__)
 
 MODEL_NAME = "buffalo_s"
 
-# Frame quality gates: a spoofing-resistant adapter must not accept a frame it
-# cannot read well. Values are deliberately conservative.
-MIN_FACE_PIXELS = 112
-MIN_SHARPNESS = 100.0
-MIN_BRIGHTNESS = 50.0
-MAX_BRIGHTNESS = 210.0
+# Frame quality gates tuned for real mobile front cameras and indoor lighting.
+MIN_FACE_PIXELS = 80
+MIN_SHARPNESS = 35.0
+MIN_BRIGHTNESS = 35.0
+MAX_BRIGHTNESS = 225.0
 # Cosine similarity for ArcFace embeddings. Genuine same-person matches are
 # typically 0.65-0.85, different people < 0.35; 0.58 rejects lookalikes while
 # tolerating normal pose/lighting variation.

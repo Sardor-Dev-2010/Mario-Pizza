@@ -4,6 +4,7 @@ import { Camera, ScanFace } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/services/api/client";
 
 interface Props {
   label: string;
@@ -126,10 +127,8 @@ export function FaceScanner({ label, onFrame }: Props) {
       const frame = jpegPayload(canvas);
       if (!frame) throw new Error("Empty frame");
       await onFrame(frame);
-    } catch {
-      setError(
-        "Yuz tekshiruvi amalga oshmadi. Qayta urinib ko‘ring yoki qo‘lda tekshiruvni so‘rang.",
-      );
+    } catch (err) {
+      setError(errorMessage(err));
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -146,8 +145,11 @@ export function FaceScanner({ label, onFrame }: Props) {
       setError(cameraErrorMessage(new Error("Canvas unavailable")));
       return;
     }
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
+    const rawWidth = video.videoWidth || 640;
+    const rawHeight = video.videoHeight || 480;
+    const scale = Math.min(1, 640 / Math.max(rawWidth, rawHeight));
+    canvas.width = Math.max(1, Math.round(rawWidth * scale));
+    canvas.height = Math.max(1, Math.round(rawHeight * scale));
     try {
       context.drawImage(video, 0, 0, canvas.width, canvas.height);
     } catch (captureError) {

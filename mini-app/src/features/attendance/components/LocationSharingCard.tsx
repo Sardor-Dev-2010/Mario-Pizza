@@ -105,16 +105,48 @@ export function LocationSharingCard({ attendanceId }: { attendanceId: string | n
         },
         (error) => {
           if (generation.current !== current) return;
-          stop(
-            error.code === error.PERMISSION_DENIED
-              ? "Joylashuv ruxsati berilmadi. Brauzer sozlamalaridan ruxsat bering."
-              : "Joylashuv olinmadi. Qaytadan urinib ko‘ring.",
-          );
+          if (error.code === error.PERMISSION_DENIED) {
+            stop("Joylashuv ruxsati berilmadi. Brauzer sozlamalaridan ruxsat bering.");
+            return;
+          }
+          // Temporary GPS timeout or weak indoor signal: keep sharing alive and retry.
+          setLocating(false);
+          setMessage("GPS signali zaif, qayta urinilmoqda…");
+          timer.current = window.setTimeout(locate, SEND_INTERVAL_MS);
         },
         { enableHighAccuracy: true, maximumAge: 15_000, timeout: 20_000 },
       );
     locate();
   };
+
+  useEffect(() => {
+    if (!enabled || !attendanceId) return;
+    const onVisible = () => {
+      if (document.visibilityState === "visible" && enabledRef.current) {
+        navigator.geolocation?.getCurrentPosition(
+          ({ coords }) => {
+            if (!enabledRef.current) return;
+            void attendanceApi
+              .shareLocation(attendanceId, {
+                sharing: true,
+                latitude: toBackendCoordinate(coords.latitude),
+                longitude: toBackendCoordinate(coords.longitude),
+                accuracy_meters: Math.max(1, Math.round(coords.accuracy)),
+              })
+              .then((res) => {
+                setLastSentAt(res.updated_at);
+                setMessage(null);
+              })
+              .catch(() => undefined);
+          },
+          () => undefined,
+          { enableHighAccuracy: true, maximumAge: 10_000, timeout: 10_000 },
+        );
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [enabled, attendanceId]);
 
   return (
     <Card>
