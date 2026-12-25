@@ -114,6 +114,8 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
     date_to: date || undefined,
     branch_id: branchId || undefined,
     attendance_status: attendanceStatus || undefined,
+    is_active: true,
+    employment_status: "ACTIVE",
     page,
     page_size: pageSize,
     ordering: "full_name",
@@ -124,10 +126,12 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
     placeholderData: (previous) => previous,
   });
 
-  // This table is a workforce roster: only EMPLOYEE-role staff belong in it.
-  // Owners and managers are shown in their own directories, not as workers.
+  // This table is a workforce roster: only active EMPLOYEE-role staff belong in it.
+  // Owners, managers, and deactivated accounts are excluded.
   const isEmployeeRow = (row: EmployeeDirectoryRow) =>
-    (row.role ?? "").toUpperCase() === "EMPLOYEE";
+    (row.role ?? "").toUpperCase() === "EMPLOYEE" &&
+    row.is_active !== false &&
+    row.employment_status === "ACTIVE";
   const rows = (list.data?.results ?? []).filter(isEmployeeRow);
   const matchesAttendance = (row: EmployeeDirectoryRow) =>
     attendanceStatus === ""

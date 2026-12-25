@@ -72,7 +72,7 @@ def propose_late_fine(record, actor) -> None:
     """Create the LATE deduction immediately after an auto-approved check-in."""
     from apps.accounts.selectors import is_commission_staff
 
-    if not record.shift_id or is_commission_staff(record.employee):
+    if is_commission_staff(record.employee):
         return
     if record.proposals.filter(reason_code="LATE").exists():
         return

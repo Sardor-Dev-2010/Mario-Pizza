@@ -119,6 +119,19 @@ def normalize_coordinate(value: Any) -> Decimal | None:
 AUTO_APPROVED_GPS_STATUSES = frozenset(GPSStatus.values)
 
 
+def _scheduled_start_for(record: AttendanceRecord) -> datetime | None:
+    """Return scheduled start datetime from Shift, or EmployeeProfile.work_start."""
+    if record.shift_id and record.shift is not None:
+        return record.shift.start
+    profile = getattr(record.employee, "employee_profile", None)
+    if profile is not None and profile.work_start is not None:
+        from zoneinfo import ZoneInfo
+
+        tz_name = getattr(record.branch, "timezone", None) or "Asia/Tashkent"
+        return datetime.combine(record.work_date, profile.work_start, tzinfo=ZoneInfo(tz_name))
+    return None
+
+
 def _personal_event_message(
     *,
     record: AttendanceRecord,
@@ -137,13 +150,15 @@ def _personal_event_message(
         else gps_status
     )
     late_minutes = 0
-    if event.event_type == AttendanceEventType.CHECK_IN and record.shift_id:
-        policy = get_active_policy(record.branch, at=event.occurred_at)
-        grace = policy.grace_period_minutes if policy else 0
-        late_minutes = max(
-            0,
-            int(((event.occurred_at - record.shift.start).total_seconds() / 60 - grace) + 0.5),
-        )
+    if event.event_type == AttendanceEventType.CHECK_IN:
+        scheduled_start = _scheduled_start_for(record)
+        if scheduled_start is not None:
+            policy = get_active_policy(record.branch, at=event.occurred_at)
+            grace = policy.grace_period_minutes if policy else 0
+            late_minutes = max(
+                0,
+                int(((event.occurred_at - scheduled_start).total_seconds() / 60 - grace) + 0.5),
+            )
     if event.event_type == AttendanceEventType.CHECK_IN:
         title = "Kechikib keldingiz" if late_minutes > 0 else "Ishga keldingiz"
         action = (
@@ -207,13 +222,15 @@ def _notify_reviewers_of_attendance_event(
         else gps_status
     )
     late_minutes = 0
-    if event.event_type == AttendanceEventType.CHECK_IN and record.shift_id:
-        policy = get_active_policy(record.branch, at=event.occurred_at)
-        grace = policy.grace_period_minutes if policy else 0
-        late_minutes = max(
-            0,
-            int(((event.occurred_at - record.shift.start).total_seconds() / 60 - grace) + 0.5),
-        )
+    if event.event_type == AttendanceEventType.CHECK_IN:
+        scheduled_start = _scheduled_start_for(record)
+        if scheduled_start is not None:
+            policy = get_active_policy(record.branch, at=event.occurred_at)
+            grace = policy.grace_period_minutes if policy else 0
+            late_minutes = max(
+                0,
+                int(((event.occurred_at - scheduled_start).total_seconds() / 60 - grace) + 0.5),
+            )
     if event.event_type == AttendanceEventType.CHECK_IN:
         title = (
             f"{record.employee.full_name} {late_minutes} daqiqa kech qolib keldi"
@@ -833,13 +850,14 @@ def calculate_paid_break_minutes(record: AttendanceRecord) -> Decimal:
 
 
 def calculate_late_minutes(record: AttendanceRecord) -> Decimal:
-    """Lateness = max(0, check-in - shift start - configured grace period)."""
+    """Lateness = max(0, check-in - scheduled start - configured grace period)."""
     check_in = get_approved_check_in(record)
-    if check_in is None or record.shift_id is None:
+    scheduled_start = _scheduled_start_for(record)
+    if check_in is None or scheduled_start is None:
         return Decimal("0.00")
     policy = get_active_policy(record.branch, at=check_in)
     grace_minutes = policy.grace_period_minutes if policy else 0
-    late_seconds = (check_in - record.shift.start).total_seconds() - grace_minutes * 60
+    late_seconds = (check_in - scheduled_start).total_seconds() - grace_minutes * 60
     return max(
         Decimal("0.00"),
         (Decimal(str(late_seconds)) / MINUTES).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
