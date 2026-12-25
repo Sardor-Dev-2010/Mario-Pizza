@@ -122,7 +122,7 @@ export function TaskDetailPage() {
             {canAct("start") && detail.status === "OPEN" && (
               <Button
                 disabled={action.isPending}
-                onClick={() => void action.mutateAsync({ id: taskId, action: "start" })}
+                onClick={() => action.mutate({ id: taskId, action: "start" })}
               >
                 <Play size={16} aria-hidden="true" /> Boshlash
               </Button>
@@ -131,7 +131,7 @@ export function TaskDetailPage() {
               (detail.status === "IN_PROGRESS" || detail.status === "REJECTED") && (
                 <Button
                   disabled={action.isPending}
-                  onClick={() => void action.mutateAsync({ id: taskId, action: "submit" })}
+                  onClick={() => action.mutate({ id: taskId, action: "submit" })}
                 >
                   <Send size={16} aria-hidden="true" /> Tekshirishga yuborish
                 </Button>
@@ -139,7 +139,7 @@ export function TaskDetailPage() {
             {canAct("verify") && detail.status === "SUBMITTED" && (
               <Button
                 disabled={action.isPending}
-                onClick={() => void action.mutateAsync({ id: taskId, action: "verify" })}
+                onClick={() => action.mutate({ id: taskId, action: "verify" })}
               >
                 <CheckCircle2 size={16} aria-hidden="true" /> Tasdiqlash
               </Button>
@@ -157,7 +157,7 @@ export function TaskDetailPage() {
               <Button
                 variant="ghost"
                 disabled={action.isPending}
-                onClick={() => void action.mutateAsync({ id: taskId, action: "cancel" })}
+                onClick={() => action.mutate({ id: taskId, action: "cancel" })}
               >
                 <Ban size={16} aria-hidden="true" /> Bekor qilish
               </Button>
@@ -180,14 +180,14 @@ export function TaskDetailPage() {
           <TaskChecklistView
             items={detail.checklist}
             canComplete={isAssignee}
-            onComplete={(id) => void complete.mutateAsync(id)}
+            onComplete={(id) => complete.mutate(id)}
           />
           {canManage && !["COMPLETED", "CANCELLED"].includes(detail.status) && (
             <div className="flex gap-2">
               <Input
                 value={newItem}
                 onChange={(e) => setNewItem(e.target.value)}
-                placeholder="Yangi band"
+                placeholder="Yangi band…"
                 aria-label="Yangi tekshiruv bandi"
               />
               <Button
@@ -195,7 +195,7 @@ export function TaskDetailPage() {
                 disabled={addItem.isPending}
                 onClick={() => {
                   if (newItem.trim()) {
-                    void addItem.mutateAsync(newItem.trim());
+                    addItem.mutate(newItem.trim());
                     setNewItem("");
                   }
                 }}
@@ -218,7 +218,7 @@ export function TaskDetailPage() {
           <TaskComments
             comments={detail.comments}
             canComment={isAssignee || canManage}
-            onSubmit={(message) => void comment.mutateAsync(message)}
+            onSubmit={(message) => comment.mutate(message)}
           />
         </CardContent>
       </Card>
@@ -235,9 +235,7 @@ export function TaskDetailPage() {
       <RejectDialog
         open={rejecting}
         onClose={() => setRejecting(false)}
-        onConfirm={(reason) =>
-          void action.mutateAsync({ id: taskId, action: "reject", payload: { reason } })
-        }
+        onConfirm={(reason) => action.mutate({ id: taskId, action: "reject", payload: { reason } })}
       />
     </Page>
   );

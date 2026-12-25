@@ -84,7 +84,12 @@ export function EmployeePasswordResetDialog({
           </p>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" onClick={() => void copy()}>
-              {copied ? <Check size={18} /> : <Copy size={18} />} {copied ? "Nusxalandi" : "Copy"}
+              {copied ? (
+                <Check size={18} aria-hidden="true" />
+              ) : (
+                <Copy size={18} aria-hidden="true" />
+              )}{" "}
+              {copied ? "Nusxalandi" : "Nusxalash"}
             </Button>
             <Button type="button" onClick={handleClose}>
               Yopish

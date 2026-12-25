@@ -36,11 +36,10 @@ async def callback_employees(callback: CallbackQuery) -> None:
 
 @router.callback_query(lambda c: c.data == "menu_approvals")
 async def callback_approvals(callback: CallbackQuery) -> None:
+    from bot.handlers.approvals import send_approvals_overview
+
     await callback.answer("✅ Tasdiqlash bo'limi")
-    await callback.message.answer(
-        "✅ Kutilayotgan tasdiqlarni Mini App da ko'ring:",
-        reply_markup=mini_app_keyboard("MANAGER"),
-    )
+    await send_approvals_overview(callback, callback.from_user.id)
 
 
 @router.callback_query(lambda c: c.data == "menu_report")

@@ -2,7 +2,7 @@
 
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -12,6 +12,7 @@ from apps.accounts.serializers import UserProfileSerializer
 from apps.accounts.services.password_auth import (
     assign_temporary_password,
     authenticate_password,
+    change_password,
     complete_first_login,
 )
 from apps.accounts.services.tokens import issue_user_tokens
@@ -181,3 +182,36 @@ class PasswordResetView(APIView):
         return Response(
             {"temporary_password": raw, "detail": "Vaqtinchalik parol bir marta ko‘rsatildi."}
         )
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(max_length=128, write_only=True)
+    new_password = serializers.CharField(max_length=128, write_only=True)
+    confirm_password = serializers.CharField(max_length=128, write_only=True)
+
+
+class ChangePasswordView(APIView):
+    """Self-service password change for an authenticated user."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=ChangePasswordSerializer,
+        responses={200: None, 400: None},
+        description="Change your own password by providing the current one.",
+    )
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            change_password(user=request.user, **serializer.validated_data)
+        except ValidationError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        record_audit_event(
+            actor=request.user,
+            action="auth.password.changed",
+            entity_type="User",
+            entity_id=str(request.user.pk),
+            payload={},
+        )
+        return Response({"detail": "Parol o‘zgartirildi."})

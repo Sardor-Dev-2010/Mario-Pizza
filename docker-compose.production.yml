@@ -2,6 +2,45 @@
 # Usage: docker compose -f docker-compose.yml -f docker-compose.production.yml up -d --build
 # All secrets and hostnames must come from the host environment / secret manager.
 
+x-prod-env: &prod-env
+  DJANGO_ENV: production
+  DJANGO_SETTINGS_MODULE: config.settings.production
+  DEBUG: "false"
+  PORT: ${PORT:-8000}
+  HEALTHCHECK_HOST: ${HEALTHCHECK_HOST:-localhost}
+  READINESS_CHECK_CELERY: ${READINESS_CHECK_CELERY:-false}
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS}
+  CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?set CSRF_TRUSTED_ORIGINS}
+  CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?set CORS_ALLOWED_ORIGINS}
+  SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-true}
+  SECURE_HSTS_SECONDS: ${SECURE_HSTS_SECONDS:-31536000}
+  SECURE_HSTS_INCLUDE_SUBDOMAINS: ${SECURE_HSTS_INCLUDE_SUBDOMAINS:-true}
+  SECURE_HSTS_PRELOAD: ${SECURE_HSTS_PRELOAD:-true}
+  TRUST_X_FORWARDED_PROTO: ${TRUST_X_FORWARDED_PROTO:-true}
+  POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+  POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+  POSTGRES_HOST: db
+  POSTGRES_PORT: "5432"
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/1
+  CELERY_RESULT_BACKEND: redis://redis:6379/2
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}
+  TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+  TELEGRAM_AUTH_MAX_AGE_SECONDS: ${TELEGRAM_AUTH_MAX_AGE_SECONDS:-300}
+  MINI_APP_URL: ${MINI_APP_URL:?set MINI_APP_URL}
+  TELEGRAM_WEBAPP_URL: ${TELEGRAM_WEBAPP_URL:-${MINI_APP_URL}}
+  TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
+  TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+  FACE_CONSENT_TEXT_PATH: ${FACE_CONSENT_TEXT_PATH:-/docs/legal/BIOMETRIC_CONSENT_UZ.md}
+  FACE_VERIFICATION_ADAPTER: ${FACE_VERIFICATION_ADAPTER:-}
+  FACE_REKOGNITION_COLLECTION_ID: ${FACE_REKOGNITION_COLLECTION_ID:-}
+  FACE_REKOGNITION_REGION: ${FACE_REKOGNITION_REGION:-}
+  FACE_REKOGNITION_THRESHOLD: ${FACE_REKOGNITION_THRESHOLD:-90}
+  FACE_LIVENESS_ROLE_ARN: ${FACE_LIVENESS_ROLE_ARN:-}
+  FACE_LIVENESS_EXTERNAL_ID: ${FACE_LIVENESS_EXTERNAL_ID:-}
+
 services:
   db:
     ports: []
@@ -18,14 +57,20 @@ services:
     command: gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3 --timeout 60 --access-logfile -
     user: "10001:10001"
     restart: always
+    environment: *prod-env
     volumes: []
     ports: []
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health/\", timeout=3)'"]
+      test: ["CMD-SHELL", "python -c 'import os,urllib.request; h={\"Host\": os.environ.get(\"HEALTHCHECK_HOST\",\"localhost\")}; u=\"http://127.0.0.1:\"+os.environ.get(\"PORT\",\"8000\")+\"/health/\"; urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=3)'"]
       interval: 15s
       timeout: 5s
       retries: 10
       start_period: 30s
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   celery-worker:
     build:
@@ -34,7 +79,15 @@ services:
     command: celery -A config worker --loglevel=warning
     user: "10001:10001"
     restart: always
+    environment: *prod-env
     volumes: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
 
   celery-beat:
     build:
@@ -43,7 +96,15 @@ services:
     command: celery -A config beat --loglevel=warning --schedule=/tmp/celerybeat-schedule
     user: "10001:10001"
     restart: always
+    environment: *prod-env
     volumes: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
 
   telegram-bot:
     build:
@@ -52,24 +113,15 @@ services:
     command: python manage.py runbot
     user: "10001:10001"
     restart: always
+    environment: *prod-env
     volumes: []
-    environment:
-      DJANGO_ENV: production
-      DJANGO_SETTINGS_MODULE: config.settings.production
-      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY}
-      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?set ALLOWED_HOSTS}
-      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?set CSRF_TRUSTED_ORIGINS}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?set CORS_ALLOWED_ORIGINS}
-      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_HOST: db
-      POSTGRES_PORT: "5432"
-      REDIS_URL: redis://redis:6379/0
-      CELERY_BROKER_URL: redis://redis:6379/1
-      CELERY_RESULT_BACKEND: redis://redis:6379/2
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN}
-      TELEGRAM_WEBHOOK_URL: ""
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
 
   mini-app:
     build:
@@ -81,3 +133,6 @@ services:
     volumes: []
     ports:
       - "${MINI_APP_PORT:-80}:80"
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:?set VITE_API_BASE_URL}
+      VITE_FACE_LIVENESS_ENABLED: ${VITE_FACE_LIVENESS_ENABLED:-}

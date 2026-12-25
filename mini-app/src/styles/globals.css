@@ -11,38 +11,38 @@
   --font-sans: "Manrope";
   --font-mono: "JetBrains Mono";
 
-  /* --- Indigo palette (DESIGN.md §2.1/§2.2) --- */
-  --ice: #f2f6ff;
-  --mist: #e8f0ff;
-  --powder: #d0d8f0;
-  --periwinkle: #a0b0f0;
-  --cornflower: #6679e8;
-  --indigo: #6060e0;
-  --fog: #e2e8f2;
-  --ink: #252b3b;
+  /* --- Indigo palette (reference video / HR PULSE screenshots) --- */
+  --ice: #f7f8fc;
+  --mist: #eeecfd;
+  --powder: #cfcafa;
+  --periwinkle: #a9a3f5;
+  --cornflower: #7c74f0;
+  --indigo: #5b4fe9;
+  --fog: #e5e8f2;
+  --ink: #1e2330;
   --white: #ffffff;
 
-  /* brand ramp (indigo mixed toward ink) */
-  --brand-50: #f2f6ff;
-  --brand-100: #e8f0ff;
-  --brand-200: #d0d8f0;
-  --brand-300: #a0b0f0;
-  --brand-400: #6679e8;
-  --brand-500: #6060e0;
-  --brand-600: #4755ae;
-  --brand-700: #3e4a91;
-  --brand-800: #364074;
-  --brand-900: #2d3558;
+  /* brand ramp (reference indigo mixed toward ink) */
+  --brand-50: #f4f3fe;
+  --brand-100: #e8e6fd;
+  --brand-200: #cfcafa;
+  --brand-300: #a9a3f5;
+  --brand-400: #7c74f0;
+  --brand-500: #5b4fe9;
+  --brand-600: #4a3fd1;
+  --brand-700: #3d34a8;
+  --brand-800: #332c85;
+  --brand-900: #2b2568;
 
   /* cool neutral ramp */
-  --ink-200: #e2e8f2;
+  --ink-200: #e5e8f2;
   --ink-300: #cbd1dc;
   --ink-400: #7a808d;
   --ink-500: #666c7a;
   --ink-600: #545a69;
   --ink-700: #3a4050;
   --ink-800: #2e3445;
-  --ink-900: #252b3b;
+  --ink-900: #1e2330;
 
   /* aliases for back-compat with existing layout (colors only) */
   --line: var(--fog);
@@ -53,14 +53,14 @@
   --cream: var(--ice);
 
   /* status system — DESIGN.md §2.3 (in-palette) + §2.4 (approved semantic tones) */
-  --st-present-fg: #2f6b5a;
-  --st-present-bg: #e6f1ec;
-  --st-late-fg: #7a5412;
-  --st-late-bg: #f7ebcf;
-  --st-absent-fg: #a33a4b;
-  --st-absent-bg: #f8e6e9;
-  --st-off-fg: var(--ink-600);
-  --st-off-bg: var(--fog);
+  --st-present-fg: #15803d;
+  --st-present-bg: #dcfce7;
+  --st-late-fg: #b45309;
+  --st-late-bg: #fef3c7;
+  --st-absent-fg: #b91c1c;
+  --st-absent-bg: #fee2e2;
+  --st-off-fg: #475569;
+  --st-off-bg: #f1f5f9;
 
   /* semantic status tokens used by badges */
   --ok: var(--st-present-fg);
@@ -90,7 +90,8 @@
   --destructive: var(--ink);
   --destructive-foreground: var(--ice);
   --border: var(--fog);
-  --input: var(--fog);
+  /* 3.15:1 on white — WCAG 1.4.11 non-text contrast for control boundaries. */
+  --input: #8a91a5;
   --ring: var(--cornflower);
 
   /* dark mode (optional, DESIGN.md §2.6) */
@@ -130,7 +131,8 @@
   --destructive: var(--ice);
   --destructive-foreground: var(--dark-background);
   --border: var(--dark-border);
-  --input: var(--dark-border);
+  /* 3.3:1 on the dark surface (vs 1.8:1 for --dark-border). */
+  --input: #6b7389;
   --ring: var(--dark-primary-text);
   /* dark status chips (DESIGN.md §2.6) */
   --st-present-fg: var(--dark-background);
@@ -185,6 +187,21 @@ body {
   padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
 }
 
+/* Older Telegram WebViews may not support dvh; without the cap a tall dialog
+   overflows the screen and its top is clipped. Second declaration wins when supported. */
+.dialog-viewport {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+@supports not (height: 100dvh) {
+  .min-h-dvh {
+    min-height: 100vh;
+  }
+  .h-dvh {
+    height: 100vh;
+  }
+}
+
 /* Leaflet controls follow the design system: 44px targets, palette colors.
    Vendor CSS is injected after app styles, so the size override is forced. */
 .leaflet-container .leaflet-control-zoom a {
@@ -226,8 +243,8 @@ select {
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--indigo);
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
   cursor: pointer;
 }
 
@@ -300,6 +317,43 @@ p {
 
 .dark .wordmark {
   color: var(--periwinkle);
+}
+
+/* Face scanner aiming frame + sweep. Decorative only; the reduced-motion
+   block below freezes the sweep for people who ask for less motion. */
+.face-scan-frame {
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 999px rgba(30, 35, 48, 0.35);
+  border-radius: 18px;
+}
+
+@keyframes face-scan-sweep {
+  0% {
+    transform: translateY(0);
+    opacity: 0.2;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(calc(100% - 2px));
+    opacity: 0.2;
+  }
+}
+
+.face-scan-line {
+  top: 0;
+  animation: face-scan-sweep 2.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-scan-line {
+    animation: none;
+    top: 50%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

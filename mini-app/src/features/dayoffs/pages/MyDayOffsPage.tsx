@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog, Dialog, DialogFooter } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
-import { FieldError, Input, Select } from "@/components/ui/input";
+import { FieldError, Input, Label, Select } from "@/components/ui/input";
 import { DataRow } from "@/features/employee/components/MobileUI";
 import { asRows, useDebounced } from "@/hooks";
 import { dayOffsApi, type DayOffParams } from "@/services/api/dayoffs";
@@ -47,6 +47,15 @@ export function MyDayOffsPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<DayOffForm>(EMPTY_FORM);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<string | null>(null);
+
+  /**Focus the invalid control and tie the message to it through <Field error>.*/
+  function fail(id: string, message: string): void {
+    setErrorField(id);
+    setFormError(message);
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
   const [cancelling, setCancelling] = useState<DayOff | null>(null);
 
   const debouncedSearch = useDebounced(params.search ?? "", 300);
@@ -89,22 +98,27 @@ export function MyDayOffsPage() {
     setCreateOpen(false);
     setForm(EMPTY_FORM);
     setFormError(null);
+    setErrorField(null);
   }
 
   function submit(): void {
     if (!form.start_date || !form.end_date) {
-      setFormError("Boshlanish va tugash sanalari majburiy.");
+      fail("my-dayoff-start", "Boshlanish va tugash sanalari majburiy.");
       return;
     }
     if (form.end_date < form.start_date) {
-      setFormError("Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.");
+      fail("my-dayoff-end", "Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.");
       return;
     }
     setFormError(null);
+    setErrorField(null);
     createDayOff.mutate();
   }
 
   const rows = asRows(dayOffs.data);
+  const count = !Array.isArray(dayOffs.data) ? (dayOffs.data?.count ?? rows.length) : rows.length;
+  const totalPages = Math.max(1, Math.ceil(count / (params.page_size ?? 10)));
+  const page = params.page ?? 1;
 
   return (
     <Page>
@@ -127,7 +141,10 @@ export function MyDayOffsPage() {
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Qidirish" htmlFor="my-dayoff-search">
+        {/* Field would inject the id onto the wrapper div while the input keeps
+            its own, producing a duplicate id; label the input directly instead. */}
+        <div className="min-w-0">
+          <Label htmlFor="my-dayoff-search">Qidirish</Label>
           <div className="relative">
             <Search
               size={16}
@@ -140,11 +157,11 @@ export function MyDayOffsPage() {
               onChange={(event) =>
                 setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
               }
-              placeholder="Sabab bo‘yicha"
+              placeholder="Sabab bo‘yicha…"
               className="pl-9"
             />
           </div>
-        </Field>
+        </div>
         <Field label="Holat" htmlFor="my-dayoff-status">
           <Select
             id="my-dayoff-status"
@@ -192,7 +209,7 @@ export function MyDayOffsPage() {
           <EmptyState
             title="Hali so‘rovlar yo‘q"
             description="Yangi dam olish so‘rovi yarating va tasdiqlanishini kuting."
-            icon={<CalendarDays size={32} strokeWidth={1.75} />}
+            icon={<CalendarDays size={32} strokeWidth={1.75} aria-hidden="true" />}
           />
         ) : (
           <Card>
@@ -226,6 +243,29 @@ export function MyDayOffsPage() {
                   ))}
                 </ul>
               )}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between gap-2 pt-3">
+                  <Button
+                    variant="secondary"
+                    className="flex-1"
+                    disabled={page <= 1}
+                    onClick={() => setParams((previous) => ({ ...previous, page: page - 1 }))}
+                  >
+                    Oldingi
+                  </Button>
+                  <span className="shrink-0 text-label tabular-nums text-ink-600">
+                    {page} / {totalPages}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    className="flex-1"
+                    disabled={page >= totalPages}
+                    onClick={() => setParams((previous) => ({ ...previous, page: page + 1 }))}
+                  >
+                    Keyingi
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
         )}
@@ -234,7 +274,11 @@ export function MyDayOffsPage() {
       <Dialog open={createOpen} onClose={closeDialog} title="Yangi dam olish so‘rovi">
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Boshlanish" htmlFor="my-dayoff-start">
+            <Field
+              label="Boshlanish"
+              htmlFor="my-dayoff-start"
+              error={errorField === "my-dayoff-start" ? (formError ?? undefined) : undefined}
+            >
               <Input
                 id="my-dayoff-start"
                 type="date"
@@ -242,7 +286,11 @@ export function MyDayOffsPage() {
                 onChange={(event) => setForm({ ...form, start_date: event.target.value })}
               />
             </Field>
-            <Field label="Tugash" htmlFor="my-dayoff-end">
+            <Field
+              label="Tugash"
+              htmlFor="my-dayoff-end"
+              error={errorField === "my-dayoff-end" ? (formError ?? undefined) : undefined}
+            >
               <Input
                 id="my-dayoff-end"
                 type="date"
@@ -273,10 +321,10 @@ export function MyDayOffsPage() {
               id="my-dayoff-reason"
               value={form.reason}
               onChange={(event) => setForm({ ...form, reason: event.target.value })}
-              placeholder="Sababni yozing"
+              placeholder="Sababni yozing…"
             />
           </Field>
-          {formError && <FieldError message={formError} />}
+          {formError && !errorField && <FieldError message={formError} />}
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={closeDialog}>
               Bekor qilish

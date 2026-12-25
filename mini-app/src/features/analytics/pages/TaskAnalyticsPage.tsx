@@ -77,7 +77,7 @@ export function TaskAnalyticsPage() {
                 bare
                 title="Vazifa yo‘q"
                 description="Tanlangan davrda vazifa yaratilmagan."
-                icon={<ListTodo size={28} strokeWidth={1.75} />}
+                icon={<ListTodo size={28} strokeWidth={1.75} aria-hidden="true" />}
               />
             )}
             <p className="mt-4 rounded-input border border-fog bg-mist px-4 py-3 text-caption text-ink-600">

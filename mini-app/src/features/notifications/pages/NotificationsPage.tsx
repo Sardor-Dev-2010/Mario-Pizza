@@ -11,7 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { PageHeader } from "@/components/data-display";
@@ -20,6 +20,7 @@ import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
+import { Dialog } from "@/components/ui/dialog";
 import { Pagination } from "@/components/ui/pagination";
 import { Switch } from "@/components/ui/switch";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -29,8 +30,10 @@ import { useAuthStore } from "@/stores/auth";
 import { errorMessage } from "@/services/api/client";
 import { notificationsApi } from "@/services/api/notifications";
 import { toast } from "@/stores/ui";
-import type { NotificationChannel } from "@/types/api";
-import { formatDateTime, EMPTY_TEXT } from "@/utils/format";
+import type { AppNotification, NotificationChannel } from "@/types/api";
+import { formatDateTime } from "@/utils/format";
+import { statusLabel } from "@/utils/labels";
+import { notificationBodyUz } from "../notificationText";
 import { cn } from "@/utils/cn";
 
 const channels: NotificationChannel[] = ["IN_APP", "PUSH", "EMAIL", "SMS"];
@@ -73,8 +76,10 @@ function ChannelState({ availability }: { availability: Availability }) {
 
 export function NotificationsPage() {
   const client = useQueryClient();
+  const navigate = useNavigate();
   const role = useAuthStore((state) => state.user?.role) ?? "EMPLOYEE";
   const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<AppNotification | null>(null);
   const list = useQuery({
     queryKey: ["notifications", "list", page],
     queryFn: () => notificationsApi.list({ page, page_size: 50 }),
@@ -111,8 +116,18 @@ export function NotificationsPage() {
   });
 
   const rows = asRows(list.data);
+  // The dialog follows the list: marking a row read updates its badge at once.
+  const selectedRow = selected ? (rows.find((row) => row.id === selected.id) ?? selected) : null;
+  // Only manager and owner panels have an approval queue.
+  const canOpenApprovals = role === "OWNER" || role === "MANAGER";
   const hasNext = !Array.isArray(list.data) && Boolean(list.data?.next);
   const unread = unreadCount.data?.unread ?? 0;
+
+  /**One press both opens the detail and clears the unread dot.*/
+  function openNotification(row: AppNotification) {
+    setSelected(row);
+    if (!row.read_at) markRead.mutate(row.id);
+  }
 
   return (
     <Page>
@@ -122,7 +137,7 @@ export function NotificationsPage() {
         actions={
           <Button
             variant="secondary"
-            onClick={() => void markAll.mutateAsync()}
+            onClick={() => markAll.mutate()}
             disabled={!unread}
             loading={markAll.isPending}
           >
@@ -144,7 +159,7 @@ export function NotificationsPage() {
               <EmptyState
                 title="Xabar yo‘q"
                 description="Yangi bildirishnomalar shu yerda paydo bo‘ladi."
-                icon={<BellOff size={32} strokeWidth={1.75} />}
+                icon={<BellOff size={32} strokeWidth={1.75} aria-hidden="true" />}
               />
             )}
             <ul className="divide-y divide-fog">
@@ -156,7 +171,11 @@ export function NotificationsPage() {
                     !row.read_at && "bg-ice/60",
                   )}
                 >
-                  <div className="flex min-w-0 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openNotification(row)}
+                    className="flex min-w-0 flex-1 gap-3 text-left"
+                  >
                     <span
                       aria-hidden="true"
                       className={cn(
@@ -180,21 +199,23 @@ export function NotificationsPage() {
                           </StatusBadge>
                         )}
                       </div>
-                      <p className="mt-1 text-base text-ink-600">{row.body || EMPTY_TEXT}</p>
+                      <p className="mt-1 break-words text-base text-ink-600">
+                        {notificationBodyUz(row.body)}
+                      </p>
                       <p className="mt-1 flex flex-wrap items-center gap-x-2 font-mono text-caption tabular-nums text-ink-600">
                         <span>{formatDateTime(row.created_at)}</span>
                         <span aria-hidden="true">·</span>
-                        <span className="font-sans">{row.type_label}</span>
+                        <span className="font-sans">{statusLabel(row.type)}</span>
                       </p>
                     </div>
-                  </div>
+                  </button>
                   {!row.read_at && (
                     <Tooltip content="O‘qilgan deb belgilash" side="top">
                       <Button
                         variant="ghost"
                         size="icon"
                         aria-label="O‘qilgan deb belgilash"
-                        onClick={() => void markRead.mutateAsync(row.id)}
+                        onClick={() => markRead.mutate(row.id)}
                       >
                         <CheckCheck size={18} aria-hidden="true" />
                       </Button>
@@ -241,7 +262,7 @@ export function NotificationsPage() {
                       id={`notification-channel-${channel}`}
                       checked={enabled}
                       disabled={availability === "loading" || availability === "error"}
-                      onChange={(next) => void updatePref.mutateAsync({ channel, enabled: next })}
+                      onChange={(next) => updatePref.mutate({ channel, enabled: next })}
                       label={CHANNEL_LABELS[channel]}
                     />
                   </li>
@@ -251,6 +272,54 @@ export function NotificationsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selectedRow?.title ?? "Bildirishnoma"}
+      >
+        {selectedRow && (
+          <div className="space-y-4">
+            <p className="whitespace-pre-line break-words text-base text-ink-600">
+              {notificationBodyUz(selectedRow.body)}
+            </p>
+            <dl className="divide-y divide-fog rounded-input bg-mist px-4 text-label">
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-ink-600">Turi</dt>
+                <dd>{statusLabel(selectedRow.type)}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-ink-600">Vaqti</dt>
+                <dd className="tabular-nums">{formatDateTime(selectedRow.created_at)}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-ink-600">Filial</dt>
+                <dd className="truncate">{selectedRow.branch_name}</dd>
+              </div>
+              <div className="flex justify-between gap-3 py-2">
+                <dt className="text-ink-600">Holat</dt>
+                <dd>{selectedRow.read_at ? "O‘qilgan" : "Yangi"}</dd>
+              </div>
+            </dl>
+            <div className="flex flex-wrap justify-end gap-2">
+              {canOpenApprovals &&
+                (selectedRow.type === "MANUAL_REVIEW" || selectedRow.type === "VERIFICATION") && (
+                  <Button
+                    onClick={() => {
+                      setSelected(null);
+                      navigate(panelPath(role, "/approvals"));
+                    }}
+                  >
+                    Tasdiqlash navbatini ochish
+                  </Button>
+                )}
+              <Button variant="secondary" onClick={() => setSelected(null)}>
+                Yopish
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
     </Page>
   );
 }

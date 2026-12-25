@@ -15,6 +15,8 @@ from apps.compensation.views import (
     PayrollPeriodListView,
     PayrollRecordDetailView,
     PayrollRecordListView,
+    PenaltyRuleDetailView,
+    PenaltyRuleListView,
     PolicyView,
     SalaryActivateView,
     SalaryDetailView,
@@ -23,6 +25,12 @@ from apps.compensation.views import (
 
 urlpatterns = [
     path("policy/", PolicyView.as_view(), name="compensation-policy"),
+    path("penalty-rules/", PenaltyRuleListView.as_view(), name="compensation-penalty-rules"),
+    path(
+        "penalty-rules/<uuid:rule_id>/",
+        PenaltyRuleDetailView.as_view(),
+        name="compensation-penalty-rule-detail",
+    ),
     path("salaries/", SalaryListView.as_view(), name="compensation-salary-list"),
     path(
         "salaries/<uuid:salary_id>/", SalaryDetailView.as_view(), name="compensation-salary-detail"

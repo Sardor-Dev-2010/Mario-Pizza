@@ -7,6 +7,7 @@ import type {
   AttendanceEvent,
   AttendanceSummary,
   BreakRecord,
+  ExcuseRequest,
   Paginated,
   SessionCalculations,
   ApiListParams,
@@ -111,8 +112,22 @@ export const attendanceApi = {
       endpoints.attendance.checkOut,
       data,
     ),
-  approve: (id: string, decision: ApprovalDecision, note: string) =>
-    api.post<unknown>(endpoints.attendance.approve(id), { decision, note }),
+  approve: (
+    id: string,
+    decision: ApprovalDecision,
+    note: string,
+    excusedMinutes?: number | null,
+    excuseReason?: string,
+  ) =>
+    api.post<unknown>(endpoints.attendance.approve(id), {
+      decision,
+      note,
+      // Omitted entirely unless the approver typed a value: the backend keeps
+      // the record's current excuse in that case.
+      ...(excusedMinutes === undefined || excusedMinutes === null
+        ? {}
+        : { excused_minutes: excusedMinutes, excuse_reason: excuseReason ?? "" }),
+    }),
   reject: (id: string, note: string) =>
     api.post<AttendanceEvent>(endpoints.attendance.reject(id), { note }),
   startBreak: (id: string, isPaid: boolean, notes: string) =>
@@ -122,4 +137,18 @@ export const attendanceApi = {
   calculations: (id: string) => api.get<SessionCalculations>(endpoints.attendance.calculations(id)),
   shareLocation: (id: string, data: LocationShareRequest) =>
     api.post<LocationShareResponse>(endpoints.attendance.location(id), data),
+  excuseRequests: (params?: ApiListParams) =>
+    api.get<Paginated<ExcuseRequest> | ExcuseRequest[]>(endpoints.attendance.excuseRequests, {
+      params,
+    }),
+  createExcuseRequest: (data: {
+    branch_id: string;
+    work_date: string;
+    minutes: number;
+    reason: string;
+  }) => api.post<ExcuseRequest>(endpoints.attendance.excuseRequests, data),
+  cancelExcuseRequest: (id: string) =>
+    api.post<ExcuseRequest>(endpoints.attendance.excuseCancel(id), {}),
+  reviewExcuseRequest: (id: string, decision: "APPROVED" | "REJECTED", note: string) =>
+    api.post<ExcuseRequest>(endpoints.attendance.excuseReview(id), { decision, note }),
 };

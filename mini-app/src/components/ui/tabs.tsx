@@ -16,12 +16,15 @@ export function Tabs({
   value,
   onChange,
   ariaLabel = "Bo‘limlar",
+  idPrefix = "tab",
   className,
 }: {
   items: TabItem[];
   value: string;
   onChange: (value: string) => void;
   ariaLabel?: string;
+  /**Deterministic id prefix so callers can link a tab to its panel.*/
+  idPrefix?: string;
   className?: string;
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -64,6 +67,8 @@ export function Tabs({
             }}
             type="button"
             role="tab"
+            id={`${idPrefix}-tab-${item.value}`}
+            aria-controls={`${idPrefix}-panel-${item.value}`}
             aria-selected={selected}
             tabIndex={item.value === focusable ? 0 : -1}
             disabled={item.disabled}

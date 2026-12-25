@@ -124,3 +124,28 @@ def test_invitation_api_scoped(manager, employee, other_branch):
     )
     response = api(manager).post(f"/api/v1/employees/{outsider.pk}/invitation/", {}, format="json")
     assert response.status_code == 404
+
+
+def test_self_link_token_endpoint_returns_deep_link(employee, settings):
+    settings.TELEGRAM_BOT_USERNAME = "MarioPizzaWorktimeBot"
+    response = api(employee).post("/api/v1/auth/telegram/link-token/", {}, format="json")
+
+    assert response.status_code == 200
+    assert response.data["token"]
+    assert response.data["link_url"].startswith("https://t.me/MarioPizzaWorktimeBot?start=")
+    assert response.data["expires_at"]
+
+
+def test_self_link_token_rejected_for_already_linked_user(employee):
+    employee.telegram_id = 555001
+    employee.save(update_fields=["telegram_id"])
+
+    response = api(employee).post("/api/v1/auth/telegram/link-token/", {}, format="json")
+
+    assert response.status_code == 400
+    assert "ulangan" in response.data["detail"]
+
+
+def test_self_link_token_requires_authentication():
+    response = APIClient().post("/api/v1/auth/telegram/link-token/", {}, format="json")
+    assert response.status_code == 401

@@ -14,7 +14,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q, Sum
 from django.utils import timezone
 
-from apps.accounts.models import BranchMembership
+from apps.accounts.models import BranchMembership, BranchRole, Role, User
 from apps.attendance.models import (
     ApprovalDecision,
     AttendanceApproval,
@@ -25,6 +25,8 @@ from apps.attendance.models import (
     AttendanceRecordStatus,
     AttendanceVerification,
     BreakRecord,
+    ExcuseRequest,
+    ExcuseRequestStatus,
     GPSStatus,
     VerificationMethod,
     VerificationStatus,
@@ -40,6 +42,8 @@ from apps.branches.services import assert_branch_access
 from common.exceptions.domain import ConflictError, PermissionDeniedError, ValidationError
 
 MINUTES = Decimal("60")
+# Hard cap for manager-granted excuse minutes per day (matches the DB check).
+MAX_EXCUSED_MINUTES = 240
 
 
 def _minutes_between(start: datetime, end: datetime) -> Decimal:
@@ -92,6 +96,8 @@ def create_attendance_record(
         record.save()
     except (DjangoValidationError, IntegrityError) as exc:
         raise ConflictError("An active attendance record already exists.") from exc
+    # A permission approved before the employee even checked in still counts.
+    _sync_excuse_to_record(employee=employee, work_date=work_date, actor=employee)
     return record
 
 
@@ -110,6 +116,70 @@ def normalize_coordinate(value: Any) -> Decimal | None:
     return Decimal(str(value)).quantize(_COORDINATE_QUANTUM)
 
 
+AUTO_APPROVED_GPS_STATUSES = frozenset(
+    {
+        GPSStatus.VERIFIED_INSIDE,
+        GPSStatus.LOCATION_UNAVAILABLE,
+        GPSStatus.LOCATION_PERMISSION_DENIED,
+    }
+)
+
+
+def _personal_event_message(
+    *,
+    record: AttendanceRecord,
+    event: AttendanceEvent,
+    gps_status: str,
+    auto_approved: bool = True,
+    is_courier: bool = False,
+):
+    """Personal Uzbek message delivered to the employee's Telegram bot."""
+    first_name = (record.employee.full_name or "Xodim").split()[0]
+    gps_label = (
+        "Yo‘lda (yetkazuvchi)"
+        if is_courier
+        else GPSStatus(gps_status).label
+        if gps_status in GPSStatus.values
+        else gps_status
+    )
+    late_minutes = 0
+    if event.event_type == AttendanceEventType.CHECK_IN and record.shift_id:
+        policy = get_active_policy(record.branch, at=event.occurred_at)
+        grace = policy.grace_period_minutes if policy else 0
+        late_minutes = max(
+            0,
+            int(((event.occurred_at - record.shift.start).total_seconds() / 60 - grace) + 0.5),
+        )
+    if event.event_type == AttendanceEventType.CHECK_IN:
+        title = "Kechikib keldingiz" if late_minutes > 0 else "Ishga keldingiz"
+        action = (
+            f"bugun {late_minutes} daqiqa kech qolib ishga keldingiz"
+            if late_minutes > 0
+            else "bugun ishga keldingiz"
+        )
+    else:
+        title = "Ishdan chiqdingiz"
+        action = "bugun ishdan chiqdingiz"
+    status_note = (
+        (
+            (
+                "Yetkazuvchi sifatida ish avtomatik boshlandi."
+                if is_courier
+                else "Ish avtomatik boshlandi."
+            )
+            if event.event_type == AttendanceEventType.CHECK_IN
+            else "Ish yakunlandi."
+        )
+        if auto_approved
+        else "Holat tasdiqlashni kutmoqda."
+    )
+    body = (
+        f"Hurmatli {first_name}, {action}. "
+        f"{record.work_date:%d.%m.%Y} · joylashuv: {gps_label}. {status_note}"
+    )
+    return title, body
+
+
 @transaction.atomic
 def submit_attendance_event(
     *,
@@ -124,6 +194,7 @@ def submit_attendance_event(
     distance_meters: Decimal | None = None,
     gps_status: str | None = None,
 ) -> AttendanceEvent:
+    caller_record = record
     record = AttendanceRecord.objects.select_for_update().get(pk=record.pk)
     if event_type not in AttendanceEventType.values:
         raise ValidationError(f"Invalid event type: {event_type}")
@@ -164,6 +235,9 @@ def submit_attendance_event(
         distance_meters=distance_meters,
         idempotency_key=idempotency_key,
     )
+    profile = getattr(record.employee, "employee_profile", None)
+    is_courier = bool(profile is not None and profile.is_courier)
+    auto_approved = is_courier or gps_status in AUTO_APPROVED_GPS_STATUSES
     try:
         event.full_clean()
         event.save()
@@ -172,31 +246,321 @@ def submit_attendance_event(
             employee_id=record.employee_id,
             branch_id=record.branch_id,
             verification_status=(
-                VerificationStatus.VERIFIED if gps_verified else VerificationStatus.MANUAL_REVIEW
+                VerificationStatus.VERIFIED if auto_approved else VerificationStatus.MANUAL_REVIEW
             ),
             verification_method=VerificationMethod.GPS,
             face_verification_status="NOT_RUN",
             gps_verification_status=gps_status,
-            review_reason="" if gps_verified else str(gps_status),
+            review_reason="" if auto_approved else str(gps_status),
         )
         from apps.notifications.integrations import safe_create_notification
         from apps.notifications.models import NotificationType
 
+        title, body = _personal_event_message(
+            record=record,
+            event=event,
+            gps_status=gps_status,
+            auto_approved=auto_approved,
+            is_courier=is_courier,
+        )
         safe_create_notification(
             recipient=record.employee,
             branch=record.branch,
-            type=NotificationType.VERIFICATION if gps_verified else NotificationType.MANUAL_REVIEW,
-            title="Davomat tekshiruvi" if gps_verified else "Davomat tekshiruvi kerak",
-            body=f"{record.work_date} {event_type} {gps_status}",
+            type=NotificationType.VERIFICATION if auto_approved else NotificationType.MANUAL_REVIEW,
+            title=title,
+            body=body,
         )
+        if auto_approved:
+            reason = "courier_on_road" if is_courier else "employee_check_in_out_gps_ok"
+            if auto_approve_attendance_event(event=event, reason=reason):
+                # The auto-approval works on locked DB rows; refresh the caller's
+                # instances so API responses and in-memory callers see APPROVED/OPEN.
+                event.refresh_from_db()
+                record.refresh_from_db()
+                caller_record.refresh_from_db()
     except (DjangoValidationError, IntegrityError) as exc:
         raise ConflictError("A pending event of this type already exists.") from exc
     return event
 
 
 @transaction.atomic
+def auto_approve_attendance_event(
+    *, event: AttendanceEvent, reason: str = "automatic_verification"
+) -> bool:
+    """Approve check-in/check-out immediately without waiting for a manager.
+
+    When location is inside the geofence, unavailable, or permission-denied,
+    the employee's own event opens/closes the work session at once. Lateness
+    and fine proposals are calculated at the same moment.
+    """
+    locked = AttendanceEvent.objects.select_for_update().select_related("record").get(pk=event.pk)
+    if locked.status != AttendanceEventStatus.PENDING:
+        return False
+    record = AttendanceRecord.objects.select_for_update().get(pk=locked.record_id)
+    profile = getattr(record.employee, "employee_profile", None)
+    is_courier = bool(profile is not None and profile.is_courier)
+    if not is_courier and locked.gps_status not in AUTO_APPROVED_GPS_STATUSES:
+        return False
+    locked.status = AttendanceEventStatus.APPROVED
+    locked.save(update_fields=["status", "updated_at"])
+    record.status = (
+        AttendanceRecordStatus.OPEN
+        if locked.event_type == AttendanceEventType.CHECK_IN
+        else AttendanceRecordStatus.CLOSED
+    )
+    record.save(update_fields=["status", "updated_at"])
+    AttendanceVerification.objects.filter(event=locked).update(
+        verification_status=VerificationStatus.VERIFIED
+    )
+    record_audit_event(
+        actor=record.employee,
+        action="attendance.auto_approved",
+        entity_type="AttendanceEvent",
+        entity_id=str(locked.pk),
+        payload={
+            "reason": reason,
+            "event_type": locked.event_type,
+            "gps_status": locked.gps_status,
+        },
+        branch=record.branch,
+    )
+    from apps.compensation.services.shift_proposals import propose_for_shift, propose_late_fine
+
+    if locked.event_type == AttendanceEventType.CHECK_IN:
+        propose_late_fine(record, record.employee)
+    elif record.status == AttendanceRecordStatus.CLOSED and record.shift_id:
+        propose_for_shift(record, record.employee)
+    return True
+
+
+def _apply_excuse(*, record: AttendanceRecord, actor, minutes: int, reason: str = "") -> None:
+    """Store manager-granted excuse minutes on a record (caller checked access)."""
+    minutes = int(minutes)
+    if minutes < 0 or minutes > MAX_EXCUSED_MINUTES:
+        raise ValidationError(f"Ruxsat 0 dan {MAX_EXCUSED_MINUTES} daqiqagacha bo‘lishi mumkin.")
+    reason = (reason or "").strip()
+    if minutes == record.excused_minutes and reason == record.excuse_reason:
+        return
+    from datetime import timedelta
+
+    record.excused_minutes = minutes
+    # The permission window starts when the manager grants it. If the employee
+    # arrives later than that window, the extra minutes are fined.
+    record.excused_until = timezone.now() + timedelta(minutes=minutes) if minutes else None
+    record.excuse_reason = reason
+    record.excused_by = actor
+    record.excused_at = timezone.now()
+    record.save(
+        update_fields=[
+            "excused_minutes",
+            "excused_until",
+            "excuse_reason",
+            "excused_by",
+            "excused_at",
+            "updated_at",
+        ]
+    )
+    record_audit_event(
+        actor=actor,
+        action="attendance.excuse.set",
+        entity_type="AttendanceRecord",
+        entity_id=str(record.pk),
+        payload={"excused_minutes": minutes, "reason": reason[:200]},
+        branch=record.branch,
+    )
+
+
+def approved_excuse_minutes(employee, work_date) -> int:
+    """Total approved permission minutes for one employee and day."""
+    from django.db.models import Sum
+
+    return (
+        ExcuseRequest.objects.filter(
+            employee=employee,
+            work_date=work_date,
+            status=ExcuseRequestStatus.APPROVED,
+        ).aggregate(total=Sum("minutes"))["total"]
+        or 0
+    )
+
+
+def _sync_excuse_to_record(*, employee, work_date, actor) -> AttendanceRecord | None:
+    """Copy approved request minutes onto the day's record (single source for fines)."""
+    record = (
+        AttendanceRecord.objects.select_for_update()
+        .filter(employee=employee, work_date=work_date)
+        .exclude(status=AttendanceRecordStatus.REJECTED)
+        .order_by("-created_at")
+        .first()
+    )
+    if record is None:
+        return None
+    latest = (
+        ExcuseRequest.objects.filter(
+            employee=employee, work_date=work_date, status=ExcuseRequestStatus.APPROVED
+        )
+        .order_by("-reviewed_at")
+        .first()
+    )
+    _apply_excuse(
+        record=record,
+        actor=actor,
+        minutes=approved_excuse_minutes(employee, work_date),
+        reason=latest.reason if latest else "",
+    )
+    return record
+
+
+@transaction.atomic
+def create_excuse_request(
+    *, employee, branch, work_date, minutes: int, reason: str
+) -> ExcuseRequest:
+    """Employee asks a manager to excuse minutes of one work day."""
+    if not BranchMembership.objects.filter(user=employee, branch=branch, is_active=True).exists():
+        raise PermissionDeniedError("Employee is not assigned to this branch.")
+    if work_date > timezone.localdate():
+        raise ValidationError(
+            "Kelajakdagi kun uchun ruxsat so‘ralmaydi; dam olish uchun so‘rov yuboring."
+        )
+    if minutes < 1 or minutes > MAX_EXCUSED_MINUTES:
+        raise ValidationError(f"Ruxsat 1 dan {MAX_EXCUSED_MINUTES} daqiqagacha bo‘lishi mumkin.")
+    reason = (reason or "").strip()
+    if not reason:
+        raise ValidationError("Ruxsat sababini yozing.")
+    if ExcuseRequest.objects.filter(
+        employee=employee,
+        work_date=work_date,
+        status__in=(ExcuseRequestStatus.PENDING, ExcuseRequestStatus.APPROVED),
+    ).exists():
+        raise ConflictError("Bu kun uchun allaqachon faol ruxsat so‘rovi bor.")
+    request = ExcuseRequest.objects.create(
+        employee=employee,
+        branch=branch,
+        work_date=work_date,
+        minutes=minutes,
+        reason=reason,
+    )
+    record_audit_event(
+        actor=employee,
+        action="attendance.excuse.requested",
+        entity_type="ExcuseRequest",
+        entity_id=str(request.pk),
+        payload={"work_date": str(work_date), "minutes": minutes},
+        branch=branch,
+    )
+    _notify_reviewers_of_excuse(request)
+    return request
+
+
+def _notify_reviewers_of_excuse(request: ExcuseRequest) -> None:
+    """Notify branch managers and owners with inline approve/reject actions."""
+    from apps.notifications.integrations import safe_create_notification
+    from apps.notifications.models import NotificationPreference, NotificationType
+
+    reviewers = {user.pk: user for user in User.objects.filter(role=Role.OWNER, is_active=True)}
+    for membership in BranchMembership.objects.filter(
+        branch=request.branch, is_active=True, role=BranchRole.MANAGER
+    ).select_related("user"):
+        reviewers.setdefault(membership.user.pk, membership.user)
+    disabled = set(
+        NotificationPreference.objects.filter(
+            user__in=reviewers.values(), channel="PUSH", is_enabled=False
+        ).values_list("user_id", flat=True)
+    )
+    title = "Ruxsat so‘rovi kutilmoqda"
+    body = (
+        f"{request.employee.full_name} · {request.work_date:%d.%m.%Y} · "
+        f"{request.minutes} daqiqa: {request.reason[:160]}"
+    )
+    for reviewer in reviewers.values():
+        if reviewer.pk in disabled:
+            continue
+        safe_create_notification(
+            recipient=reviewer,
+            branch=request.branch,
+            type=NotificationType.MANUAL_REVIEW,
+            title=title,
+            body=body,
+            action_type="EXCUSE_REQUEST",
+            action_object_id=str(request.pk),
+        )
+
+
+@transaction.atomic
+def review_excuse_request(*, request_id, actor, decision: str, note: str = "") -> ExcuseRequest:
+    """Manager approves or rejects a permission request; approval waives fines."""
+    request = ExcuseRequest.objects.select_for_update().filter(pk=request_id).first()
+    if request is None:
+        raise ValidationError("Ruxsat so‘rovi topilmadi.")
+    assert_branch_access(actor, request.branch, require_manager=True)
+    if request.status != ExcuseRequestStatus.PENDING:
+        raise ConflictError("Faqat kutilayotgan so‘rov ko‘rib chiqiladi.")
+    if actor.pk == request.employee_id:
+        raise PermissionDeniedError("O‘zingizning ruxsat so‘rovingizni tasdiqlay olmaysiz.")
+    if decision not in (ExcuseRequestStatus.APPROVED, ExcuseRequestStatus.REJECTED):
+        raise ValidationError(f"Noto‘g‘ri qaror: {decision}")
+
+    request.status = decision
+    request.reviewed_by = actor
+    request.reviewed_at = timezone.now()
+    request.review_note = (note or "").strip()
+    request.save(
+        update_fields=["status", "reviewed_by", "reviewed_at", "review_note", "updated_at"]
+    )
+
+    if decision == ExcuseRequestStatus.APPROVED:
+        record = _sync_excuse_to_record(
+            employee=request.employee, work_date=request.work_date, actor=actor
+        )
+        if record is not None:
+            from apps.compensation.services.shift_proposals import refresh_late_proposal
+
+            refresh_late_proposal(record=record, actor=actor)
+
+    record_audit_event(
+        actor=actor,
+        action=f"attendance.excuse.{decision.lower()}",
+        entity_type="ExcuseRequest",
+        entity_id=str(request.pk),
+        payload={
+            "work_date": str(request.work_date),
+            "minutes": request.minutes,
+            "note": note[:200],
+        },
+        branch=request.branch,
+    )
+    return request
+
+
+@transaction.atomic
+def cancel_excuse_request(*, request: ExcuseRequest, actor) -> ExcuseRequest:
+    """The employee withdraws their own pending request."""
+    request = ExcuseRequest.objects.select_for_update().get(pk=request.pk)
+    if request.employee_id != actor.pk:
+        raise PermissionDeniedError("Faqat o‘z so‘rovingizni bekor qila olasiz.")
+    if request.status != ExcuseRequestStatus.PENDING:
+        raise ConflictError("Faqat kutilayotgan so‘rov bekor qilinadi.")
+    request.status = ExcuseRequestStatus.CANCELLED
+    request.save(update_fields=["status", "updated_at"])
+    record_audit_event(
+        actor=actor,
+        action="attendance.excuse.cancelled",
+        entity_type="ExcuseRequest",
+        entity_id=str(request.pk),
+        branch=request.branch,
+    )
+    return request
+
+
+@transaction.atomic
 def approve_event(
-    *, event: AttendanceEvent, approver, decision: str, note: str = ""
+    *,
+    event: AttendanceEvent,
+    approver,
+    decision: str,
+    note: str = "",
+    excused_minutes: int | None = None,
+    excuse_reason: str = "",
 ) -> AttendanceApproval:
     assert_branch_access(approver, event.record.branch, require_manager=True)
     locked_event = AttendanceEvent.objects.select_for_update().get(pk=event.pk)
@@ -207,6 +571,10 @@ def approve_event(
         raise ConflictError("Only a pending event can be decided.")
     if decision not in ApprovalDecision.values:
         raise ValidationError(f"Invalid decision: {decision}")
+    # The fine proposal is created when a check-out is approved, so excuse
+    # minutes must be stored in this transaction, before the status change.
+    if decision == ApprovalDecision.APPROVED and excused_minutes is not None:
+        _apply_excuse(record=record, actor=approver, minutes=excused_minutes, reason=excuse_reason)
 
     approval = AttendanceApproval.objects.create(
         event=locked_event, approver=approver, decision=decision, note=note
@@ -417,6 +785,49 @@ def calculate_late_minutes(record: AttendanceRecord) -> Decimal:
     )
 
 
+def calculate_fined_late_minutes(record: AttendanceRecord) -> Decimal:
+    """Late minutes that fines are calculated on.
+
+    An approved excuse covers a time WINDOW from approval until approval +
+    minutes. Arriving inside that window means no fine; arriving after it means
+    every minute past the window is fined (e.g. 1 hour permission, arrived after
+    1h10 → 10 minutes fined).
+    """
+    check_in = get_approved_check_in(record)
+    if check_in is None:
+        return Decimal("0.00")
+    if record.excused_until is not None and record.excused_at is not None:
+        # Arrival before the window ended is fully covered.
+        if check_in <= record.excused_until:
+            return Decimal("0.00")
+        overdue = (check_in - record.excused_until).total_seconds() / 60
+        return max(
+            Decimal("0.00"), Decimal(str(overdue)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+        )
+    late = calculate_late_minutes(record)
+    excused = Decimal(record.excused_minutes or 0)
+    return max(Decimal("0.00"), (late - excused).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def worked_inside_shift_minutes(record: AttendanceRecord) -> Decimal:
+    """Minutes worked while answering a shift late (from arrival to shift end).
+
+    Used to price a fine for time missed while the permission request was
+    pending: the employee is present, but the time was not covered by a shift.
+    """
+    check_in = get_approved_check_in(record)
+    check_out = get_approved_check_out(record)
+    if check_in is None or record.shift_id is None:
+        return Decimal("0.00")
+    end = check_out or timezone.now()
+    if record.shift.end <= check_in or end <= check_in:
+        return Decimal("0.00")
+    covered_end = min(end, record.shift.end)
+    return (Decimal(str((covered_end - check_in).total_seconds())) / MINUTES).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+
+
 def calculate_cross_midnight_hours(record: AttendanceRecord) -> Decimal:
     """Hours worked after midnight for shifts that cross midnight."""
     check_in = get_approved_check_in(record)
@@ -446,6 +857,8 @@ def get_session_calculations(record: AttendanceRecord) -> dict:
         "worked_minutes": calculate_worked_minutes(record),
         "paid_break_minutes": calculate_paid_break_minutes(record),
         "late_minutes": calculate_late_minutes(record),
+        "excused_minutes": Decimal(record.excused_minutes or 0).quantize(Decimal("0.01")),
+        "fined_late_minutes": calculate_fined_late_minutes(record),
         "cross_midnight_minutes": calculate_cross_midnight_hours(record),
         "scheduled_minutes": scheduled_minutes,
     }
@@ -516,3 +929,11 @@ def get_session_calculations(record: AttendanceRecord) -> dict:
         "total": total,
         "remaining": remaining,
     }
+
+
+@transaction.atomic
+def auto_approve_face_verified_event(*, event: AttendanceEvent) -> bool:
+    """Approve a pending event after a verified face and an unblocked location."""
+    return auto_approve_attendance_event(
+        event=event, reason="face_verified_and_gps_inside_or_unavailable"
+    )

@@ -36,6 +36,9 @@ describe("FaceScanner", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Kelganimni belgilash" }));
 
+    // The capture button unlocks only once the camera paints its first frame.
+    const video = await screen.findByLabelText("Yuz kamera ko‘rinishi");
+    fireEvent.loadedData(video);
     expect(await screen.findByRole("button", { name: "Kadrni olish" })).toBeTruthy();
     expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: "user" }, audio: false });
 
@@ -45,6 +48,20 @@ describe("FaceScanner", () => {
     expect(stop).toHaveBeenCalled();
     expect(globalThis.sessionStorage?.getItem("faceFrame") ?? null).toBeNull();
     expect(globalThis.localStorage?.getItem("faceFrame") ?? null).toBeNull();
+  });
+
+  it("offers the native photo picker when the live camera cannot start", async () => {
+    const onFrame = vi.fn();
+    getUserMedia.mockRejectedValue(new DOMException("Denied", "NotAllowedError"));
+    render(<FaceScanner label="Kelganimni belgilash" onFrame={onFrame} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Kelganimni belgilash" }));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    // iOS Telegram WebView has no camera stream; the file input opens the
+    // native front camera instead.
+    expect(screen.getByLabelText("Kameradan rasm olish")).toBeTruthy();
+    expect(onFrame).not.toHaveBeenCalled();
   });
 
   it("shows an actionable camera error without sending a frame", async () => {

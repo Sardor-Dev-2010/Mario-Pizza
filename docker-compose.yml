@@ -1,10 +1,21 @@
 # Local development stack. Production overrides live in backend/config/settings/production.py.
 name: mario-pizza-worktime
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   db:
+    logging: *default-logging
     image: postgres:16-alpine
     restart: unless-stopped
+    # The multi-threaded dev runserver can leave a small number of idle backends
+    # per burst of requests; keep headroom so repeated QA sweeps never hit the
+    # default 100-connection limit. Production uses a bounded gunicorn pool.
+    command: ["postgres", "-c", "max_connections=200"]
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mario_pizza}
       POSTGRES_USER: ${POSTGRES_USER:-mario}
@@ -20,6 +31,7 @@ services:
       retries: 10
 
   redis:
+    logging: *default-logging
     image: redis:7-alpine
     restart: unless-stopped
     ports:
@@ -31,15 +43,18 @@ services:
       retries: 10
 
   backend:
+    logging: *default-logging
     build:
       context: ./backend
       target: dev
     restart: unless-stopped
-    command: python manage.py runserver 0.0.0.0:8000
+    command: python manage.py runserver 0.0.0.0:${PORT:-8000}
     environment:
       DJANGO_ENV: ${DJANGO_ENV:-development}
       ENABLE_DEV_LOGIN: ${ENABLE_DEV_LOGIN:-true}
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.development}
+      PORT: ${PORT:-8000}
+      HEALTHCHECK_HOST: ${HEALTHCHECK_HOST:-localhost}
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-only-insecure-change-me}
       DEBUG: ${DEBUG:-true}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0,backend}
@@ -56,8 +71,10 @@ services:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       MINI_APP_URL: ${MINI_APP_URL:-http://localhost:5173}
       FACE_CONSENT_TEXT_PATH: ${FACE_CONSENT_TEXT_PATH:-/docs/legal/BIOMETRIC_CONSENT_UZ.md}
+      FACE_VERIFICATION_ADAPTER: ${FACE_VERIFICATION_ADAPTER:-opensource}
+      FACE_OSS_MATCH_THRESHOLD: ${FACE_OSS_MATCH_THRESHOLD:-0.58}
     healthcheck:
-      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:8000/health/\", timeout=3)'"]
+      test: ["CMD-SHELL", "python -c 'import os,urllib.request; h={\"Host\": os.environ.get(\"HEALTHCHECK_HOST\",\"localhost\")}; u=\"http://127.0.0.1:\"+os.environ.get(\"PORT\",\"8000\")+\"/health/\"; urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=3)'"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -77,6 +94,7 @@ services:
         condition: service_healthy
 
   celery-worker:
+    logging: *default-logging
     build:
       context: ./backend
       target: dev
@@ -108,6 +126,7 @@ services:
         condition: service_started
 
   celery-beat:
+    logging: *default-logging
     build:
       context: ./backend
       target: dev
@@ -139,6 +158,10 @@ services:
         condition: service_started
 
   telegram-bot:
+    # Opt-in for local development only: in production the bot runs on Railway.
+    # Starting both pollers at once makes Telegram answer 409 to each.
+    profiles: ["local-bot"]
+    logging: *default-logging
     build:
       context: ./backend
       target: dev
@@ -170,6 +193,7 @@ services:
         condition: service_healthy
 
   mini-app:
+    logging: *default-logging
     build:
       context: ./mini-app
       target: dev

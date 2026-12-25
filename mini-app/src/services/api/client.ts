@@ -97,7 +97,12 @@ async function parseResponse<T>(response: Response): Promise<T> {
     throw new ApiError(response.status, detail);
   }
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  // Some endpoints legitimately answer 200 with an empty body (e.g. a missing
+  // optional resource). response.json() would throw on those instead of
+  // letting the caller treat the result as "no data".
+  const text = await response.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
 }
 
 export const api = {

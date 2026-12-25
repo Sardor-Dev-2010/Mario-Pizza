@@ -30,3 +30,17 @@ CELERY_RESULT_BACKEND=redis://redis:6379/2
 TELEGRAM_BOT_TOKEN=<telegram-bot-token>
 TELEGRAM_AUTH_MAX_AGE_SECONDS=300
 MINI_APP_URL=https://<your-domain.example>
+# Webhook mode: set both values together, and use an HTTPS public URL.
+TELEGRAM_WEBHOOK_URL=https://<your-domain.example>/telegram/webhook
+TELEGRAM_WEBHOOK_SECRET=<random-secret-token>
+TELEGRAM_BOT_USERNAME=<your-bot-username>
+
+# Real biometric provider: requires an existing private Rekognition Collection
+# and an STS role trusted by this backend. Never use the mock adapter here.
+FACE_VERIFICATION_ADAPTER=rekognition
+FACE_REKOGNITION_COLLECTION_ID=<collection-name>
+FACE_REKOGNITION_REGION=<supported-aws-region>
+FACE_REKOGNITION_THRESHOLD=90
+FACE_LIVENESS_ROLE_ARN=arn:aws:iam::<account>:role/<liveness-role>
+FACE_LIVENESS_EXTERNAL_ID=<optional-external-id>
+FACE_CONSENT_TEXT_PATH=/docs/legal/BIOMETRIC_CONSENT_UZ.md

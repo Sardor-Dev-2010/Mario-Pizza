@@ -160,6 +160,26 @@ def test_directory_pagination(employee, manager) -> None:
     assert "next" in response.data
 
 
+def test_manager_directory_hides_owner_and_peer_managers(employee, manager, branch) -> None:
+    owner = User.objects.create_user(username="e360_owner", full_name="Owner Person", role="OWNER")
+    BranchMembership.objects.create(user=owner, branch=branch, role=BranchRole.MANAGER)
+    peer = User.objects.create_user(username="e360_peer", full_name="Peer Manager", role="MANAGER")
+    BranchMembership.objects.create(
+        user=peer, branch=branch, role=BranchRole.MANAGER, is_active=True
+    )
+
+    response = api(manager).get("/api/v1/employees/", {"page_size": 100})
+    names = {row["full_name"] for row in response.data["results"]}
+
+    # The manager sees the staff and himself, never the owner or a peer manager.
+    assert "Doni Olimov" in names
+    assert "Manager Olimov" in names
+    assert "Owner Person" not in names
+    assert "Peer Manager" not in names
+    assert api(manager).get(f"/api/v1/employees/{peer.pk}/").status_code == 404
+    assert api(manager).get(f"/api/v1/employees/{owner.pk}/").status_code == 404
+
+
 def test_directory_hides_other_branch_employee(employee, manager, other_branch) -> None:
     outsider = User.objects.create_user(
         username="e360_out", full_name="Boshqa Xodim", role="EMPLOYEE"
@@ -394,3 +414,69 @@ def test_productivity_snapshots_are_not_rewritten(employee, manager, branch) -> 
     api(manager).get(f"/api/v1/employees/{employee.pk}/productivity/")
     result.refresh_from_db()
     assert result.value == before
+
+
+def _tiny_png_base64() -> str:
+    import base64
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (600, 600), (91, 79, 233)).save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode()
+
+
+def test_avatar_upload_is_downscaled_and_stored(manager, employee):
+    pytest.importorskip("PIL")
+    response = api(manager).post(
+        f"/api/v1/employees/{employee.pk}/avatar/",
+        {"image": _tiny_png_base64()},
+        format="json",
+    )
+
+    assert response.status_code == 200, response.data
+    avatar = response.data["profile"]["avatar_data"]
+    assert avatar.startswith("data:image/jpeg;base64,")
+    import base64
+    import io
+
+    from PIL import Image
+
+    image = Image.open(io.BytesIO(base64.b64decode(avatar.split(",", 1)[1])))
+    assert max(image.size) <= 256
+
+
+def test_avatar_rejects_non_image_and_oversized(manager, employee):
+    pytest.importorskip("PIL")
+    bad = api(manager).post(
+        f"/api/v1/employees/{employee.pk}/avatar/",
+        {"image": "aGVsbG8="},  # b"hello"
+        format="json",
+    )
+    assert bad.status_code == 400
+
+    import base64
+
+    too_big = base64.b64encode(b"x" * (5 * 1024 * 1024 + 1)).decode()
+    big = api(manager).post(
+        f"/api/v1/employees/{employee.pk}/avatar/",
+        {"image": too_big},
+        format="json",
+    )
+    assert big.status_code == 400
+
+
+def test_employee_cannot_upload_another_employees_avatar(branch, employee):
+    pytest.importorskip("PIL")
+    from apps.accounts.models import EmployeeProfile
+
+    other = User.objects.create_user(username="e360_other", full_name="Other Emp", role="EMPLOYEE")
+    EmployeeProfile.objects.create(user=other, position="Kassir", hire_date=timezone.now().date())
+    response = api(employee).post(
+        f"/api/v1/employees/{other.pk}/avatar/",
+        {"image": _tiny_png_base64()},
+        format="json",
+    )
+    # Out of scope is refused without revealing whether the employee exists.
+    assert response.status_code in (403, 404)

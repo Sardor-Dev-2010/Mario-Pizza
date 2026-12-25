@@ -42,7 +42,7 @@ export function SalaryManagementPage() {
   return (
     <Page>
       <PageHeader
-        title="Maosh shartnomali"
+        title="Maosh shartnomalari"
         description="Har bir shartnoma o‘zining kuchga kirish sanasiga ega. Tarixiy qiymatlar o‘zgartirilmaydi."
         actions={
           isManagerRole(role) ? (
@@ -77,7 +77,7 @@ export function SalaryManagementPage() {
                 id="salary-search"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Xodim ismi"
+                placeholder="Xodim ismi…"
                 className="pl-9"
               />
             </div>

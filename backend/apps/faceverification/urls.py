@@ -3,6 +3,7 @@ from django.urls import path
 from apps.faceverification.api_views import (
     FaceConsentView,
     FaceConsentWithdrawView,
+    FaceEnrollmentDetailView,
     FaceEnrollmentView,
     FaceLivenessCredentialsView,
     FaceLivenessResultView,
@@ -17,7 +18,7 @@ urlpatterns = [
     path("face/enrollment/", FaceEnrollmentView.as_view(), name="face-enrollment"),
     path(
         "face/enrollment/<uuid:employee_id>/",
-        FaceEnrollmentView.as_view(),
+        FaceEnrollmentDetailView.as_view(),
         name="face-enrollment-detail",
     ),
     path("face/status/", FaceStatusView.as_view(), name="face-status"),

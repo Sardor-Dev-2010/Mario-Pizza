@@ -19,6 +19,11 @@ export const notificationsApi = {
   unreadCount: () => api.get<{ unread: number }>(endpoints.notifications.unreadCount),
   markRead: (id: string) => api.post<AppNotification>(endpoints.notifications.read(id)),
   markAllRead: () => api.post<{ unread: number }>(endpoints.notifications.readAll),
+  sendFile: (filename: string, contentBase64: string) =>
+    api.post<{ sent: boolean; message_id: number }>(endpoints.notifications.sendFile, {
+      filename,
+      content_base64: contentBase64,
+    }),
   preferences: () => api.get<NotificationPreference[]>(endpoints.notifications.preferences),
   updatePreference: (channel: NotificationChannel, isEnabled: boolean) =>
     api.put<NotificationPreference>(endpoints.notifications.preference(channel), {

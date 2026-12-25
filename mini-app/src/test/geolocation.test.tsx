@@ -33,6 +33,53 @@ describe("geolocation", () => {
     );
   });
 
+  it("retries once when the first fix is too coarse and keeps the better one", async () => {
+    const getCurrentPosition = vi
+      .fn()
+      .mockImplementationOnce((success: PositionCallback) =>
+        success({
+          coords: { latitude: 41.3, longitude: 69.24, accuracy: 25_000 },
+        } as GeolocationPosition),
+      )
+      .mockImplementationOnce((success: PositionCallback) =>
+        success({
+          coords: { latitude: 41.31, longitude: 69.25, accuracy: 30 },
+        } as GeolocationPosition),
+      );
+    setGeolocation(getCurrentPosition);
+    const { result } = renderHook(() => useGeolocation());
+    let coords: unknown = null;
+    await act(async () => {
+      const pending = result.current.locate();
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      coords = await pending;
+    });
+    expect(coords).toEqual({ latitude: 41.31, longitude: 69.25, accuracy: 30 });
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps an earlier usable fix when the retry fails", async () => {
+    const getCurrentPosition = vi
+      .fn()
+      .mockImplementationOnce((success: PositionCallback) =>
+        success({
+          coords: { latitude: 41.3, longitude: 69.24, accuracy: 25_000 },
+        } as GeolocationPosition),
+      )
+      .mockImplementationOnce((_success: PositionCallback, error: PositionErrorCallback) =>
+        error({ code: 3, message: "timeout" } as GeolocationPositionError),
+      );
+    setGeolocation(getCurrentPosition);
+    const { result } = renderHook(() => useGeolocation());
+    let coords: unknown = null;
+    await act(async () => {
+      const pending = result.current.locate();
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      coords = await pending;
+    });
+    expect(coords).toEqual({ latitude: 41.3, longitude: 69.24, accuracy: 25_000 });
+  });
+
   it("explains a denied permission", async () => {
     setGeolocation(
       vi.fn((_success: PositionCallback, error: PositionErrorCallback) =>

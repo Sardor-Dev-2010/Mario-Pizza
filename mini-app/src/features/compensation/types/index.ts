@@ -1,5 +1,26 @@
 /**Compensation frontend types mirroring backend serializers.*/
 
+export interface PenaltyRuleData {
+  id: string;
+  branch: string;
+  branch_name: string;
+  reason_code: string;
+  name: string;
+  per_minute_amount: string | null;
+  fixed_amount: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PenaltyRulePayload {
+  reason_code: string;
+  name: string;
+  per_minute_amount?: string | null;
+  fixed_amount?: string | null;
+  is_active?: boolean;
+}
+
 export interface CompensationPolicyData {
   id: string;
   branch: string;

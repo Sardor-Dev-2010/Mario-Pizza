@@ -183,6 +183,8 @@ class AttendanceEventApprovalView(APIView):
         serializer.is_valid(raise_exception=True)
         decision = serializer.validated_data["decision"]
         note = serializer.validated_data.get("note", "")
+        excused_minutes = serializer.validated_data.get("excused_minutes")
+        excuse_reason = serializer.validated_data.get("excuse_reason", "")
 
         try:
             event = AttendanceEvent.objects.select_related("record__branch").get(pk=event_id)
@@ -197,7 +199,14 @@ class AttendanceEventApprovalView(APIView):
         # Check object permission
         self.check_object_permissions(request, event)
 
-        approval = approve_event(event=event, approver=request.user, decision=decision, note=note)
+        approval = approve_event(
+            event=event,
+            approver=request.user,
+            decision=decision,
+            note=note,
+            excused_minutes=excused_minutes,
+            excuse_reason=excuse_reason,
+        )
         event.refresh_from_db()
         event.record.refresh_from_db()
 

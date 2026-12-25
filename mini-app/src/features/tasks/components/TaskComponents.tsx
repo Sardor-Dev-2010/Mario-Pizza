@@ -26,7 +26,7 @@ import { EmptyState } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { formatDateTime, initials } from "@/utils/format";
-import { statusLabel } from "@/utils/labels";
+import { auditActionLabel, statusLabel } from "@/utils/labels";
 
 import { useCreateTask } from "../hooks/tasks.queries";
 import {
@@ -161,7 +161,7 @@ export function TaskTable({
       ? [
           {
             key: "actions",
-            header: "",
+            header: <span className="sr-only">Harakatlar</span>,
             cell: (row: TaskRow) => (
               <div className="flex flex-wrap justify-end gap-1">
                 {row.status === "DRAFT" && (
@@ -257,7 +257,7 @@ export function TaskFilters({
             id="task-search"
             value={params.search ?? ""}
             onChange={(e) => onChange({ ...params, search: e.target.value })}
-            placeholder="Vazifa nomi"
+            placeholder="Vazifa nomi…"
             className="pl-9"
           />
         </div>
@@ -403,10 +403,19 @@ export function TaskForm({
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Boshlanishi" htmlFor="task-start">
-            <Input type="datetime-local" {...form.register("start_at")} />
+            {/* Controlled so the formatted facade also tracks form.reset(). */}
+            <Input
+              type="datetime-local"
+              {...form.register("start_at")}
+              value={form.watch("start_at")}
+            />
           </Field>
           <Field label="Muddati" htmlFor="task-due" error={form.formState.errors.due_at?.message}>
-            <Input type="datetime-local" {...form.register("due_at")} />
+            <Input
+              type="datetime-local"
+              {...form.register("due_at")}
+              value={form.watch("due_at")}
+            />
           </Field>
         </div>
         <fieldset>
@@ -441,7 +450,7 @@ export function TaskForm({
           <legend className="mb-1 block text-label text-ink-600">Tekshiruv bandlari</legend>
           <Input
             aria-label="Tekshiruv bandi"
-            placeholder="Band nomi (Enter bilan qo‘shish)"
+            placeholder="Band nomi (Enter bilan qo‘shish)…"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
@@ -504,9 +513,12 @@ export function TaskChecklistView({
               <p className="text-base text-ink">
                 {item.title}{" "}
                 {item.is_required && (
-                  <span className="text-label text-brand-600" title="Majburiy band">
-                    *
-                  </span>
+                  <>
+                    <span aria-hidden="true" className="text-label text-brand-600">
+                      *
+                    </span>
+                    <span className="sr-only">Majburiy band</span>
+                  </>
                 )}
               </p>
               {item.description && <p className="text-caption text-ink-600">{item.description}</p>}
@@ -558,7 +570,7 @@ export function TaskComments({
                   <span className="font-semibold text-ink">{c.author_name}</span>
                   <span className="tabular-nums">{formatDateTime(c.created_at)}</span>
                 </p>
-                <p className="mt-1 text-base text-ink">{c.message}</p>
+                <p className="mt-1 break-words text-base text-ink">{c.message}</p>
               </div>
             </li>
           ))}
@@ -576,7 +588,7 @@ export function TaskComments({
           })}
           className="flex gap-2"
         >
-          <Input {...form.register("message")} placeholder="Izoh yozing" aria-label="Izoh" />
+          <Input {...form.register("message")} placeholder="Izoh yozing…" aria-label="Izoh" />
           <Button type="submit">
             <Send size={16} aria-hidden="true" /> Yuborish
           </Button>
@@ -597,7 +609,7 @@ export function TaskHistoryView({ entries }: { entries: TaskHistoryEntry[] }) {
         >
           <span className="inline-flex items-center gap-2 text-label text-ink">
             <Clock3 size={14} aria-hidden="true" className="shrink-0 text-ink-400" />
-            {entry.action.replace("task.", "").replaceAll(".", " ")} · {entry.actor_name}
+            {auditActionLabel(entry.action)} · {entry.actor_name}
           </span>
           <span className="font-mono text-label tabular-nums text-ink-600">
             {formatDateTime(entry.at)}

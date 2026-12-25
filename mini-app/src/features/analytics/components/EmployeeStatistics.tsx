@@ -17,7 +17,9 @@ import { branchesApi } from "@/services/api/branches";
 import { asRows } from "@/hooks";
 import { formatDateTime, formatRange, todayIso, NO_VALUE } from "@/utils/format";
 import { statusLabel } from "@/utils/labels";
-import { csvCell } from "@/utils/csv";
+import { buildXlsx, type CellValue } from "@/utils/xlsx";
+import { toast } from "@/stores/ui";
+import { saveFile } from "@/utils/download";
 
 const ATTENDANCE_STATUSES = [
   { value: "", label: "Barchasi" },
@@ -46,7 +48,7 @@ function schedule(row: EmployeeDirectoryRow): string {
   return end ? formatRange(start, end) : start;
 }
 
-function downloadCsv(rows: EmployeeDirectoryRow[]) {
+async function downloadExcel(rows: EmployeeDirectoryRow[]) {
   if (!rows.length) return;
   const headers = [
     "Ism va familiya",
@@ -59,30 +61,27 @@ function downloadCsv(rows: EmployeeDirectoryRow[]) {
     "Davomat",
     "Ish vaqti (daqiqa)",
   ];
-  const csv = [
-    headers.join(","),
-    ...rows.map((row) =>
-      [
-        row.full_name,
-        row.branch,
-        row.department,
-        row.position,
-        schedule(row),
-        row.check_in ? formatDateTime(row.check_in) : null,
-        row.check_out ? formatDateTime(row.check_out) : null,
-        row.attendance ?? row.latest_attendance_status,
-        row.worked_minutes,
-      ]
-        .map(csvCell)
-        .join(","),
+  const blob = buildXlsx({
+    name: "Xodimlar statistikasi",
+    headers,
+    rows: rows.map(
+      (row) =>
+        [
+          row.full_name,
+          row.branch,
+          row.department,
+          row.position,
+          schedule(row),
+          row.check_in ? formatDateTime(row.check_in) : "",
+          row.check_out ? formatDateTime(row.check_out) : "",
+          row.attendance ?? row.latest_attendance_status,
+          row.worked_minutes,
+        ] as CellValue[],
     ),
-  ].join("\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = `employee-statistics-${todayIso()}.csv`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  });
+  const result = await saveFile(blob, `xodimlar-statistikasi-${todayIso()}.xlsx`);
+  if (result === "shared") toast.success("Excel hisobot ulashildi.");
+  else if (result === "downloaded") toast.success("Excel hisobot yuklab olindi.");
 }
 
 export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: string }) {
@@ -113,15 +112,39 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
     placeholderData: (previous) => previous,
   });
 
-  const rows = list.data?.results ?? [];
-  const visibleRows =
+  // This table is a workforce roster: only EMPLOYEE-role staff belong in it.
+  // Owners and managers are shown in their own directories, not as workers.
+  const isEmployeeRow = (row: EmployeeDirectoryRow) =>
+    (row.role ?? "").toUpperCase() === "EMPLOYEE";
+  const rows = (list.data?.results ?? []).filter(isEmployeeRow);
+  const matchesAttendance = (row: EmployeeDirectoryRow) =>
     attendanceStatus === ""
-      ? rows
+      ? true
       : attendanceStatus === "NO_RECORD"
-        ? rows.filter((row) => !(row.attendance ?? row.latest_attendance_status))
-        : rows.filter(
-            (row) => (row.attendance ?? row.latest_attendance_status) === attendanceStatus,
-          );
+        ? !(row.attendance ?? row.latest_attendance_status)
+        : (row.attendance ?? row.latest_attendance_status) === attendanceStatus;
+  const visibleRows = rows.filter(matchesAttendance);
+
+  /**The export always covers the whole filtered set, not just this page.*/
+  const [exporting, setExporting] = useState(false);
+  async function exportAllRows() {
+    setExporting(true);
+    try {
+      const all: EmployeeDirectoryRow[] = [];
+      let nextPage = 1;
+      for (;;) {
+        const response = await employeeApi.list({ ...params, page: nextPage, page_size: 100 });
+        all.push(...response.results.filter(isEmployeeRow));
+        if (!response.next) break;
+        nextPage += 1;
+      }
+      await downloadExcel(all.filter(matchesAttendance));
+    } catch {
+      toast.error("Hisobot tayyorlanmadi. Qaytadan urinib ko‘ring.");
+    } finally {
+      setExporting(false);
+    }
+  }
 
   const hasFilters = Boolean(search.trim() || branchId || attendanceStatus || date !== todayIso());
   const resetFilters = () => {
@@ -179,11 +202,13 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
     },
   ];
 
-  const count = list.data?.count ?? 0;
+  // Count what the table actually shows: other roles are excluded by the
+  // workforce filter, so a raw backend count would be misleading.
+  const count = visibleRows.length;
   const pageCount = Math.max(Math.ceil(count / pageSize), 1);
 
   return (
-    <Card>
+    <Card className="p-4 md:p-5">
       <CardHeader className="flex-wrap">
         <div className="min-w-0">
           <CardTitle>Xodimlar statistikasi</CardTitle>
@@ -200,7 +225,8 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => downloadCsv(visibleRows)}
+            onClick={() => void exportAllRows()}
+            loading={exporting}
             disabled={!visibleRows.length}
           >
             <Download size={16} aria-hidden="true" /> Hisobotni olish
@@ -220,7 +246,7 @@ export function EmployeeStatistics({ initialBranch = "" }: { initialBranch?: str
                 setSearch(event.target.value);
                 setPage(1);
               }}
-              placeholder="Ism yoki ID"
+              placeholder="Ism yoki ID…"
             />
           </Field>
           <Field label="Sana" htmlFor="employee-stat-date">

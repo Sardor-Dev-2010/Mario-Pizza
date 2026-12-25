@@ -82,7 +82,7 @@ export function TaskDashboardPage() {
               bare
               title="Filial yo‘q"
               description="Sizga filial biriktirilmagan."
-              icon={<Store size={32} strokeWidth={1.75} />}
+              icon={<Store size={32} strokeWidth={1.75} aria-hidden="true" />}
             />
           )}
           {asRows(branches.data).length > 0 && (

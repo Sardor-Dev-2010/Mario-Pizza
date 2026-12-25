@@ -17,6 +17,11 @@ def resolve_bot_user(telegram_id: int, full_name: str, telegram_username: str = 
     )
 
 
+def get_bot_user(telegram_id: int) -> User | None:
+    """The already-registered staff user; the access middleware guarantees one exists."""
+    return User.objects.filter(telegram_id=telegram_id).first()
+
+
 def issue_bot_tokens(user: User) -> tuple[str, str]:
     """Issue JWT tokens for bot-initiated API calls."""
     return issue_user_tokens(user)

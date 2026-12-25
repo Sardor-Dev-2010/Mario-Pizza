@@ -88,6 +88,48 @@ The `accounts` app has an initial migration containing only the custom `User` mo
 because Django requires `AUTH_USER_MODEL` to resolve before the server can start; the remaining
 business models and their migrations belong to Phase 2.
 
+### Telegram bot and notifications
+
+Notifications are delivered to a user's private Telegram chat only after their Telegram account is
+linked via `/start <token>` (or the Mini App Profile → "Telegram bog‘lash"). Delivery requires
+`TELEGRAM_BOT_TOKEN`, a running Celery worker, and (for periodic approval reminders) `celery beat`.
+Pending attendance events, permission requests and day-off requests arrive with inline
+**✅ Tasdiqlash / ❌ Rad etish** buttons; `/tasdiqlash` in the bot opens the pending queue. These
+buttons call the same branch-scoped domain services as the Mini App API, so self-approval and
+cross-branch decisions are blocked. Advance approvals remain in the Mini App.
+
+Employees receive personal Telegram messages on check-in / check-out / late arrival (for example:
+"Hurmatli Rasuljon, bugun 5 daqiqa kech qolib ishga keldingiz"). A daily automatic
+**keldi / kelmadi / kech qoldi** digest is sent to owners and branch managers at 09:15
+Asia/Tashkent via `celery beat` (`send-daily-attendance-digest`), without opening the Mini App or
+pressing refresh.
+
+### Automatic attendance approval
+
+`Keldim` and `Ketdim` are approved immediately on submission (`auto_approve_attendance_event`):
+when GPS is inside the branch geofence, unavailable, or permission-denied (common in Telegram
+WebView), the work session opens/closes at once — no manager confirmation step. Late minutes are
+calculated from the shift start and the `LATE` deduction proposal is created immediately (skipped
+for commission staff). Only an out-of-geofence or low-accuracy fix stays in the manager review
+queue. The personal "keldi / kech qoldi / ketdi" message and the daily admin digest reflect the
+approved state right away.
+
+### Business rules
+
+- **Couriers:** enabling "Yetkazuvchi (kuryer)" marks the employee as working on the road. Their
+  check-in/out is auto-approved even when GPS is outside every branch geofence, so the session
+  starts/ends immediately with status **Ishda**, no manager review and no "kutilmoqda" state.
+  Telegram messages show "Yo‘lda (yetkazuvchi)".
+- **Commission staff (waiters):** enabling "Foizli xodim (ofitsiant)" on employee creation records
+  their revenue-share percentage (default 4%). All salary deductions and fines are blocked for
+  them — including rest days and leaving the premises. The 4% revenue-share payout itself requires
+  a branch revenue/sales data source, which is not part of this system yet.
+- **Permission requests:** employees can request minute-based permission or a **1-day day-off**
+  with the pay source **Ishxona nomidan** (paid) or **O‘z oyligidan** (unpaid). Both create
+  actionable manager notifications in Telegram.
+- **Task assignment:** owners and managers can assign a task directly from an employee's profile
+  ("Vazifa qo‘shish").
+
 ## Local development without Docker
 
 Backend:
@@ -122,6 +164,11 @@ exposed to the frontend.
 
 - backend: `ruff check .`, `ruff format --check .`, `pytest`
 - frontend: `npm run typecheck`, `npm run lint`, `npm run build`
+
+`pytest` uses the `config.settings.development` defaults matching `docker-compose.yml`
+(`POSTGRES_HOST=db` inside Docker, `127.0.0.1` on the host, `POSTGRES_PASSWORD=dev-only-change-me`).
+If your local Postgres uses a different port or password, export `POSTGRES_HOST`, `POSTGRES_PORT`,
+`POSTGRES_USER`, `POSTGRES_PASSWORD` before running `pytest` (CI sets these explicitly).
 
 ## Roadmap
 

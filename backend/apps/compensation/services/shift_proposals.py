@@ -4,15 +4,67 @@ from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from apps.attendance.selectors import get_approved_check_in, get_approved_check_out
+from apps.attendance.services import calculate_fined_late_minutes
 from apps.branches.selectors import get_active_policy
 from apps.compensation.models import AdjustmentType, SalaryType
-from apps.compensation.selectors import active_salary, policy_for
+from apps.compensation.selectors import active_salary, penalty_rule_for, policy_for
 from apps.compensation.services.adjustments import create_adjustment, submit_adjustment
 
 MINUTE = timedelta(minutes=1)
 # Flat rate for extra-work proposals. Payroll reverses it to minutes, so changing
 # it requires a matching change in payroll (kept as a documented design decision).
 EXTRA_RATE = Decimal(1000)
+
+
+def hourly_rate_for(record) -> Decimal | None:
+    """Salary-derived hourly rate, or None when no active agreement exists."""
+    policy = policy_for(record.branch)
+    salary = active_salary(record.employee, record.branch, record.work_date)
+    if salary is None:
+        return None
+    if salary.salary_type == SalaryType.MONTHLY:
+        days = (policy.working_days_per_month if policy else None) or 27
+        hours = (policy.hours_per_day if policy else None) or 8
+        return (salary.base_salary or Decimal(0)) / (days * hours)
+    return salary.hourly_rate or Decimal(0)
+
+
+def late_fine_amount(record, late_minutes: int) -> Decimal | None:
+    """Price late minutes: a configured LATE template first, else the hourly salary."""
+    rule = penalty_rule_for(record.branch, "LATE")
+    if rule is not None and rule.per_minute_amount is not None:
+        return (rule.per_minute_amount * Decimal(late_minutes)).quantize(Decimal("0.01"))
+    hourly = hourly_rate_for(record)
+    if hourly is None:
+        return None
+    return (hourly * late_minutes / 60).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+
+
+def propose_late_fine(record, actor) -> None:
+    """Create the LATE deduction immediately after an auto-approved check-in."""
+    from apps.accounts.selectors import is_commission_staff
+
+    if not record.shift_id or is_commission_staff(record.employee):
+        return
+    if record.proposals.filter(reason_code="LATE").exists():
+        return
+    late = int(calculate_fined_late_minutes(record))
+    amount = late_fine_amount(record, late) if late > 0 else None
+    if amount is not None and amount > 0:
+        item = create_adjustment(
+            actor=actor,
+            employee=record.employee,
+            branch=record.branch,
+            amount=amount,
+            currency="UZS",
+            adjustment_type=AdjustmentType.DEDUCTION,
+            reason_code="LATE",
+            reason=f"Kechikish · {late} daqiqa (avtomatik hisoblandi)",
+            effective_date=record.work_date,
+            source_attendance=record,
+            auto=True,
+        )
+        submit_adjustment(actor=actor, adjustment=item, auto=True)
 
 
 def propose_for_shift(record, actor):
@@ -28,6 +80,10 @@ def propose_for_shift(record, actor):
     grace_minutes = attendance_policy.grace_period_minutes if attendance_policy else 0
 
     def propose(kind, code, amount, reason):
+        from apps.accounts.selectors import is_commission_staff
+
+        if kind == AdjustmentType.DEDUCTION and is_commission_staff(record.employee):
+            return  # waiters on revenue share have no salary deductions
         if amount <= 0 or record.proposals.filter(reason_code=code).exists():
             return
         item = create_adjustment(
@@ -41,23 +97,23 @@ def propose_for_shift(record, actor):
             reason=reason,
             effective_date=record.work_date,
             source_attendance=record,
+            auto=True,
         )
-        submit_adjustment(actor=actor, adjustment=item)
+        submit_adjustment(actor=actor, adjustment=item, auto=True)
 
-    late = (start - record.shift.start - timedelta(minutes=grace_minutes)) // MINUTE
-    if late > 0 and salary:
-        if salary.salary_type == SalaryType.MONTHLY:
-            days = (policy.working_days_per_month if policy else None) or 27
-            hours = (policy.hours_per_day if policy else None) or 8
-            hourly = (salary.base_salary or Decimal(0)) / (days * hours)
-        else:
-            hourly = salary.hourly_rate or Decimal(0)
-        amount = (hourly * late / 60).quantize(Decimal(1), rounding=ROUND_HALF_UP)
+    # Single source of truth: the fined minutes already account for the
+    # permission window (arrival inside it = 0, after it = overdue minutes).
+    late = int(calculate_fined_late_minutes(record))
+    amount = late_fine_amount(record, late) if late > 0 else None
+    if amount is not None and amount > 0:
+        excused = record.excused_minutes or 0
         propose(
             AdjustmentType.DEDUCTION,
             "LATE",
             amount,
-            f"Kechikish · {late} daqiqa ({grace_minutes} daqiqa chegirildi)",
+            f"Kechikish · {late} daqiqa ({grace_minutes} daqiqa chegirildi"
+            + (f", {excused} daqiqa ruxsat berilgan" if excused else "")
+            + ")",
         )
 
     after = max(record.shift.end, start)
@@ -76,4 +132,55 @@ def propose_for_shift(record, actor):
             "EXTRA_WORK",
             extra * EXTRA_RATE,
             f"Qo‘shimcha ish · {extra} daqiqa × 1 000 so‘m",
+        )
+
+
+def refresh_late_proposal(*, record, actor) -> None:
+    """Re-price (or cancel) a not-yet-final LATE deduction after an excuse change.
+
+    Approved or paid money is never rewritten; the caller must handle those
+    through the normal correction flow.
+    """
+    from django.db import transaction
+
+    from apps.audit.services import record_audit_event
+    from apps.compensation.models import AdjustmentStatus, CompensationAdjustment
+    from apps.compensation.services.adjustments import cancel_adjustment
+    from apps.compensation.services.ledger import append_adjustment_ledger
+
+    with transaction.atomic():
+        adjustment = (
+            CompensationAdjustment.objects.select_for_update()
+            .filter(source_attendance=record, reason_code="LATE")
+            .first()
+        )
+        if adjustment is None or adjustment.status not in (
+            AdjustmentStatus.DRAFT,
+            AdjustmentStatus.PENDING,
+        ):
+            return
+        late = int(calculate_fined_late_minutes(record))
+        amount = late_fine_amount(record, late)
+        if amount is None:
+            return
+        if amount <= 0:
+            cancel_adjustment(actor=actor, adjustment=adjustment, note="Ruxsat tasdiqlandi")
+            return
+        previous = adjustment.amount
+        adjustment.amount = amount
+        adjustment.reason = f"Kechikish · {late} daqiqa (ruxsat qayta hisoblandi)"
+        adjustment.save(update_fields=["amount", "reason", "updated_at"])
+        append_adjustment_ledger(
+            adjustment=adjustment,
+            event_type="REPRICED",
+            actor=actor,
+            note=f"{previous} -> {amount}",
+        )
+        record_audit_event(
+            actor=actor,
+            action="compensation.adjustment.repriced",
+            entity_type="CompensationAdjustment",
+            entity_id=str(adjustment.pk),
+            payload={"from": str(previous), "to": str(amount), "reason": "excuse approved"},
+            branch=adjustment.branch,
         )

@@ -3,7 +3,7 @@
 import { Bell, LogOut, Search } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { findNavLabel } from "@/app/navigation";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -38,8 +38,13 @@ export function OwnerHeader() {
       <div className="mx-auto flex max-w-page items-center gap-2">
         <MobileNavDrawer role="OWNER" />
         <div className="min-w-0 flex-1">
-          <nav aria-label="Breadcrumb" className="truncate text-caption text-ink-600">
-            OWNER / {currentLabel}
+          {/* On phones the crumbs collapse to two unreadable characters; the
+              page title alone carries the context there. */}
+          <nav
+            aria-label="Breadcrumb"
+            className="hidden truncate text-caption text-ink-600 sm:block"
+          >
+            Biznes egasi / {currentLabel}
           </nav>
           <p className="truncate text-label font-semibold text-ink">{currentLabel}</p>
         </div>
@@ -61,39 +66,38 @@ export function OwnerHeader() {
                 navigate(`/owner/employees?search=${encodeURIComponent(search.trim())}`);
               }
             }}
-            placeholder="Xodim qidirish"
+            placeholder="Xodim qidirish…"
             aria-label="Global qidiruv"
-            className="min-h-11 w-52 rounded-input border border-fog bg-white pl-9 pr-3 text-base text-ink placeholder:text-ink-500 focus:border-indigo focus:outline-none focus:ring-4 focus:ring-cornflower"
+            className="min-h-11 w-52 rounded-input border border-input bg-white pl-9 pr-3 text-base text-ink placeholder:text-ink-500 focus:border-indigo focus:outline-none focus:ring-4 focus:ring-cornflower"
           />
         </label>
         <Tooltip content="Bildirishnomalar">
-          <button
-            type="button"
-            aria-label="Bildirishnomalar"
-            onClick={() => navigate("/owner/notifications")}
-            className={iconButton}
-          >
+          <Link to="/owner/notifications" aria-label="Bildirishnomalar" className={iconButton}>
             <Bell size={20} aria-hidden="true" />
-          </button>
+          </Link>
         </Tooltip>
         <Tooltip content="Profil va sozlamalar">
-          <button
-            type="button"
-            onClick={() => navigate("/owner/settings")}
-            className={`${iconButton} gap-2 px-2`}
+          <Link
+            to="/owner/settings"
+            aria-label={`${user?.full_name ?? "Profil"} — profil va sozlamalar`}
+            className={`${iconButton} hidden gap-2 px-2 sm:flex`}
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-pill bg-powder text-label font-bold text-brand-700">
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-pill bg-powder text-label font-bold text-brand-700"
+              aria-hidden="true"
+            >
               {initials(user?.full_name ?? "")}
             </span>
             <span className="hidden text-label text-ink xl:inline">{user?.full_name}</span>
-          </button>
+          </Link>
         </Tooltip>
         <Tooltip content="Chiqish">
           <button
             type="button"
             aria-label="Chiqish"
             onClick={() => void logout()}
-            className={iconButton}
+            // Same actions live in the mobile nav drawer, so phones keep one row.
+            className={`${iconButton} hidden sm:flex`}
           >
             <LogOut size={18} aria-hidden="true" />
           </button>

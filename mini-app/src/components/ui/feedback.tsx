@@ -17,7 +17,7 @@ export function LoadingState({ label = "Yuklanmoqda…" }: { label?: string }) {
   return (
     <div className="space-y-3" role="status" aria-live="polite">
       <div className="flex items-center gap-2 text-label text-ink-600">
-        <RefreshCw size={16} className="animate-spin" />
+        <RefreshCw size={16} className="animate-spin" aria-hidden="true" />
         <span>{label}</span>
       </div>
       <Skeleton className="h-24 w-full" />
@@ -63,10 +63,10 @@ export function EmptyState({
           : "flex flex-col items-center rounded-card border border-fog bg-card px-6 py-12 text-center"
       }
     >
-      <div className="flex h-14 w-14 items-center justify-center rounded-pill bg-powder/40 text-ink-600">
-        {icon ?? <Inbox size={28} strokeWidth={1.75} />}
+      <div className="flex h-14 w-14 items-center justify-center rounded-input bg-brand-50 text-brand-600">
+        {icon ?? <Inbox size={28} strokeWidth={1.75} aria-hidden="true" />}
       </div>
-      <h3 className="mt-4 text-sub font-semibold text-ink">{title}</h3>
+      <h2 className="mt-4 text-sub font-semibold text-ink">{title}</h2>
       <p className="mt-1 max-w-[50ch] text-base text-ink-600">{description}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -77,13 +77,13 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   return (
     <div className="rounded-card border border-powder bg-mist p-5" role="alert">
       <div className="flex items-start gap-2 text-brand-600">
-        <AlertCircle size={20} className="mt-0.5 shrink-0" />
+        <AlertCircle size={20} className="mt-0.5 shrink-0" aria-hidden="true" />
         <div>
           <h3 className="font-semibold">Ma’lumot yuklanmadi</h3>
           <p className="mt-1 text-base">{errorMessage(error)}</p>
           {onRetry && (
             <Button variant="secondary" className="mt-3" onClick={onRetry}>
-              <RefreshCw size={16} /> Qaytadan
+              <RefreshCw size={16} aria-hidden="true" /> Qaytadan
             </Button>
           )}
         </div>
@@ -96,8 +96,8 @@ export function PermissionDeniedState() {
   return (
     <EmptyState
       title="Ruxsat yo‘q"
-      description="Bu bo‘limga kirish huquqingiz yo‘q. Menejer yoki administratorga murojaat qiling."
-      icon={<AlertCircle size={32} strokeWidth={1.75} />}
+      description="Bu bo‘limga kirish huquqingiz yo‘q. Menejer yoki biznes egasiga murojaat qiling."
+      icon={<AlertCircle size={32} strokeWidth={1.75} aria-hidden="true" />}
     />
   );
 }

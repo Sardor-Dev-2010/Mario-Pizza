@@ -94,9 +94,7 @@ export function AdjustmentsPage() {
               rows={adjustments.data?.results ?? []}
               loading={adjustments.isLoading}
               canApprove={canManage}
-              onAction={(id, name, payload) =>
-                void action.mutateAsync({ id, action: name, payload })
-              }
+              onAction={(id, name, payload) => action.mutate({ id, action: name, payload })}
             />
           )}
         </CardContent>

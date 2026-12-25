@@ -1,3 +1,4 @@
+import { statusLabel } from "@/utils/labels";
 import {
   CheckCircle2,
   Clock3,
@@ -16,18 +17,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/input";
 import { LegalText } from "@/components/ui/legal-text";
+import { errorMessage } from "@/services/api/client";
 import { faceApi, type BiometricConsent } from "@/services/api/faceverification";
-
-const FACE_STATUS_LABELS: Record<string, string> = {
-  NOT_ENROLLED: "Yuklanmagan",
-  NOT_RUN: "Tekshirilmagan",
-  DISABLED: "O‘chirilgan",
-  PENDING: "Kutilmoqda",
-  VERIFIED: "Tasdiqlangan",
-  REJECTED: "Rad etilgan",
-  ACTIVE: "Faol",
-  UNAVAILABLE: "Mavjud emas",
-};
+import { FaceScanner } from "./FaceScanner";
 
 function faceStatusTone(status: string | null): {
   tone: "present" | "late" | "absent" | "off";
@@ -47,14 +39,8 @@ function faceStatusTone(status: string | null): {
   }
 }
 
-function toBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
-    reader.onerror = () => reject(new Error("Kadr o‘qilmadi."));
-    reader.readAsDataURL(file);
-  });
-}
+/**Downscaled JPEG frame: large phone photos would exceed the API body limit.*/
+import { fileToBase64Frame as toBase64 } from "@/utils/image";
 
 /**Collapsed policy text: the summary stays a 44px target, content keeps its line breaks.*/
 function PolicyDisclosure({
@@ -127,7 +113,7 @@ export function FaceEnrollmentPanel() {
   }, []);
 
   const consentGranted = consent?.consent_status === "GRANTED" && consent.consent_active;
-  const faceStatus = status ? (FACE_STATUS_LABELS[status] ?? status) : "Yuklanmoqda…";
+  const faceStatus = status ? statusLabel(status) : "Yuklanmoqda…";
   const faceTone = faceStatusTone(status);
 
   async function grantConsent() {
@@ -163,29 +149,37 @@ export function FaceEnrollmentPanel() {
     }
   }
 
+  /**One enrollment path for a camera frame and a picked file.*/
+  async function enrollFrame(frame: string) {
+    if (!consentGranted) {
+      setMessage("Yuz namunasini yuklash uchun alohida biometrik rozilik kerak.");
+      return;
+    }
+    if (busy) return;
+    setBusy(true);
+    try {
+      const result = await faceApi.enroll(frame);
+      setStatus(result.status);
+      setMessage("Yuz namunasi qabul qilindi. Kadr saqlanmadi.");
+      const nextConsent = await faceApi.getConsent().catch(() => null);
+      if (nextConsent) setConsent(nextConsent);
+    } catch (error) {
+      setMessage(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit() {
     const file = inputRef.current?.files?.[0];
     if (!file) {
       setMessage("Avval kadr tanlang.");
       return;
     }
-    if (!consentGranted) {
-      setMessage("Yuz namunasini yuklash uchun alohida biometrik rozilik kerak.");
-      return;
-    }
-    setBusy(true);
     try {
-      const frame = await toBase64(file);
-      const result = await faceApi.enroll(frame);
-      setStatus(result.status);
-      setMessage("Yuz namunasi qabul qilindi. Kadr saqlanmadi.");
-      const nextConsent = await faceApi.getConsent().catch(() => null);
-      if (nextConsent) setConsent(nextConsent);
-    } catch {
-      setMessage("Yuz namunasi qabul qilinmadi. Rozilik matni va kadrni tekshiring.");
+      await enrollFrame(await toBase64(file));
     } finally {
       if (inputRef.current) inputRef.current.value = "";
-      setBusy(false);
     }
   }
 
@@ -228,7 +222,7 @@ export function FaceEnrollmentPanel() {
             Hujjat holati: loyiha — huquqiy tekshiruv va tasdiqlash talab qilinadi.
           </p>
 
-          <div
+          <section
             className="max-h-72 overflow-y-auto rounded-input border border-fog bg-mist p-4"
             aria-label="Biometrik rozilik matni"
           >
@@ -239,7 +233,7 @@ export function FaceEnrollmentPanel() {
             ) : (
               "Rozilik matni mavjud emas."
             )}
-          </div>
+          </section>
 
           <div className="space-y-3 rounded-input border border-fog bg-ice p-4">
             <h4 className="flex items-center gap-2 text-label font-semibold text-ink">
@@ -320,8 +314,11 @@ export function FaceEnrollmentPanel() {
             Namuna fayli
           </h3>
           <p className="text-label text-ink-600">
-            Kadr faqat siz tasdiqlagandan keyin yuboriladi va saqlanmaydi. Rasm faylini tanlang.
+            Kadr faqat siz tasdiqlagandan keyin yuboriladi va saqlanmaydi. Kameradan oling yoki rasm
+            faylini tanlang.
           </p>
+          {consentGranted && <FaceScanner label="Kameradan kadr olish" onFrame={enrollFrame} />}
+          <p className="text-label text-ink-600">Yoki fayldan tanlang:</p>
           <div className="rounded-input border border-dashed border-ink-300 bg-ice p-3">
             <input
               ref={inputRef}
@@ -344,6 +341,11 @@ export function FaceEnrollmentPanel() {
           >
             Namunani yuklash
           </Button>
+          {!consentGranted && (
+            <p className="text-label text-ink-600" role="status">
+              Namuna yuklash uchun avval yuqorida biometrik rozilik bering.
+            </p>
+          )}
         </section>
 
         <div className="space-y-2 rounded-input border border-fog bg-ice p-3">

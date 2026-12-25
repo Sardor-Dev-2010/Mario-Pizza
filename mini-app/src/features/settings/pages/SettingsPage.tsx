@@ -12,6 +12,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuthStore } from "@/stores/auth";
 import { getTelegramContext } from "@/services/telegram";
 import { NotificationPreferencesCard } from "../components/NotificationPreferencesCard";
+import { ChangePasswordCard } from "../components/ChangePasswordCard";
+import { ProfileEditCard } from "../components/ProfileEditCard";
+import { TelegramLinkCard } from "../components/TelegramLinkCard";
 import { EMPTY_TEXT, formatDateTime, initials } from "@/utils/format";
 
 const linkButton =
@@ -54,6 +57,8 @@ export function SettingsPage() {
       />
 
       {showPreferences && <NotificationPreferencesCard />}
+      {/* Linking is self-service for every role, on both the profile and settings views. */}
+      <TelegramLinkCard />
 
       {showProfile && (
         <div className="grid gap-4 lg:grid-cols-2">
@@ -116,11 +121,11 @@ export function SettingsPage() {
                 <div className="flex justify-between gap-3 py-2">
                   <dt className="text-ink-600">Muhit</dt>
                   <dd className="text-right">
-                    {context.isTelegram ? "Telegram Mini App" : "Brauzer (autentifikatsiyasiz)"}
+                    {context.isTelegram ? "Telegram Mini App" : "Brauzer"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-3 py-2">
-                  <dt className="text-ink-600">Qo‘shilgan</dt>
+                  <dt className="text-ink-600">Hisob yaratilgan</dt>
                   <dd className="font-mono text-label tabular-nums">
                     {formatDateTime(user?.date_joined)}
                   </dd>
@@ -160,6 +165,13 @@ export function SettingsPage() {
               </Button>
             </CardContent>
           </Card>
+        </div>
+      )}
+
+      {showProfile && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <ProfileEditCard />
+          <ChangePasswordCard />
         </div>
       )}
     </Page>

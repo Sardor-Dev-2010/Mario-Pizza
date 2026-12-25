@@ -168,10 +168,15 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
             (item.amount for item in adjustments if item.adjustment_type == "BONUS"),
             Decimal("0"),
         )
-        deduction_total = sum(
-            (item.amount for item in adjustments if item.adjustment_type == "DEDUCTION"),
-            Decimal("0"),
+        from apps.accounts.selectors import is_commission_staff
+
+        commission_staff = is_commission_staff(employee)
+        deduction_items = (
+            []
+            if commission_staff
+            else [item for item in adjustments if item.adjustment_type == "DEDUCTION"]
         )
+        deduction_total = sum((item.amount for item in deduction_items), Decimal("0"))
         # A pending or approved shift bonus replaces automatic overtime so the same
         # minutes are never paid twice. A rejected proposal pays overtime as usual.
         extra_amounts = CompensationAdjustment.objects.filter(
@@ -200,9 +205,7 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
         figures["calculation_details"]["bonus_ids"] = [
             str(item.pk) for item in adjustments if item.adjustment_type == "BONUS"
         ]
-        figures["calculation_details"]["deduction_ids"] = [
-            str(item.pk) for item in adjustments if item.adjustment_type == "DEDUCTION"
-        ]
+        figures["calculation_details"]["deduction_ids"] = [str(item.pk) for item in deduction_items]
         penalty_reasons = {
             "LATE",
             "OUTSIDE",

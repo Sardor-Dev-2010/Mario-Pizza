@@ -2,6 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { formatDate, formatMoney } from "@/utils/format";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import {
@@ -50,13 +52,11 @@ export function EmployeeFinancialSection({ employeeId }: { employeeId: string })
             <AdjustmentTable
               rows={adjustments.data.results}
               canApprove={false}
-              onAction={(id, name, payload) =>
-                void action.mutateAsync({ id, action: name, payload })
-              }
+              onAction={(id, name, payload) => action.mutate({ id, action: name, payload })}
             />
           )}
           <p className="mt-3 text-caption text-ink-600">
-            Bekor qilingan/rad etilgan hisob yozuvlari saqlanadi; tuzatish yangi reversal yozuvi
+            Bekor qilingan/rad etilgan hisob yozuvlari saqlanadi; tuzatish yangi qaytarish yozuvi
             orqali qilinadi.
           </p>
         </CardContent>
@@ -79,10 +79,8 @@ export function EmployeeFinancialSection({ employeeId }: { employeeId: string })
                     key={row.id}
                     className="flex flex-wrap items-center justify-between gap-2 rounded-input bg-mist p-3 text-label"
                   >
-                    <span>{row.advance_date}</span>
-                    <span className="tabular-nums">
-                      {Number(row.amount).toLocaleString("uz-UZ")} {row.currency}
-                    </span>
+                    <span>{formatDate(row.advance_date)}</span>
+                    <span className="tabular-nums">{formatMoney(row.amount, row.currency)}</span>
                     <span className="text-ink-600">{statusLabel(row.status)}</span>
                   </li>
                 ))}
@@ -90,7 +88,7 @@ export function EmployeeFinancialSection({ employeeId }: { employeeId: string })
             ) : (
               <EmptyState
                 title="Avans yo‘q"
-                description="Berilgan avanslar shu yerda ko‘rinadi."
+                description="Olgan avanslaringizni shu yerda ko‘rasiz."
                 bare
               />
             ))}
@@ -99,7 +97,7 @@ export function EmployeeFinancialSection({ employeeId }: { employeeId: string })
 
       <Card>
         <CardHeader>
-          <CardTitle>Payroll tarixi</CardTitle>
+          <CardTitle>Oylik tarixi</CardTitle>
         </CardHeader>
         <CardContent>
           {payroll.isLoading && <LoadingState />}

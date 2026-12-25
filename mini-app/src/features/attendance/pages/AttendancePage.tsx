@@ -15,6 +15,7 @@ import { isManagerRole } from "@/types/api";
 import { formatAmount, formatMinutes, formatTime } from "@/utils/format";
 import { useAttendanceSummary, resolveAttendanceBranch } from "../hooks/useAttendance";
 import { CheckInPanel } from "../components/CheckInPanel";
+import { ExcuseRequestCard } from "../components/ExcuseRequestCard";
 import { BreakControl } from "../components/BreakControl";
 import { AttendanceHistory } from "../components/AttendanceHistory";
 import { LocationSharingCard } from "../components/LocationSharingCard";
@@ -30,6 +31,8 @@ const CALCULATION_FIELDS: [string, string][] = [
   ["Haq to‘lanadigan tanaffus", "paid_break_minutes"],
   ["Yarim tundan keyin", "cross_midnight_minutes"],
   ["Kech qolish", "late_minutes"],
+  ["Ruxsat", "excused_minutes"],
+  ["Jarima vaqti", "fined_late_minutes"],
 ];
 
 export function AttendancePage() {
@@ -54,7 +57,7 @@ export function AttendancePage() {
     <Page>
       <PageHeader
         title={isManagerRole(user?.role) ? "Davomat" : "Davomatim"}
-        description="Kelish va ketish vaqtingizni joylashuv bilan tasdiqlang."
+        description="Kelganingizda va ketganingizda joylashuvingizni yuboring."
       />
 
       <CheckInPanel
@@ -85,6 +88,8 @@ export function AttendancePage() {
         )}
         <LocationSharingCard attendanceId={summary.status === "OPEN" ? summary.record_id : null} />
       </div>
+
+      <ExcuseRequestCard branchId={branchId} />
 
       <PageSection title="Kunlik tafsilot">
         {calculationQuery.isLoading && <LoadingState label="Kunlik hisob yuklanmoqda…" />}

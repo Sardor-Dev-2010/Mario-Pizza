@@ -501,6 +501,11 @@ export function AttendanceDonutChart({
 }) {
   const positiveRows = rows.filter((row) => row.value > 0);
   const total = positiveRows.reduce((sum, row) => sum + row.value, 0);
+  // A one-slice donut would otherwise render in whatever (possibly very light)
+  // tone that slice owns and read as an empty chart. It is always the ring.
+  const onlyKey = positiveRows.length === 1 ? positiveRows[0].key : null;
+  const colorOf = (row: AttendanceDonutSlice, index: number) =>
+    row.key === onlyKey ? attendanceChartColors[0] : sliceColor(row, index);
 
   if (!total) {
     return (
@@ -536,7 +541,7 @@ export function AttendanceDonutChart({
               strokeWidth={2}
             >
               {positiveRows.map((row, index) => (
-                <Cell key={row.key} fill={sliceColor(row, index)} />
+                <Cell key={row.key} fill={colorOf(row, index)} />
               ))}
             </Pie>
             <ChartTooltip />
@@ -548,7 +553,8 @@ export function AttendanceDonutChart({
         </div>
       </div>
       {/* Values are always visible so the reader never has to hover to decode the chart. */}
-      <ul className={compact ? "grid gap-1.5 sm:grid-cols-2" : "mt-2 grid gap-1.5 sm:grid-cols-2"}>
+      {/* Compact donuts sit in narrow cards: one legend column keeps every label readable. */}
+      <ul className={compact ? "grid gap-1.5" : "mt-2 grid gap-1.5 sm:grid-cols-2"}>
         {rows.map((row, index) => (
           <li
             key={row.key}
@@ -559,7 +565,7 @@ export function AttendanceDonutChart({
             <span
               aria-hidden="true"
               className="size-2.5 shrink-0 rounded-full"
-              style={{ backgroundColor: sliceColor(row, index) }}
+              style={{ backgroundColor: colorOf(row, index) }}
             />
             <span className="truncate">{row.label}</span>
             <span className="ml-auto font-semibold tabular-nums text-ink">{row.value}</span>

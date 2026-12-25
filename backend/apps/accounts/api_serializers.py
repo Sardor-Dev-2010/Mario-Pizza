@@ -35,12 +35,12 @@ class EmployeeListSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_branch_ids(self, obj):
+    def get_branch_ids(self, obj) -> list[str]:
         from apps.branches.selectors import get_active_branch_ids
 
         return sorted(get_active_branch_ids(obj))
 
-    def get_membership_count(self, obj):
+    def get_membership_count(self, obj) -> int:
         return obj.branch_memberships.filter(is_active=True).count()
 
 
@@ -67,7 +67,7 @@ class EmployeeDetailSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_branch_ids(self, obj):
+    def get_branch_ids(self, obj) -> list[str]:
         from apps.branches.selectors import get_active_branch_ids
 
         return sorted(get_active_branch_ids(obj))

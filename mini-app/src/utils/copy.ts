@@ -1,4 +1,4 @@
-import { formatRange } from "@/utils/format";
+import { formatDate, formatRange } from "@/utils/format";
 
 export const humanizedCopy = {
   additionalPhone: "Qo‘shimcha raqam",
@@ -16,5 +16,6 @@ export const humanizedCopy = {
   checklistAdded: "Tekshiruv bandi qo‘shildi",
   commentAdded: "Izoh qo‘shildi",
   exportNoData: "Eksport qilish uchun ma’lumot yo‘q",
-  range: formatRange,
+  // Callers pass ISO dates here; format them before composing the sentence.
+  range: (from: string, to: string) => formatRange(formatDate(from), formatDate(to)),
 } as const;

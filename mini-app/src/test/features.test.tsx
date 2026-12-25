@@ -1,6 +1,6 @@
 /** Stage 18: feature rendering and interaction tests. */
 
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EmployeeDashboard } from "@/features/dashboard/pages/EmployeeDashboard";
@@ -34,6 +34,10 @@ vi.mock("@/services/api/attendance", () => ({
     startBreak: vi.fn(),
     endBreak: vi.fn(),
     calculations: vi.fn(),
+    excuseRequests: vi.fn(),
+    createExcuseRequest: vi.fn(),
+    cancelExcuseRequest: vi.fn(),
+    reviewExcuseRequest: vi.fn(),
   },
 }));
 vi.mock("@/services/api/employees", () => ({
@@ -229,6 +233,47 @@ describe("feature rendering", () => {
     expect(screen.getByText("Joylashuv tasdiqlangan")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Tasdiqlash/i }));
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("lists pending permission requests and approves them with a note", async () => {
+    authenticate({ ...mockUser, role: "MANAGER" });
+    vi.mocked(attendanceApi.pendingEvents).mockResolvedValue([] as never);
+    vi.mocked(attendanceApi.excuseRequests).mockResolvedValue({
+      results: [
+        {
+          id: "x-1",
+          employee: "u-1",
+          employee_name: "Ali Valiyev",
+          branch: "b-1",
+          branch_name: "Toshkent",
+          work_date: "2026-12-05",
+          minutes: 15,
+          reason: "Yo‘l tirbandligi",
+          status: "PENDING",
+          reviewed_by_name: null,
+          reviewed_at: null,
+          review_note: "",
+          created_at: "2026-12-05T09:00:00Z",
+        },
+      ],
+    } as never);
+    vi.mocked(attendanceApi.reviewExcuseRequest).mockResolvedValue({} as never);
+    renderWithProviders(<ApprovalsPage />);
+
+    expect(await screen.findByText("Yo‘l tirbandligi")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^Tasdiqlash$/i }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Izoh (ixtiyoriy)"), {
+      target: { value: "Tasdiqlandi" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Tasdiqlash$/i }));
+
+    await waitFor(() => expect(attendanceApi.reviewExcuseRequest).toHaveBeenCalled());
+    expect(vi.mocked(attendanceApi.reviewExcuseRequest).mock.calls[0]).toEqual([
+      "x-1",
+      "APPROVED",
+      "Tasdiqlandi",
+    ]);
   });
 
   it("renders the employee list and search field", async () => {

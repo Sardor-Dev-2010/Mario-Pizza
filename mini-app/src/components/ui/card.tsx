@@ -8,7 +8,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        "rounded-card border border-fog bg-card p-5 text-card-foreground shadow-1 md:p-[22px]",
+        "rounded-card border border-fog bg-card p-5 text-card-foreground shadow-1 md:p-6",
         className,
       )}
       {...props}
@@ -45,21 +45,45 @@ export function StatCard({
   tone?: "neutral" | "present" | "late" | "absent" | "brand";
   neutral?: boolean;
 }) {
+  const resolved = neutral ? "neutral" : tone;
   const toneClass = {
     neutral: "text-ink",
     present: "text-present",
     late: "text-late",
     absent: "text-absent",
     brand: "text-brand-600",
-  }[neutral ? "neutral" : tone];
+  }[resolved];
+  // The icon sits in a tinted chip so a metric reads as one object, not as
+  // stray glyphs beside a number.
+  const iconClass = {
+    neutral: "bg-brand-50 text-brand-600",
+    present: "bg-present-bg text-present",
+    late: "bg-late-bg text-late",
+    absent: "bg-absent-bg text-absent",
+    brand: "bg-brand-50 text-brand-600",
+  }[resolved];
   return (
     <Card className="min-w-0">
-      <div className="flex items-center gap-2 text-caption text-ink-600">
-        {icon}
-        <span>{label}</span>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-caption text-ink-600">{label}</p>
+          <div className={cn("mt-1.5 text-metric tabular-nums md:text-stat", toneClass)}>
+            {value}
+          </div>
+          {hint && <p className="mt-1 text-caption text-ink-600">{hint}</p>}
+        </div>
+        {icon && (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-input md:size-10",
+              iconClass,
+            )}
+          >
+            {icon}
+          </span>
+        )}
       </div>
-      <div className={cn("mt-2 text-stat tabular-nums", toneClass)}>{value}</div>
-      {hint && <p className="mt-1 text-caption text-ink-600">{hint}</p>}
     </Card>
   );
 }

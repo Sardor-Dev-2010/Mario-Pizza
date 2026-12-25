@@ -106,7 +106,6 @@ describe("role navigation", () => {
       "Profil",
     ]);
     expect(groups.find((g) => g.section === "Ish vaqtim")?.items.map((i) => i.label)).toEqual([
-      "Davomatim",
       "Smenalarim",
       "Yuz tekshiruvi",
     ]);
@@ -115,24 +114,29 @@ describe("role navigation", () => {
     ]);
     expect(
       groups.find((g) => g.section === "Moliya va so‘rovlar")?.items.map((i) => i.label),
-    ).toEqual(["Maoshim", "Avanslarim", "Dam olishlarim", "Bildirishnomalar"]);
+    ).toEqual(["Maoshim", "Avanslarim", "Dam olishlarim", "Ruxsat so‘rash", "Bildirishnomalar"]);
     expect(groups.find((g) => g.section === "Profil")?.items.map((i) => i.label)).toEqual([
       "Shaxsiy ma’lumotlar",
     ]);
-    // Admin panels use the seven product modules.
+    // Admin panels follow the reference screenshots: one flat entry per section.
     const ownerSections = navSectionsForRole("OWNER").map((g) => g.section);
     expect(ownerSections).toEqual([
-      "Nazorat",
-      "Xodimlar",
-      "Keldi/ketdi",
-      "Hisobotlar",
-      "Oylik",
-      "Vazifalar",
-      "Tizim",
+      "Asosiy",
+      "Xodimlar ro'yxati",
+      "Menejerlar ro'yxati",
+      "Ruxsatlar",
+      "Arxiv",
+      "Smenalar",
+      "Tasdiqlashlar",
+      "Bo'limlar",
+      "Monitoring",
+      "Jonli kuzatuv",
+      "Filiallar",
+      "Qo'shimcha sozlamalar",
     ]);
     expect(ownerSections).not.toContain("Ish vaqtim");
     expect(ownerSections).not.toContain("Moliya va so‘rovlar");
-    expect(navSectionsForRole("MANAGER")).toHaveLength(7);
+    expect(navSectionsForRole("MANAGER")).toHaveLength(14);
     expect(navSectionsForRole("EMPLOYEE")).toHaveLength(5);
   });
 });

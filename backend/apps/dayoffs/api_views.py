@@ -15,7 +15,6 @@ from datetime import datetime
 
 from django.db import transaction
 from django.db.models import Q
-from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound, PermissionDenied
@@ -255,6 +254,9 @@ class DayOffListView(APIView):
             title="Dam olish so'rovi yuborildi",
             body=f"{day_off.start_date} — {day_off.end_date}",
         )
+        from apps.dayoffs.services import notify_reviewers_of_day_off
+
+        notify_reviewers_of_day_off(day_off)
         record_audit_event(
             actor=request.user,
             action="dayoff.created",
@@ -393,10 +395,11 @@ class DayOffActionView(APIView):
             day_off = DayOff.objects.select_related(
                 "employee", "branch", "department", "created_by", "reviewed_by"
             ).get(pk=pk)
-            if self.action == "approve":
-                self._approve(request.user, day_off)
-            elif self.action == "reject":
-                self._reject(request.user, day_off)
+            if self.action in ("approve", "reject"):
+                from apps.dayoffs.services import review_day_off
+
+                decision = "APPROVED" if self.action == "approve" else "REJECTED"
+                review_day_off(day_off=day_off, actor=request.user, decision=decision)
             else:
                 self._cancel(request.user, day_off)
         return Response(DayOffSerializer(day_off).data)
@@ -406,72 +409,6 @@ class DayOffActionView(APIView):
             raise PermissionDenied("Only the branch manager or owner can review requests.")
         if actor.pk == day_off.employee_id:
             raise PermissionDenied("You cannot review your own request.")
-
-    def _approve(self, actor, day_off: DayOff) -> None:
-        if day_off.status != DayOffStatus.PENDING:
-            raise ConflictError("Only pending requests can be approved.")
-        self._require_reviewer(actor, day_off)
-
-        from apps.scheduling.models import Shift, ShiftStatus
-
-        window_start = day_off.start_date
-        window_end = day_off.end_date
-        shift_conflict = (
-            Shift.objects.filter(employee_id=day_off.employee_id, status=ShiftStatus.SCHEDULED)
-            .filter(Q(start__date__lte=window_end) & Q(end__date__gte=window_start))
-            .exists()
-        )
-        if shift_conflict:
-            raise ConflictError(
-                "Dam olish davomida xodim smenada rejalashtirilgan. "
-                "Avval jadvalni tuzating yoki smenani bekor qiling."
-            )
-
-        day_off.status = DayOffStatus.APPROVED
-        day_off.reviewed_by = actor
-        day_off.reviewed_at = timezone.now()
-        day_off.full_clean()
-        day_off.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
-        safe_create_notification(
-            recipient=day_off.employee,
-            branch=day_off.branch,
-            type=NotificationType.DAY_OFF,
-            title="Dam olish tasdiqlandi",
-            body=f"{day_off.start_date} — {day_off.end_date}",
-        )
-        record_audit_event(
-            actor=actor,
-            action="dayoff.approved",
-            entity_type="DayOff",
-            entity_id=str(day_off.pk),
-            payload={"employee_id": str(day_off.employee_id)},
-            branch=day_off.branch,
-        )
-
-    def _reject(self, actor, day_off: DayOff) -> None:
-        if day_off.status != DayOffStatus.PENDING:
-            raise ConflictError("Only pending requests can be rejected.")
-        self._require_reviewer(actor, day_off)
-        day_off.status = DayOffStatus.REJECTED
-        day_off.reviewed_by = actor
-        day_off.reviewed_at = timezone.now()
-        day_off.full_clean()
-        day_off.save(update_fields=["status", "reviewed_by", "reviewed_at", "updated_at"])
-        safe_create_notification(
-            recipient=day_off.employee,
-            branch=day_off.branch,
-            type=NotificationType.DAY_OFF,
-            title="Dam olish rad etildi",
-            body=f"{day_off.start_date} — {day_off.end_date}",
-        )
-        record_audit_event(
-            actor=actor,
-            action="dayoff.rejected",
-            entity_type="DayOff",
-            entity_id=str(day_off.pk),
-            payload={"employee_id": str(day_off.employee_id)},
-            branch=day_off.branch,
-        )
 
     def _cancel(self, actor, day_off: DayOff) -> None:
         if day_off.status not in ACTIVE_STATUSES:

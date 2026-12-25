@@ -10,7 +10,9 @@ HELP_TEXT = (
     "Mario Pizza WorkTime bot\n\n"
     "/start — kirish va Mini App tugmasi\n"
     "/help — ushbu ko‘rsatma\n"
-    "/profile — shaxsiy profil va rol\n\n"
+    "/profile — shaxsiy profil va rol\n"
+    "/attendance — bugungi davomat holati\n"
+    "/notifications — oxirgi bildirishnomalar\n\n"
     "Mini App orqali davomat, smena, vazifalar, unumdorlik va xabarnomalarni boshqaring."
 )
 

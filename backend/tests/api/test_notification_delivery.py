@@ -80,6 +80,49 @@ def test_delivery_sends_read_button(recipient, branch, settings):
     assert markup.inline_keyboard[0][0].callback_data == f"notifread:{n.pk}"
 
 
+def test_delivery_sends_approval_buttons(recipient, branch, settings):
+    settings.TELEGRAM_BOT_TOKEN = "test-token"
+    n = create_notification(
+        recipient=recipient,
+        branch=branch,
+        type=NotificationType.SYSTEM,
+        title="Tasdiqlash kutilmoqda",
+        body="B",
+        action_type="EXCUSE_REQUEST",
+        action_object_id="abc-123",
+    )
+    bot = MagicMock(send_message=AsyncMock(return_value=MagicMock(message_id=1)))
+    bot.session.close = AsyncMock()
+    with patch("apps.notifications.delivery.Bot", return_value=bot):
+        deliver_notification.run(str(n.pk))
+    markup = bot.send_message.call_args.kwargs["reply_markup"]
+    callbacks = [btn.callback_data for row in markup.inline_keyboard for btn in row]
+    assert "appr:excuse:abc-123:APPROVED" in callbacks
+    assert "appr:excuse:abc-123:REJECTED" in callbacks
+    assert f"notifread:{n.pk}" in callbacks
+
+
+def test_delivery_sends_dayoff_approval_buttons(recipient, branch, settings):
+    settings.TELEGRAM_BOT_TOKEN = "test-token"
+    n = create_notification(
+        recipient=recipient,
+        branch=branch,
+        type=NotificationType.DAY_OFF,
+        title="Dam olish so‘rovi kutilmoqda",
+        body="B",
+        action_type="DAY_OFF",
+        action_object_id="dayoff-1",
+    )
+    bot = MagicMock(send_message=AsyncMock(return_value=MagicMock(message_id=1)))
+    bot.session.close = AsyncMock()
+    with patch("apps.notifications.delivery.Bot", return_value=bot):
+        deliver_notification.run(str(n.pk))
+    markup = bot.send_message.call_args.kwargs["reply_markup"]
+    callbacks = [btn.callback_data for row in markup.inline_keyboard for btn in row]
+    assert "appr:dayoff:dayoff-1:APPROVED" in callbacks
+    assert "appr:dayoff:dayoff-1:REJECTED" in callbacks
+
+
 def test_mark_read_is_scoped_and_syncs_telegram(recipient, branch, settings):
     other = User.objects.create_user(
         username="notify_other", full_name="Other", role=Role.OWNER, telegram_id=999

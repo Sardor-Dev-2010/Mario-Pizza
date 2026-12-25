@@ -19,10 +19,14 @@ def visible_employees(user: User) -> QuerySet[User]:
         branch_ids = get_manager_branch_ids(user)
         if not branch_ids:
             return User.objects.filter(pk=user.pk)
-        return User.objects.filter(
-            branch_memberships__branch_id__in=branch_ids,
-            branch_memberships__is_active=True,
-        ).distinct()
+        # A manager runs the staff of their branches, not the owner or peer
+        # managers: those accounts are not listed, opened or edited from here.
+        staff_ids = BranchMembership.objects.filter(
+            branch_id__in=branch_ids,
+            is_active=True,
+            user__role=Role.EMPLOYEE,
+        ).values("user_id")
+        return User.objects.filter(Q(pk=user.pk) | Q(pk__in=staff_ids))
     return User.objects.filter(pk=user.pk)
 
 
@@ -152,3 +156,9 @@ def get_or_create_profile(user: User) -> EmployeeProfile:
         },
     )
     return profile
+
+
+def is_commission_staff(user: User) -> bool:
+    """Commission-based staff (waiters on a percentage of revenue) never get deductions."""
+    profile = EmployeeProfile.objects.filter(user=user).first()
+    return profile is not None and profile.commission_percent is not None

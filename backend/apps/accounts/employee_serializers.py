@@ -1,5 +1,8 @@
 """Serializers for Employee 360 endpoints."""
 
+from datetime import datetime
+from decimal import Decimal
+
 from rest_framework import serializers
 
 from apps.accounts.models import EmploymentStatus, Role, User
@@ -18,7 +21,7 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
     invitation_status = serializers.SerializerMethodField()
     telegram_connected = serializers.BooleanField(source="telegram_id", read_only=True)
 
-    def get_invitation_status(self, obj):
+    def get_invitation_status(self, obj) -> str:
         from apps.accounts.models import InvitationStatus
 
         invite = getattr(obj, "invitation", None)
@@ -73,26 +76,26 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_branches(self, obj):
+    def get_branches(self, obj) -> list[dict]:
         return [
             {"id": str(m.branch_id), "name": m.branch.name, "role": m.role}
             for m in obj.branch_memberships.all()
             if m.is_active
         ]
 
-    def get_position(self, obj):
+    def get_position(self, obj) -> str:
         profile = getattr(obj, "employee_profile", None)
         return profile.position if profile else ""
 
-    def get_employment_status(self, obj):
+    def get_employment_status(self, obj) -> str:
         profile = getattr(obj, "employee_profile", None)
         return profile.employment_status if profile else EmploymentStatus.ACTIVE
 
-    def get_latest_attendance_status(self, obj):
+    def get_latest_attendance_status(self, obj) -> str | None:
         records = getattr(obj, "_phase6_records", [])
         return records[0].status if records else None
 
-    def get_worked_minutes(self, obj):
+    def get_worked_minutes(self, obj) -> str:
         records = getattr(obj, "_phase6_records", [])
         total = sum((calculate_worked_minutes(record) for record in records), 0)
         return str(total)
@@ -101,25 +104,25 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
         records = getattr(obj, "_phase6_records", [])
         return records[0] if records else None
 
-    def get_check_in(self, obj):
+    def get_check_in(self, obj) -> str | None:
         record = self._first_record(obj)
         value = get_approved_check_in(record) if record else None
         return value.isoformat() if value else None
 
-    def get_check_out(self, obj):
+    def get_check_out(self, obj) -> str | None:
         record = self._first_record(obj)
         value = get_approved_check_out(record) if record else None
         return value.isoformat() if value else None
 
-    def get_schedule_start(self, obj):
+    def get_schedule_start(self, obj) -> str | None:
         record = self._first_record(obj)
         return record.shift.start.isoformat() if record and record.shift else None
 
-    def get_schedule_end(self, obj):
+    def get_schedule_end(self, obj) -> str | None:
         record = self._first_record(obj)
         return record.shift.end.isoformat() if record and record.shift else None
 
-    def get_attendance(self, obj):
+    def get_attendance(self, obj) -> str | None:
         record = self._first_record(obj)
         return record.status if record else None
 
@@ -134,27 +137,27 @@ class EmployeeDirectorySerializer(serializers.ModelSerializer):
         profile = getattr(obj, "employee_profile", None)
         return profile.department if profile else None
 
-    def get_branch(self, obj):
+    def get_branch(self, obj) -> str | None:
         membership = self._primary_membership(obj)
         return membership.branch.name if membership else None
 
-    def get_branch_id(self, obj):
+    def get_branch_id(self, obj) -> str | None:
         membership = self._primary_membership(obj)
         return str(membership.branch_id) if membership else None
 
-    def get_branch_name(self, obj):
+    def get_branch_name(self, obj) -> str | None:
         return self.get_branch(obj)
 
-    def get_department(self, obj):
+    def get_department(self, obj) -> str | None:
         # Real Department relation only; never inferred from title or branch.
         department = self._department(obj)
         return department.name if department else None
 
-    def get_department_id(self, obj):
+    def get_department_id(self, obj) -> str | None:
         department = self._department(obj)
         return str(department.pk) if department else None
 
-    def get_department_name(self, obj):
+    def get_department_name(self, obj) -> str | None:
         return self.get_department(obj)
 
 
@@ -200,23 +203,23 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
                 return membership
         return None
 
-    def get_department_id(self, obj):
+    def get_department_id(self, obj) -> str | None:
         department = self._department(obj)
         return str(department.pk) if department else None
 
-    def get_department_name(self, obj):
+    def get_department_name(self, obj) -> str | None:
         department = self._department(obj)
         return department.name if department else None
 
-    def get_branch_id(self, obj):
+    def get_branch_id(self, obj) -> str | None:
         membership = self._primary_membership(obj)
         return str(membership.branch_id) if membership else None
 
-    def get_branch_name(self, obj):
+    def get_branch_name(self, obj) -> str | None:
         membership = self._primary_membership(obj)
         return membership.branch.name if membership else None
 
-    def get_profile(self, obj):
+    def get_profile(self, obj) -> dict:
         profile = getattr(obj, "employee_profile", None)
         if not profile:
             return {
@@ -227,6 +230,19 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
                 "additional_phone": "",
                 "birth_date": None,
                 "employment_status": EmploymentStatus.ACTIVE,
+                "avatar_preset": "",
+                "employee_id_number": "",
+                "workplace": "",
+                "work_schedule_type": "STANDARD",
+                "lunch_break": "",
+                "penalty_bonus_template": "",
+                "rest_day_pay_enabled": False,
+                "commission_percent": None,
+                "is_courier": False,
+                "avatar_data": "",
+                "work_start": None,
+                "work_end": None,
+                "work_days": "",
             }
         return {
             "position": profile.position,
@@ -236,9 +252,24 @@ class EmployeeProfile360Serializer(serializers.ModelSerializer):
             "additional_phone": profile.additional_phone,
             "birth_date": profile.birth_date,
             "employment_status": profile.employment_status,
+            "avatar_preset": profile.avatar_preset,
+            "employee_id_number": profile.employee_id_number,
+            "workplace": profile.workplace,
+            "work_schedule_type": profile.work_schedule_type,
+            "lunch_break": profile.lunch_break,
+            "penalty_bonus_template": profile.penalty_bonus_template,
+            "rest_day_pay_enabled": profile.rest_day_pay_enabled,
+            "commission_percent": (
+                str(profile.commission_percent) if profile.commission_percent is not None else None
+            ),
+            "is_courier": profile.is_courier,
+            "avatar_data": profile.avatar_data,
+            "work_start": profile.work_start.isoformat() if profile.work_start else None,
+            "work_end": profile.work_end.isoformat() if profile.work_end else None,
+            "work_days": profile.work_days,
         }
 
-    def get_memberships(self, obj):
+    def get_memberships(self, obj) -> list[dict]:
         return [
             {
                 "id": str(m.id),
@@ -267,10 +298,19 @@ class EmployeeStatusSerializer(serializers.Serializer):
 
 
 class EmployeeSalaryInputSerializer(serializers.Serializer):
-    base_salary = serializers.DecimalField(max_digits=14, decimal_places=2)
+    # The onboarding dialog sends one amount in `base_salary` for both MONTHLY
+    # and HOURLY (paired with `salary_type`). Accept `hourly_rate` as an explicit
+    # alias too so API clients can use the compensation service's field name.
+    base_salary = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
+    hourly_rate = serializers.DecimalField(max_digits=14, decimal_places=2, required=False)
     currency = serializers.CharField(max_length=8, required=False, allow_blank=True)
     salary_type = serializers.CharField(max_length=16, required=False, allow_blank=True)
     effective_from = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        if attrs.get("base_salary") is None and attrs.get("hourly_rate") is None:
+            raise serializers.ValidationError("Salary amount is required.")
+        return attrs
 
 
 class EmployeeScheduleInputSerializer(serializers.Serializer):
@@ -302,6 +342,27 @@ class EmployeeCreateSerializer(serializers.Serializer):
     birth_date = serializers.DateField(required=False, allow_null=True)
     hire_date = serializers.DateField(required=False)
     notes = serializers.CharField(required=False, allow_blank=True)
+    avatar_preset = serializers.CharField(max_length=24, required=False, allow_blank=True)
+    employee_id_number = serializers.CharField(max_length=64, required=False, allow_blank=True)
+    workplace = serializers.CharField(max_length=255, required=False, allow_blank=True)
+    work_schedule_type = serializers.ChoiceField(
+        choices=[
+            "STANDARD",
+            "SPECIAL",
+            "FLEXIBLE",
+            "SHIFT",
+            "CYCLE",
+        ],
+        required=False,
+    )
+    lunch_break = serializers.CharField(max_length=16, required=False, allow_blank=True)
+    penalty_bonus_template = serializers.CharField(max_length=32, required=False, allow_blank=True)
+    rest_day_pay_enabled = serializers.BooleanField(required=False, default=False)
+    commission_percent = serializers.DecimalField(
+        max_digits=5, decimal_places=2, required=False, allow_null=True
+    )
+    is_courier = serializers.BooleanField(required=False, default=False)
+    department_id = serializers.UUIDField(required=False, allow_null=True)
     # Optional onboarding terms, created atomically with the employee.
     salary = EmployeeSalaryInputSerializer(required=False)
     schedule = EmployeeScheduleInputSerializer(required=False)
@@ -314,7 +375,7 @@ class EmployeeCreateSerializer(serializers.Serializer):
                 {"schedule": "Ish vaqti boshlanishi va tugashi farq qilishi kerak."}
             )
         salary = attrs.get("salary")
-        if salary and salary["base_salary"] <= 0:
+        if salary and (salary.get("base_salary") or salary.get("hourly_rate")) <= 0:
             raise serializers.ValidationError({"salary": "Maosh noldan katta bo‘lishi kerak."})
         bonus = attrs.get("bonus")
         if bonus and bonus["amount"] <= 0:
@@ -370,29 +431,29 @@ class EmployeeAttendanceSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_check_in(self, obj):
+    def get_check_in(self, obj) -> datetime | None:
         return get_approved_check_in(obj)
 
-    def get_check_out(self, obj):
+    def get_check_out(self, obj) -> datetime | None:
         return get_approved_check_out(obj)
 
-    def get_worked_minutes(self, obj):
+    def get_worked_minutes(self, obj) -> Decimal:
         return calculate_worked_minutes(obj)
 
-    def get_late_minutes(self, obj):
+    def get_late_minutes(self, obj) -> Decimal:
         return calculate_late_minutes(obj)
 
-    def get_break_minutes(self, obj):
+    def get_break_minutes(self, obj) -> str:
         total = 0
         for item in obj.breaks.all():
             if item.end_at:
                 total += (item.end_at - item.start_at).total_seconds() / 60
         return str(round(total, 2))
 
-    def get_shift_start(self, obj):
+    def get_shift_start(self, obj) -> datetime | None:
         return obj.shift.start if obj.shift_id else None
 
-    def get_shift_end(self, obj):
+    def get_shift_end(self, obj) -> datetime | None:
         return obj.shift.end if obj.shift_id else None
 
 
@@ -432,7 +493,7 @@ class EmployeeBreakSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_duration_minutes(self, obj):
+    def get_duration_minutes(self, obj) -> str | None:
         if not obj.end_at:
             return None
         return str(round((obj.end_at - obj.start_at).total_seconds() / 60, 2))

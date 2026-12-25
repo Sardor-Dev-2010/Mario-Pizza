@@ -17,8 +17,10 @@ export function PageHeader({
   return (
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-title-sm text-ink md:text-title">{title}</h1>
-        {description && <p className="mt-1 max-w-[70ch] text-base text-ink-600">{description}</p>}
+        <h1 className="text-balance text-title-sm text-ink md:text-title">{title}</h1>
+        {description && (
+          <p className="mt-1 max-w-[70ch] text-pretty text-base text-ink-600">{description}</p>
+        )}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -31,7 +33,7 @@ function rowKey<T extends object>(row: T, index: number): string {
 
 export interface Column<T> {
   key: string;
-  header: string;
+  header: ReactNode;
   cell: (row: T) => ReactNode;
   className?: string;
   numeric?: boolean;
@@ -76,7 +78,10 @@ export function DataTable<T extends object>({
     );
   return (
     <div className={cn(!bare && "rounded-table overflow-hidden border border-fog bg-card")}>
-      <div className="hidden overflow-x-auto md:block">
+      {/* relative: absolutely positioned descendants (e.g. sr-only spans inside
+          cells) must be contained by the scroll box, not the viewport, or a wide
+          table adds horizontal page scroll. */}
+      <div className="relative hidden overflow-x-auto md:block">
         <table className="w-full border-collapse text-base">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead className={cn("bg-ice", stickyHeader && "sticky top-0 z-10")}>
@@ -86,7 +91,7 @@ export function DataTable<T extends object>({
                   key={column.key}
                   scope="col"
                   className={cn(
-                    "px-4 py-3 text-left text-label font-semibold text-ink-600",
+                    "whitespace-nowrap px-4 py-3 text-left text-label font-semibold text-ink-600",
                     column.numeric && "text-right tabular-nums",
                   )}
                 >
@@ -131,7 +136,7 @@ export function DataTable<T extends object>({
                   <span className="text-label text-ink-600">{column.header}</span>
                   <span
                     className={cn(
-                      "text-right text-base text-ink",
+                      "min-w-0 break-words text-right text-base text-ink",
                       column.numeric && "font-mono text-label",
                     )}
                   >

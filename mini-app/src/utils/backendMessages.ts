@@ -17,9 +17,48 @@ const BACKEND_MESSAGES_UZ: Record<string, string> = {
   "This field may not be blank.": "Bu maydon bo‘sh bo‘lmasligi kerak.",
   "Ensure that there are no more than 6 decimal places.":
     "Koordinata 6 ta kasr xonasidan oshmasligi kerak.",
+  "Telefon yoki parol noto‘g‘ri.": "Telefon yoki parol noto‘g‘ri. Qaytadan urinib ko‘ring.",
+  "Hisob faol emas.": "Hisobingiz faol emas. Administrator bilan bog‘laning.",
+  "Vaqtinchalik parol muddati tugagan.":
+    "Vaqtinchalik parol muddati tugadi. Administrator bilan bog‘laning.",
+  "Avval doimiy parol o‘rnating.": "Avval doimiy parol o‘rnating.",
+  "Tasdiqlash kutilmoqda": "Tasdiqlash kutilmoqda",
+  "Currency is not configured for this branch.":
+    "Bu filial uchun valyuta sozlanmagan. «Oylik» bo‘limida moliyaviy siyosatni sozlang.",
+  "Currency must be explicitly configured for this branch.":
+    "Bu filial uchun valyuta sozlanmagan. «Oylik» bo‘limida moliyaviy siyosatni sozlang.",
 };
+
+/**Common DRF validation sentences carry their limit inside the text. */
+const BACKEND_PATTERNS_UZ: [RegExp, (match: RegExpMatchArray) => string][] = [
+  [
+    /^Ensure this value is less than or equal to (\d+)\.$/,
+    (m) => `Qiymat ${m[1]} dan katta bo‘lmasligi kerak.`,
+  ],
+  [
+    /^Ensure this value is greater than or equal to (\d+)\.$/,
+    (m) => `Qiymat ${m[1]} dan kichik bo‘lmasligi kerak.`,
+  ],
+  [
+    /^Ensure this value has at most (\d+) characters?.*$/,
+    (m) => `Matn ${m[1]} belgidan oshmasligi kerak.`,
+  ],
+  [/^Not found\.$/, () => "Ma’lumot topilmadi."],
+  [/^Invalid input\.$/, () => "Kiritilgan qiymat noto‘g‘ri."],
+  [
+    /^Expected a (?:list|dict|number|string|date|datetime).*$/,
+    () => "Ma’lumot formati noto‘g‘ri. Sahifani yangilab, qaytadan urinib ko‘ring.",
+  ],
+  [/^Method "\w+" not allowed\.$/, () => "Bu amal ruxsat etilmagan."],
+];
 
 export function localizeBackendMessage(message: string): string {
   const trimmed = message.trim();
-  return BACKEND_MESSAGES_UZ[trimmed] ?? message;
+  const known = BACKEND_MESSAGES_UZ[trimmed];
+  if (known) return known;
+  for (const [pattern, render] of BACKEND_PATTERNS_UZ) {
+    const match = trimmed.match(pattern);
+    if (match) return render(match);
+  }
+  return trimmed;
 }

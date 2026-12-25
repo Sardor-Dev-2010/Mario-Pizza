@@ -63,6 +63,8 @@ def create_notification(
     body: str = "",
     channel: str = NotificationChannel.IN_APP,
     send_telegram: bool = False,
+    action_type: str = "",
+    action_object_id: str = "",
 ) -> Notification:
     """Create a notification; optionally enqueue Telegram delivery after commit.
 
@@ -77,6 +79,8 @@ def create_notification(
         body=body,
         channel=channel,
         status="PENDING",
+        action_type=action_type,
+        action_object_id=str(action_object_id or ""),
     )
     notification.full_clean()
     notification.save()

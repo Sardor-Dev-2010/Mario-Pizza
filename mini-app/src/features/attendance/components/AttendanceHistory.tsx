@@ -21,7 +21,7 @@ import { attendanceKeys, useAttendanceRecords } from "../hooks/useAttendance";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AttendanceRecord } from "@/types/api";
 import { asRows } from "@/hooks";
-import { formatDate, EMPTY_TEXT } from "@/utils/format";
+import { formatDate, formatMinutes, EMPTY_TEXT } from "@/utils/format";
 
 export function AttendanceHistory({
   limit = 10,
@@ -42,7 +42,13 @@ export function AttendanceHistory({
   const rows = asRows(data);
   const hasNext = !Array.isArray(data) && Boolean(data?.next);
   const client = useQueryClient();
-  const { data: detail, isLoading: detailLoading } = useQuery({
+  const {
+    data: detail,
+    isLoading: detailLoading,
+    isError: detailError,
+    error: detailFailure,
+    refetch: refetchDetail,
+  } = useQuery({
     queryKey: attendanceKeys.record(selected ?? "none"),
     queryFn: () => attendanceApi.record(selected!),
     enabled: Boolean(selected),
@@ -52,16 +58,35 @@ export function AttendanceHistory({
     { key: "date", header: "Sana", cell: (row) => formatDate(row.work_date) },
     { key: "branch", header: "Filial", cell: (row) => row.branch_name ?? EMPTY_TEXT },
     {
+      key: "late",
+      header: "Kechikish",
+      cell: (row) => {
+        const mins = Number(row.late_minutes ?? 0);
+        if (mins <= 0) return <span className="font-semibold text-present">O‘z vaqtida (0m)</span>;
+        const tone = mins <= 10 ? "late" : "absent";
+        return (
+          <span
+            className={
+              tone === "late" ? "font-semibold text-amber-600" : "font-semibold text-absent"
+            }
+          >
+            {formatMinutes(mins)} kech
+          </span>
+        );
+      },
+    },
+    {
       key: "status",
       header: "Holat",
       cell: (row) => <AttendanceStatusBadge status={row.status} />,
     },
     {
       key: "open",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <button
           className="inline-flex min-h-11 min-w-11 items-center text-label text-brand-600 hover:underline"
+          aria-label={`${formatDate(row.work_date)} uchun davomat tafsilotlari`}
           onClick={() => setSelected(row.id)}
         >
           Batafsil
@@ -123,6 +148,7 @@ export function AttendanceHistory({
         title="Davomat tafsiloti"
       >
         {detailLoading && <LoadingState />}
+        {detailError && <ErrorState error={detailFailure} onRetry={() => void refetchDetail()} />}
         {detail && (
           <div className="space-y-3 text-base">
             <p>

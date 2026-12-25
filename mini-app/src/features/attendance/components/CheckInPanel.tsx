@@ -1,39 +1,30 @@
-/**Signature check-in/out panel: employee face check-in, GPS, confirmation, pending state.*/
+/**Signature check-in/out panel: instant GPS-verified check-in/out with automatic approval.*/
 
+import { toast } from "@/stores/ui";
 import {
   AlertCircle,
+  Check,
   CheckCircle2,
   Clock3,
+  Lock,
   LocateFixed,
   MapPin,
-  ScanFace,
   ShieldAlert,
 } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
 import { Dialog } from "@/components/ui/dialog";
-import { LoadingState } from "@/components/ui/feedback";
 import { FaceScanner } from "@/features/faceverification/components/FaceScanner";
 import { faceApi } from "@/services/api/faceverification";
 import { useGeolocation, type Coordinates } from "@/hooks";
 import { useIdempotencyKey } from "@/hooks/useIdempotencyKey";
-import { useCheckIn, useCheckOut } from "../hooks/useAttendance";
+import { useAttendanceSummary, useCheckIn, useCheckOut } from "../hooks/useAttendance";
 import { formatDistance, formatTime, formatMinutes } from "@/utils/format";
 import type { AttendanceSummary } from "@/types/api";
-import { toBackendCoordinate } from "@/utils/geo";
+import { isUsableCoordinates, locationPayload, MAX_GPS_ACCURACY_METERS } from "../utils/location";
 import type { AttendanceGPSStatus } from "@/services/api/attendance";
-
-const REAL_LIVENESS_ENABLED = import.meta.env.VITE_FACE_LIVENESS_ENABLED === "true";
-
-const LivenessFaceScanner = REAL_LIVENESS_ENABLED
-  ? lazy(() =>
-      import("@/features/faceverification/components/LivenessFaceScanner").then((module) => ({
-        default: module.LivenessFaceScanner,
-      })),
-    )
-  : null;
 
 interface Props {
   summary?: AttendanceSummary;
@@ -51,13 +42,67 @@ function noLocationStatus(error: string | null): AttendanceGPSStatus {
     : "LOCATION_UNAVAILABLE";
 }
 
-function locationPayload(coordinates: Coordinates | null) {
-  if (!coordinates) return {};
-  return {
-    latitude: toBackendCoordinate(coordinates.latitude),
-    longitude: toBackendCoordinate(coordinates.longitude),
-    gps_accuracy_meters: Math.max(1, Math.round(coordinates.accuracy)),
+type StepState = "done" | "pending" | "active" | "locked";
+
+/**Two-step day timeline: Keldim is always visible, Ketdim unlocks once the
+check-in is approved (the server only accepts check-out on an OPEN session).*/
+function AttendanceSteps({ summary }: { summary?: AttendanceSummary }) {
+  const steps: { key: string; label: string; state: StepState }[] = [
+    {
+      key: "in",
+      label: "Keldim",
+      state: summary?.check_in ? "done" : summary?.check_in_pending ? "pending" : "active",
+    },
+    {
+      key: "out",
+      label: "Ketdim",
+      state: summary?.check_out
+        ? "done"
+        : summary?.check_out_pending
+          ? "pending"
+          : summary?.status === "OPEN"
+            ? "active"
+            : "locked",
+    },
+  ];
+  const copy: Record<StepState, string> = {
+    done: "bajarildi",
+    pending: "joylashuv menejer tomonidan ko‘rib chiqiladi",
+    active: "hozir bajarish mumkin",
+    locked: "ish boshlangach faollashadi",
   };
+  return (
+    <ol className="mt-4 grid grid-cols-2 gap-2" aria-label="Davomat bosqichlari">
+      {steps.map((step) => (
+        <li
+          key={step.key}
+          className={
+            step.state === "done"
+              ? "flex items-center gap-2 rounded-input bg-present-bg px-3 py-2 text-label font-semibold text-present"
+              : step.state === "pending"
+                ? "flex items-center gap-2 rounded-input bg-late-bg px-3 py-2 text-label font-semibold text-late"
+                : step.state === "active"
+                  ? "flex items-center gap-2 rounded-input bg-powder px-3 py-2 text-label font-semibold text-ink"
+                  : "flex items-center gap-2 rounded-input bg-fog px-3 py-2 text-label font-semibold text-ink-500"
+          }
+        >
+          {step.state === "done" ? (
+            <Check size={16} aria-hidden="true" />
+          ) : step.state === "pending" ? (
+            <Clock3 size={16} aria-hidden="true" />
+          ) : step.state === "locked" ? (
+            <Lock size={16} aria-hidden="true" />
+          ) : (
+            <MapPin size={16} aria-hidden="true" />
+          )}
+          <span>
+            {step.label}
+            <span className="sr-only">: {copy[step.state]}</span>
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
 }
 
 export function CheckInPanel({
@@ -70,8 +115,10 @@ export function CheckInPanel({
   branchName,
 }: Props) {
   const [confirming, setConfirming] = useState(false);
-  const [faceConsentActive, setFaceConsentActive] = useState<boolean | null>(null);
-  const [faceMessage, setFaceMessage] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [faceReady, setFaceReady] = useState(false);
+  const [verifyEventId, setVerifyEventId] = useState<string | null>(null);
+  const [faceReason, setFaceReason] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -82,29 +129,40 @@ export function CheckInPanel({
   const geo = useGeolocation();
   const checkIn = useCheckIn();
   const checkOut = useCheckOut();
+  const summaryQuery = useAttendanceSummary();
+  // A stable handle: safe when the hook is mocked with a minimal object and
+  // does not retrigger the polling effect on every render.
+  const refetchRef = useRef(summaryQuery?.refetch);
+  refetchRef.current = summaryQuery?.refetch;
+  const refetchSummary = useCallback(() => void refetchRef.current?.(), []);
+
+  // Face verification runs alongside GPS only when a real template exists.
+  useEffect(() => {
+    let active = true;
+    void Promise.all([faceApi.getConsent(), faceApi.getEnrollment()])
+      .then(([consent, enrollment]) => {
+        if (active) setFaceReady(Boolean(consent.consent_active && enrollment.has_template));
+      })
+      .catch(() => {
+        if (active) setFaceReady(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const mutation = mode === "in" ? checkIn : checkOut;
 
   const isIn = mode === "in";
   const label = isIn ? "Keldim" : "Ketdim";
 
+  // After a face check-in the server may approve the event immediately. The
+  // mutation result keeps showing the stale PENDING state until the summary is
+  // refetched, so keep it fresh while a check-in was just submitted.
   useEffect(() => {
-    if (!isIn) return;
-    let active = true;
-    void Promise.resolve(faceApi.getConsent())
-      .then((consent) => {
-        if (active) {
-          setFaceConsentActive(
-            Boolean(consent?.consent_status === "GRANTED" && consent.consent_active),
-          );
-        }
-      })
-      .catch(() => {
-        if (active) setFaceConsentActive(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isIn]);
+    if (!checkIn.isSuccess || !summary?.record_id) return;
+    const timer = window.setInterval(() => void refetchSummary(), 1500);
+    return () => window.clearInterval(timer);
+  }, [checkIn.isSuccess, summary?.record_id, refetchSummary]);
 
   if (!branchId || (!isIn && !attendanceId)) {
     return (
@@ -114,94 +172,56 @@ export function CheckInPanel({
     );
   }
 
-  const checkInLocation = (coordinates: Coordinates | null, gpsStatus?: AttendanceGPSStatus) => ({
-    ...(coordinates
-      ? locationPayload(coordinates)
-      : { gps_status: gpsStatus ?? noLocationStatus(geo.error) }),
-  });
-
-  const submitCheckInWithLiveness = async (sessionId: string) => {
-    if (!branchId) return;
-    const idempotencyKey = idempotency.get();
-    setFaceMessage(null);
-    const coordinates = await geo.locate();
-    const result = await checkIn.mutateAsync({
-      branch_id: branchId,
-      idempotency_key: idempotencyKey,
-      ...checkInLocation(coordinates),
-      ...(shiftId ? { shift_id: shiftId } : {}),
-    });
-    const eventId = result?.event?.id;
-    if (eventId) {
-      try {
-        const verification = await faceApi.verifyWithSession(eventId, sessionId);
-        setFaceMessage(
-          verification.status === "VERIFIED"
-            ? "Jonli yuz tekshiruvi muvaffaqiyatli. Davomat tasdiqlashni kutmoqda."
-            : verification.reason || "Jonli yuz tekshiruvi aniqlanmadi.",
-        );
-      } catch {
-        setFaceMessage("Jonli yuz tekshiruvi natijasi olinmadi.");
-      }
-    }
+  const checkInLocation = (coordinates: Coordinates | null, gpsStatus?: AttendanceGPSStatus) => {
+    const usable = isUsableCoordinates(coordinates) ? coordinates : null;
+    if (usable) return locationPayload(usable);
+    return {
+      gps_status: coordinates ? "LOCATION_UNAVAILABLE" : (gpsStatus ?? noLocationStatus(geo.error)),
+    };
   };
 
-  const beginCheckIn = async () => {
-    if (faceConsentActive === false) return;
-    await geo.locate();
-    setConfirming(true);
-  };
-
-  const submitCheckInWithFace = async (frame: string) => {
+  const submitCheckIn = async () => {
     if (!branchId) return;
     const idempotencyKey = idempotency.get();
-    setFaceMessage(null);
-    const coordinates = await geo.locate();
-    const result = await checkIn.mutateAsync({
-      branch_id: branchId,
-      idempotency_key: idempotencyKey,
-      ...checkInLocation(coordinates),
-      ...(shiftId ? { shift_id: shiftId } : {}),
-    });
-
-    const eventId = result?.event?.id;
-    if (eventId) {
-      try {
-        const verification = await faceApi.verify(eventId, frame);
-        if (verification.status === "VERIFIED") {
-          setFaceMessage("Yuz tekshiruvi muvaffaqiyatli. Davomat menejer tasdig‘ini kutmoqda.");
-        } else {
-          setFaceMessage(
-            verification.reason ||
-              "Yuz tekshiruvi aniqlanmadi. Qo‘lda tekshiruv uchun menejerga yuborildi.",
-          );
-        }
-      } catch {
-        setFaceMessage(
-          "Yuz tekshiruvi natijasi olinmadi. Davomat yozuvi qo‘lda tekshiruv kutmoqda.",
-        );
-      }
-    }
-    idempotency.release();
-    setConfirming(false);
-  };
-
-  const submitCheckInWithoutFace = async () => {
-    if (!branchId) return;
-    const idempotencyKey = idempotency.get();
+    setActionMessage(null);
     try {
       const coordinates = await geo.locate();
-      await checkIn.mutateAsync({
+      const result = await checkIn.mutateAsync({
         branch_id: branchId,
         idempotency_key: idempotencyKey,
         ...checkInLocation(coordinates),
         ...(shiftId ? { shift_id: shiftId } : {}),
       });
-      setFaceMessage("Qo‘lda tekshiruv so‘raldi. Vakolatli menejer tekshiruvi kutilmoqda.");
+      setFaceReason(null);
+      setVerifyEventId(faceReady ? (result?.event?.id ?? null) : null);
+      setActionMessage(
+        faceReady
+          ? "Ish boshlandi. Endi yuzingizni skanerlang yoki rasm yuklang — joylashuv bilan birga tekshiriladi."
+          : "Ish boshlandi. Kelish vaqti va joylashuv avtomatik tasdiqlandi.",
+      );
       idempotency.release();
-      setConfirming(false);
     } catch {
-      setFaceMessage("Kelish yozuvi yuborilmadi. Qaytadan urinib ko‘ring.");
+      setActionMessage("Kelish yozuvi yuborilmadi. Qaytadan urinib ko‘ring.");
+      idempotency.release();
+    }
+  };
+
+  const verifyFaceFrame = async (frame: string) => {
+    if (!verifyEventId) return;
+    try {
+      const result = await faceApi.verify(verifyEventId, frame);
+      if (result.status === "VERIFIED") {
+        setVerifyEventId(null);
+        setFaceReason(null);
+        setActionMessage("Yuz va joylashuv tasdiqlandi — ish boshlandi.");
+        refetchSummary();
+      } else {
+        setFaceReason(result.reason || "Yuz mos kelmadi. Qayta rasm yuklang.");
+        setActionMessage("Yuz tekshiruvi o‘tmadi. Qayta urinib ko‘ring.");
+        refetchSummary();
+      }
+    } catch {
+      setFaceReason("Yuz tekshiruvi xatosi. Qayta urinib ko‘ring.");
     }
   };
 
@@ -210,62 +230,77 @@ export function CheckInPanel({
   ) => {
     const idempotencyKey = idempotency.get();
     if (isIn) return;
-    await checkOut.mutateAsync({
-      attendance_id: attendanceId!,
-      gps_status: gpsStatus,
-      idempotency_key: idempotencyKey,
-    });
-    idempotency.release();
-    setConfirming(false);
+    try {
+      await checkOut.mutateAsync({
+        attendance_id: attendanceId!,
+        gps_status: gpsStatus,
+        idempotency_key: idempotencyKey,
+      });
+    } catch {
+      toast.error("Ketish yozuvi yuborilmadi. Qaytadan urinib ko‘ring.");
+    } finally {
+      idempotency.release();
+      setConfirming(false);
+    }
   };
 
   const submit = async () => {
     if (isIn) return;
     if (!geo.coordinates) return;
     const idempotencyKey = idempotency.get();
-    await checkOut.mutateAsync({
-      attendance_id: attendanceId!,
-      latitude: toBackendCoordinate(geo.coordinates.latitude),
-      longitude: toBackendCoordinate(geo.coordinates.longitude),
-      gps_accuracy_meters: Math.max(1, Math.round(geo.coordinates.accuracy)),
-      idempotency_key: idempotencyKey,
-    });
-    idempotency.release();
-    setConfirming(false);
+    try {
+      await checkOut.mutateAsync({
+        attendance_id: attendanceId!,
+        ...checkInLocation(geo.coordinates),
+        idempotency_key: idempotencyKey,
+      });
+    } catch {
+      toast.error("Ketish yozuvi yuborilmadi. Qaytadan urinib ko‘ring.");
+    } finally {
+      idempotency.release();
+      setConfirming(false);
+    }
   };
 
   return (
     <section
-      className="rounded-card border border-fog bg-card p-5 shadow-1 md:p-[22px]"
+      className="rounded-card border border-fog bg-card p-4 shadow-1 sm:p-5 md:p-6"
       aria-labelledby="checkin-title"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-sub text-ink" id="checkin-title">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <h2 className="whitespace-nowrap text-sub text-ink" id="checkin-title">
             {isIn ? "Ish boshlanishi" : "Ish tugashi"}
           </h2>
           <p className="mt-1 font-mono text-[28px] font-medium tabular-nums text-ink md:text-stat">
             {formatTime(now.toISOString())}:{String(now.getSeconds()).padStart(2, "0")}
           </p>
-          <p className="mt-1 text-caption text-ink-600">{branchName ?? "Faol filial"}</p>
+          <p className="mt-1 truncate text-caption text-ink-600">{branchName ?? "Faol filial"}</p>
         </div>
-        {pending ? (
-          <StatusBadge tone="late" icon={<Clock3 size={14} />}>
-            Tasdiqlash kutilmoqda
-          </StatusBadge>
-        ) : geo.status === "ready" ? (
-          <StatusBadge tone="present" icon={<CheckCircle2 size={14} />}>
-            Joylashuv olindi
-          </StatusBadge>
-        ) : (
-          <StatusBadge tone="off" icon={<MapPin size={14} />}>
-            Joylashuv talab qilinadi
-          </StatusBadge>
-        )}
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          {pending ? (
+            <StatusBadge tone="late" icon={<Clock3 size={14} aria-hidden="true" />}>
+              Joylashuv tekshirilmoqda
+            </StatusBadge>
+          ) : geo.status === "ready" ? (
+            <StatusBadge tone="present" icon={<CheckCircle2 size={14} aria-hidden="true" />}>
+              GPS tayyor
+            </StatusBadge>
+          ) : (
+            <StatusBadge tone="off" icon={<MapPin size={14} aria-hidden="true" />}>
+              GPS kerak
+            </StatusBadge>
+          )}
+          {geo.coordinates && (
+            <span className="font-mono text-[11px] tabular-nums text-ink-600">
+              ±{formatDistance(String(geo.coordinates.accuracy))}
+            </span>
+          )}
+        </div>
       </div>
 
       {summary && (
-        <div className="mt-4 grid grid-cols-2 gap-4 rounded-input bg-brand-600 p-4 text-white sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 rounded-input bg-brand-600 p-3 text-white sm:grid-cols-3 sm:gap-4 sm:p-4">
           <div className="col-span-2 sm:col-span-1">
             <p className="text-caption">Bugungi smena</p>
             <p className="text-sub tabular-nums">
@@ -284,22 +319,22 @@ export function CheckInPanel({
           </div>
         </div>
       )}
-      <p className="mt-4 max-w-[70ch] text-label text-ink-600">
-        Davomat uchun GPS kerak. Jonli kuzatuv smenada faqat roziligingiz bilan ishlaydi.
-      </p>
-      {isIn && (
-        <p className="mt-2 max-w-[70ch] text-label text-ink-600">
-          Yuzni tekshirish uchun yuborilgan kadr saqlanmaydi. Qo‘lda tekshiruvni ham tanlashingiz
-          mumkin.
+      <AttendanceSteps summary={summary} />
+      <div className="mt-4 space-y-1.5 rounded-input bg-ice px-3 py-2 text-caption text-ink-600">
+        <p>GPS filial hududi bilan serverda tekshiriladi.</p>
+        <p>
+          {isIn
+            ? "Yuz kadri saqlanmaydi; xohlasangiz qo‘lda tekshiruvni tanlashingiz mumkin."
+            : "Jonli kuzatuv faqat sizning roziligingiz bilan ishlaydi."}
         </p>
-      )}
+      </div>
 
       {geo.error && (
         <div
           className="mt-4 flex items-start gap-2 rounded-input border border-late bg-late-bg p-3 text-label text-late"
           role="alert"
         >
-          <ShieldAlert size={18} className="mt-0.5 shrink-0" />
+          <ShieldAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
           <span>{geo.error}</span>
         </div>
       )}
@@ -309,7 +344,7 @@ export function CheckInPanel({
             type="button"
             variant="secondary"
             disabled={mutation.isPending || pending}
-            onClick={() => void geo.locate()}
+            onClick={() => void geo.locate().catch(() => toast.error("Joylashuv aniqlanmadi."))}
           >
             Qayta urinish
           </Button>
@@ -331,54 +366,54 @@ export function CheckInPanel({
       )}
       {geo.error && isIn && (
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" onClick={() => void geo.locate()}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void geo.locate().catch(() => toast.error("Joylashuv aniqlanmadi."))}
+          >
             Joylashuvni qayta olish
           </Button>
         </div>
       )}
 
-      <div className="mt-5 space-y-3">
+      <div className="mt-4 space-y-2.5">
         {pending ? (
-          <Button variant="secondary" className="w-full" disabled>
-            <Clock3 size={18} /> Tasdiqlash kutilmoqda
-          </Button>
-        ) : isIn ? (
           <>
-            {faceConsentActive === false && (
-              <p className="rounded-input border border-fog bg-mist p-3 text-label text-ink-600">
-                Biometrik rozilik yo‘q. Yuzni skanerlash o‘rniga qo‘lda tekshiruvni so‘rash mumkin.
-              </p>
-            )}
-            <Button
-              className="w-full"
-              disabled={checkIn.isPending || faceConsentActive === false}
-              onClick={() => void beginCheckIn()}
-            >
-              <ScanFace size={18} aria-hidden="true" /> {label}
+            <Button variant="secondary" className="w-full" disabled>
+              <Clock3 size={18} aria-hidden="true" /> Joylashuv tekshirilmoqda
             </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              className="w-full"
-              disabled={checkIn.isPending}
-              onClick={() => void submitCheckInWithoutFace()}
-            >
-              Qo‘lda tekshiruvni so‘rash
-            </Button>
+            <p className="text-caption text-ink-600">
+              Filial hududidan tashqari yoki past aniqlikda joylashuv aniqlandi. Menejer ko‘rib
+              chiqqach holat yangilanadi.
+            </p>
           </>
+        ) : isIn ? (
+          <Button
+            className="w-full"
+            disabled={checkIn.isPending}
+            onClick={() => void submitCheckIn()}
+          >
+            <MapPin size={18} aria-hidden="true" /> {label}
+          </Button>
         ) : (
           <Button
             className="w-full"
             disabled={geo.status === "locating" || mutation.isPending}
-            onClick={() => void geo.locate().then((coords) => coords && setConfirming(true))}
+            onClick={() =>
+              void geo
+                .locate()
+                .then((coords) => coords && setConfirming(true))
+                .catch(() => toast.error("Joylashuv aniqlanmadi."))
+            }
           >
             {geo.status === "locating" ? (
               <>
-                <LocateFixed size={18} className="animate-spin" /> Joylashuv aniqlanmoqda…
+                <LocateFixed size={18} className="animate-spin" aria-hidden="true" /> Joylashuv
+                aniqlanmoqda…
               </>
             ) : (
               <>
-                <MapPin size={18} /> {label}
+                <MapPin size={18} aria-hidden="true" /> {label}
               </>
             )}
           </Button>
@@ -387,21 +422,48 @@ export function CheckInPanel({
 
       {mutation.isSuccess && (
         <div
-          className="mt-4 flex items-center gap-2 rounded-input bg-powder p-3 text-label text-ink"
+          className="mt-4 flex items-start gap-3 rounded-input border border-brand-100 bg-brand-50 p-3"
           role="status"
         >
-          <CheckCircle2 size={16} /> Yozuv yuborildi. Menejer tasdiqlagach holat yangilanadi.
+          <span className="grid size-9 shrink-0 place-items-center rounded-pill bg-white text-brand-600">
+            <CheckCircle2 size={18} aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-label font-semibold text-ink">
+              {summary?.status === "OPEN" || summary?.status === "CLOSED"
+                ? "Davomat avtomatik tasdiqlandi"
+                : "Yuborildi — joylashuv ko‘rib chiqiladi"}
+            </p>
+            <p className="mt-0.5 text-caption text-ink-600">
+              {summary?.status === "OPEN" || summary?.status === "CLOSED"
+                ? isIn
+                  ? "Ish darhol boshlandi. Kechikish va jarima avtomatik hisoblanadi."
+                  : "Ish yakunlandi, ishlangan vaqt avtomatik hisoblandi."
+                : "Menejer yoki biznes egasi ko‘rib chiqqach holat yangilanadi."}
+            </p>
+          </div>
         </div>
       )}
-      {faceMessage && (
+      {actionMessage && (
         <p className="mt-3 text-label text-ink-600" role="status">
-          {faceMessage}
+          {actionMessage}
         </p>
+      )}
+      {verifyEventId && (
+        <div className="mt-3 space-y-2 rounded-input border border-fog bg-mist p-3">
+          <p className="text-label font-semibold text-ink">Yuz tekshiruvi (joylashuv bilan)</p>
+          <FaceScanner label="Yuzni skanerlash" onFrame={verifyFaceFrame} />
+          {faceReason && (
+            <p role="alert" className="text-label text-brand-600">
+              {faceReason}
+            </p>
+          )}
+        </div>
       )}
       {checkIn.isError && isIn && (
         <p className="mt-3 flex items-center gap-2 text-label text-brand-600" role="alert">
-          <AlertCircle size={16} /> Kelish yozuvi yuborilmadi. Qaytadan urinib ko‘ring yoki qo‘lda
-          tekshiruvni so‘rang.
+          <AlertCircle size={16} aria-hidden="true" /> Kelish yozuvi yuborilmadi. Qaytadan urinib
+          ko‘ring.
         </p>
       )}
 
@@ -414,68 +476,59 @@ export function CheckInPanel({
               <dt className="text-ink-600">Uzunlik</dt>
               <dd className="text-right font-mono">{geo.coordinates.longitude.toFixed(6)}</dd>
               <dt className="text-ink-600">Aniqlik</dt>
-              <dd className="text-right font-mono">
+              <dd
+                className={
+                  geo.coordinates.accuracy > MAX_GPS_ACCURACY_METERS
+                    ? "text-right font-mono font-semibold text-absent"
+                    : "text-right font-mono"
+                }
+              >
                 {formatDistance(String(geo.coordinates.accuracy))}
               </dd>
             </dl>
           )}
-          {isIn ? (
-            <>
-              <p className="text-base text-ink-600">
-                Koordinatalar filial chegarasi bilan serverda tekshiriladi. Kelish uchun faqat
-                sizning yuzingizni skanerlab, kadr yuboring. Kadr saqlanmaydi.
+          {geo.coordinates && geo.coordinates.accuracy > MAX_GPS_ACCURACY_METERS && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-input border border-late bg-late-bg p-3 text-label text-late"
+            >
+              <p className="flex items-start gap-2">
+                <ShieldAlert size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <span>
+                  Joylashuv aniqligi juda past ({formatDistance(String(geo.coordinates.accuracy))}).
+                  Filial chegarasini aniqlab bo‘lmaydi, shuning uchun yozuv qo‘lda ko‘rib chiqishga
+                  yuboriladi. Telefonda joylashuvni yoqing, VPN’ni o‘chiring va ochiqroq joyda qayta
+                  urinib ko‘ring.
+                </span>
               </p>
-              {faceConsentActive === false ? (
-                <p className="rounded-input border border-fog bg-mist p-3 text-label text-ink-600">
-                  Biometrik rozilik yo‘q. Qo‘lda tekshiruvni so‘rash mumkin.
-                </p>
-              ) : LivenessFaceScanner ? (
-                <Suspense fallback={<LoadingState label="Jonli tekshiruv yuklanmoqda…" />}>
-                  <LivenessFaceScanner onSessionComplete={submitCheckInWithLiveness} />
-                </Suspense>
-              ) : (
-                <FaceScanner label="Yuzni skanerlash" onFrame={submitCheckInWithFace} />
-              )}
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button type="button" variant="secondary" onClick={() => setConfirming(false)}>
-                  Bekor qilish
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  disabled={checkIn.isPending}
-                  onClick={() => void submitCheckInWithoutFace()}
-                >
-                  Qo‘lda tekshiruvni so‘rash
-                </Button>
-              </div>
-              {checkIn.isError && (
-                <p className="flex items-center gap-2 text-label text-brand-600" role="alert">
-                  <AlertCircle size={16} /> Kelish yuborilmadi. Qaytadan urinib ko‘ring yoki qo‘lda
-                  tekshiruvni so‘rang.
-                </p>
-              )}
-            </>
-          ) : (
-            <>
-              <p className="text-base text-ink-600">
-                Ushbu koordinatalar serverga yuboriladi va filial geofensi bilan tekshiriladi.
-                Masofa hisobi serverda amalga oshiriladi.
-              </p>
-              <div className="flex justify-end gap-2">
-                <Button variant="secondary" onClick={() => setConfirming(false)}>
-                  Bekor qilish
-                </Button>
-                <Button onClick={() => void submit()} disabled={mutation.isPending}>
-                  <CheckCircle2 size={18} /> {mutation.isPending ? "Yuborilmoqda…" : "Yuborish"}
-                </Button>
-              </div>
-              {mutation.isError && (
-                <p className="flex items-center gap-2 text-label text-brand-600" role="alert">
-                  <AlertCircle size={16} /> Yuborish amalga oshmadi. Qaytadan urinib ko‘ring.
-                </p>
-              )}
-            </>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => void geo.locate().catch(() => toast.error("Joylashuv aniqlanmadi."))}
+              >
+                Joylashuvni qayta olish
+              </Button>
+            </div>
+          )}
+          <p className="text-base text-ink-600">
+            Ushbu koordinatalar serverga yuboriladi va filial geofensi bilan tekshiriladi. Masofa
+            hisobi serverda amalga oshiriladi.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setConfirming(false)}>
+              Bekor qilish
+            </Button>
+            <Button onClick={() => void submit()} disabled={mutation.isPending}>
+              <CheckCircle2 size={18} aria-hidden="true" />{" "}
+              {mutation.isPending ? "Yuborilmoqda…" : "Yuborish"}
+            </Button>
+          </div>
+          {mutation.isError && (
+            <p className="flex items-center gap-2 text-label text-brand-600" role="alert">
+              <AlertCircle size={16} aria-hidden="true" /> Yuborish amalga oshmadi. Qaytadan urinib
+              ko‘ring.
+            </p>
           )}
         </div>
       </Dialog>

@@ -3,7 +3,7 @@
  * Rendering the module entry only in the header avoids "Xodimlar inside Xodimlar".*/
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { NavLink } from "react-router-dom";
 
 import { moduleEntry, type NavSectionGroup } from "@/app/navigation";
@@ -27,6 +27,7 @@ export function SidebarSection({
 }) {
   const entry = moduleEntry(role, group);
   const isActive = group.items.some((item) => item.path === activePath);
+  const panelId = useId();
   const [open, setOpen] = useState(isActive);
   useEffect(() => {
     if (isActive) setOpen(true);
@@ -40,6 +41,10 @@ export function SidebarSection({
         <NavLink
           to={entry.path}
           end={entry.end}
+          // In the icon rail the label is visually hidden, so the link needs an
+          // explicit accessible name; title keeps it discoverable with a mouse.
+          aria-label={rail && !drawer ? group.section : undefined}
+          title={rail && !drawer ? group.section : undefined}
           aria-current={isActive ? "page" : undefined}
           className={cn(
             "flex min-h-11 flex-1 items-center gap-3 rounded-input text-label font-semibold transition-colors",
@@ -58,6 +63,7 @@ export function SidebarSection({
           <button
             type="button"
             aria-expanded={open}
+            aria-controls={panelId}
             aria-label={`${group.section} bo‘limini ${open ? "yopish" : "ochish"}`}
             onClick={() => setOpen((value) => !value)}
             className={cn(
@@ -75,6 +81,7 @@ export function SidebarSection({
       </div>
       {subItems.length > 0 && (
         <div
+          id={panelId}
           className={cn(
             "mt-0.5 space-y-0.5 border-l border-fog pl-2",
             drawer ? "ml-5" : "ml-3",

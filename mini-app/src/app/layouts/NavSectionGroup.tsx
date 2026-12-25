@@ -3,7 +3,7 @@
  * shows its links because it has no room for the toggle.*/
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
 
@@ -22,6 +22,7 @@ export function NavSectionGroup({
   active?: boolean;
   className?: string;
 }) {
+  const panelId = useId();
   const [open, setOpen] = useState(active);
   useEffect(() => {
     if (active) setOpen(true);
@@ -31,6 +32,7 @@ export function NavSectionGroup({
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
         className={cn(
           "flex min-h-11 w-full items-center justify-between gap-2 px-3 pb-1 text-left text-caption font-semibold text-ink-600 hover:text-ink",
@@ -44,7 +46,11 @@ export function NavSectionGroup({
           className={cn("transition-transform duration-150", !open && "-rotate-90")}
         />
       </button>
-      {(open || rail) && <div className="space-y-1">{children}</div>}
+      {(open || rail) && (
+        <div id={panelId} className="space-y-1">
+          {children}
+        </div>
+      )}
     </div>
   );
 }

@@ -32,10 +32,12 @@ export function Field({
 }) {
   const hintId = hint ? `${htmlFor}-hint` : undefined;
   const errorId = error ? `${htmlFor}-error` : undefined;
-  // The hint is not rendered while an error is shown, so never reference it then.
-  const describedBy = error ? errorId : hintId;
-
   const child = Children.only(children);
+  const explicitDescribedBy = isValidElement<DescribedChild["props"]>(child)
+    ? child.props["aria-describedby"]
+    : undefined;
+  // The hint is not rendered while an error is shown, so never reference it then.
+  const describedBy = error ? errorId : (hintId ?? explicitDescribedBy);
   const control = isValidElement<DescribedChild["props"]>(child)
     ? cloneElement(child as DescribedChild, {
         id: htmlFor,

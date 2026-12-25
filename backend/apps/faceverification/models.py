@@ -60,7 +60,9 @@ class FaceEnrollment(BaseModel):
         max_length=24, choices=EnrollmentStatus.choices, default=EnrollmentStatus.NOT_ENROLLED
     )
     consent_sha256 = models.CharField(max_length=64, blank=True)
-    template_reference = models.CharField(max_length=255, blank=True)
+    # Opaque provider template: AWS face IDs, or a local embedding (hex) for the
+    # open-source adapter, so the column must fit a 512-float vector.
+    template_reference = models.TextField(blank=True)
     enrolled_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
 

@@ -33,7 +33,9 @@ export function StatusBadge({ tone = "info", icon, children, className }: BadgeP
   return (
     <span
       className={cn(
-        "inline-flex min-h-7 items-center gap-1.5 rounded-pill px-3 py-1 text-label",
+        // nowrap: a wrapped two-line label turns a status pill into a fat blob
+        // inside narrow table cells.
+        "inline-flex min-h-7 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 py-1 text-label",
         toneClasses[tone],
         className,
       )}
@@ -48,17 +50,33 @@ const recordMap: Record<
   AttendanceRecordStatus,
   { tone: Tone; label: string; icon: React.ReactNode }
 > = {
-  PENDING: { tone: "off", label: "Kutilmoqda", icon: <Clock3 size={14} /> },
-  REVIEW: { tone: "late", label: "Tekshiruvda", icon: <AlertCircle size={14} /> },
-  OPEN: { tone: "present", label: "Ishda", icon: <CheckCircle2 size={14} /> },
-  CLOSED: { tone: "present", label: "Tasdiqlangan", icon: <CheckCircle2 size={14} /> },
-  REJECTED: { tone: "absent", label: "Rad etilgan", icon: <XCircle size={14} /> },
+  PENDING: { tone: "off", label: "Kutilmoqda", icon: <Clock3 size={14} aria-hidden="true" /> },
+  REVIEW: {
+    tone: "late",
+    label: "Tekshiruvda",
+    icon: <AlertCircle size={14} aria-hidden="true" />,
+  },
+  OPEN: { tone: "present", label: "Ishda", icon: <CheckCircle2 size={14} aria-hidden="true" /> },
+  CLOSED: {
+    tone: "present",
+    label: "Tasdiqlangan",
+    icon: <CheckCircle2 size={14} aria-hidden="true" />,
+  },
+  REJECTED: {
+    tone: "absent",
+    label: "Rad etilgan",
+    icon: <XCircle size={14} aria-hidden="true" />,
+  },
 };
 
 export function AttendanceStatusBadge({ status }: { status: AttendanceRecordStatus | "NONE" }) {
   const item =
     status === "NONE"
-      ? { tone: "off" as Tone, label: "Yozuv yo‘q", icon: <MinusCircle size={14} /> }
+      ? {
+          tone: "off" as Tone,
+          label: "Yozuv yo‘q",
+          icon: <MinusCircle size={14} aria-hidden="true" />,
+        }
       : recordMap[status];
   return (
     <StatusBadge tone={item.tone} icon={item.icon}>
@@ -80,11 +98,11 @@ export function EventStatusBadge({ status }: { status: AttendanceEventStatus }) 
       tone={item.tone}
       icon={
         status === "APPROVED" ? (
-          <CheckCircle2 size={14} />
+          <CheckCircle2 size={14} aria-hidden="true" />
         ) : status === "REJECTED" ? (
-          <XCircle size={14} />
+          <XCircle size={14} aria-hidden="true" />
         ) : (
-          <Clock3 size={14} />
+          <Clock3 size={14} aria-hidden="true" />
         )
       }
     >
@@ -109,7 +127,11 @@ export function DecisionBadge({ decision }: { decision: ApprovalDecision }) {
 
 export function RoleBadge({ role }: { role: UserRole | BranchRole }) {
   const label =
-    role === "EMPLOYEE" || role === "MEMBER" ? "Xodim" : role === "MANAGER" ? "Menejer" : "Admin";
+    role === "EMPLOYEE" || role === "MEMBER"
+      ? "Xodim"
+      : role === "MANAGER"
+        ? "Menejer"
+        : "Biznes egasi";
   return <StatusBadge tone="off">{label}</StatusBadge>;
 }
 
@@ -117,7 +139,13 @@ export function GpsBadge({ verified }: { verified: boolean }) {
   return (
     <StatusBadge
       tone={verified ? "present" : "absent"}
-      icon={verified ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
+      icon={
+        verified ? (
+          <CheckCircle2 size={14} aria-hidden="true" />
+        ) : (
+          <XCircle size={14} aria-hidden="true" />
+        )
+      }
     >
       {verified ? "Joylashuv tasdiqlangan" : "Joylashuv tasdiqlanmagan"}
     </StatusBadge>

@@ -109,10 +109,10 @@ export function OwnerRecruitmentPage() {
     <Page>
       <PageHeader
         title="Ishga qabul qilish"
-        description="Barcha filiallardagi nomzodlar va ularning bosqichi."
+        description="Nomzodlar qaysi bosqichda ekanini ko‘ring."
         actions={
           <Button onClick={() => setOpen(true)}>
-            <Plus size={18} /> Nomzod qo‘shish
+            <Plus size={18} aria-hidden="true" /> Nomzod qo‘shish
           </Button>
         }
       />

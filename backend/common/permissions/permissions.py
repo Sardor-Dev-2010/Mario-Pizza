@@ -108,6 +108,11 @@ class HasBranchAccess:
 
     message = "You do not have access to this branch."
 
+    def has_permission(self, request, view) -> bool:
+        # Branch/ownership authorization is enforced per object in
+        # has_object_permission; IsAuthenticated gates the view level.
+        return True
+
     @staticmethod
     def _employee_id(obj) -> Any:
         employee = getattr(obj, "employee", None)

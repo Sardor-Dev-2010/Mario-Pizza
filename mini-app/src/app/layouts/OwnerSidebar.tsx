@@ -4,5 +4,5 @@
 import { PanelSidebar } from "./PanelSidebar";
 
 export function OwnerSidebar() {
-  return <PanelSidebar role="OWNER" label="owner" rail />;
+  return <PanelSidebar role="OWNER" label="biznes egasi" rail />;
 }

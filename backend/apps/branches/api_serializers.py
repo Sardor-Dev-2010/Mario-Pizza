@@ -65,10 +65,10 @@ class BranchListSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_employee_count(self, obj):
+    def get_employee_count(self, obj) -> int:
         return obj.memberships.filter(is_active=True).count()
 
-    def get_geofence_count(self, obj):
+    def get_geofence_count(self, obj) -> int:
         return obj.geofences.filter(is_active=True).count()
 
 
@@ -93,7 +93,7 @@ class BranchDetailSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_employee_count(self, obj):
+    def get_employee_count(self, obj) -> int:
         return obj.memberships.filter(is_active=True).count()
 
 

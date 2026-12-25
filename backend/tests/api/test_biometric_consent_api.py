@@ -43,6 +43,15 @@ def test_employee_reads_consent_text_retention_refusal_and_manual_fallback(api_c
     assert data["consent_method"] == ""
 
 
+def test_missing_consent_text_returns_configuration_error_not_500(api_client, settings):
+    settings.FACE_CONSENT_TEXT_PATH = ""
+
+    response = api_client.get("/api/v1/face/consent/")
+
+    assert response.status_code == 409
+    assert "not configured" in response.data["detail"]
+
+
 def test_consent_requires_explicit_true_checkbox(api_client, settings):
     settings.FACE_CONSENT_TEXT_PATH = str(CONSENT_PATH)
     rejected = api_client.post("/api/v1/face/consent/", {"consent_given": False}, format="json")

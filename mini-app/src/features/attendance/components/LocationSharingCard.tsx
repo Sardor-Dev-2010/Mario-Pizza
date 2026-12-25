@@ -20,6 +20,8 @@ export function LocationSharingCard({ attendanceId }: { attendanceId: string | n
   const generation = useRef(0);
   const timer = useRef<number | undefined>(undefined);
   const pending = useRef(Promise.resolve());
+  const enabledRef = useRef(false);
+  const attendanceRef = useRef(attendanceId);
 
   const cancel = useCallback(() => {
     generation.current++;
@@ -27,11 +29,26 @@ export function LocationSharingCard({ attendanceId }: { attendanceId: string | n
   }, []);
 
   useEffect(() => {
+    enabledRef.current = enabled;
+  }, [enabled]);
+
+  useEffect(() => {
+    attendanceRef.current = attendanceId;
     setEnabled(false);
     setLocating(false);
     setLastSentAt(null);
     setMessage(null);
-    return cancel;
+    return () => {
+      cancel();
+      // Leaving the page must stop server-side sharing too; otherwise the last
+      // coordinates stay visible to managers for up to 10 minutes while the
+      // toggle already shows "off".
+      if (enabledRef.current && attendanceRef.current) {
+        void attendanceApi
+          .shareLocation(attendanceRef.current, { sharing: false })
+          .catch(() => undefined);
+      }
+    };
   }, [attendanceId, cancel]);
 
   const stop = (reason: string | null = null) => {
@@ -137,7 +154,7 @@ export function LocationSharingCard({ attendanceId }: { attendanceId: string | n
           <p className="text-caption text-ink-600">Oxirgi yuborilgan: {formatTime(lastSentAt)}</p>
         )}
         {message && (
-          <p className="text-label text-brand-600" role="status">
+          <p className="text-label text-brand-600" role="alert">
             {message}
           </p>
         )}

@@ -64,7 +64,19 @@ if env_bool("TRUST_X_FORWARDED_PROTO", False):  # noqa: F405
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "formatters": {"default": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "default"}},
+    "filters": {
+        "redact": {"()": "common.logging.RedactionFilter"},
+        "request_context": {"()": "common.logging.RequestContextFilter"},
+    },
+    "formatters": {
+        "json": {"()": "common.logging.JsonFormatter"},
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "filters": ["request_context", "redact"],
+        },
+    },
     "root": {"handlers": ["console"], "level": "WARNING"},
 }

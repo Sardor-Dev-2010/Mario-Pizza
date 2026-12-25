@@ -15,6 +15,7 @@ from apps.attendance.models import (
 from apps.attendance.services import (
     approve_event,
     calculate_cross_midnight_hours,
+    calculate_fined_late_minutes,
     calculate_late_minutes,
     calculate_paid_break_minutes,
     calculate_worked_minutes,
@@ -30,7 +31,7 @@ from apps.scheduling.models import (
     ShiftStatus,
     ShiftTemplate,
 )
-from common.exceptions.domain import ConflictError, PermissionDeniedError
+from common.exceptions.domain import ConflictError, PermissionDeniedError, ValidationError
 
 pytestmark = pytest.mark.django_db
 
@@ -172,9 +173,180 @@ def test_submit_check_in_event(employee_with_membership, branch_with_geofence, s
     )
 
     assert event.event_type == AttendanceEventType.CHECK_IN
-    assert event.status == AttendanceEventStatus.PENDING
+    assert event.status == AttendanceEventStatus.APPROVED
     assert event.gps_verified is True
-    assert record.status == AttendanceRecordStatus.PENDING
+    assert record.status == AttendanceRecordStatus.OPEN
+
+
+def test_auto_approved_check_in_starts_work_and_prices_lateness(
+    employee_with_membership, branch_with_geofence, shift, manager
+):
+    from datetime import timedelta
+
+    from apps.compensation.models import (
+        AdjustmentStatus,
+        CompensationAdjustment,
+        CompensationPolicy,
+        ProrationMethod,
+        SalaryProfile,
+        SalaryStatus,
+        SalaryType,
+    )
+
+    CompensationPolicy.objects.create(
+        branch=branch_with_geofence,
+        currency="UZS",
+        monthly_proration=ProrationMethod.FULL_PERIOD,
+        minutes_per_hour=60,
+        rounding_decimal_places=2,
+    )
+    SalaryProfile.objects.create(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        salary_type=SalaryType.MONTHLY,
+        base_salary=Decimal("27000000"),
+        currency="UZS",
+        effective_from=timezone.localdate(),
+        status=SalaryStatus.ACTIVE,
+        created_by=manager,
+        updated_by=manager,
+    )
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.localdate(),
+        idempotency_key="auto-key",
+        shift=shift,
+    )
+    late_at = shift.start + timedelta(minutes=15)  # 10 min grace -> 5 fined minutes
+    event = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=late_at,
+        idempotency_key="auto-key:in",
+        latitude=Decimal("41.2995"),
+        longitude=Decimal("69.2401"),
+        gps_accuracy_meters=50,
+        gps_verified=True,
+        distance_meters=Decimal("10.00"),
+    )
+    assert event.status == AttendanceEventStatus.APPROVED
+    assert record.status == AttendanceRecordStatus.OPEN
+    assert calculate_late_minutes(record) > 0
+    assert CompensationAdjustment.objects.filter(
+        employee=employee_with_membership,
+        reason_code="LATE",
+        status=AdjustmentStatus.PENDING,
+    ).exists()
+
+    out = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        occurred_at=shift.end,
+        idempotency_key="auto-key:out",
+        latitude=Decimal("41.2995"),
+        longitude=Decimal("69.2401"),
+        gps_accuracy_meters=50,
+        gps_verified=True,
+        distance_meters=Decimal("10.00"),
+    )
+    assert out.status == AttendanceEventStatus.APPROVED
+    assert record.status == AttendanceRecordStatus.CLOSED
+
+
+def test_session_calculations_endpoint_respects_branch_object_permission(
+    employee_with_membership, branch_with_geofence, shift
+):
+    from rest_framework.test import APIClient
+
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.localdate(),
+        idempotency_key="calc-key",
+        shift=shift,
+    )
+    from decimal import Decimal
+
+    submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=shift.start,
+        idempotency_key="calc-key:in",
+        latitude=Decimal("41.2995"),
+        longitude=Decimal("69.2401"),
+        gps_accuracy_meters=50,
+        gps_verified=True,
+        distance_meters=Decimal("10.00"),
+    )
+    submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        occurred_at=shift.end,
+        idempotency_key="calc-key:out",
+        latitude=Decimal("41.2995"),
+        longitude=Decimal("69.2401"),
+        gps_accuracy_meters=50,
+        gps_verified=True,
+        distance_meters=Decimal("10.00"),
+    )
+    client = APIClient()
+    client.force_authenticate(user=employee_with_membership)
+    response = client.get(f"/api/v1/attendance/{record.pk}/calculations/")
+    assert response.status_code == 200, response.data
+
+    stranger = User.objects.create_user(
+        username="calc_stranger", full_name="Stranger", role="EMPLOYEE", password="pass"
+    )
+    client.force_authenticate(user=stranger)
+    denied = client.get(f"/api/v1/attendance/{record.pk}/calculations/")
+    assert denied.status_code == 403
+
+
+def test_courier_check_in_out_outside_geofence_auto_approved(
+    employee_with_membership, branch_with_geofence
+):
+    """Couriers work on the road; outside-geofence events open/close immediately."""
+    from apps.accounts.selectors import get_or_create_profile
+
+    profile = get_or_create_profile(employee_with_membership)
+    profile.is_courier = True
+    profile.save(update_fields=["is_courier"])
+
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.localdate(),
+        idempotency_key="courier-key",
+    )
+    event = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=timezone.now(),
+        idempotency_key="courier-key:in",
+        latitude=Decimal("41.350000"),
+        longitude=Decimal("69.350000"),
+        gps_accuracy_meters=50,
+        gps_verified=False,
+        gps_status="OUTSIDE_GEOFENCE",
+    )
+    assert event.gps_status == "OUTSIDE_GEOFENCE"
+    assert event.status == AttendanceEventStatus.APPROVED
+    assert record.status == AttendanceRecordStatus.OPEN
+
+    out = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        occurred_at=timezone.now(),
+        idempotency_key="courier-key:out",
+        latitude=Decimal("41.350000"),
+        longitude=Decimal("69.350000"),
+        gps_accuracy_meters=50,
+        gps_verified=False,
+        gps_status="OUTSIDE_GEOFENCE",
+    )
+    assert out.status == AttendanceEventStatus.APPROVED
+    assert record.status == AttendanceRecordStatus.CLOSED
 
 
 def test_submit_check_in_normalizes_float_gps(employee_with_membership, branch_with_geofence):
@@ -586,3 +758,127 @@ def test_get_session_calculations(
     assert calcs["paid_break_minutes"] == Decimal("30.00")
     assert calcs["late_minutes"] == Decimal("0.00")
     assert calcs["scheduled_minutes"] == Decimal("540.00")
+
+
+def _late_session(record, shift, employee, manager):
+    """Open a late session (20 min late) and return the pending check-out event."""
+    # The policy fixture is created "now"; the check-in is earlier today, so
+    # backdate it to make the grace period deterministic.
+    from apps.branches.models import AttendancePolicy
+
+    AttendancePolicy.objects.filter(branch=record.branch).update(
+        effective_from=timezone.now() - timezone.timedelta(days=2)
+    )
+    late_check_in = shift.start + timezone.timedelta(minutes=20)
+    check_in = submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_IN,
+        occurred_at=late_check_in,
+        idempotency_key=f"{record.idempotency_key}:in",
+    )
+    approve_event(event=check_in, approver=manager, decision="APPROVED")
+    return submit_attendance_event(
+        record=record,
+        event_type=AttendanceEventType.CHECK_OUT,
+        occurred_at=shift.end,
+        idempotency_key=f"{record.idempotency_key}:out",
+    )
+
+
+def test_excused_minutes_reduce_fined_lateness(
+    employee_with_membership, branch_with_geofence, shift, manager_with_membership
+):
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.now().date(),
+        idempotency_key="test-key-excuse-1",
+        shift=shift,
+    )
+    check_out = _late_session(record, shift, employee_with_membership, manager_with_membership)
+
+    approve_event(
+        event=check_out,
+        approver=manager_with_membership,
+        decision="APPROVED",
+        excused_minutes=15,
+        excuse_reason="Yo‘l tirbandligi",
+    )
+    record.refresh_from_db()
+    assert record.excused_minutes == 15
+    assert record.excuse_reason == "Yo‘l tirbandligi"
+    # 20 min late - 10 min grace = 10 late; 15 excused leaves nothing to fine.
+    assert calculate_late_minutes(record) == Decimal("10.00")
+    assert calculate_fined_late_minutes(record) == Decimal("0.00")
+
+
+def test_excuse_cannot_exceed_cap(
+    employee_with_membership, branch_with_geofence, shift, manager_with_membership
+):
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.now().date(),
+        idempotency_key="test-key-excuse-2",
+        shift=shift,
+    )
+    check_out = _late_session(record, shift, employee_with_membership, manager_with_membership)
+
+    with pytest.raises(ValidationError):
+        approve_event(
+            event=check_out,
+            approver=manager_with_membership,
+            decision="APPROVED",
+            excused_minutes=300,
+        )
+    record.refresh_from_db()
+    assert record.excused_minutes == 0
+
+
+def test_late_fine_uses_fined_minutes(
+    employee_with_membership, branch_with_geofence, shift, manager_with_membership
+):
+    """A permission window that already expired covers nothing: the arrival
+    was 20 min late, the excuse was granted later, so the full lateness is fined."""
+    from apps.compensation.models import (
+        AdjustmentType,
+        CompensationPolicy,
+        SalaryProfile,
+        SalaryStatus,
+        SalaryType,
+    )
+
+    CompensationPolicy.objects.create(
+        branch=branch_with_geofence,
+        currency="UZS",
+        monthly_proration="FULL_PERIOD",
+        working_days_per_month=27,
+        hours_per_day=8,
+        is_active=True,
+    )
+    SalaryProfile.objects.create(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        salary_type=SalaryType.MONTHLY,
+        base_salary=Decimal("2700000"),
+        currency="UZS",
+        effective_from=timezone.now().date() - timezone.timedelta(days=30),
+        status=SalaryStatus.ACTIVE,
+        created_by=manager_with_membership,
+        updated_by=manager_with_membership,
+    )
+    record = create_attendance_record(
+        employee=employee_with_membership,
+        branch=branch_with_geofence,
+        work_date=timezone.now().date(),
+        idempotency_key="test-key-excuse-4",
+        shift=shift,
+    )
+    check_out = _late_session(record, shift, employee_with_membership, manager_with_membership)
+    approve_event(event=check_out, approver=manager_with_membership, decision="APPROVED")
+    fine = record.proposals.filter(
+        adjustment_type=AdjustmentType.DEDUCTION, reason_code="LATE"
+    ).first()
+    # 20 min late - 10 min grace = 10 min; hourly 12 500 * 10/60 ≈ 2 083.
+    assert fine is not None
+    assert fine.amount == Decimal("2083")

@@ -1,21 +1,31 @@
 /**Notification channel preferences backed by the existing notifications API.*/
 
-import { Bell, LoaderCircle } from "lucide-react";
+import { Bell, Mail, MessageSquare, Send, type LucideIcon } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/input";
 import { ErrorState, LoadingState } from "@/components/ui/feedback";
+import { Switch } from "@/components/ui/switch";
 import { errorMessage } from "@/services/api/client";
 import { notificationsApi } from "@/services/api/notifications";
 import { toast } from "@/stores/ui";
 import type { NotificationChannel } from "@/types/api";
 
-const channels: { value: NotificationChannel; label: string }[] = [
-  { value: "IN_APP", label: "Ilova ichida" },
-  { value: "PUSH", label: "Telegram / Push" },
-  { value: "EMAIL", label: "Email" },
-  { value: "SMS", label: "SMS" },
+const channels: { value: NotificationChannel; label: string; hint: string; icon: LucideIcon }[] = [
+  {
+    value: "IN_APP",
+    label: "Ilova ichida",
+    hint: "Qo‘ng‘iroq belgisi va xabarlar ro‘yxati",
+    icon: Bell,
+  },
+  {
+    value: "PUSH",
+    label: "Telegram / Push",
+    hint: "Telegram bot orqali darhol xabar",
+    icon: Send,
+  },
+  { value: "EMAIL", label: "Email", hint: "Elektron pochtaga yuboriladi", icon: Mail },
+  { value: "SMS", label: "SMS", hint: "Telefon raqamiga qisqa xabar", icon: MessageSquare },
 ];
 
 export function NotificationPreferencesCard() {
@@ -57,9 +67,16 @@ export function NotificationPreferencesCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Bildirishnoma sozlamalari</CardTitle>
+        <div>
+          <CardTitle>Bildirishnoma sozlamalari</CardTitle>
+          <p className="mt-1 text-caption text-ink-600">
+            Qaysi kanal orqali xabar olishni o‘zingiz tanlaysiz.
+          </p>
+        </div>
         {update.isPending && (
-          <LoaderCircle size={18} className="animate-spin text-ink-600" aria-label="Saqlanmoqda" />
+          <span role="status" className="text-caption text-ink-600">
+            Saqlanmoqda…
+          </span>
         )}
       </CardHeader>
       <CardContent>
@@ -68,38 +85,37 @@ export function NotificationPreferencesCard() {
           <ErrorState error={preferences.error} onRetry={() => void preferences.refetch()} />
         )}
         {preferences.data && (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-fog rounded-input border border-fog">
             {channels.map((channel) => {
               const pref = preferences.data.find((item) => item.channel === channel.value);
               const enabled = pref ? pref.is_enabled : true;
               return (
                 <li
                   key={channel.value}
-                  className="flex items-center justify-between gap-3 rounded-input border border-fog p-3"
+                  className="flex min-h-14 items-center justify-between gap-3 px-3 py-2 sm:px-4"
                 >
-                  <label
-                    htmlFor={`pref-${channel.value}`}
-                    className="flex items-center gap-2 text-label text-ink"
-                  >
-                    <Bell size={16} className="text-ink-600" />
-                    {channel.label}
-                  </label>
-                  <label className="flex min-h-11 items-center gap-2">
-                    <Checkbox
-                      id={`pref-${channel.value}`}
-                      checked={enabled}
-                      onChange={(event) =>
-                        void update.mutateAsync({
-                          channel: channel.value,
-                          enabled: event.target.checked,
-                        })
-                      }
-                      aria-label={`${channel.label} bildirishnomalari`}
-                    />
-                    <span className="text-label text-ink-600">
-                      {enabled ? "Yoqilgan" : "O‘chirilgan"}
+                  <span className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-input bg-brand-50 text-brand-600">
+                      <channel.icon size={16} aria-hidden="true" />
                     </span>
-                  </label>
+                    <span className="min-w-0">
+                      <span className="block truncate text-label text-ink">{channel.label}</span>
+                      <span className="block truncate text-caption text-ink-600">
+                        {channel.hint}
+                      </span>
+                    </span>
+                  </span>
+                  <Switch
+                    id={`pref-${channel.value}`}
+                    checked={enabled}
+                    ariaLabel={`${channel.label} bildirishnomalari`}
+                    label={enabled ? "Yoqilgan" : "O‘chirilgan"}
+                    disabled={update.isPending && update.variables?.channel === channel.value}
+                    onChange={(checked) =>
+                      update.mutate({ channel: channel.value, enabled: checked })
+                    }
+                    className="shrink-0"
+                  />
                 </li>
               );
             })}

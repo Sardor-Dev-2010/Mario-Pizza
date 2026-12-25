@@ -1,3 +1,4 @@
+import { toast } from "@/stores/ui";
 import { isManagerRole } from "@/types/api";
 /**Manager-only break control inside an attendance session.*/
 
@@ -44,7 +45,7 @@ export function BreakControl({ attendanceId }: { attendanceId: string }) {
 
   return (
     <section
-      className="rounded-card border border-fog bg-card p-5 shadow-1 md:p-[22px]"
+      className="rounded-card border border-fog bg-card p-5 shadow-1 md:p-6"
       aria-labelledby="break-control-title"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -52,11 +53,11 @@ export function BreakControl({ attendanceId }: { attendanceId: string }) {
           Tanaffuslar
         </h2>
         {activeBreak ? (
-          <StatusBadge tone="late" icon={<Coffee size={14} />}>
+          <StatusBadge tone="late" icon={<Coffee size={14} aria-hidden="true" />}>
             Tanaffus davom etmoqda
           </StatusBadge>
         ) : (
-          <StatusBadge tone="off" icon={<Coffee size={14} />}>
+          <StatusBadge tone="off" icon={<Coffee size={14} aria-hidden="true" />}>
             Faol tanaffus yo‘q
           </StatusBadge>
         )}
@@ -74,12 +75,12 @@ export function BreakControl({ attendanceId }: { attendanceId: string }) {
       <div className="mt-4 flex flex-wrap gap-2">
         {!activeBreak && (
           <Button onClick={() => setConfirmStart(true)} disabled={start.isPending}>
-            <Play size={18} /> Tanaffus boshlash
+            <Play size={18} aria-hidden="true" /> Tanaffus boshlash
           </Button>
         )}
         {activeBreak && (
           <Button variant="secondary" onClick={() => setConfirmEnd(true)} disabled={end.isPending}>
-            <Square size={18} /> Tanaffusni tugatish
+            <Square size={18} aria-hidden="true" /> Tanaffusni tugatish
           </Button>
         )}
       </div>
@@ -111,8 +112,12 @@ export function BreakControl({ attendanceId }: { attendanceId: string }) {
         open={confirmStart}
         onClose={() => setConfirmStart(false)}
         onConfirm={async () => {
-          await start.mutateAsync({ id: attendanceId, isPaid, notes: "" });
-          setConfirmStart(false);
+          try {
+            await start.mutateAsync({ id: attendanceId, isPaid, notes: "" });
+            setConfirmStart(false);
+          } catch {
+            toast.error("Tanaffus boshlanmadi. Qaytadan urinib ko‘ring.");
+          }
         }}
         title="Tanaffus boshlash"
         description="Tanaffus faqat ruxsatli menejer tomonidan boshlanadi. Ish vaqti hisobiga ta‘siri haqli/haqsiz turga bog‘liq."
@@ -133,8 +138,12 @@ export function BreakControl({ attendanceId }: { attendanceId: string }) {
         open={confirmEnd}
         onClose={() => setConfirmEnd(false)}
         onConfirm={async () => {
-          await end.mutateAsync({ id: attendanceId, at: new Date().toISOString() });
-          setConfirmEnd(false);
+          try {
+            await end.mutateAsync({ id: attendanceId, at: new Date().toISOString() });
+            setConfirmEnd(false);
+          } catch {
+            toast.error("Tanaffus tugatilmadi. Qaytadan urinib ko‘ring.");
+          }
         }}
         title="Tanaffusni tugatish"
         description="Tanaffus tugatilgandan keyin ish vaqti qayta hisoblanadi."

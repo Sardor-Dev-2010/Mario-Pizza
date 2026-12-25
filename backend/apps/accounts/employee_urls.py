@@ -5,7 +5,9 @@ from django.urls import path
 from apps.accounts.employee_views import (
     EmployeeActivityView,
     EmployeeAttendanceView,
+    EmployeeAvatarView,
     EmployeeBreaksView,
+    EmployeeDeactivateView,
     EmployeeDirectoryView,
     EmployeeOverviewView,
     EmployeeProductivityView,
@@ -39,7 +41,13 @@ urlpatterns = [
         "<uuid:employee_id>/activity/", EmployeeActivityView.as_view(), name="employee360-activity"
     ),
     path("<uuid:employee_id>/update/", EmployeeUpdateView360.as_view(), name="employee360-update"),
+    path(
+        "<uuid:employee_id>/deactivate/",
+        EmployeeDeactivateView.as_view(),
+        name="employee360-deactivate",
+    ),
     path("<uuid:employee_id>/status/", EmployeeStatusView.as_view(), name="employee360-status"),
+    path("<uuid:employee_id>/avatar/", EmployeeAvatarView.as_view(), name="employee360-avatar"),
     path("<uuid:employee_id>/role/", EmployeeRoleView.as_view(), name="employee360-role"),
     path(
         "<uuid:employee_id>/invitation/",

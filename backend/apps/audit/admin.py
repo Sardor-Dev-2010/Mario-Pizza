@@ -3,11 +3,12 @@
 from django.contrib import admin
 
 from apps.audit import models as audit_models
+from common.admin import BranchScopedAdmin
 from common.exceptions.domain import AuditLogImmutableError
 
 
 @admin.register(audit_models.AuditLog)
-class AuditLogAdmin(admin.ModelAdmin):
+class AuditLogAdmin(BranchScopedAdmin):
     """Audit log is append-only: no add, change or delete operations are exposed."""
 
     list_display = (

@@ -66,21 +66,21 @@ class UserProfileSerializer(serializers.ModelSerializer):
                 return membership
         return None
 
-    def get_department_id(self, obj):
+    def get_department_id(self, obj) -> str | None:
         profile = getattr(obj, "employee_profile", None)
         department = profile.department if profile else None
         return str(department.pk) if department else None
 
-    def get_department_name(self, obj):
+    def get_department_name(self, obj) -> str | None:
         profile = getattr(obj, "employee_profile", None)
         department = profile.department if profile else None
         return department.name if department else None
 
-    def get_branch_id(self, obj):
+    def get_branch_id(self, obj) -> str | None:
         membership = self._primary_membership(obj)
         return str(membership.branch_id) if membership else None
 
-    def get_branch_name(self, obj):
+    def get_branch_name(self, obj) -> str | None:
         membership = self._primary_membership(obj)
         return membership.branch.name if membership else None
 

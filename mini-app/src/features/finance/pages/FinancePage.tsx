@@ -159,7 +159,8 @@ export function FinancePage() {
       link.href = url;
       link.download = "moliya-hisoboti.xlsx";
       link.click();
-      URL.revokeObjectURL(url);
+      // Revoke after the browser has consumed the blob, not synchronously.
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success("Excel hisobot yuklab olindi.");
     } catch {
       toast.error("Excel hisobot yuklab olinmadi.");
@@ -169,7 +170,7 @@ export function FinancePage() {
   const sendReport = useMutation({
     mutationFn: () => financeApi.sendToTelegram(),
     onSuccess: () => toast.success("Hisobot Telegramga yuborish uchun navbatga qo‘yildi."),
-    onError: () => toast.error("Hisobot yuborilmadi. Telegram chat ID sini tekshiring."),
+    onError: () => toast.error("Hisobot yuborilmadi. Telegram chat IDsini tekshiring."),
   });
 
   const records = useQuery({
@@ -296,7 +297,7 @@ export function FinancePage() {
                   bare
                   title="Hisobot topilmadi"
                   description="Maosh, avans, bonus yoki jarima yozuvi paydo bo‘lganda shu yerda ko‘rinadi. Faqat sizga biriktirilgan filiallardagi yozuvlar ko‘rsatiladi."
-                  icon={<Coins size={32} strokeWidth={1.75} />}
+                  icon={<Coins size={32} strokeWidth={1.75} aria-hidden="true" />}
                 />
               }
             />

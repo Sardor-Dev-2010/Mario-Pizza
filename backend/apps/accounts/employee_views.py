@@ -5,7 +5,7 @@ from collections import defaultdict
 from django.db import transaction
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
-from rest_framework import status
+from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -48,11 +48,13 @@ from apps.accounts.services.employee import (
 )
 from apps.accounts.services.employee_metrics import calculate_employee_overview
 from apps.attendance.models import AttendanceRecord
+from apps.audit.services import record_audit_event
 from apps.branches.models import Branch
 from apps.branches.selectors import get_active_branch_ids, get_manager_branch_ids
 from apps.compensation.services.adjustments import create_adjustment
 from apps.compensation.services.salary import create_salary
 from common.api import paginated_response
+from common.exceptions.domain import PermissionDeniedError, ValidationError
 from common.pagination.pagination import StandardPagination
 from common.permissions.roles import is_business_owner
 
@@ -156,16 +158,29 @@ class EmployeeDirectoryView(APIView):
                 work_start=schedule["start"] if schedule else None,
                 work_end=schedule["end"] if schedule else None,
                 work_days=",".join(str(day) for day in schedule["weekdays"]) if schedule else None,
+                avatar_preset=data.get("avatar_preset", ""),
+                employee_id_number=data.get("employee_id_number", ""),
+                workplace=data.get("workplace", ""),
+                work_schedule_type=data.get("work_schedule_type", "STANDARD"),
+                lunch_break=data.get("lunch_break", ""),
+                penalty_bonus_template=data.get("penalty_bonus_template", ""),
+                rest_day_pay_enabled=data.get("rest_day_pay_enabled", False),
+                department_id=data.get("department_id"),
+                commission_percent=data.get("commission_percent"),
+                is_courier=data.get("is_courier", False),
             )
             branch = Branch.objects.get(pk=data["branch_id"])
             today = timezone.localdate()
             if salary:
+                salary_type = (salary.get("salary_type") or "MONTHLY").upper()
+                amount = salary.get("hourly_rate") or salary.get("base_salary")
                 create_salary(
                     actor=request.user,
                     employee=employee,
                     branch=branch,
-                    salary_type=(salary.get("salary_type") or "MONTHLY").upper(),
-                    base_salary=salary["base_salary"],
+                    salary_type=salary_type,
+                    base_salary=amount if salary_type == "MONTHLY" else None,
+                    hourly_rate=amount if salary_type == "HOURLY" else None,
                     currency=salary.get("currency", ""),
                     effective_from=salary.get("effective_from") or data.get("hire_date") or today,
                 )
@@ -334,6 +349,43 @@ class EmployeeUpdateView360(APIView):
         return Response(EmployeeProfile360Serializer(employee).data)
 
 
+class EmployeeDeactivateView(APIView):
+    """Owner-only account deactivation. History is kept, access is revoked."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=None,
+        responses={200: None, 400: None, 403: None, 404: None},
+        description=(
+            "Deactivates an employee account. Audit and payroll history stay intact; "
+            "only the owner may call this and never for their own account."
+        ),
+    )
+    def post(self, request, employee_id):
+        if not is_business_owner(request.user):
+            raise PermissionDeniedError("Only the business owner can deactivate an account.")
+        if str(employee_id) == str(request.user.pk):
+            raise ValidationError("O‘zingizning akkauntingizni o‘chira olmaysiz.")
+        employee = User.objects.filter(pk=employee_id).first()
+        if employee is None:
+            raise NotFound("Employee not found.")
+        membership = employee.branch_memberships.filter(is_active=True).first()
+        with transaction.atomic():
+            employee.is_active = False
+            employee.save(update_fields=["is_active"])
+            record_audit_event(
+                actor=request.user,
+                action="accounts.user.deactivated",
+                entity_type="User",
+                entity_id=str(employee.pk),
+                branch=membership.branch if membership else None,
+            )
+        return Response(
+            {"detail": "Akkaunt o‘chirildi (faolsizlantirildi).", "id": str(employee.pk)}
+        )
+
+
 class EmployeeStatusView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -374,4 +426,84 @@ class EmployeeRoleView(APIView):
         employee = change_role(
             actor=request.user, employee=employee, role=serializer.validated_data["role"]
         )
+        return Response(EmployeeProfile360Serializer(employee).data)
+
+
+MAX_AVATAR_BYTES = 5 * 1024 * 1024
+AVATAR_SIDE = 256
+
+
+def store_avatar(raw: str) -> str:
+    """Validate an uploaded image and return a small JPEG data URL.
+
+    Kept in the profile row so every deployment (Docker, Railway, tests) can
+    serve it without a media volume or extra web-server route.
+    """
+    import base64
+    import binascii
+    import io
+
+    from PIL import Image
+
+    payload = raw.split(",", 1)[1] if raw.startswith("data:") else raw
+    try:
+        image_bytes = base64.b64decode(payload, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("Rasm noto‘g‘ri kodlangan.") from exc
+    if len(image_bytes) > MAX_AVATAR_BYTES:
+        raise ValueError("Rasm hajmi 5 MB dan oshmasligi kerak.")
+    try:
+        probe = Image.open(io.BytesIO(image_bytes))
+        probe.verify()
+        image = Image.open(io.BytesIO(image_bytes))
+    except Exception as exc:  # noqa: BLE001 - any decoder failure is the same client error
+        raise ValueError("Faqat PNG, JPEG yoki WEBP rasm qabul qilinadi.") from exc
+    if image.format not in {"PNG", "JPEG", "WEBP"}:
+        raise ValueError("Faqat PNG, JPEG yoki WEBP rasm qabul qilinadi.")
+    image = image.convert("RGB")
+    image.thumbnail((AVATAR_SIDE, AVATAR_SIDE))
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
+
+
+class EmployeeAvatarSerializer(serializers.Serializer):
+    image = serializers.CharField(help_text="Base64 rasm (PNG, JPEG yoki WEBP, 5 MB gacha).")
+
+
+class EmployeeAvatarView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=EmployeeAvatarSerializer,
+        responses={200: EmployeeProfile360Serializer, 400: None, 403: None, 404: None},
+        description="Upload a profile photo; downscaled to 256px and stored with the profile.",
+    )
+    def post(self, request, employee_id):
+        from apps.accounts.services.employee import get_or_create_profile
+        from apps.audit.services import record_audit_event
+        from common.exceptions.domain import ValidationError as DomainValidation
+
+        employee = get_employee_for_user(request.user, employee_id)
+        if employee is None:
+            raise NotFound("Employee not found.")
+        assert_employee_view(request.user, employee)
+        serializer = EmployeeAvatarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            avatar = store_avatar(serializer.validated_data["image"])
+        except ValueError as exc:
+            raise DomainValidation(str(exc)) from exc
+        profile = get_or_create_profile(employee)
+        profile.avatar_data = avatar
+        profile.save(update_fields=["avatar_data"])
+        record_audit_event(
+            actor=request.user,
+            action="employee.avatar.updated",
+            entity_type="User",
+            entity_id=str(employee.pk),
+            payload={"bytes": len(avatar)},
+        )
+        # Re-read so the response carries the saved avatar, not a cached relation.
+        employee = User.objects.select_related("employee_profile").get(pk=employee.pk)
         return Response(EmployeeProfile360Serializer(employee).data)

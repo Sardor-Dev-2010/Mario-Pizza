@@ -1,11 +1,14 @@
 /**Attendance analytics page: approvals, GPS-verified events and status split.*/
 
-import { LogIn, LogOut, MapPin } from "lucide-react";
+import { LogIn, LogOut, MapPin, MapPinned } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import { DataTable, PageHeader, type Column } from "@/components/data-display";
 import { Page } from "@/components/layout/page";
 import { StatCard } from "@/components/ui/card";
 import { EmptyState, ErrorState } from "@/components/ui/feedback";
+import { panelPath } from "@/app/navigation";
+import { useAuthStore } from "@/stores/auth";
 
 import {
   AnalyticsChartCard,
@@ -20,6 +23,7 @@ import type { StatusRow } from "../types";
 import { statusLabel } from "@/utils/labels";
 
 export function AttendanceAnalyticsPage() {
+  const role = useAuthStore((state) => state.user?.role) ?? "OWNER";
   const [filters, setFilters] = useAnalyticsFilters();
   const { data, isLoading, isError, error, refetch } = useAttendanceAnalytics(filters);
   const columns: Column<StatusRow & { id: string }>[] = [
@@ -36,6 +40,14 @@ export function AttendanceAnalyticsPage() {
       <PageHeader
         title="Davomat analitikasi"
         description="Tasdiqlangan va rad etilgan yozuvlar, kelish/ketish statistikasi."
+        actions={
+          <Link
+            to={panelPath(role, "/online")}
+            className="inline-flex min-h-11 items-center gap-2 rounded-btn border border-fog bg-white px-5 font-semibold text-ink transition-colors duration-150 hover:bg-mist"
+          >
+            <MapPinned size={18} aria-hidden="true" /> Jonli kuzatuv
+          </Link>
+        }
       />
       <AnalyticsFilters params={filters} onChange={setFilters} />
       {isLoading && <AnalyticsLoading cards={4} charts={1} />}

@@ -102,7 +102,7 @@ export function OwnerAuditLogsPage() {
           >
             <Input
               list="audit-action-options"
-              placeholder="Masalan: auth.password.login"
+              placeholder="Masalan: auth.password.login…"
               value={params.action ?? ""}
               onChange={(e) => updateParams({ action: e.target.value || undefined })}
             />

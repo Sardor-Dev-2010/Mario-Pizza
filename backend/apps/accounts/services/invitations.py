@@ -14,6 +14,8 @@ from apps.accounts.models import (
     User,
 )
 from apps.audit.services import record_audit_event
+from apps.branches.models import Branch
+from apps.branches.selectors import get_active_branch_ids
 from common.exceptions.domain import PermissionDeniedError, ValidationError
 
 INVITATION_TTL = timedelta(hours=72)
@@ -61,6 +63,40 @@ def issue_invitation(*, actor: User, employee: User, branch_id) -> tuple[Employe
         entity_type="User",
         entity_id=str(employee.pk),
         payload={"branch_id": str(branch.pk), "expires_at": record.expires_at.isoformat()},
+        branch=branch,
+    )
+    return record, raw
+
+
+@transaction.atomic
+def issue_self_link_token(*, user: User) -> tuple[EmployeeInvitation, str]:
+    """Issue a one-time token so a signed-in user can link their own Telegram ID."""
+    if not user.is_active:
+        raise PermissionDeniedError("Inactive account cannot link Telegram.")
+    if user.telegram_id:
+        raise ValidationError("Hisob allaqachon Telegram'ga ulangan.")
+    branch = Branch.objects.filter(id__in=get_active_branch_ids(user)).order_by("name").first()
+    if branch is None:
+        raise ValidationError("Faol filial topilmadi.")
+
+    raw = secrets.token_urlsafe(24)
+    record, _ = EmployeeInvitation.objects.update_or_create(
+        employee=user,
+        defaults={
+            "token_hash": hash_token(raw),
+            "branch": branch,
+            "created_by": user,
+            "expires_at": timezone.now() + INVITATION_TTL,
+            "used_at": None,
+            "revoked_at": None,
+        },
+    )
+    record_audit_event(
+        actor=user,
+        action="employee.telegram.self_link_issued",
+        entity_type="User",
+        entity_id=str(user.pk),
+        payload={"expires_at": record.expires_at.isoformat()},
         branch=branch,
     )
     return record, raw

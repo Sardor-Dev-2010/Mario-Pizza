@@ -45,6 +45,10 @@ def get_face_adapter():
         from apps.faceverification.rekognition import get_rekognition_adapter
 
         return get_rekognition_adapter()
+    if configured == "opensource":
+        from apps.faceverification.oss_adapter import OpenSourceFaceAdapter
+
+        return OpenSourceFaceAdapter()
     if configured == "mock" and not (
         getattr(settings, "DEBUG", False)
         or getattr(settings, "FACE_VERIFICATION_ALLOW_MOCK", False)

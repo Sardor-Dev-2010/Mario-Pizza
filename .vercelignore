@@ -1,0 +1,14 @@
+.playwright-mcp
+.superpowers
+.ruff_cache
+.git
+Hisobotlar
+docs
+panel-screenshots
+backend
+scripts
+node_modules
+mini-app/node_modules
+mini-app/dist
+*.mp4
+*.log

@@ -31,7 +31,7 @@ export function Pagination({
       >
         <ChevronLeft size={16} aria-hidden="true" /> Oldingi
       </button>
-      <span className="text-label tabular-nums text-ink-600">
+      <span aria-current="page" className="text-label tabular-nums text-ink-600">
         {totalPages ? `${page} / ${totalPages}` : `Sahifa ${page}`}
       </span>
       <button

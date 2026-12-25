@@ -18,6 +18,11 @@ vi.mock("@/features/employees/hooks/employee.queries", () => ({
   useChangeRole: vi.fn(),
 }));
 
+// The dialog reads the branch currency policy to pre-empt salary rejections.
+vi.mock("@/features/compensation/hooks/compensation.queries", () => ({
+  useCompensationPolicy: vi.fn(() => ({ isSuccess: true, data: { currency: "UZS" } })),
+}));
+
 beforeEach(() => {
   vi.clearAllMocks();
   resetStores();
@@ -61,9 +66,8 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Ism va familiya"), {
-      target: { value: "Aziz Karimov" },
-    });
+    fireEvent.change(screen.getByLabelText("Familiya"), { target: { value: "Karimov" } });
+    fireEvent.change(screen.getByLabelText("Ism"), { target: { value: "Aziz" } });
     fireEvent.change(screen.getByLabelText("Telefon raqami"), {
       target: { value: "+998901112233" },
     });
@@ -79,7 +83,7 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
     expect(screen.getAllByText(/birinchi kirishda doimiy parol/i).length).toBeGreaterThan(0);
     expect(createAsync).toHaveBeenCalledWith(
       expect.objectContaining({
-        full_name: "Aziz Karimov",
+        full_name: "Karimov Aziz",
         phone: "+998901112233",
         additional_phone: "+998907776655",
         birth_date: "1990-05-15",
@@ -171,10 +175,9 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
       />,
     );
 
-    expect(screen.getByRole("dialog")).toHaveAttribute("aria-label", "Menejer qo‘shish");
-    fireEvent.change(screen.getByLabelText("Ism va familiya"), {
-      target: { value: "Menejer Test" },
-    });
+    expect(screen.getByRole("dialog", { name: "Menejer qo‘shish" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Familiya"), { target: { value: "Test" } });
+    fireEvent.change(screen.getByLabelText("Ism"), { target: { value: "Menejer" } });
     fireEvent.change(screen.getByLabelText("Telefon raqami"), {
       target: { value: "+998901112244" },
     });
@@ -184,5 +187,72 @@ describe("EmployeeOnboardingDialog (Phase 23)", () => {
     expect(screen.getByText(/Menejer yaratildi/)).toBeInTheDocument();
     expect(screen.getByText(/Menejer o‘z telefon raqami/)).toBeInTheDocument();
     expect(roleAsync).toHaveBeenCalledWith({ id: "u-manager", role: "MANAGER" });
+  });
+});
+
+describe("reference onboarding fields", () => {
+  it("renders the video form fields and sends them in the create payload", async () => {
+    const createAsync = vi.fn().mockResolvedValue({
+      employee_id: "u-ref",
+      temporary_password: "temp-ref-123",
+    });
+    vi.mocked(useCreateEmployee).mockReturnValue({
+      mutateAsync: createAsync,
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useCreateEmployee>);
+    vi.mocked(useInviteEmployee).mockReturnValue({
+      mutateAsync: vi.fn().mockResolvedValue({ invitation_url: "https://x" }),
+      reset: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useInviteEmployee>);
+
+    renderWithProviders(
+      <EmployeeOnboardingDialog
+        open
+        onClose={() => {}}
+        branches={[{ id: "b-1", name: "Markaziy" }]}
+      />,
+    );
+
+    for (const label of [
+      "Ishxona",
+      "Bo‘lim",
+      "Ish vaqti turlari",
+      "Tushlik vaqti holati",
+      "Maosh turi",
+      "Jarima va bonuslar",
+      "Dam olish kuni uchun maosh",
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+
+    fireEvent.change(screen.getByLabelText("Familiya"), { target: { value: "Karimov" } });
+    fireEvent.change(screen.getByLabelText("Ism"), { target: { value: "Aziz" } });
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), {
+      target: { value: "+998900000009" },
+    });
+    fireEvent.change(screen.getByLabelText("Ishxona"), {
+      target: { value: "Kassa" },
+    });
+    fireEvent.change(screen.getByLabelText("Ish vaqti turlari"), {
+      target: { value: "SHIFT" },
+    });
+    fireEvent.change(screen.getByLabelText("Tushlik vaqti holati"), {
+      target: { value: "1_HOUR" },
+    });
+    fireEvent.change(screen.getByLabelText("Maosh turi"), {
+      target: { value: "DAILY" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Xodim yaratish" }));
+
+    await waitFor(() => expect(createAsync).toHaveBeenCalled());
+    const payload = createAsync.mock.calls[0][0];
+    expect(payload).toMatchObject({
+      workplace: "Kassa",
+      work_schedule_type: "SHIFT",
+      lunch_break: "1_HOUR",
+      rest_day_pay_enabled: false,
+    });
   });
 });

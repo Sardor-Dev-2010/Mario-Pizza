@@ -520,3 +520,51 @@ def test_verification_recipients_are_owner_and_scoped_manager_only(branch):
     assert manager.pk in recipients
     assert other_manager.pk not in recipients
     assert employee.pk not in recipients
+
+
+def test_send_file_requires_a_linked_telegram(recipient):
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.force_authenticate(user=recipient)
+    response = client.post(
+        "/api/v1/notifications/send-file/",
+        {"filename": "hisobot.xlsx", "content_base64": "UEsDBA=="},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "Telegram" in response.data["detail"]
+
+
+def test_send_file_reaches_only_the_users_own_chat(recipient, monkeypatch):
+    from unittest.mock import patch as mock_patch
+
+    from rest_framework.test import APIClient
+
+    recipient.telegram_id = 555001
+    recipient.save(update_fields=["telegram_id"])
+    client = APIClient()
+    client.force_authenticate(user=recipient)
+    with mock_patch("apps.notifications.api_views.send_document_to_chat", return_value=42) as send:
+        response = client.post(
+            "/api/v1/notifications/send-file/",
+            {"filename": "hisobot.xlsx", "content_base64": "UEsDBA=="},
+            format="json",
+        )
+    assert response.status_code == 200
+    assert response.data == {"sent": True, "message_id": 42}
+    assert send.call_args.kwargs["chat_id"] == 555001
+    assert send.call_args.kwargs["filename"] == "hisobot.xlsx"
+
+
+def test_send_file_rejects_non_excel_names(recipient):
+    from rest_framework.test import APIClient
+
+    client = APIClient()
+    client.force_authenticate(user=recipient)
+    response = client.post(
+        "/api/v1/notifications/send-file/",
+        {"filename": "hisobot.html", "content_base64": "UEsDBA=="},
+        format="json",
+    )
+    assert response.status_code == 400

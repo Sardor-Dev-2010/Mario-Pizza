@@ -48,6 +48,13 @@ def test_missing_consent_blocks_verification(settings, tmp_path, attendance_even
     assert "consent" in result.reason.lower()
 
 
+@pytest.fixture(autouse=True)
+def mock_face_adapter(settings):
+    """Service-level tests use the deterministic adapter; OSS adapter is tested separately."""
+    settings.FACE_VERIFICATION_ADAPTER = "mock"
+    settings.FACE_VERIFICATION_ALLOW_MOCK = True
+
+
 def test_consent_version_change_requires_reenrollment(settings, tmp_path, attendance_event):
     from apps.faceverification.services import enroll_employee, grant_consent
 
@@ -129,3 +136,140 @@ def test_enrollment_requires_configured_adapter(settings, tmp_path, attendance_e
     settings.FACE_VERIFICATION_ALLOW_MOCK = False
     with pytest.raises(ConfigurationRequiredError):
         enroll_employee(employee=employee, frame=b"frame")
+
+
+def _verified_face_setup(settings, tmp_path, event):
+    from apps.faceverification.services import enroll_employee, grant_consent
+
+    consent_path = tmp_path / "consent.txt"
+    consent_path.write_text("Rozilik matni v1", encoding="utf-8")
+    settings.FACE_CONSENT_TEXT_PATH = str(consent_path)
+    employee = event.record.employee
+    grant_consent(employee=employee)
+    enroll_employee(employee=employee, frame=b"frame")
+    return employee
+
+
+def test_failed_face_revokes_gps_auto_approval_and_allows_retry(
+    settings, tmp_path, attendance_event
+):
+    from apps.attendance.models import AttendanceEventStatus, AttendanceRecordStatus, GPSStatus
+    from apps.faceverification.services import (
+        verify_attendance_face,
+    )
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    attendance_event.gps_status = GPSStatus.VERIFIED_INSIDE
+    attendance_event.save(update_fields=["gps_status"])
+    from apps.attendance.services import auto_approve_face_verified_event
+
+    assert auto_approve_face_verified_event(event=attendance_event) is True
+    attendance_event.refresh_from_db()
+    attendance_event.record.refresh_from_db()
+    assert attendance_event.status == AttendanceEventStatus.APPROVED
+    assert attendance_event.record.status == AttendanceRecordStatus.OPEN
+
+    from apps.faceverification.adapters import UnavailableFaceAdapter
+
+    bad = verify_attendance_face(
+        attendance_event, b"different-frame", adapter=UnavailableFaceAdapter()
+    )
+    assert bad.status == "INCONCLUSIVE"
+    attendance_event.refresh_from_db()
+    attendance_event.record.refresh_from_db()
+    assert attendance_event.status == AttendanceEventStatus.PENDING
+    assert attendance_event.record.status == AttendanceRecordStatus.REVIEW
+
+    # A second attempt with a matching frame can still succeed (retry allowed).
+    good = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+    assert good.status == "VERIFIED"
+    attendance_event.refresh_from_db()
+    assert attendance_event.status == AttendanceEventStatus.APPROVED
+
+
+def test_plain_face_match_never_claims_liveness(settings, tmp_path, attendance_event):
+    from apps.attendance.models import GPSStatus
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    attendance_event.gps_status = GPSStatus.VERIFIED_INSIDE
+    attendance_event.save(update_fields=["gps_status"])
+
+    result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    # A photo match is not a liveness check; only a real liveness session may
+    # set PASS.
+    assert result.status == "VERIFIED"
+    assert result.liveness_status == "NOT_RUN"
+
+
+def test_verified_face_and_inside_gps_auto_approves(settings, tmp_path, attendance_event):
+    from apps.attendance.models import AttendanceRecordStatus, GPSStatus
+    from apps.audit.models import AuditLog
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    attendance_event.gps_status = GPSStatus.VERIFIED_INSIDE
+    attendance_event.save(update_fields=["gps_status"])
+
+    result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    attendance_event.refresh_from_db()
+    attendance_event.record.refresh_from_db()
+    assert result.status == "VERIFIED"
+    assert attendance_event.status == "APPROVED"
+    assert attendance_event.record.status == AttendanceRecordStatus.OPEN
+    assert AuditLog.objects.filter(action="attendance.auto_approved").exists()
+
+
+def test_verified_face_without_gps_auto_approves(settings, tmp_path, attendance_event):
+    from apps.attendance.models import AttendanceRecordStatus, GPSStatus
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    attendance_event.gps_status = GPSStatus.LOCATION_UNAVAILABLE
+    attendance_event.save(update_fields=["gps_status"])
+
+    result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    attendance_event.refresh_from_db()
+    attendance_event.record.refresh_from_db()
+    assert result.status == "VERIFIED"
+    assert attendance_event.status == "APPROVED"
+    assert attendance_event.record.status == AttendanceRecordStatus.OPEN
+
+
+def test_verified_face_with_low_accuracy_gps_stays_pending(settings, tmp_path, attendance_event):
+    from apps.attendance.models import GPSStatus
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    attendance_event.gps_status = GPSStatus.LOW_ACCURACY
+    attendance_event.save(update_fields=["gps_status"])
+
+    result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    attendance_event.refresh_from_db()
+    assert result.status == "VERIFIED"
+    assert attendance_event.status == "PENDING"
+
+
+def test_verified_face_outside_gps_stays_pending(settings, tmp_path, attendance_event):
+    from apps.attendance.models import GPSStatus
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    attendance_event.gps_status = GPSStatus.OUTSIDE_GEOFENCE
+    attendance_event.save(update_fields=["gps_status"])
+
+    result = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    attendance_event.refresh_from_db()
+    assert result.status == "VERIFIED"
+    assert attendance_event.status == "PENDING"
+
+
+def test_repeated_verification_is_idempotent(settings, tmp_path, attendance_event):
+    from apps.faceverification.models import FaceVerificationResult
+
+    _verified_face_setup(settings, tmp_path, attendance_event)
+    first = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+    second = verify_attendance_face(attendance_event, b"frame", adapter=MockFaceAdapter())
+
+    assert first.pk == second.pk
+    assert FaceVerificationResult.objects.filter(event=attendance_event).count() == 1

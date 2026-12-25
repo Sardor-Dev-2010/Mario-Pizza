@@ -64,6 +64,9 @@ class Notification(BaseModel):
     error_category = models.CharField(max_length=32, blank=True)
     telegram_message_id = models.BigIntegerField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
+    # Optional action target so Telegram messages can carry approve/reject buttons.
+    action_type = models.CharField(max_length=32, blank=True, default="")
+    action_object_id = models.CharField(max_length=64, blank=True, default="")
 
     class Meta:
         db_table = "notifications_notification"

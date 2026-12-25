@@ -4,6 +4,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
+import { authApi } from "@/services/api/auth";
 import { notificationsApi } from "@/services/api/notifications";
 import { getTelegramContext } from "@/services/telegram";
 
@@ -11,6 +12,9 @@ import { authenticate, mockUser, renderWithProviders, resetStores } from "./help
 
 vi.mock("@/services/api/notifications", () => ({
   notificationsApi: { preferences: vi.fn(), updatePreference: vi.fn() },
+}));
+vi.mock("@/services/api/auth", () => ({
+  authApi: { changePassword: vi.fn(), telegramLinkToken: vi.fn() },
 }));
 vi.mock("@/services/telegram", () => ({
   getTelegramContext: vi.fn(),
@@ -86,5 +90,77 @@ describe("role-panel links", () => {
     renderWithProviders(<SettingsPage />, { route: "/employee/settings" });
     expect(await screen.findByText("Bildirishnoma sozlamalari")).toBeInTheDocument();
     expect(screen.queryByText("Sessiya")).not.toBeInTheDocument();
+  });
+});
+
+describe("password change", () => {
+  it("submits the current and new password to the backend", async () => {
+    vi.mocked(authApi.changePassword).mockResolvedValue({ detail: "ok" } as never);
+    renderWithProviders(<SettingsPage />);
+
+    fireEvent.change(await screen.findByLabelText("Joriy parol"), {
+      target: { value: "OldPassword123" },
+    });
+    fireEvent.change(screen.getByLabelText("Yangi parol"), {
+      target: { value: "NewPassword123" },
+    });
+    fireEvent.change(screen.getByLabelText("Yangi parolni tasdiqlang"), {
+      target: { value: "NewPassword123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Parolni saqlash" }));
+
+    await waitFor(() =>
+      expect(authApi.changePassword).toHaveBeenCalledWith(
+        "OldPassword123",
+        "NewPassword123",
+        "NewPassword123",
+      ),
+    );
+  });
+
+  it("blocks mismatched passwords before calling the API", async () => {
+    renderWithProviders(<SettingsPage />);
+
+    fireEvent.change(await screen.findByLabelText("Joriy parol"), {
+      target: { value: "OldPassword123" },
+    });
+    fireEvent.change(screen.getByLabelText("Yangi parol"), {
+      target: { value: "NewPassword123" },
+    });
+    fireEvent.change(screen.getByLabelText("Yangi parolni tasdiqlang"), {
+      target: { value: "Different12345" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Parolni saqlash" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Parollar mos kelmadi.");
+    expect(authApi.changePassword).not.toHaveBeenCalled();
+  });
+});
+
+describe("telegram bot linking", () => {
+  it("issues a one-time deep link for an unlinked account", async () => {
+    authenticate({ ...mockUser, telegram_id: null });
+    vi.mocked(authApi.telegramLinkToken).mockResolvedValue({
+      token: "tok-1234567890",
+      link_url: "https://t.me/MarioPizzaWorktimeBot?start=tok-1234567890",
+      expires_at: "2026-12-20T00:00:00Z",
+    } as never);
+    renderWithProviders(<SettingsPage />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Bog‘lash havolasini olish" }));
+
+    await waitFor(() => expect(authApi.telegramLinkToken).toHaveBeenCalled());
+    expect(
+      await screen.findByRole("link", { name: /t\.me\/MarioPizzaWorktimeBot/ }),
+    ).toHaveAttribute("href", "https://t.me/MarioPizzaWorktimeBot?start=tok-1234567890");
+  });
+
+  it("shows connected state when the user already has a Telegram id", async () => {
+    const connected = { ...mockUser, telegram_id: 123456789 };
+    authenticate(connected);
+    renderWithProviders(<SettingsPage />);
+
+    expect(await screen.findByText(/Telegram hisobi ulangan/)).toBeInTheDocument();
+    expect(authApi.telegramLinkToken).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,9 @@ from apps.attendance.api_views import (
     AttendanceRecordListView,
     AttendanceRejectView,
     AttendanceSummaryView,
+    ExcuseRequestCancelView,
+    ExcuseRequestListView,
+    ExcuseRequestReviewView,
     OnlineTrackingView,
     PendingEventsListView,
 )
@@ -72,6 +75,21 @@ urlpatterns = [
         "attendance/<uuid:attendance_id>/location/",
         AttendanceLocationView.as_view(),
         name="attendance_location",
+    ),
+    path(
+        "attendance/excuse-requests/",
+        ExcuseRequestListView.as_view(),
+        name="attendance_excuse_list",
+    ),
+    path(
+        "attendance/excuse-requests/<uuid:pk>/cancel/",
+        ExcuseRequestCancelView.as_view(),
+        name="attendance_excuse_cancel",
+    ),
+    path(
+        "attendance/excuse-requests/<uuid:pk>/review/",
+        ExcuseRequestReviewView.as_view(),
+        name="attendance_excuse_review",
     ),
     path("reports/attendance/", AttendanceReportView.as_view(), name="report_attendance"),
     path("reports/lateness/", LatenessReportView.as_view(), name="report_lateness"),

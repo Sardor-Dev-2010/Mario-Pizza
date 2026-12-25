@@ -3,18 +3,20 @@
 import { ChartNoAxesCombined } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { useAuthStore } from "@/stores/auth";
+import { cn } from "@/utils/cn";
 import { isOwnerRole } from "@/types/api";
 
 export function AnalyticsLink({ module }: { module: "departments" | "day-offs" | "advances" }) {
   const role = useAuthStore((s) => s.user?.role);
   const panel = isOwnerRole(role) ? "owner" : role === "MANAGER" ? "manager" : "employee";
   return (
-    <Link to={`/${panel}/analytics/${module}`}>
-      <Button type="button" variant="secondary">
-        <ChartNoAxesCombined size={18} /> Analitika
-      </Button>
+    <Link
+      to={`/${panel}/analytics/${module}`}
+      className={cn(buttonVariants({ variant: "secondary" }))}
+    >
+      <ChartNoAxesCombined size={18} aria-hidden="true" /> Analitika
     </Link>
   );
 }

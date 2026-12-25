@@ -8,15 +8,47 @@ message so both surfaces show the same read state.
 import logging
 
 from aiogram import F, Router
+from aiogram.filters import Command
 from aiogram.types import Message
 from asgiref.sync import sync_to_async
+from django.utils import timezone
 
 from apps.notifications.models import Notification
 from apps.notifications.services import mark_notification_read
+from bot.services.telegram import get_bot_user
 
 logger = logging.getLogger(__name__)
 
 router = Router(name="notifications")
+
+
+@router.message(Command("notifications"))
+async def handle_notifications_list(message: Message) -> None:
+    if message.from_user is None:
+        return
+    text = await sync_to_async(_recent_notifications)(message.from_user.id)
+    if text:
+        await message.answer(text)
+
+
+def _recent_notifications(telegram_id: int) -> str:
+    user = get_bot_user(telegram_id)
+    if user is None:
+        return ""
+    rows = list(Notification.objects.filter(recipient=user).order_by("-created_at")[:5])
+    unread = Notification.objects.filter(recipient=user, read_at__isnull=True).count()
+    if not rows:
+        return "🔔 Bildirishnomalar\n\nHozircha bildirishnomalar yo‘q."
+    lines = [f"🔔 Bildirishnomalar (o‘qilmagan: {unread})", ""]
+    for item in rows:
+        mark = "●" if item.read_at is None else "○"
+        when = timezone.localtime(item.created_at).strftime("%d.%m %H:%M")
+        lines.append(f"{mark} {item.title} · {when}")
+        if item.body:
+            lines.append(f"   {item.body}")
+    lines.append("")
+    lines.append("To‘liq ro‘yxat va sozlamalar Mini App da.")
+    return "\n".join(lines)
 
 
 @router.callback_query(F.data.startswith("notifread:"))

@@ -13,6 +13,7 @@ import { useBranchStore } from "@/stores/branch";
 import { isOwnerRole } from "@/types/api";
 
 import { PolicyCard, SummaryCards } from "../components/CompensationComponents";
+import { PenaltyRulesCard } from "../components/PenaltyRulesCard";
 import { useCompensationPolicy, useCompensationReport } from "../hooks/compensation.queries";
 
 export function CompensationDashboardPage() {
@@ -33,7 +34,7 @@ export function CompensationDashboardPage() {
     <Page>
       <PageHeader
         title="Maosh va kompensatsiya"
-        description="Maosh, mukofot va chegirmalar bo‘yicha moliyaviy ko‘rsatkichlar."
+        description="Maosh, bonus va jarimalar qanday hisoblanganini ko‘ring."
       />
       <PageSection
         title="Umumiy ko‘rsatkichlar"
@@ -50,13 +51,16 @@ export function CompensationDashboardPage() {
         {report.data && <SummaryCards report={report.data} />}
       </PageSection>
       {activeBranch ? (
-        <PolicyCard policy={policy.data} branchId={activeBranch} canEdit={isOwnerRole(role)} />
+        <div className="grid gap-4 xl:grid-cols-2">
+          <PolicyCard policy={policy.data} branchId={activeBranch} canEdit={isOwnerRole(role)} />
+          <PenaltyRulesCard branchId={activeBranch} canEdit={isOwnerRole(role)} />
+        </div>
       ) : (
         <EmptyState
           bare
           title="Filial tanlanmagan"
           description="Moliyaviy siyosatni ko‘rish uchun yuqoridan filial tanlang."
-          icon={<Wallet size={32} strokeWidth={1.75} />}
+          icon={<Wallet size={32} strokeWidth={1.75} aria-hidden="true" />}
         />
       )}
     </Page>

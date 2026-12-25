@@ -1,6 +1,7 @@
 """Attendance read endpoints, approval aliases and dashboard summary."""
 
 from datetime import timedelta
+from decimal import Decimal
 
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema
@@ -17,6 +18,9 @@ from apps.attendance.api_serializers import (
     AttendanceRecordDetailSerializer,
     AttendanceRejectSerializer,
     AttendanceSummarySerializer,
+    ExcuseRequestCreateSerializer,
+    ExcuseRequestSerializer,
+    ExcuseReviewSerializer,
 )
 from apps.attendance.models import (
     ApprovalDecision,
@@ -24,6 +28,7 @@ from apps.attendance.models import (
     AttendanceEventStatus,
     AttendanceRecord,
     AttendanceRecordStatus,
+    ExcuseRequest,
 )
 from apps.attendance.selectors import (
     get_active_break,
@@ -34,8 +39,12 @@ from apps.attendance.selectors import (
 from apps.attendance.serializers import AttendanceRecordSerializer
 from apps.attendance.services import (
     approve_event,
+    calculate_fined_late_minutes,
     calculate_late_minutes,
     calculate_worked_minutes,
+    cancel_excuse_request,
+    create_excuse_request,
+    review_excuse_request,
 )
 from apps.branches.models import Branch
 from apps.branches.selectors import get_active_branch_ids, get_manager_branch_ids
@@ -225,6 +234,15 @@ class AttendanceSummaryView(APIView):
             "check_out_pending": pending_out,
             "worked_minutes": calculate_worked_minutes(record) if record else "0.00",
             "late_minutes": calculate_late_minutes(record) if record else "0.00",
+            "excused_minutes": (
+                Decimal(record.excused_minutes or 0).quantize(Decimal("0.01"))
+                if record
+                else Decimal("0.00")
+            ),
+            "excused_until": (record.excused_until if record else None),
+            "fined_late_minutes": (
+                calculate_fined_late_minutes(record) if record else Decimal("0.00")
+            ),
             "active_break": get_active_break(record) if record else None,
             "branch_id": resolved_branch.pk if resolved_branch else None,
             "branch_name": resolved_branch.name if resolved_branch else None,
@@ -311,6 +329,40 @@ class OnlineTrackingView(APIView):
                     ),
                 }
             )
+
+        # Staff who are scheduled today but have no attendance record yet still
+        # appear, so an empty table is never mistaken for "nobody works today".
+        from apps.scheduling.models import Shift, ShiftStatus
+
+        seen = {row["employee_id"] for row in rows}
+        shifts = (
+            Shift.objects.filter(
+                start__date=now.date(), status=ShiftStatus.SCHEDULED, employee__is_active=True
+            )
+            .select_related("employee", "schedule__branch")
+            .order_by("employee__full_name", "start")
+        )
+        if not is_business_owner(request.user):
+            shifts = shifts.filter(schedule__branch_id__in=get_manager_branch_ids(request.user))
+        for shift in shifts:
+            employee_id = str(shift.employee_id)
+            if employee_id in seen:
+                continue
+            seen.add(employee_id)
+            rows.append(
+                {
+                    "employee_id": employee_id,
+                    "full_name": shift.employee.full_name,
+                    "branch_name": shift.schedule.branch.name,
+                    "session_status": "NO_RECORD",
+                    "open_session": False,
+                    "location_sharing": False,
+                    "live_location": None,
+                    "latest_event": None,
+                    "shift_start": shift.start,
+                    "shift_end": shift.end,
+                }
+            )
         return Response({"checked_at": timezone.now(), "rows": rows})
 
 
@@ -368,3 +420,102 @@ class AttendanceLocationView(APIView):
                 "updated_at": record.last_location_at,
             }
         )
+
+
+class ExcuseRequestListView(APIView):
+    """Permission requests: employees create/read their own, managers their branches."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("status", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("branch_id", str, location=OpenApiParameter.QUERY),
+            OpenApiParameter("work_date", str, location=OpenApiParameter.QUERY),
+        ],
+        responses={200: ExcuseRequestSerializer(many=True)},
+        description="Lists permission requests visible in the caller's scope.",
+    )
+    def get(self, request):
+        qs = ExcuseRequest.objects.select_related("employee", "branch", "reviewed_by")
+        if is_business_owner(request.user):
+            pass
+        elif request.user.role == Role.MANAGER:
+            qs = qs.filter(branch_id__in=get_manager_branch_ids(request.user))
+        else:
+            qs = qs.filter(employee=request.user)
+        # Managers also see everyone in their branches; "mine" narrows to self.
+        if request.query_params.get("mine") in {"1", "true", "yes"}:
+            qs = qs.filter(employee=request.user)
+        for key, lookup in (
+            ("status", "status"),
+            ("branch_id", "branch_id"),
+            ("work_date", "work_date"),
+        ):
+            value = request.query_params.get(key, "").strip()
+            if value:
+                qs = qs.filter(**{lookup: value})
+        return paginated_response(
+            request, qs.order_by("-work_date", "-created_at"), ExcuseRequestSerializer
+        )
+
+    @extend_schema(
+        request=ExcuseRequestCreateSerializer,
+        responses={201: ExcuseRequestSerializer, 400: None, 403: None, 409: None},
+        description="Employee asks for permission minutes on one work day.",
+    )
+    def post(self, request):
+        serializer = ExcuseRequestCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        branch = Branch.objects.filter(pk=data["branch_id"]).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        excuse = create_excuse_request(
+            employee=request.user,
+            branch=branch,
+            work_date=data["work_date"],
+            minutes=data["minutes"],
+            reason=data["reason"],
+        )
+        return Response(ExcuseRequestSerializer(excuse).data, status=status.HTTP_201_CREATED)
+
+
+class ExcuseRequestCancelView(APIView):
+    """The employee withdraws their own pending request."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=None,
+        responses={200: ExcuseRequestSerializer, 403: None, 404: None, 409: None},
+    )
+    def post(self, request, pk):
+        excuse = ExcuseRequest.objects.select_related("employee", "branch").filter(pk=pk).first()
+        if excuse is None:
+            raise NotFound("Permission request not found.")
+        excuse = cancel_excuse_request(request=excuse, actor=request.user)
+        return Response(ExcuseRequestSerializer(excuse).data)
+
+
+class ExcuseRequestReviewView(APIView):
+    """A branch manager approves or rejects a permission request."""
+
+    permission_classes = [IsAuthenticated, IsManagerOrAbove]
+
+    @extend_schema(
+        request=ExcuseReviewSerializer,
+        responses={200: ExcuseRequestSerializer, 400: None, 403: None, 404: None, 409: None},
+        description="Approve or reject; an approved request waives fines for its minutes.",
+    )
+    def post(self, request, pk):
+        serializer = ExcuseReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        excuse = review_excuse_request(
+            request_id=pk,
+            actor=request.user,
+            decision=serializer.validated_data["decision"],
+            note=serializer.validated_data.get("note", ""),
+        )
+        excuse.refresh_from_db()
+        return Response(ExcuseRequestSerializer(excuse).data)

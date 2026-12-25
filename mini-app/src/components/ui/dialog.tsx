@@ -1,7 +1,7 @@
 /**Accessible modal and confirmation dialog built on native <dialog>.*/
 
 import { AlertTriangle, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/cn";
@@ -30,6 +30,7 @@ export function Dialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -51,23 +52,29 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      onClose={handleClose}
+      onCancel={(event) => {
+        // Escape: prevent the native close so onClose always runs through handleClose.
+        event.preventDefault();
+        handleClose();
+      }}
       onClick={(event) => {
         if (event.target === ref.current) handleClose();
       }}
-      aria-label={title}
+      aria-labelledby={titleId}
       className={cn(
-        "max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] overflow-y-auto overscroll-contain rounded-card border border-fog bg-card p-5 text-ink shadow-2 backdrop:bg-ink/40",
+        "dialog-viewport w-[calc(100%-32px)] overflow-y-auto overscroll-contain rounded-card border border-fog bg-card p-5 pb-6 text-ink shadow-2 backdrop:bg-ink/40",
         // Phones get a bottom sheet: thumb-reachable and full width.
         "max-md:mb-0 max-md:mt-auto max-md:w-full max-md:max-w-none max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
         dialogSizes[size],
         className,
       )}
     >
-      <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-4 flex items-center justify-between gap-3 border-b border-fog bg-card px-5 py-4">
-        <h2 className="text-sub">{title}</h2>
+      <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-6 flex items-center justify-between gap-3 border-b border-fog bg-card px-5 py-4">
+        <h2 id={titleId} className="text-sub">
+          {title}
+        </h2>
         <Button variant="ghost" size="icon" onClick={handleClose} aria-label="Yopish">
-          <X size={20} />
+          <X size={20} aria-hidden="true" />
         </Button>
       </div>
       {children}
@@ -110,12 +117,29 @@ export function ConfirmDialog({
   destructive?: boolean;
   children?: React.ReactNode;
 }) {
+  const [pending, setPending] = useState(false);
+  const running = useRef(false);
+
+  async function confirm() {
+    if (running.current) return;
+    running.current = true;
+    setPending(true);
+    try {
+      await onConfirm();
+      onClose();
+    } finally {
+      running.current = false;
+      setPending(false);
+    }
+  }
+
   return (
     <Dialog open={open} onClose={onClose} title={title}>
       <div className="flex gap-3">
         <AlertTriangle
           size={20}
-          className={destructive ? "mt-0.5 text-brand-600" : "mt-0.5 text-ink-600"}
+          aria-hidden="true"
+          className={destructive ? "mt-0.5 text-absent" : "mt-0.5 text-ink-600"}
         />
         <p className="text-base text-ink-600">{description}</p>
       </div>
@@ -125,13 +149,13 @@ export function ConfirmDialog({
           Bekor qilish
         </Button>
         <Button
-          variant="primary"
-          onClick={async () => {
-            await onConfirm();
-            onClose();
-          }}
+          type="button"
+          variant={destructive ? "destructive" : "primary"}
+          loading={pending}
+          aria-busy={pending}
+          onClick={() => void confirm()}
         >
-          {confirmLabel}
+          {confirmLabel.trim() || "Tasdiqlash"}
         </Button>
       </div>
     </Dialog>

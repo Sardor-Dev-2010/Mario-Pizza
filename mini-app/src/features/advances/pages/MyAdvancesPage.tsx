@@ -11,14 +11,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/dialog";
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Label, Select } from "@/components/ui/input";
 import { DataRow } from "@/features/employee/components/MobileUI";
 import { asRows, useDebounced } from "@/hooks";
 import { advancesApi, type AdvanceParams } from "@/services/api/advances";
 import { errorMessage } from "@/services/api/client";
 import { toast } from "@/stores/ui";
 import type { Advance } from "@/types/api";
-import { formatMoney } from "@/utils/format";
+import { formatDate, formatMoney } from "@/utils/format";
 
 import { AdvanceStatusBadge } from "../components/advanceBadges";
 import { ADVANCE_STATUS_LABELS } from "../components/advanceLabels";
@@ -62,7 +62,10 @@ export function MyAdvancesPage() {
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Field label="Qidirish" htmlFor="my-advance-search">
+        {/* Field would inject the id onto the wrapper div while the input keeps
+            its own, producing a duplicate id; label the input directly instead. */}
+        <div className="min-w-0">
+          <Label htmlFor="my-advance-search">Qidirish</Label>
           <div className="relative">
             <Search
               size={16}
@@ -75,11 +78,11 @@ export function MyAdvancesPage() {
               onChange={(event) =>
                 setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
               }
-              placeholder="Sabab bo‘yicha"
+              placeholder="Sabab bo‘yicha…"
               className="pl-9"
             />
           </div>
-        </Field>
+        </div>
         <Field label="Holat" htmlFor="my-advance-status">
           <Select
             id="my-advance-status"
@@ -135,7 +138,7 @@ export function MyAdvancesPage() {
           <EmptyState
             title="Hali avanslar yo‘q"
             description="Avans so‘rovlari yuborilganda shu yerda ko‘rinadi. Hozircha avans so‘rovi faqat menejer yoki biznes egasi tomonidan beriladi."
-            icon={<Banknote size={32} strokeWidth={1.75} />}
+            icon={<Banknote size={32} strokeWidth={1.75} aria-hidden="true" />}
           />
         ) : (
           <Card>
@@ -152,10 +155,10 @@ export function MyAdvancesPage() {
                       icon={Banknote}
                       title={formatMoney(row.amount, row.currency)}
                       subtitle={[
-                        row.advance_date,
+                        formatDate(row.advance_date),
                         row.description,
                         row.has_payroll_deduction
-                          ? `Payroll: ${row.payroll_period_label ?? "chegirma yaratildi"}`
+                          ? `Oylik: ${row.payroll_period_label ?? "chegirma yaratildi"}`
                           : null,
                       ]
                         .filter(Boolean)
@@ -207,7 +210,7 @@ export function MyAdvancesPage() {
           if (cancelling) cancelAdvance.mutate(cancelling.id);
         }}
         title="Avansni bekor qilish"
-        description={`${cancelling?.advance_date ?? ""}, ${cancelling?.amount ?? ""} ${cancelling?.currency ?? ""} avans so‘rovi bekor qilinadi. Bu amalni ortga qaytarib bo‘lmaydi.`}
+        description={`${formatDate(cancelling?.advance_date)} · ${formatMoney(cancelling?.amount, cancelling?.currency)} avans so‘rovi bekor qilinadi. Bu amalni ortga qaytarib bo‘lmaydi.`}
         confirmLabel="Ha, bekor qilish"
         destructive
       />

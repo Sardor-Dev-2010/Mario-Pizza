@@ -57,3 +57,8 @@ Thumbs.db
 
 # Generated panel screenshots (evidence only, not source)
 panel-screenshots/
+.vercel
+.env*
+
+# Face recognition ONNX models (downloaded, not source)
+backend/face_models/

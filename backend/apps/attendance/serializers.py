@@ -124,6 +124,11 @@ class AttendanceEventApprovalSerializer(serializers.Serializer):
 
     decision = serializers.ChoiceField(choices=ApprovalDecision.choices)
     note = serializers.CharField(required=False, allow_blank=True, default="")
+    # Optional on an approval: minutes excused from lateness before fines run.
+    excused_minutes = serializers.IntegerField(
+        required=False, allow_null=True, min_value=0, max_value=240
+    )
+    excuse_reason = serializers.CharField(required=False, allow_blank=True, default="")
 
     def validate_decision(self, value):
         if value not in ApprovalDecision.values:
@@ -149,6 +154,12 @@ class AttendanceRecordSerializer(serializers.ModelSerializer):
     """Serializer for attendance record with related data."""
 
     branch_name = serializers.CharField(source="branch.name", read_only=True)
+    late_minutes = serializers.SerializerMethodField()
+
+    def get_late_minutes(self, obj) -> float:
+        from apps.attendance.services import calculate_late_minutes
+
+        return float(calculate_late_minutes(obj))
 
     class Meta:
         model = AttendanceRecord
@@ -161,6 +172,9 @@ class AttendanceRecordSerializer(serializers.ModelSerializer):
             "work_date",
             "status",
             "idempotency_key",
+            "excused_minutes",
+            "excuse_reason",
+            "late_minutes",
             "created_at",
             "updated_at",
         )
@@ -216,6 +230,8 @@ class SessionCalculationsSerializer(serializers.Serializer):
     worked_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     paid_break_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     late_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
+    excused_minutes = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
+    fined_late_minutes = serializers.DecimalField(max_digits=10, decimal_places=2, required=False)
     cross_midnight_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     scheduled_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     daily_base = serializers.DecimalField(

@@ -110,7 +110,7 @@ export function PayrollDetailPage() {
       {!records.isError && (
         <PageSection
           title="Xodimlar bo‘yicha natijalar"
-          description="Har bir xodim uchun hisoblangan ish vaqti, mukofot va chegirmalar."
+          description="Har bir xodimning ish vaqti va maoshga ta’sir qilgan summalari."
         >
           <PayrollRecordTable rows={rows} loading={records.isLoading} />
         </PageSection>
@@ -118,7 +118,7 @@ export function PayrollDetailPage() {
       {rows.length > 0 && (
         <PageSection
           title="Maosh hisobi tafsiloti"
-          description="Hisoblash tarkibi: asosiy summa, bonus, jarima, avans va boshqa chegirmalar."
+          description="Asosiy maosh, bonus, jarima va avans alohida ko‘rsatilgan."
         >
           <DataTable columns={detailColumns} rows={rows} caption="Maosh hisobi tafsiloti" />
         </PageSection>

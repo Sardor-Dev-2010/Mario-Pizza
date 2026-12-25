@@ -42,12 +42,14 @@ jobs:
           POSTGRES_PASSWORD: dev-only-change-me
       - run: ruff check .
       - run: ruff format --check .
-      - run: python manage.py spectacular --file /tmp/schema.yml
+      - run: python manage.py spectacular --file /tmp/schema.yml --validate
         env:
           DJANGO_SETTINGS_MODULE: config.settings.development
           POSTGRES_HOST: 127.0.0.1
           POSTGRES_PORT: "5432"
           POSTGRES_PASSWORD: dev-only-change-me
+      - name: Python dependency audit
+        run: pipx run pip-audit==2.10.1 -r requirements/production.txt
 
   frontend:
     runs-on: ubuntu-latest

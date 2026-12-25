@@ -24,7 +24,7 @@ import { errorMessage } from "@/services/api/client";
 import { toast } from "@/stores/ui";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { currentMonthIso, formatLongDate, formatTime } from "@/utils/format";
+import { currentMonthIso, formatDate, formatLongDate, formatTime } from "@/utils/format";
 import type { Shift } from "@/types/api";
 import { isManagerRole } from "@/types/api";
 
@@ -116,7 +116,7 @@ export function ShiftsPage() {
         </Field>
         {hasRows && (
           <p className="pb-3 text-label tabular-nums text-ink-600">
-            {bounds.from} – {bounds.to} · {rows.length} smena
+            {formatDate(bounds.from)} – {formatDate(bounds.to)} · {rows.length} smena
           </p>
         )}
       </div>
@@ -128,7 +128,7 @@ export function ShiftsPage() {
         <EmptyState
           title="Smena yo‘q"
           description="Ushbu oy uchun rejalashtirilgan smena topilmadi."
-          icon={<CalendarDays size={32} strokeWidth={1.75} />}
+          icon={<CalendarDays size={32} strokeWidth={1.75} aria-hidden="true" />}
           action={
             isManager ? (
               <Button onClick={() => setCreating(true)}>
@@ -212,7 +212,12 @@ export function ShiftsPage() {
                             </span>
                             {formatTime(shift.end)}
                             {shift.crosses_midnight && (
-                              <Moon size={14} aria-label="Tungi smena" className="text-ink-600" />
+                              <Moon
+                                size={14}
+                                aria-label="Tungi smena"
+                                className="text-ink-600"
+                                role="img"
+                              />
                             )}
                           </span>
                           {shift.status === "SCHEDULED" ? (
@@ -304,10 +309,7 @@ function CreateShiftDialog({
 
   return (
     <Dialog open={open} onClose={onClose} title="Yangi smena">
-      <form
-        onSubmit={form.handleSubmit((values) => void mutation.mutateAsync(values))}
-        className="space-y-3"
-      >
+      <form onSubmit={form.handleSubmit((values) => mutation.mutate(values))} className="space-y-3">
         <Field
           label="Xodim"
           htmlFor="employee"

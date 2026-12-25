@@ -7,6 +7,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.core.cache import cache
+from django.core.exceptions import ImproperlyConfigured
 from django.db import models
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import extend_schema
@@ -104,12 +105,28 @@ def _consent_payload(employee: User) -> dict:
     }
 
 
+def _require_consent_config() -> None:
+    """Fail closed with a client-safe error when the legal consent text is not configured."""
+    try:
+        load_consent_text()
+    except ImproperlyConfigured as exc:
+        logger.error("Biometric consent is not configured: %s", exc)
+        raise ConfigurationRequiredError(
+            "Biometric consent text is not configured on this server."
+        ) from exc
+
+
+def _consent_response(employee: User) -> Response:
+    _require_consent_config()
+    return Response(BiometricConsentSerializer(_consent_payload(employee)).data)
+
+
 class FaceConsentView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(responses={200: BiometricConsentSerializer})
     def get(self, request):
-        return Response(BiometricConsentSerializer(_consent_payload(request.user)).data)
+        return _consent_response(request.user)
 
     @extend_schema(
         request=BiometricConsentGrantSerializer,
@@ -118,8 +135,9 @@ class FaceConsentView(APIView):
     def post(self, request):
         serializer = BiometricConsentGrantSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        _require_consent_config()
         grant_consent(employee=request.user, actor=request.user)
-        return Response(BiometricConsentSerializer(_consent_payload(request.user)).data)
+        return _consent_response(request.user)
 
 
 class FaceConsentWithdrawView(APIView):
@@ -127,36 +145,68 @@ class FaceConsentWithdrawView(APIView):
 
     @extend_schema(request=None, responses={200: BiometricConsentSerializer})
     def post(self, request):
+        _require_consent_config()
         withdraw_consent(employee=request.user, actor=request.user)
-        return Response(BiometricConsentSerializer(_consent_payload(request.user)).data)
+        return _consent_response(request.user)
+
+
+def _assert_face_scope(actor, employee: User) -> None:
+    try:
+        assert_employee_view(actor, employee)
+    except Exception as exc:
+        raise PermissionDenied("Bu xodimning yuz ma’lumotini ko‘ra olmaysiz.") from exc
+
+
+def _enrollment_response(employee: User):
+    enrollment = FaceEnrollment.objects.filter(employee=employee).first()
+    if enrollment is None:
+        return Response({"status": "NOT_ENROLLED", "has_template": False})
+    return Response(FaceEnrollmentSerializer(enrollment).data)
 
 
 class FaceEnrollmentView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def _assert_scope(self, actor, employee: User) -> None:
-        try:
-            assert_employee_view(actor, employee)
-        except Exception as exc:
-            raise PermissionDenied("Bu xodimning yuz ma’lumotini ko‘ra olmaysiz.") from exc
+    @extend_schema(
+        operation_id="face_enrollment_self_retrieve",
+        responses={200: FaceEnrollmentSerializer},
+    )
+    def get(self, request):
+        _assert_face_scope(request.user, request.user)
+        return _enrollment_response(request.user)
 
-    @extend_schema(responses={200: FaceEnrollmentSerializer})
-    def get(self, request, employee_id=None):
-        employee = request.user if employee_id is None else get_object_or_404(User, pk=employee_id)
-        self._assert_scope(request.user, employee)
-        enrollment = FaceEnrollment.objects.filter(employee=employee).first()
-        if enrollment is None:
-            return Response({"status": "NOT_ENROLLED", "has_template": False})
-        return Response(FaceEnrollmentSerializer(enrollment).data)
-
-    @extend_schema(request=FaceEnrollInputSerializer, responses={200: FaceEnrollmentSerializer})
+    @extend_schema(
+        operation_id="face_enrollment_self_create",
+        request=FaceEnrollInputSerializer,
+        responses={200: FaceEnrollmentSerializer},
+    )
     def post(self, request):
         serializer = FaceEnrollInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        enrollment = enroll_employee(
-            employee=request.user, frame=_decode_frame(serializer.validated_data["frame"])
-        )
+        try:
+            enrollment = enroll_employee(
+                employee=request.user, frame=_decode_frame(serializer.validated_data["frame"])
+            )
+        except ValueError as exc:
+            # Real face adapters reject bad frames with a human-readable reason;
+            # surface it as 400 instead of a server error.
+            raise ValidationError(str(exc)) from exc
         return Response(FaceEnrollmentSerializer(enrollment).data)
+
+
+class FaceEnrollmentDetailView(APIView):
+    """Read-only enrollment status for another employee within the caller's scope."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        operation_id="face_enrollment_detail_retrieve",
+        responses={200: FaceEnrollmentSerializer},
+    )
+    def get(self, request, employee_id):
+        employee = get_object_or_404(User, pk=employee_id)
+        _assert_face_scope(request.user, employee)
+        return _enrollment_response(employee)
 
 
 class FaceVerificationView(APIView):
@@ -173,8 +223,19 @@ class FaceVerificationView(APIView):
             raise PermissionDenied("Bu hodisaning yuz tekshiruvini ko‘ra olmaysiz.") from exc
         session_id = serializer.validated_data.get("liveness_session_id")
         if session_id:
-            frame = cache.get(f"face:liveness:frame:{session_id}")
-            cache.delete(f"face:liveness:frame:{session_id}")
+            sid = str(session_id)
+            if cache.get(f"face:liveness:owner:{sid}") != str(request.user.pk):
+                raise PermissionDenied("Bu liveness sessiyasi sizga tegishli emas.")
+            if not cache.get(f"face:liveness:consumed:{sid}"):
+                raise ValidationError("Liveness natijasi olinmagan yoki muddati tugagan.")
+            frame = cache.get(f"face:liveness:frame:{sid}")
+            cache.delete_many(
+                [
+                    f"face:liveness:frame:{sid}",
+                    f"face:liveness:owner:{sid}",
+                    f"face:liveness:consumed:{sid}",
+                ]
+            )
             if not frame:
                 raise ValidationError("Liveness sessiyasi topilmadi yoki muddati tugagan.")
         else:
@@ -182,7 +243,7 @@ class FaceVerificationView(APIView):
             if not raw_frame:
                 raise ValidationError("Kadr yoki liveness sessiyasi talab qilinadi.")
             frame = _decode_frame(raw_frame)
-        result = verify_attendance_face(event, frame)
+        result = verify_attendance_face(event, frame, liveness_verified=bool(session_id))
         return Response(FaceVerificationSerializer(result).data)
 
 
@@ -234,10 +295,15 @@ class FaceLivenessResultView(APIView):
         owner_key = f"face:liveness:owner:{session_id}"
         if cache.get(owner_key) != str(request.user.pk):
             raise PermissionDenied("Bu liveness sessiyasi sizga tegishli emas.")
+        if cache.get(f"face:liveness:consumed:{session_id}"):
+            raise ValidationError("Liveness sessiyasi bir marta ishlatiladi.")
         adapter = get_face_adapter()
         if not adapter.available or not hasattr(adapter, "get_liveness_result"):
             raise ConfigurationRequiredError("Real liveness provider is not configured.")
         result = adapter.get_liveness_result(session_id)
+        # Session IDs are single-use. Mark consumed even on SPOOF so a client
+        # cannot replay the session to obtain a different decision.
+        cache.set(f"face:liveness:consumed:{session_id}", True, timeout=300)
         if result["real"] and result["frame"]:
             cache.set(f"face:liveness:frame:{session_id}", result["frame"], timeout=300)
         return Response(
@@ -264,6 +330,8 @@ class FaceLivenessCredentialsView(APIView):
         session_id = str(serializer.validated_data["session_id"])
         if cache.get(f"face:liveness:owner:{session_id}") != str(request.user.pk):
             raise PermissionDenied("Bu liveness sessiyasi sizga tegishli emas.")
+        if cache.get(f"face:liveness:consumed:{session_id}"):
+            raise ValidationError("Liveness sessiyasi bir marta ishlatiladi.")
         role_arn = settings.FACE_LIVENESS_ROLE_ARN
         if not role_arn or not settings.FACE_REKOGNITION_REGION:
             raise ConfigurationRequiredError("Liveness credentials are not configured.")
@@ -272,6 +340,9 @@ class FaceLivenessCredentialsView(APIView):
 
         import boto3
 
+        # StartFaceLivenessSession has no resource-level or session condition
+        # keys in AWS. Ownership and single-use are enforced by this backend;
+        # the STS trust policy must restrict who may assume the role.
         policy = {
             "Version": "2012-10-17",
             "Statement": [
@@ -279,20 +350,20 @@ class FaceLivenessCredentialsView(APIView):
                     "Effect": "Allow",
                     "Action": "rekognition:StartFaceLivenessSession",
                     "Resource": "*",
-                    "Condition": {
-                        "StringEquals": {
-                            "rekognition:SessionId": session_id,
-                        }
-                    },
                 }
             ],
         }
+        assume_kwargs = {
+            "RoleArn": role_arn,
+            "RoleSessionName": f"face-liveness-{request.user.pk.hex[:8]}",
+            "Policy": json.dumps(policy),
+            "DurationSeconds": 900,
+        }
+        if settings.FACE_LIVENESS_EXTERNAL_ID:
+            assume_kwargs["ExternalId"] = settings.FACE_LIVENESS_EXTERNAL_ID
         try:
             creds = boto3.client("sts", region_name=settings.FACE_REKOGNITION_REGION).assume_role(
-                RoleArn=role_arn,
-                RoleSessionName=f"face-liveness-{request.user.pk.hex[:8]}",
-                Policy=json.dumps(policy),
-                DurationSeconds=900,
+                **assume_kwargs
             )["Credentials"]
         except Exception as exc:  # noqa: BLE001 - never leak AWS errors to the client
             logger.error("Liveness STS assume_role failed")

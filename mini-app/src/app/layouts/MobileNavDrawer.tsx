@@ -11,9 +11,9 @@ import type { UserRole } from "@/types/api";
 import { SidebarSection } from "./SidebarSection";
 
 const PANEL_LABEL: Record<UserRole, string> = {
-  OWNER: "owner",
-  MANAGER: "manager",
-  EMPLOYEE: "employee",
+  OWNER: "biznes egasi",
+  MANAGER: "menejer",
+  EMPLOYEE: "xodim",
 };
 
 export function MobileNavDrawer({ role }: { role: UserRole }) {
@@ -88,7 +88,10 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
           <div
             className="absolute inset-0 bg-ink/40"
             aria-hidden="true"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false);
+              triggerRef.current?.focus();
+            }}
           />
           <aside
             ref={drawerRef}
@@ -119,7 +122,7 @@ export function MobileNavDrawer({ role }: { role: UserRole }) {
             </div>
             <nav
               aria-label={`${PANEL_LABEL[role]} menyusi`}
-              className="flex-1 overflow-y-auto px-3 pb-4"
+              className="flex-1 overflow-y-auto overscroll-contain px-3 pb-4"
             >
               {sections.map((group) => (
                 <SidebarSection

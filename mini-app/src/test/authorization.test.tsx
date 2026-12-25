@@ -15,15 +15,31 @@ beforeEach(() => resetStores());
 
 describe("role-based navigation", () => {
   it.each([
+    ["EMPLOYEE", ["Bosh sahifa", "Smenalar", "Unumdorlik", "Bildirishnomalar"]],
+    ["MANAGER", ["Asosiy", "Xodimlar ro'yxati", "Hisobotlar", "Rekruting"]],
     [
-      "EMPLOYEE",
-      ["Bosh sahifa", "Davomatim", "Smenalar", "Unumdorlik", "Bildirishnomalar", "Sozlamalar"],
+      "OWNER",
+      [
+        "Xodimlar ro'yxati",
+        "Menejerlar ro'yxati",
+        "Ruxsatlar",
+        "Arxiv",
+        "Smenalar",
+        "Bo'limlar",
+        "Monitoring",
+        "Jonli kuzatuv",
+        "Filiallar",
+        "Qo'shimcha sozlamalar",
+      ],
     ],
-    ["MANAGER", ["Tasdiqlash", "Xodimlar", "Hisobotlar"]],
-    ["OWNER", ["Filiallar", "Xodimlar", "Hisobotlar", "Tasdiqlash"]],
   ] as [UserRole, string[]][])("builds the %s menu", (role, expected) => {
     const labels = itemsForRole(role).map((item) => item.label);
     for (const label of expected) expect(labels).toContain(label);
+  });
+
+  it("keeps exactly the reference number of panel entries", () => {
+    expect(itemsForRole("OWNER")).toHaveLength(12);
+    expect(itemsForRole("MANAGER")).toHaveLength(14);
   });
 
   it("does not expose management routes to employees", () => {

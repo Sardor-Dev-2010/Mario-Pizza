@@ -2,10 +2,12 @@
 
 Backend keeps stable machine keys; the UI always shows the Uzbek human label.
 */
+import { NO_VALUE } from "./format";
+
 const STATUS_LABELS: Record<string, string> = {
   DRAFT: "Qoralama",
   CALCULATED: "Hisoblangan",
-  PENDING_APPROVAL: "Tasdiqlash kutilmoqda",
+  PENDING_APPROVAL: "Tasdiqlashda",
   PENDING: "Kutilmoqda",
   OPEN: "Ochiq",
   IN_PROGRESS: "Bajarilmoqda",
@@ -16,13 +18,13 @@ const STATUS_LABELS: Record<string, string> = {
   REJECTED: "Rad etildi",
   CANCELLED: "Bekor qilingan",
   CLOSED: "Yopilgan",
-  PAID: "To'langan",
+  PAID: "To‘langan",
   ACTIVE: "Faol",
   INACTIVE: "Nofaol",
-  SUSPENDED: "Vaqtincha to'xtatilgan",
-  TERMINATED: "Ishdan bo'shatilgan",
+  SUSPENDED: "Vaqtincha to‘xtatilgan",
+  TERMINATED: "Ishdan bo‘shatilgan",
   NEW: "Yangi",
-  REVIEWING: "Ko'rib chiqilmoqda",
+  REVIEWING: "Ko‘rib chiqilmoqda",
   INTERVIEW: "Suhbat",
   HIRED: "Ishga olindi",
   VERIFIED: "Tasdiqlangan",
@@ -34,11 +36,105 @@ const STATUS_LABELS: Record<string, string> = {
   LOCATION_REVIEW_REQUIRED: "Joylashuv tekshiruvi kerak",
   CHECK_IN: "Kelish",
   CHECK_OUT: "Ketish",
+  NO_RECORD: "Yozuv yo‘q",
+  NONE: "Yozuv yo‘q",
+  ACCEPTED: "Qabul qilindi",
+  ADVANCE: "Avans",
+  ASSIGNED: "Tayinlandi",
+  ATTENDANCE_APPROVED: "Davomat tasdiqlandi",
+  ATTENDANCE_REJECTED: "Davomat rad etildi",
+  BONUS: "Bonus",
+  CALENDAR_DAYS: "Kalendar kunlari",
+  CLEANING: "Tozalash",
+  COMPUTED: "Hisoblangan",
+  CUSTOMER_SERVICE: "Mijozlar xizmati",
+  CYCLE: "Sikl asosida",
+  DAILY_OPERATIONS: "Kundalik ishlar",
+  DAY_OFF: "Dam olish",
+  DEDUCTION: "Ushlab qolindi",
+  DISABLED: "O‘chirilgan",
+  ELECTRONIC: "Elektron",
+  EMAIL: "Email",
+  EMPLOYEE: "Xodim",
+  EMPLOYEE_CREATED: "Xodim yaratildi",
+  EQUIPMENT: "Jihozlar",
+  EXPIRED: "Muddati tugagan",
+  FACE_ENROLLMENT: "Yuz namunasi",
+  FACE_FAILED: "Yuz tekshiruvi muvaffaqiyatsiz",
+  FACE_GPS: "Yuz va GPS",
+  FACE_VERIFICATION: "Yuz tekshiruvi",
+  FACE_VERIFIED: "Yuz tasdiqlangan",
+  FAIL: "Muvaffaqiyatsiz",
+  FAILED: "Muvaffaqiyatsiz",
+  FLEXIBLE: "Erkin",
+  FULL_PERIOD: "To‘liq davr",
+  GPS: "GPS",
+  GRANTED: "Berilgan",
+  HALF_UP: "Yaxlitlash",
+  HIGH: "Yuqori",
+  HOURLY: "Soatlik",
+  INCONCLUSIVE: "Noaniq",
+  INVENTORY: "Inventar",
+  INVITED: "Taklif qilingan",
+  IN_APP: "Ilova ichida",
+  LIVENESS_FAILED: "Liveness o‘tmadi",
+  LOCATION_FAILED: "Joylashuv aniqlanmadi",
+  LOCATION_VERIFIED: "Joylashuv tasdiqlangan",
+  LOW: "Past",
+  MANAGER: "Menejer",
+  MANUAL: "Qo‘lda",
+  MANUAL_REVIEW: "Qo‘lda tekshirish",
+  MAXIMUM: "Maksimal",
+  MEMBER: "Xodim",
+  MINIMUM: "Minimal",
+  MONTHLY: "Oylik",
+  NORMAL: "Oddiy",
+  NOT_ENROLLED: "Namuna yo‘q",
+  NOT_RUN: "O‘tkazilmagan",
+  OTHER: "Boshqa",
+  OUTPUT_PER_HOUR: "Soatlik mahsulot",
+  OWNER: "Biznes egasi",
+  PAID_LEAVE: "Haq to‘lanadigan ta’til",
+  PASS: "O‘tdi",
+  PAYROLL: "Oylik",
+  PENALTY: "Jarima",
+  PENDING_INVITATION: "Taklif kutilmoqda",
+  PRODUCTIVITY_SCORE: "Unumdorlik ball",
+  PUBLISHED: "E’lon qilingan",
+  PUSH: "Telegram / Push",
+  QUALITY_CONTROL: "Sifat nazorati",
+  REGULAR: "Oddiy",
+  REVOKED: "Bekor qilingan",
+  SCHEDULED: "Rejalashtirilgan",
+  SCHEDULED_DAYS: "Ish kunlari",
+  SENT: "Yuborilgan",
+  SHIFT: "Smena",
+  SHIFT_REMINDER: "Smena eslatmasi",
+  SICK_LEAVE: "Kasallik varaqasi",
+  SMS: "SMS",
+  SPECIAL: "Maxsus",
+  STANDARD: "Oddiy",
+  SYSTEM: "Tizim",
+  TASK_ASSIGNED: "Vazifa berildi",
+  TASK_CANCELLED: "Vazifa bekor qilindi",
+  TASK_COMPLETED: "Vazifa bajarildi",
+  TASK_REJECTED: "Vazifa rad etildi",
+  TASK_SUBMITTED: "Vazifa tekshiruvga yuborildi",
+  TELEGRAM: "Telegram",
+  TEMPORARY_PASSWORD: "Vaqtinchalik parol",
+  UNPAID_LEAVE: "To‘lovsiz ta’til",
+  URGENT: "Shoshilinch",
+  USD: "USD",
+  UZS: "UZS",
+  VERIFICATION: "Tekshiruv",
+  WITHDRAWN: "Qaytarib olingan",
+  WORK_TIME_RATIO: "Ish vaqti nisbati",
+  WRITTEN: "Yozma",
 };
 
 export function statusLabel(value: string | null | undefined): string {
   if (!value) return "—";
-  return STATUS_LABELS[value] ?? value;
+  return STATUS_LABELS[value] ?? NO_VALUE;
 }
 
 /**Audit actions stay machine-readable in the API; the table shows a human Uzbek label.*/
@@ -97,9 +193,6 @@ export function auditActionLabel(action: string | null | undefined): string {
   const parts = action.split(".");
   const namespace = AUDIT_NAMESPACES[parts[0]] ?? parts[0];
   const tail = parts.slice(1).join(".");
-  const act =
-    AUDIT_ACTIONS[tail] ??
-    AUDIT_ACTIONS[parts[parts.length - 1]] ??
-    parts[parts.length - 1].replace(/_/g, " ");
-  return `${namespace}: ${act}`;
+  const act = AUDIT_ACTIONS[tail] ?? AUDIT_ACTIONS[parts[parts.length - 1]] ?? NO_VALUE;
+  return act === NO_VALUE ? NO_VALUE : `${namespace}: ${act}`;
 }

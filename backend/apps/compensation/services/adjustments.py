@@ -45,14 +45,25 @@ def create_adjustment(
     reason_code: str = "",
     source_attendance=None,
     payroll_period: PayrollPeriod | None = None,
+    auto: bool = False,
 ) -> CompensationAdjustment:
-    assert_compensation_access(actor, branch, level="manage")
+    if auto:
+        # System-calculated proposals (automatic check-in/out lateness): the
+        # employee is recorded as the source of the event, not as an approver.
+        if not actor.is_active:
+            raise ValidationError("Inactive account cannot trigger automatic adjustments.")
+    else:
+        assert_compensation_access(actor, branch, level="manage")
     if adjustment_type not in AdjustmentType.values:
         raise ValidationError("Invalid adjustment type.")
     if amount is None or amount <= 0:
         raise ValidationError("Adjustment amount must be positive.")
     if not reason or not reason.strip():
         raise ValidationError("Adjustment requires a reason.")
+    from apps.accounts.selectors import is_commission_staff
+
+    if adjustment_type == AdjustmentType.DEDUCTION and is_commission_staff(employee):
+        raise ValidationError("Foizli xodimdan maosh ushlab qolish mumkin emas.")
 
     currency = _currency(actor, branch, currency)
     duplicate = CompensationAdjustment.objects.filter(
@@ -88,7 +99,12 @@ def create_adjustment(
         action="compensation.adjustment.created",
         entity_type="CompensationAdjustment",
         entity_id=str(adjustment.pk),
-        payload={"type": adjustment_type, "amount": str(amount), "currency": currency},
+        payload={
+            "type": adjustment_type,
+            "amount": str(amount),
+            "currency": currency,
+            "auto": auto,
+        },
         branch=branch,
     )
     append_adjustment_ledger(adjustment=adjustment, event_type="CREATED", actor=actor)
@@ -109,8 +125,14 @@ def create_adjustment(
 
 
 @transaction.atomic
-def submit_adjustment(*, actor: User, adjustment: CompensationAdjustment) -> CompensationAdjustment:
-    assert_compensation_access(actor, adjustment.branch, level="manage")
+def submit_adjustment(
+    *, actor: User, adjustment: CompensationAdjustment, auto: bool = False
+) -> CompensationAdjustment:
+    if auto:
+        if not actor.is_active:
+            raise ValidationError("Inactive account cannot trigger automatic adjustments.")
+    else:
+        assert_compensation_access(actor, adjustment.branch, level="manage")
     locked = CompensationAdjustment.objects.select_for_update().get(pk=adjustment.pk)
     if locked.status != AdjustmentStatus.DRAFT:
         raise ConflictError("Only draft adjustments can be submitted.")

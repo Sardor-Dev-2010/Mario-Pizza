@@ -359,6 +359,52 @@ class PayrollRecord(BaseModel):
         return f"{self.employee.full_name} — {self.payroll_period_id} ({self.net_amount})"
 
 
+class PenaltyRule(BaseModel):
+    """Configurable fine template per branch and reason.
+
+    A LATE rule with ``per_minute_amount`` replaces the salary-derived late
+    fine; without an active rule the salary formula stays in force.
+    """
+
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.CASCADE, related_name="penalty_rules"
+    )
+    reason_code = models.CharField(max_length=32)
+    name = models.CharField(max_length=120)
+    per_minute_amount = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    fixed_amount = models.DecimalField(max_digits=14, decimal_places=2, null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "compensation_penalty_rule"
+        ordering = ["branch__name", "reason_code"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(per_minute_amount__isnull=False) | Q(fixed_amount__isnull=False),
+                name="comp_penalty_rule_has_amount",
+            ),
+            models.CheckConstraint(
+                condition=Q(per_minute_amount__isnull=True) | Q(per_minute_amount__gte=0),
+                name="comp_penalty_rule_per_minute_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=Q(fixed_amount__isnull=True) | Q(fixed_amount__gte=0),
+                name="comp_penalty_rule_fixed_nonnegative",
+            ),
+            models.UniqueConstraint(
+                fields=["branch", "reason_code"],
+                condition=Q(is_active=True),
+                name="comp_one_active_penalty_rule_per_reason",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["branch", "is_active"], name="comp_penalty_rule_branch_idx")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.reason_code})"
+
+
 class CompensationLedgerQuerySet(models.QuerySet):
     def delete(self):
         raise ConflictError("Compensation ledger entries are append-only and cannot be deleted.")

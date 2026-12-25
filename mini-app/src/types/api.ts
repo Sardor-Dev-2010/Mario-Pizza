@@ -4,6 +4,8 @@ Every shape mirrors a backend serializer or OpenAPI component. Backend remains t
 authority; these types are compile-time contracts only.
 */
 
+import { localizeBackendMessage } from "@/utils/backendMessages";
+
 export type UserRole = "EMPLOYEE" | "MANAGER" | "OWNER";
 
 /** Exactly three business roles. OWNER has global authority. */
@@ -174,6 +176,7 @@ export interface AttendanceRecord {
   work_date: string;
   status: AttendanceRecordStatus;
   idempotency_key: string;
+  late_minutes?: string | number;
   created_at: string;
   updated_at: string;
 }
@@ -235,6 +238,10 @@ export interface SessionCalculations {
   worked_minutes: string;
   paid_break_minutes: string;
   late_minutes: string;
+  /**Manager-granted excuse minutes removed from the lateness that is fined.*/
+  excused_minutes?: string;
+  /**Late minutes after the excuse: the base of the LATE deduction.*/
+  fined_late_minutes?: string;
   cross_midnight_minutes: string;
   scheduled_minutes: string;
   daily_base?: string | null;
@@ -243,6 +250,24 @@ export interface SessionCalculations {
   advance_given?: string;
   total?: string | null;
   remaining?: string | null;
+}
+
+export type ExcuseRequestStatus = "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED";
+
+export interface ExcuseRequest {
+  id: string;
+  employee: string;
+  employee_name: string;
+  branch: string;
+  branch_name: string;
+  work_date: string;
+  minutes: number;
+  reason: string;
+  status: ExcuseRequestStatus;
+  reviewed_by_name: string | null;
+  reviewed_at: string | null;
+  review_note: string;
+  created_at: string;
 }
 
 export interface AttendanceSummary {
@@ -259,6 +284,9 @@ export interface AttendanceSummary {
   check_out_pending: boolean;
   worked_minutes: string;
   late_minutes: string;
+  excused_minutes: string;
+  excused_until: string | null;
+  fined_late_minutes: string;
   active_break: BreakRecord | null;
   branch_id: string | null;
   branch_name: string | null;
@@ -341,8 +369,28 @@ export interface ProductivitySnapshot {
   calculated_at: string;
 }
 
+/**Mirrors the backend NotificationType choices so no server value is untyped.*/
 export type NotificationType =
-  "SHIFT_REMINDER" | "ATTENDANCE_APPROVED" | "ATTENDANCE_REJECTED" | "SYSTEM";
+  | "SHIFT_REMINDER"
+  | "ATTENDANCE_APPROVED"
+  | "ATTENDANCE_REJECTED"
+  | "TASK_ASSIGNED"
+  | "TASK_SUBMITTED"
+  | "TASK_REJECTED"
+  | "TASK_COMPLETED"
+  | "TASK_CANCELLED"
+  | "DAY_OFF"
+  | "ADVANCE"
+  | "BONUS"
+  | "PENALTY"
+  | "PAYROLL"
+  | "VERIFICATION"
+  | "MANUAL_REVIEW"
+  | "EMPLOYEE_CREATED"
+  | "TEMPORARY_PASSWORD"
+  | "FACE_ENROLLMENT"
+  | "FACE_VERIFICATION"
+  | "SYSTEM";
 export type NotificationChannel = "IN_APP" | "EMAIL" | "SMS" | "PUSH";
 
 export interface AppNotification {
@@ -381,13 +429,28 @@ export class ApiError extends Error {
     readonly status: number,
     readonly detail: unknown,
   ) {
-    super(`API request failed with status ${status}`);
+    super(statusMessage(status));
     this.name = "ApiError";
   }
 
   get message(): string {
-    return normalizeDetail(this.detail) ?? super.message;
+    return localizeBackendMessage(normalizeDetail(this.detail) ?? statusMessage(this.status));
   }
+}
+
+function statusMessage(status: number): string {
+  const messages: Record<number, string> = {
+    0: "Tarmoq bilan aloqa yo‘q. Internetni tekshiring.",
+    400: "Ma’lumotlarni tekshirib, qaytadan urinib ko‘ring.",
+    401: "Kirish muddati tugadi. Qaytadan kiring.",
+    403: "Bu amalga ruxsat yo‘q. Administrator bilan bog‘laning.",
+    404: "So‘ralgan ma’lumot topilmadi.",
+    408: "So‘rov vaqti tugadi. Qaytadan urinib ko‘ring.",
+    409: "Bu amalni hozir bajarib bo‘lmaydi. Ma’lumotlarni yangilab qaytadan urinib ko‘ring.",
+    429: "Juda ko‘p so‘rov yuborildi. Biroz kutib, qaytadan urinib ko‘ring.",
+    500: "Serverda muammo yuz berdi. Biroz kutib, qaytadan urinib ko‘ring.",
+  };
+  return messages[status] ?? "So‘rov bajarilmadi. Qaytadan urinib ko‘ring.";
 }
 
 export function normalizeDetail(detail: unknown): string | null {
@@ -415,4 +478,6 @@ export interface ApiListParams {
   active?: boolean;
   unread_only?: boolean;
   metric_id?: string;
+  mine?: boolean;
+  work_date?: string;
 }

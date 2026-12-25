@@ -282,7 +282,22 @@ def enroll_employee(*, employee, frame: bytes | None, actor=None) -> FaceEnrollm
     return enrollment
 
 
-def verify_attendance_face(event, frame: bytes | None, adapter=None) -> FaceVerificationResult:
+def verify_attendance_face(
+    event, frame: bytes | None, adapter=None, liveness_verified: bool = False
+) -> FaceVerificationResult:
+    """Face match plus whatever liveness actually ran.
+
+    `liveness_verified` is True only when the frame came from a completed,
+    single-use liveness session; a plain photo match is never recorded as a
+    passed liveness check.
+    """
+    # A VERIFIED decision is final and idempotent. An INCONCLUSIVE attempt can
+    # be retried with a clearer photo, so remove the failed attempt first.
+    existing = FaceVerificationResult.objects.filter(event=event).first()
+    if existing is not None:
+        if existing.status == VerificationStatus.VERIFIED:
+            return existing
+        existing.delete()
     adapter = adapter or get_face_adapter()
     try:
         load_consent_text()
@@ -325,17 +340,53 @@ def verify_attendance_face(event, frame: bytes | None, adapter=None) -> FaceVeri
         )
         return result
 
-    ok = bool(frame) and adapter.verify(
-        template_reference=enrollment.template_reference, frame=frame
-    )
+    if frame and hasattr(adapter, "diagnose"):
+        ok, failure_reason = adapter.diagnose(
+            template_reference=enrollment.template_reference, frame=frame
+        )
+    else:
+        ok = bool(frame) and adapter.verify(
+            template_reference=enrollment.template_reference, frame=frame
+        )
+        failure_reason = "verification inconclusive; manager review required"
     result = FaceVerificationResult.objects.create(
         event=event,
         enrollment=enrollment,
         status=VerificationStatus.VERIFIED if ok else VerificationStatus.INCONCLUSIVE,
-        liveness_status=LivenessStatus.PASS if ok else LivenessStatus.NOT_RUN,
-        reason="" if ok else "verification inconclusive; manager review required",
+        liveness_status=(
+            LivenessStatus.PASS if ok and liveness_verified else LivenessStatus.NOT_RUN
+        ),
+        reason="" if ok else failure_reason,
     )
     AttendanceVerification.objects.filter(event=event).update(
         face_verification_status=result.status
     )
+    if ok:
+        # A verified face together with an inside-geofence location no longer
+        # waits in the manager queue; the decision is audited.
+        from apps.attendance.services import auto_approve_face_verified_event
+
+        auto_approve_face_verified_event(event=event)
+    elif event.status == "APPROVED":
+        # GPS auto-approved the session, but the face did not match: revoke the
+        # automatic approval so a stranger cannot start work with a stolen photo.
+        from apps.attendance.models import AttendanceEventStatus, AttendanceRecordStatus
+
+        event.status = AttendanceEventStatus.PENDING
+        event.save(update_fields=["status", "updated_at"])
+        record = event.record
+        if (
+            record.status == AttendanceRecordStatus.OPEN
+            and not record.events.filter(event_type="CHECK_OUT").exists()
+        ):
+            record.status = AttendanceRecordStatus.REVIEW
+            record.save(update_fields=["status", "updated_at"])
+        record_audit_event(
+            actor=event.record.employee,
+            action="attendance.face_verification_failed",
+            entity_type="AttendanceEvent",
+            entity_id=str(event.pk),
+            payload={"reason": failure_reason[:200]},
+            branch=record.branch,
+        )
     return result

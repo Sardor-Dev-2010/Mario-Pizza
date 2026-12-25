@@ -236,3 +236,73 @@ def test_video_onboarding_fields_and_temporary_password_once(manager, branch):
     )
     assert response.status_code == 200
     assert response.data["restricted"] is True
+
+
+def test_change_password_self_service(manager):
+    manager.set_password("OldPassword123")
+    manager.save()
+    client = APIClient()
+    client.force_authenticate(manager)
+
+    assert (
+        APIClient()
+        .post(
+            "/api/v1/auth/password/change/",
+            {
+                "current_password": "OldPassword123",
+                "new_password": "NewPassword123",
+                "confirm_password": "NewPassword123",
+            },
+            format="json",
+        )
+        .status_code
+        == 401
+    )
+
+    wrong = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "current_password": "not-my-password",
+            "new_password": "NewPassword123",
+            "confirm_password": "NewPassword123",
+        },
+        format="json",
+    )
+    assert wrong.status_code == 400
+    assert "Joriy parol" in wrong.data["detail"]
+
+    mismatch = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "current_password": "OldPassword123",
+            "new_password": "NewPassword123",
+            "confirm_password": "Different12345",
+        },
+        format="json",
+    )
+    assert mismatch.status_code == 400
+
+    same = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "current_password": "OldPassword123",
+            "new_password": "OldPassword123",
+            "confirm_password": "OldPassword123",
+        },
+        format="json",
+    )
+    assert same.status_code == 400
+
+    ok = client.post(
+        "/api/v1/auth/password/change/",
+        {
+            "current_password": "OldPassword123",
+            "new_password": "NewPassword123",
+            "confirm_password": "NewPassword123",
+        },
+        format="json",
+    )
+    assert ok.status_code == 200
+    manager.refresh_from_db()
+    assert manager.check_password("NewPassword123")
+    assert manager.must_change_password is False

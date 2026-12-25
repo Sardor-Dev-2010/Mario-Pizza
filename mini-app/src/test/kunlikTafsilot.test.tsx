@@ -32,6 +32,9 @@ vi.mock("@/features/attendance/components/BreakControl", () => ({ BreakControl: 
 vi.mock("@/features/attendance/components/AttendanceHistory", () => ({
   AttendanceHistory: () => null,
 }));
+vi.mock("@/features/attendance/components/ExcuseRequestCard", () => ({
+  ExcuseRequestCard: () => null,
+}));
 
 beforeEach(() => {
   vi.clearAllMocks();

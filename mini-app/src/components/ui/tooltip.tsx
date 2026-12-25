@@ -23,8 +23,10 @@ export function Tooltip({
         role="tooltip"
         id={id}
         className={cn(
-          "pointer-events-none absolute z-30 whitespace-nowrap rounded-input bg-ink px-2 py-1 text-caption text-ice opacity-0 shadow-2 transition-opacity duration-brand",
-          "group-focus-within:opacity-100 group-hover:opacity-100",
+          // Hidden by default instead of opacity-0: an always-rendered absolute
+          // tooltip expands the page's scrollable overflow on narrow viewports.
+          "pointer-events-none absolute z-30 hidden whitespace-nowrap rounded-input bg-ink px-2 py-1 text-caption text-ice shadow-2",
+          "group-focus-within:block group-hover:block",
           side === "right"
             ? "left-full top-1/2 ml-2 -translate-y-1/2"
             : "bottom-full left-1/2 mb-2 -translate-x-1/2",

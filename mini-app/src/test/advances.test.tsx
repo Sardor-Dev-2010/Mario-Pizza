@@ -87,7 +87,7 @@ describe("advances management page", () => {
     expect(await screen.findAllByText("Aziz Karimov")).not.toHaveLength(0);
     expect(screen.getAllByText(/50\s*000/).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Kutilmoqda").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("2026-12-20").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("20.12.2026").length).toBeGreaterThan(0);
     expect(advancesApi.list).toHaveBeenCalled();
   });
 
@@ -361,15 +361,15 @@ describe("mark-paid payroll link", () => {
     const dialog = await screen.findByRole("dialog", {
       name: /To‘langan deb belgilash, Aziz Karimov/,
     });
-    const select = within(dialog).getByLabelText("Payroll davr (ixtiyoriy)");
+    const select = within(dialog).getByLabelText("Oylik davri (ixtiyoriy)");
     // wait for periods query
     await waitFor(() => {
       const options = within(dialog).getAllByRole("option");
-      expect(options.some((o) => o.textContent?.includes("2026-12-01"))).toBe(true);
+      expect(options.some((o) => o.textContent?.includes("01.12.2026"))).toBe(true);
     });
     const options = within(dialog).getAllByRole("option");
     // closed, calculated and other-branch periods filtered out; only matching draft offered
-    const periodOption = options.find((o) => o.textContent?.includes("2026-12-01"));
+    const periodOption = options.find((o) => o.textContent?.includes("01.12.2026"));
     expect(periodOption).toBeDefined();
     expect(options.find((o) => (o as HTMLOptionElement).value === "p-closed")).toBeUndefined();
     expect(options.find((o) => (o as HTMLOptionElement).value === "p-calculated")).toBeUndefined();
@@ -382,7 +382,7 @@ describe("mark-paid payroll link", () => {
       expect(advancesApi.markPaid).toHaveBeenCalledWith("a-1", { payroll_period_id: "p1" }),
     );
     await waitFor(() =>
-      expect(toastMessages()).toContain("Avans to‘landi va payroll chegirmasi yaratildi"),
+      expect(toastMessages()).toContain("Avans to‘landi va oylik chegirmasi yaratildi"),
     );
   });
 });

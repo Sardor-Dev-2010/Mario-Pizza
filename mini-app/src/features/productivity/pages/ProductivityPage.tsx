@@ -14,7 +14,7 @@ import { asRows } from "@/hooks";
 import { productivityApi } from "@/services/api/productivity";
 import { useAuthStore } from "@/stores/auth";
 import { useBranchStore } from "@/stores/branch";
-import { currentMonthIso, monthBounds } from "@/utils/format";
+import { currentMonthIso, formatDate, monthBounds } from "@/utils/format";
 
 export function ProductivityPage() {
   const role = useAuthStore((s) => s.user?.role);
@@ -50,7 +50,10 @@ export function ProductivityPage() {
 
   return (
     <section className="space-y-5">
-      <PageHeader title="Unumdorlik" description="Backend tomonidan hisoblangan ko‘rsatkichlar." />
+      <PageHeader
+        title="Unumdorlik"
+        description="Hisoblar serverda qilingan, natijasini shu yerda ko‘rasiz."
+      />
       <div className="flex items-center gap-2">
         <Label htmlFor="productivity-month">Oy</Label>
         <Input
@@ -66,14 +69,14 @@ export function ProductivityPage() {
         <EmptyState
           title="Ko‘rsatkich yo‘q"
           description="Ushbu oy uchun hisoblangan natijalar mavjud emas."
-          icon={<Gauge size={32} strokeWidth={1.75} />}
+          icon={<Gauge size={32} strokeWidth={1.75} aria-hidden="true" />}
         />
       ) : (
         <Card>
           <CardHeader>
             <CardTitle>{isManager ? "Xodimlar bo‘yicha" : "Mening ko‘rsatkichlarim"}</CardTitle>
             <span className="text-caption text-ink-600">
-              {bounds.from} dan {bounds.to} gacha
+              {formatDate(bounds.from)} dan {formatDate(bounds.to)} gacha
             </span>
           </CardHeader>
           <CardContent>
@@ -123,6 +126,9 @@ export function ProductivityPage() {
         </Card>
       )}
 
+      {metrics.isError && (
+        <ErrorState error={metrics.error} onRetry={() => void metrics.refetch()} />
+      )}
       {metrics.data && metrics.data.length > 0 && (
         <Card>
           <CardHeader>

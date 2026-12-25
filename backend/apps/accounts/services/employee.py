@@ -1,5 +1,7 @@
 """Employee 360 business operations: permissions, updates and status transitions."""
 
+from decimal import Decimal
+
 from django.db import transaction
 
 from apps.accounts.models import BranchMembership, EmployeeProfile, EmploymentStatus, Role, User
@@ -276,6 +278,16 @@ def create_employee(
     work_start=None,
     work_end=None,
     work_days: str | None = None,
+    avatar_preset: str = "",
+    employee_id_number: str = "",
+    workplace: str = "",
+    work_schedule_type: str = "STANDARD",
+    lunch_break: str = "",
+    penalty_bonus_template: str = "",
+    rest_day_pay_enabled: bool = False,
+    department_id=None,
+    commission_percent=None,
+    is_courier: bool = False,
 ) -> User:
     """Create an EMPLOYEE. Strict scoping; never privilege escalation.
 
@@ -349,6 +361,40 @@ def create_employee(
     if notes:
         profile.notes = notes.strip()
         updates.append("notes")
+    profile.avatar_preset = (avatar_preset or "").strip()
+    profile.employee_id_number = (employee_id_number or "").strip()
+    profile.workplace = (workplace or "").strip()
+    profile.work_schedule_type = work_schedule_type or "STANDARD"
+    profile.lunch_break = (lunch_break or "").strip()
+    profile.penalty_bonus_template = (penalty_bonus_template or "").strip()
+    profile.rest_day_pay_enabled = bool(rest_day_pay_enabled)
+    profile.is_courier = bool(is_courier)
+    updates.append("is_courier")
+    if commission_percent is not None:
+        percent = Decimal(str(commission_percent))
+        if percent <= 0 or percent > 100:
+            raise ValidationError("Foiz 0 dan katta va 100 dan kichik bo‘lishi kerak.")
+        profile.commission_percent = percent
+        updates.append("commission_percent")
+    updates.extend(
+        [
+            "avatar_preset",
+            "employee_id_number",
+            "workplace",
+            "work_schedule_type",
+            "lunch_break",
+            "penalty_bonus_template",
+            "rest_day_pay_enabled",
+        ]
+    )
+    if department_id is not None:
+        from apps.departments.models import Department
+
+        department = Department.objects.filter(pk=department_id).first()
+        if department is None:
+            raise ValidationError("Bo‘lim topilmadi.")
+        profile.department = department
+        updates.append("department")
     if updates:
         profile.save(update_fields=updates)
     membership = BranchMembership.objects.create(

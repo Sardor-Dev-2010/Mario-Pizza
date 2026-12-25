@@ -38,6 +38,16 @@ export interface EmployeeCreatePayload {
   birth_date?: string;
   hire_date?: string;
   notes?: string;
+  avatar_preset?: string;
+  employee_id_number?: string;
+  workplace?: string;
+  work_schedule_type?: string;
+  lunch_break?: string;
+  penalty_bonus_template?: string;
+  rest_day_pay_enabled?: boolean;
+  commission_percent?: number;
+  is_courier?: boolean;
+  department_id?: string;
   salary?: { base_salary: string; salary_type?: string; currency?: string };
   schedule?: { start: string; end: string; weekdays: number[] };
   bonus?: { amount: string; reason?: string };
@@ -49,6 +59,8 @@ export const employeeApi = {
   list: (params?: EmployeeDirectoryParams) =>
     api.get<Paginated<EmployeeDirectoryRow>>(endpoints.employees360.list, { params }),
   detail: (id: string) => api.get<EmployeeProfileData>(endpoints.employees360.detail(id)),
+  uploadAvatar: (id: string, image: string) =>
+    api.post<EmployeeProfileData>(endpoints.employees360.avatar(id), { image }),
   overview: (id: string, params?: { date_from?: string; date_to?: string }) =>
     api.get<EmployeeOverview>(endpoints.employees360.overview(id), { params }),
   attendance: (id: string, params?: EmployeeHistoryParams) =>
@@ -74,6 +86,8 @@ export const employeeApi = {
     api.patch<EmployeeProfileData>(endpoints.employees360.update(id), payload),
   status: (id: string, status: string, reason: string) =>
     api.patch<EmployeeProfileData>(endpoints.employees360.status(id), { status, reason }),
+  deactivate: (id: string) =>
+    api.post<{ detail: string; id: string }>(endpoints.employees360.deactivate(id), {}),
   role: (id: string, role: string) =>
     api.patch<EmployeeProfileData>(endpoints.employees360.role(id), { role }),
   invitation: (id: string, payload?: { branch_id?: string }) =>

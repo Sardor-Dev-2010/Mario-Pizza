@@ -10,12 +10,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
+from apps.audit.services import record_audit_event
 from apps.branches.models import Branch
+from apps.branches.selectors import get_manager_branch_ids
 from apps.compensation.models import (
     CompensationAdjustment,
     CompensationPolicy,
     PayrollPeriod,
     PayrollRecord,
+    PenaltyRule,
     SalaryProfile,
 )
 from apps.compensation.selectors import (
@@ -37,6 +40,8 @@ from apps.compensation.serializers import (
     PayrollPeriodCreateSerializer,
     PayrollPeriodSerializer,
     PayrollRecordSerializer,
+    PenaltyRuleSerializer,
+    PenaltyRuleWriteSerializer,
     PolicyUpdateSerializer,
     SalaryCreateSerializer,
     SalaryDetailSerializer,
@@ -307,6 +312,7 @@ class AdjustmentActionView(APIView):
     @extend_schema(
         request=NoteSerializer,
         responses={200: AdjustmentSerializer, 400: None, 403: None, 409: None},
+        operation_id="compensation_adjustment_action",
         description="Submit a draft adjustment for approval.",
     )
     def post(self, request, adjustment_id, action):
@@ -489,6 +495,7 @@ class PayrollPeriodActionView(APIView):
 
     @extend_schema(
         responses={200: PayrollPeriodSerializer, 400: None, 403: None, 409: None},
+        operation_id="compensation_payroll_period_action",
         description="Calculate, submit, approve, close or reopen a payroll period.",
     )
     def post(self, request, period_id, action):
@@ -629,3 +636,116 @@ class CompensationReportView(APIView):
         if handler is None:
             raise NotFound("Unknown compensation report.")
         return Response(handler(request.user, request.query_params))
+
+
+class PenaltyRuleListView(APIView):
+    """Branch fine templates: managers read, only the owner configures."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("branch_id", str, location=OpenApiParameter.QUERY)],
+        responses={200: PenaltyRuleSerializer(many=True)},
+        description="Lists active and inactive fine templates in scope.",
+    )
+    def get(self, request):
+        qs = PenaltyRule.objects.select_related("branch")
+        branch_id = request.query_params.get("branch_id")
+        if branch_id:
+            branch = Branch.objects.filter(pk=branch_id).first()
+            if branch is None:
+                raise NotFound("Branch not found.")
+            assert_compensation_access(request.user, branch, level="view")
+            qs = qs.filter(branch=branch)
+        elif not is_business_owner(request.user):
+            qs = qs.filter(branch_id__in=get_manager_branch_ids(request.user))
+        return Response(PenaltyRuleSerializer(qs.order_by("reason_code"), many=True).data)
+
+    @extend_schema(
+        request=PenaltyRuleWriteSerializer,
+        responses={201: PenaltyRuleSerializer, 400: None, 403: None},
+        description="Owner-only: creates a fine template for a branch.",
+    )
+    def post(self, request):
+        if not is_business_owner(request.user):
+            raise PermissionDeniedError("Only administrators can configure fine templates.")
+        branch = Branch.objects.filter(pk=request.query_params.get("branch_id")).first()
+        if branch is None:
+            raise NotFound("Branch not found.")
+        serializer = PenaltyRuleWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            rule = PenaltyRule.objects.create(branch=branch, **serializer.validated_data)
+        except IntegrityError as exc:
+            raise ValidationError("Bu sabab uchun faol shablon allaqachon mavjud.") from exc
+        record_audit_event(
+            actor=request.user,
+            action="compensation.penalty_rule.created",
+            entity_type="PenaltyRule",
+            entity_id=str(rule.pk),
+            payload={"reason_code": rule.reason_code, "branch_id": str(branch.pk)},
+            branch=branch,
+        )
+        return Response(PenaltyRuleSerializer(rule).data, status=status.HTTP_201_CREATED)
+
+
+class PenaltyRuleDetailView(APIView):
+    """Owner-only update/removal of one fine template."""
+
+    permission_classes = [IsAuthenticated]
+
+    def _rule(self, rule_id: str) -> PenaltyRule:
+        rule = PenaltyRule.objects.select_related("branch").filter(pk=rule_id).first()
+        if rule is None:
+            raise NotFound("Fine template not found.")
+        if not is_business_owner(self.request.user):
+            raise PermissionDeniedError("Only administrators can configure fine templates.")
+        return rule
+
+    @extend_schema(
+        request=PenaltyRuleWriteSerializer,
+        responses={200: PenaltyRuleSerializer, 400: None, 403: None, 404: None},
+        description="Owner-only: updates a fine template.",
+    )
+    def patch(self, request, rule_id):
+        rule = self._rule(rule_id)
+        serializer = PenaltyRuleWriteSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        per_minute = data.get("per_minute_amount", rule.per_minute_amount)
+        fixed = data.get("fixed_amount", rule.fixed_amount)
+        if per_minute is None and fixed is None:
+            raise ValidationError("Kamida bitta summa qolishi kerak.")
+        for key, value in data.items():
+            setattr(rule, key, value)
+        try:
+            rule.save()
+        except IntegrityError as exc:
+            raise ValidationError("Bu sabab uchun faol shablon allaqachon mavjud.") from exc
+        record_audit_event(
+            actor=request.user,
+            action="compensation.penalty_rule.updated",
+            entity_type="PenaltyRule",
+            entity_id=str(rule.pk),
+            payload={"fields": sorted(data)},
+            branch=rule.branch,
+        )
+        return Response(PenaltyRuleSerializer(rule).data)
+
+    @extend_schema(
+        responses={204: None, 403: None, 404: None},
+        description="Owner-only: deletes a fine template.",
+    )
+    def delete(self, request, rule_id):
+        rule = self._rule(rule_id)
+        branch = rule.branch
+        record_audit_event(
+            actor=request.user,
+            action="compensation.penalty_rule.deleted",
+            entity_type="PenaltyRule",
+            entity_id=str(rule.pk),
+            payload={"reason_code": rule.reason_code},
+            branch=branch,
+        )
+        rule.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

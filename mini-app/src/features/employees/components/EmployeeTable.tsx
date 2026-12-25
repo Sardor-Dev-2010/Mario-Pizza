@@ -35,19 +35,21 @@ export function EmployeeTable({
   count,
   pageSize,
   onPageChange,
+  entityLabel = "Xodim",
 }: {
   rows: EmployeeDirectoryRow[];
   page: number;
   count: number;
   pageSize: number;
   onPageChange: (page: number) => void;
+  entityLabel?: string;
 }) {
   const role = useAuthStore((s) => s.user?.role);
   const panel = panelForRole(role);
   const columns: Column<EmployeeDirectoryRow>[] = [
     {
       key: "employee",
-      header: "Xodim",
+      header: entityLabel,
       cell: (row) => (
         <div className="flex items-center gap-3">
           <span
@@ -74,7 +76,11 @@ export function EmployeeTable({
     {
       key: "branch",
       header: "Filial",
-      cell: (row) => row.branches.map((branch) => branch.name).join(", ") || EMPTY_TEXT,
+      cell: (row) => (
+        <span className="block break-words">
+          {row.branches.map((branch) => branch.name).join(", ") || EMPTY_TEXT}
+        </span>
+      ),
     },
     {
       key: "status",

@@ -172,14 +172,14 @@ export function SalaryTable({ rows, loading = false }: { rows: SalaryRow[]; load
     },
     {
       key: "action",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) =>
         row.status === "DRAFT" ? (
           <Button
             size="sm"
             variant="ghost"
             loading={activate.isPending}
-            onClick={() => void activate.mutateAsync(row.id)}
+            onClick={() => activate.mutate(row.id)}
           >
             Faollashtirish
           </Button>
@@ -283,7 +283,7 @@ export function AdjustmentTable({
     },
     {
       key: "actions",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <div className="flex flex-wrap justify-end gap-1">
           {canApprove && row.status === "PENDING" && (
@@ -364,25 +364,25 @@ export function AdjustmentTable({
           aria-label="Rad etish sababi"
           value={rejectNote}
           onChange={(event) => setRejectNote(event.target.value)}
-          placeholder="Rad etish sababi"
+          placeholder="Rad etish sababi…"
         />
       </ConfirmDialog>
       <ConfirmDialog
         open={Boolean(reversing)}
         onClose={() => setReversing(null)}
         onConfirm={() => {
-          if (reversing) onAction(reversing, "reverse", { reason: reversalReason || "Correction" });
+          if (reversing) onAction(reversing, "reverse", { reason: reversalReason || "Tuzatish" });
           setReversing(null);
           setReversalReason("");
         }}
         title="Qaytarish / tuzatish"
-        description="Asl yozuv o‘chirilmaydi; yangi reversal (tuzatish) yozuvi yaratiladi."
+        description="Asl yozuv o‘chirilmaydi; yangi tuzatish yozuvi yaratiladi."
       >
         <Textarea
           aria-label="Qaytarish sababi"
           value={reversalReason}
           onChange={(event) => setReversalReason(event.target.value)}
-          placeholder="Qaytarish sababi"
+          placeholder="Qaytarish sababi…"
         />
       </ConfirmDialog>
     </>
@@ -449,7 +449,7 @@ export function PayrollPeriodTable({
     },
     {
       key: "actions",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <div className="flex flex-wrap justify-end gap-1">
           <Button size="sm" variant="ghost" onClick={() => onSelect(row.id)}>
@@ -1003,7 +1003,7 @@ export function PolicyCard({
       <CardContent>
         {!canEdit ? (
           <p className="text-base text-ink-600">
-            Siyosatni faqat administrator o‘zgartirishi mumkin.
+            Siyosatni faqat biznes egasi o‘zgartirishi mumkin.
           </p>
         ) : (
           <form

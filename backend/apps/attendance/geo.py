@@ -26,15 +26,17 @@ def find_matching_geofence(
     Find an active geofence that contains the given coordinates.
 
     Returns (geofence, distance_meters, is_inside).
-    A point is considered inside if distance <= radius + max_accuracy.
+    A point is inside only when the measured distance is within the geofence
+    radius itself. The GPS accuracy is used as a strict ceiling (the caller
+    rejects low-accuracy fixes separately), NOT added to the radius - adding it
+    let a point 250 m away pass a 150 m geofence.
     """
     geofences = Geofence.objects.filter(branch=branch, is_active=True)
     best = None
     best_distance = None
     for gf in geofences:
         dist = haversine_meters(latitude, longitude, float(gf.latitude), float(gf.longitude))
-        # Inside if distance <= radius + accuracy_buffer
-        inside = dist <= gf.radius_meters + max_accuracy
+        inside = dist <= gf.radius_meters
         if inside:
             if best is None or dist < best_distance:
                 best = gf

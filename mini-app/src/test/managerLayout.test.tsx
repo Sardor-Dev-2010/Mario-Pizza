@@ -41,7 +41,7 @@ describe("manager layout", () => {
   it("renders branch name from paginated response", async () => {
     renderWithProviders(<ManagerLayout />, { route: "/manager/dashboard" });
     expect(await screen.findByText("Test Filial")).toBeInTheDocument();
-    expect(screen.getByRole("navigation", { name: /Manager menyusi/i })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: /Menejer menyusi/i })).toBeInTheDocument();
   });
 
   it("switches the active branch from the header", async () => {
@@ -72,7 +72,7 @@ describe("manager layout", () => {
       { route: "/manager/dashboard" },
     );
     await screen.findByText("Test Filial");
-    fireEvent.click(screen.getByRole("button", { name: "Bildirishnomalar" }));
+    fireEvent.click(screen.getByRole("link", { name: "Bildirishnomalar" }));
     expect(screen.getByTestId("location")).toHaveTextContent("/manager/notifications");
   });
 
@@ -86,7 +86,7 @@ describe("manager layout", () => {
     );
     await screen.findByText("Test Filial");
     fireEvent.click(screen.getByRole("button", { name: "Menyuni ochish" }));
-    const drawer = screen.getByRole("dialog", { name: /Manager menyusi/i });
+    const drawer = screen.getByRole("dialog", { name: /Menejer menyusi/i });
     fireEvent.click(within(drawer).getByRole("button", { name: "Chiqish" }));
     await waitFor(() => expect(useAuthStore.getState().status).toBe("unauthenticated"));
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/login"));

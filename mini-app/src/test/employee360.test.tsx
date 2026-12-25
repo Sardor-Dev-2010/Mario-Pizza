@@ -1,6 +1,6 @@
 /**Phase 6 Module 1 — Employee 360 frontend tests.*/
 
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EmployeeDetailPage } from "@/features/employees/pages/EmployeeDetailPage";
@@ -28,6 +28,7 @@ vi.mock("@/features/employees/api/employee.api", () => ({
     update: vi.fn(),
     status: vi.fn(),
     role: vi.fn(),
+    uploadAvatar: vi.fn(),
   },
 }));
 vi.mock("@/services/api/branches", () => ({
@@ -127,7 +128,9 @@ describe("employee directory", () => {
     expect((await screen.findAllByText("Doni Olimov")).length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Xodim qidirish")).toBeInTheDocument();
     expect(screen.getByLabelText("Filial")).toBeInTheDocument();
-    expect(screen.getByLabelText("Rol")).toBeInTheDocument();
+    // The directory page is role-specific; the role filter is intentionally
+    // hidden there to keep managers out of the employee list.
+    expect(screen.queryByLabelText("Rol")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Ish holati")).toBeInTheDocument();
     expect(employeeApi.list).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
   });
@@ -140,15 +143,32 @@ describe("employee directory", () => {
 });
 
 describe("employee profile", () => {
-  it("renders real overview metrics and sections for a manager", async () => {
+  it("renders real overview metrics and all seven reference tabs for a manager", async () => {
     renderWithProviders(<EmployeeDetailPage />, { route: "/employees/" });
     expect((await screen.findAllByText("Doni Olimov")).length).toBeGreaterThan(0);
-    expect(screen.getByText("Davomat kunlari")).toBeInTheDocument();
+    for (const label of [
+      "Davomat",
+      "Statistika",
+      "Hisobotlar",
+      "Ish jadvali",
+      "Tarix",
+      "Xodim fayllari",
+      "Vazifalar",
+    ]) {
+      expect(screen.getByRole("tab", { name: label })).toBeInTheDocument();
+    }
     expect(screen.getByText("Davomat tarixi")).toBeInTheDocument();
-    expect(screen.getByText("Smenalar tarixi")).toBeInTheDocument();
-    expect(screen.getByText("Tanaffuslar tarixi")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Statistika" }));
+    expect(await screen.findByText("Davomat kunlari")).toBeInTheDocument();
     expect(screen.getByText("Unumdorlik")).toBeInTheDocument();
-    expect(screen.getByText("Faoliyat vaqti")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Ish jadvali" }));
+    expect(await screen.findByText("Smenalar tarixi")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Tarix" }));
+    expect(await screen.findByText("Tanaffuslar tarixi")).toBeInTheDocument();
+
     expect(screen.getByRole("button", { name: "Tahrirlash" })).toBeInTheDocument();
   });
 
@@ -162,6 +182,8 @@ describe("employee profile", () => {
   it("shows an insufficient-data state when overview is empty", async () => {
     vi.mocked(employeeApi.overview).mockResolvedValue({ ...overview, has_data: false } as never);
     renderWithProviders(<EmployeeDetailPage />, { route: "/employees/" });
+    await screen.findByText("Doni Olimov");
+    fireEvent.click(screen.getByRole("tab", { name: "Statistika" }));
     expect(await screen.findByText(/yetarli ma’lumot yo‘q/i)).toBeInTheDocument();
   });
 
@@ -192,9 +214,25 @@ describe("employee profile", () => {
     fireEvent.change(dialog.querySelector("#status-select") as HTMLSelectElement, {
       target: { value: "SUSPENDED" },
     });
-    fireEvent.click(dialog.querySelector("button.bg-indigo") as HTMLButtonElement);
+    fireEvent.click(within(dialog).getByRole("button", { name: "O‘zgartirish" }));
     await waitFor(() =>
       expect(employeeApi.status).toHaveBeenCalledWith(mockUser.id, "SUSPENDED", expect.any(String)),
+    );
+  });
+});
+
+describe("avatar upload", () => {
+  it("sends the selected image to the backend", async () => {
+    vi.mocked(employeeApi.uploadAvatar).mockResolvedValue(profile as never);
+    renderWithProviders(<EmployeeDetailPage />, { route: "/employees/" });
+    await screen.findByText("Doni Olimov");
+
+    const input = screen.getByLabelText("Xodim rasmini yuklash");
+    const file = new File(["hello"], "face.png", { type: "image/png" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() =>
+      expect(employeeApi.uploadAvatar).toHaveBeenCalledWith(mockUser.id, expect.any(String)),
     );
   });
 });

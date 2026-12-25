@@ -74,7 +74,7 @@ class ChecklistItemSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_completed(self, obj):
+    def get_completed(self, obj) -> bool:
         assignment_id = self.context.get("assignment_id")
         if not assignment_id:
             return False
@@ -108,7 +108,7 @@ class TaskDetailSerializer(TaskListSerializer):
             "comments",
         )
 
-    def get_checklist(self, obj):
+    def get_checklist(self, obj) -> list[dict]:
         assignment = None
         if self.context.get("user"):
             assignment = obj.assignments.filter(employee=self.context["user"]).first()

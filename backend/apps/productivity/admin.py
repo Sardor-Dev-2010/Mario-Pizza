@@ -3,10 +3,11 @@
 from django.contrib import admin
 
 from apps.productivity import models as productivity_models
+from common.admin import BranchScopedAdmin
 
 
 @admin.register(productivity_models.ProductivityMetric)
-class ProductivityMetricAdmin(admin.ModelAdmin):
+class ProductivityMetricAdmin(BranchScopedAdmin):
     list_display = (
         "branch",
         "code",
@@ -21,13 +22,15 @@ class ProductivityMetricAdmin(admin.ModelAdmin):
 
 
 @admin.register(productivity_models.ProductivityRule)
-class ProductivityRuleAdmin(admin.ModelAdmin):
+class ProductivityRuleAdmin(BranchScopedAdmin):
+    branch_lookup = "metric__branch"
     list_display = ("metric", "name", "rule_type", "threshold", "is_active")
     readonly_fields = ("created_at", "updated_at")
 
 
 @admin.register(productivity_models.ProductivityResult)
-class ProductivityResultAdmin(admin.ModelAdmin):
+class ProductivityResultAdmin(BranchScopedAdmin):
+    branch_lookup = "metric__branch"
     list_display = (
         "metric",
         "employee",
@@ -43,7 +46,7 @@ class ProductivityResultAdmin(admin.ModelAdmin):
 
 
 @admin.register(productivity_models.ProductivitySnapshot)
-class ProductivitySnapshotAdmin(admin.ModelAdmin):
+class ProductivitySnapshotAdmin(BranchScopedAdmin):
     list_display = (
         "branch",
         "employee",

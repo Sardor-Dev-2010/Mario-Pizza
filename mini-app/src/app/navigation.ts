@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ChartNoAxesCombined,
   CheckCheck,
+  ClipboardCheck,
   CircleMinus,
   ClipboardList,
   Coins,
@@ -21,6 +22,7 @@ import {
   MapPinned,
   ScanFace,
   Settings2,
+  ShieldCheck,
   Store,
   UserCog,
   UserPlus,
@@ -41,6 +43,10 @@ export interface NavItem {
   roles: UserRole[];
   mobileLabel?: string;
   end?: boolean;
+  /**Temporarily removed from the sidebar; the route stays reachable by URL. */
+  hidden?: boolean;
+  /**Temporarily removed only for these roles; other panels keep the entry. */
+  hiddenFor?: UserRole[];
   section: NavSection;
 }
 
@@ -53,22 +59,66 @@ export type NavSection =
   | "Vazifalar"
   | "Tizim"
   | "Asosiy"
+  | "Tasdiqlashlar"
   | "Ish vaqtim"
   | "Mening ishlarim"
   | "Moliya va so‘rovlar"
-  | "Profil";
+  | "Profil"
+  // Reference-derived panel sections (one sidebar entry per section).
+  | "Xodimlar ro'yxati"
+  | "Menejerlar ro'yxati"
+  | "Ruxsatlar"
+  | "Arxiv"
+  | "Smenalar"
+  | "Bo'limlar"
+  | "Monitoring"
+  | "Jonli kuzatuv"
+  | "Filiallar"
+  | "Qo'shimcha sozlamalar"
+  | "Menejerlar"
+  | "Ish smenalari"
+  | "Ruxsat so'rovlari"
+  | "Lavozimlar"
+  | "Xodimlar davomati"
+  | "Rekruting"
+  | "Sozlamalar";
 
 /**The seven product modules of the reference video. Every module sub-page is a
  * sidebar entry of its own, so navigation never depends on in-page tabs.
  * Employees keep their five personal sections (see EMPLOYEE_SECTION_ORDER).*/
 export const NAV_SECTION_ORDER: NavSection[] = [
+  // Reference panel sections: ordered so both panels keep their reference order.
+  "Asosiy",
+  "Xodimlar ro'yxati",
+  "Menejerlar ro'yxati",
+  "Ruxsatlar",
+  "Hisobotlar",
+  "Menejerlar",
+  "Ish smenalari",
+  "Ruxsat so'rovlari",
+  "Lavozimlar",
+  "Xodimlar davomati",
+  "Arxiv",
+  "Smenalar",
+  "Tasdiqlashlar",
+  "Bo'limlar",
+  "Monitoring",
+  "Jonli kuzatuv",
+  "Filiallar",
+  "Rekruting",
+  "Sozlamalar",
+  "Qo'shimcha sozlamalar",
+  // Legacy sections kept for the employee panel and module-path resolution.
   "Nazorat",
   "Xodimlar",
   "Keldi/ketdi",
-  "Hisobotlar",
   "Oylik",
   "Vazifalar",
   "Tizim",
+  "Ish vaqtim",
+  "Mening ishlarim",
+  "Moliya va so‘rovlar",
+  "Profil",
 ];
 
 /**Where a collapsed module's sidebar link lands (its hub page).*/
@@ -135,6 +185,8 @@ export const navigation: NavItem[] = [
     path: "/branches",
     icon: Store,
     roles: ALL,
+    // Employees work in one branch; hidden from their menu for now.
+    hiddenFor: ["EMPLOYEE"],
     section: "Xodimlar",
   },
   {
@@ -153,14 +205,6 @@ export const navigation: NavItem[] = [
   },
 
   // 3 — Davomat
-  {
-    label: "Davomatim",
-    mobileLabel: "Davomat",
-    path: "/attendance",
-    icon: ClipboardList,
-    roles: ["EMPLOYEE"],
-    section: "Keldi/ketdi",
-  },
   {
     label: "Davomat",
     mobileLabel: "Davomat",
@@ -181,7 +225,9 @@ export const navigation: NavItem[] = [
     label: "Yuz tekshiruvi",
     path: "/face",
     icon: ScanFace,
-    roles: ALL,
+    // Face verification belongs to the attendance chain: employees and
+    // managers may be checked, but the OWNER is checked by nobody.
+    roles: ["MANAGER", "EMPLOYEE"],
     section: "Keldi/ketdi",
   },
   {
@@ -215,6 +261,8 @@ export const navigation: NavItem[] = [
     path: "/analytics/attendance",
     icon: ClipboardList,
     roles: ["OWNER"],
+    // The OWNER "Davomat" entry already renders this exact page.
+    hidden: true,
     section: "Hisobotlar",
   },
   {
@@ -247,6 +295,8 @@ export const navigation: NavItem[] = [
     path: "/analytics/productivity",
     icon: Gauge,
     roles: ["OWNER"],
+    // Overlaps with the operational "Unumdorlik" page; hidden until merged.
+    hidden: true,
     section: "Hisobotlar",
   },
   {
@@ -354,6 +404,13 @@ export const navigation: NavItem[] = [
     roles: ["EMPLOYEE"],
     section: "Oylik",
   },
+  {
+    label: "Ruxsat so‘rash",
+    path: "/excuses",
+    icon: ShieldCheck,
+    roles: ["EMPLOYEE"],
+    section: "Oylik",
+  },
   // Compensation analytics stays with payroll, not with the reporting module.
   {
     label: "Moliya analitikasi",
@@ -417,6 +474,8 @@ export const navigation: NavItem[] = [
     path: "/settings",
     icon: Settings2,
     roles: ALL,
+    // Employees use "Profil", which renders the same page.
+    hiddenFor: ["EMPLOYEE"],
     section: "Tizim",
   },
   {
@@ -453,9 +512,192 @@ export function activeNavPath(pathname: string, items: NavItem[]): string | null
   return matches.reduce((best, item) => (item.path.length > best.path.length ? item : best)).path;
 }
 
+/**
+ * Reference-matched panel navigation. Image 1 = OWNER (11 entries, with the
+ * home entry the reference shows first), image 2 = MANAGER (13 entries). URLs point to existing modules; no new
+ * business pages are introduced. `section` doubles as the flat sidebar label.
+ */
+const PANEL_NAV: Record<"OWNER" | "MANAGER", NavItem[]> = {
+  OWNER: [
+    {
+      label: "Asosiy",
+      path: "/",
+      icon: LayoutDashboard,
+      roles: ["OWNER"],
+      section: "Asosiy",
+      end: true,
+    },
+    {
+      label: "Xodimlar ro'yxati",
+      path: "/employees",
+      icon: Users,
+      roles: ["OWNER"],
+      section: "Xodimlar ro'yxati",
+    },
+    {
+      label: "Menejerlar ro'yxati",
+      path: "/managers",
+      icon: UserCog,
+      roles: ["OWNER"],
+      section: "Menejerlar ro'yxati",
+    },
+    {
+      label: "Ruxsatlar",
+      path: "/audit-logs",
+      icon: ShieldCheck,
+      roles: ["OWNER"],
+      section: "Ruxsatlar",
+    },
+    { label: "Arxiv", path: "/reports", icon: Folders, roles: ["OWNER"], section: "Arxiv" },
+    {
+      label: "Smenalar",
+      path: "/shifts",
+      icon: CalendarDays,
+      roles: ["OWNER"],
+      section: "Smenalar",
+    },
+    {
+      label: "Tasdiqlashlar",
+      path: "/approvals",
+      icon: ClipboardCheck,
+      roles: ["OWNER"],
+      section: "Tasdiqlashlar",
+    },
+    {
+      label: "Bo'limlar",
+      path: "/departments",
+      icon: Folders,
+      roles: ["OWNER"],
+      section: "Bo'limlar",
+    },
+    {
+      label: "Monitoring",
+      path: "/attendance",
+      icon: BarChart3,
+      roles: ["OWNER"],
+      section: "Monitoring",
+    },
+    {
+      label: "Jonli kuzatuv",
+      path: "/online",
+      icon: MapPinned,
+      roles: ["OWNER"],
+      section: "Jonli kuzatuv",
+    },
+    { label: "Filiallar", path: "/branches", icon: Store, roles: ["OWNER"], section: "Filiallar" },
+    {
+      label: "Qo'shimcha sozlamalar",
+      path: "/settings",
+      icon: Settings2,
+      roles: ["OWNER"],
+      section: "Qo'shimcha sozlamalar",
+    },
+  ],
+  MANAGER: [
+    {
+      label: "Asosiy",
+      path: "/",
+      icon: LayoutDashboard,
+      roles: ["MANAGER"],
+      section: "Asosiy",
+      end: true,
+    },
+    {
+      label: "Xodimlar ro'yxati",
+      path: "/employees",
+      icon: Users,
+      roles: ["MANAGER"],
+      section: "Xodimlar ro'yxati",
+    },
+    {
+      label: "Hisobotlar",
+      path: "/reports",
+      icon: BarChart3,
+      roles: ["MANAGER"],
+      section: "Hisobotlar",
+    },
+    {
+      label: "Menejerlar",
+      path: "/admins",
+      icon: UserCog,
+      roles: ["MANAGER"],
+      section: "Menejerlar",
+    },
+    {
+      label: "Ish smenalari",
+      path: "/shifts",
+      icon: CalendarDays,
+      roles: ["MANAGER"],
+      section: "Ish smenalari",
+    },
+    {
+      label: "Ruxsat so'rovlari",
+      path: "/day-offs",
+      icon: CheckCheck,
+      roles: ["MANAGER"],
+      section: "Ruxsat so'rovlari",
+    },
+    {
+      label: "Lavozimlar",
+      path: "/departments",
+      icon: Folders,
+      roles: ["MANAGER"],
+      section: "Lavozimlar",
+    },
+    {
+      label: "Xodimlar davomati",
+      path: "/attendance",
+      icon: ClipboardList,
+      roles: ["MANAGER"],
+      section: "Xodimlar davomati",
+    },
+    {
+      label: "Tasdiqlashlar",
+      path: "/approvals",
+      icon: ClipboardCheck,
+      roles: ["MANAGER"],
+      section: "Tasdiqlashlar",
+    },
+    { label: "Arxiv", path: "/analytics", icon: History, roles: ["MANAGER"], section: "Arxiv" },
+    {
+      label: "Monitoring",
+      path: "/online",
+      icon: Gauge,
+      roles: ["MANAGER"],
+      section: "Monitoring",
+    },
+    {
+      label: "Filiallar",
+      path: "/branches",
+      icon: Store,
+      roles: ["MANAGER"],
+      section: "Filiallar",
+    },
+    {
+      label: "Rekruting",
+      path: "/recruitment",
+      icon: UserPlus,
+      roles: ["MANAGER"],
+      section: "Rekruting",
+    },
+    {
+      label: "Sozlamalar",
+      path: "/settings",
+      icon: Settings2,
+      roles: ["MANAGER"],
+      section: "Sozlamalar",
+    },
+  ],
+};
+
 export function itemsForRole(role: UserRole): NavItem[] {
+  if (role === "OWNER" || role === "MANAGER") {
+    return PANEL_NAV[role].map((item) => ({ ...item, path: panelPath(role, item.path) }));
+  }
   return navigation
-    .filter((item) => item.roles.includes(role))
+    .filter(
+      (item) => item.roles.includes(role) && !item.hidden && !(item.hiddenFor ?? []).includes(role),
+    )
     .map((item) => ({ ...item, path: panelPath(role, item.path) }));
 }
 
@@ -482,6 +724,7 @@ const EMPLOYEE_SECTION_BY_PATH: Record<string, NavSection> = {
   "/compensation/me": "Moliya va so‘rovlar",
   "/advances": "Moliya va so‘rovlar",
   "/day-offs": "Moliya va so‘rovlar",
+  "/excuses": "Moliya va so‘rovlar",
   "/notifications": "Moliya va so‘rovlar",
   "/profile": "Profil",
 };
@@ -554,5 +797,15 @@ export function findNavLabel(role: UserRole, pathname: string): string {
   const closest = items
     .filter((item) => !item.end && pathname.startsWith(`${item.path}/`))
     .sort((a, b) => b.path.length - a.path.length)[0];
-  return closest?.label ?? "Panel";
+  if (closest) return closest.label;
+  // Panel navigation is a curated subset (payroll, finance, bonuses… are not
+  // entries there). Fall back to the full catalog by panel-relative path so the
+  // header never shows the generic "Panel".
+  const panel = panelOf(role);
+  const suffix = pathname === `/${panel}` ? "/" : pathname.replace(`/${panel}`, "");
+  const catalog = navigation
+    .filter((item) => item.roles.includes(role))
+    .filter((item) => suffix === item.path || suffix.startsWith(`${item.path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0];
+  return catalog?.label ?? "Panel";
 }

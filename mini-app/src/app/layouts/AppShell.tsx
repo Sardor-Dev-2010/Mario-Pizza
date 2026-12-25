@@ -99,7 +99,7 @@ export function AppShell({
               aria-label="Chiqish"
               onClick={() => void logout().then(() => navigate("/login"))}
             >
-              <LogOut size={18} />
+              <LogOut size={18} aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -116,7 +116,11 @@ export function AppShell({
           </div>
         </header>
 
-        <main id="main" className="pb-safe-8 mx-auto w-full max-w-page flex-1 px-4 pt-5 md:px-6">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="pb-safe-8 mx-auto w-full max-w-page flex-1 px-4 pt-5 md:px-6"
+        >
           {children}
         </main>
       </div>

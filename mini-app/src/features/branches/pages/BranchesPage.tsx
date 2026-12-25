@@ -1,6 +1,15 @@
 /**Branch management: list and authorized detail with geofences/policies.*/
 
-import { ArrowRight, CheckCircle2, Clock3, MapPin, MinusCircle, Plus, Store } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  LocateFixed,
+  MapPin,
+  MinusCircle,
+  Plus,
+  Store,
+} from "lucide-react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -19,7 +28,11 @@ import { branchesApi } from "@/services/api/branches";
 import { errorMessage } from "@/services/api/client";
 import { useAuthStore } from "@/stores/auth";
 import { formatDistance, EMPTY_TEXT } from "@/utils/format";
+import { geocodeAddress } from "@/utils/geocode";
+import { currentCoordinates } from "@/utils/geo";
 import type { Branch } from "@/types/api";
+
+import { LocationPicker } from "../components/LocationPicker";
 
 const EMPTY_GEOFENCE = { name: "", latitude: "", longitude: "", radius: "100" };
 const EMPTY_POLICY = { grace: "10", requireGps: true, accuracy: "100" };
@@ -28,6 +41,8 @@ export function BranchesPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState({ name: "", timezone: "Asia/Tashkent", address: "" });
+  // Exact location picked on the map at creation time; becomes the first geofence.
+  const [location, setLocation] = useState({ latitude: "", longitude: "", radius: "100" });
   const [geofenceOpen, setGeofenceOpen] = useState(false);
   const [geofenceForm, setGeofenceForm] = useState(EMPTY_GEOFENCE);
   const [policyOpen, setPolicyOpen] = useState(false);
@@ -40,12 +55,24 @@ export function BranchesPage() {
   const canManageBranch = role === "OWNER" || role === "MANAGER";
   const invalidateBranches = () => void queryClient.invalidateQueries({ queryKey: ["branches"] });
   const create = useMutation({
-    mutationFn: () => branchesApi.create(form),
+    mutationFn: async () => {
+      const branch = await branchesApi.create(form);
+      if (location.latitude && location.longitude) {
+        await branchesApi.createGeofence(branch.id, {
+          name: "Asosiy bino",
+          latitude: location.latitude,
+          longitude: location.longitude,
+          radius_meters: Number(location.radius) || 100,
+        });
+      }
+      return branch;
+    },
     onSuccess: () => {
       toast.success("Filial yaratildi");
       invalidateBranches();
       setCreateOpen(false);
       setForm({ name: "", timezone: "Asia/Tashkent", address: "" });
+      setLocation({ latitude: "", longitude: "", radius: "100" });
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -132,7 +159,7 @@ export function BranchesPage() {
             aria-hidden="true"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-mist text-brand-600"
           >
-            <Store size={16} />
+            <Store size={16} aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <span className="block truncate font-semibold text-ink">{row.name}</span>
@@ -181,7 +208,7 @@ export function BranchesPage() {
     },
     {
       key: "action",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <div className="flex justify-end">
           <Button variant="ghost" size="sm" onClick={() => openDetail(row.id)}>
@@ -213,7 +240,7 @@ export function BranchesPage() {
               <Input
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Masalan: Chilonzor filiali"
+                placeholder="Masalan: Chilonzor filiali…"
               />
             </Field>
             <Field
@@ -230,9 +257,94 @@ export function BranchesPage() {
               <Input
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
-                placeholder="Shahar, tuman, ko‘cha"
+                placeholder="Shahar, tuman, ko‘cha…"
               />
             </Field>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-label text-ink-600">Aniq joylashuv (xaritada)</p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={async () => {
+                    const result = await geocodeAddress(form.address);
+                    if (!result) {
+                      toast.error("Manzil topilmadi. Nuqtani xaritada tanlang.");
+                      return;
+                    }
+                    setLocation((previous) => ({
+                      ...previous,
+                      latitude: result.latitude,
+                      longitude: result.longitude,
+                    }));
+                  }}
+                >
+                  <MapPin size={16} aria-hidden="true" /> Manzildan topish
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  type="button"
+                  onClick={async () => {
+                    const point = await currentCoordinates();
+                    if (!point) {
+                      toast.error(
+                        "Joriy joylashuv aniqlanmadi. Ruxsatni tekshiring yoki nuqtani xaritada tanlang.",
+                      );
+                      return;
+                    }
+                    setLocation((previous) => ({ ...previous, ...point }));
+                    toast.success("Joriy joylashuv qo‘yildi. Radiusni tekshiring.");
+                  }}
+                >
+                  <LocateFixed size={16} aria-hidden="true" /> Joriy joylashuvim
+                </Button>
+              </div>
+              <LocationPicker
+                latitude={location.latitude}
+                longitude={location.longitude}
+                radius={Number(location.radius) || 0}
+                onChange={(latitude, longitude) =>
+                  setLocation((previous) => ({ ...previous, latitude, longitude }))
+                }
+              />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="Kenglik" htmlFor="branch-lat">
+                  <Input
+                    id="branch-lat"
+                    inputMode="decimal"
+                    value={location.latitude}
+                    onChange={(e) => setLocation({ ...location, latitude: e.target.value })}
+                  />
+                </Field>
+                <Field label="Uzunlik" htmlFor="branch-lng">
+                  <Input
+                    id="branch-lng"
+                    inputMode="decimal"
+                    value={location.longitude}
+                    onChange={(e) => setLocation({ ...location, longitude: e.target.value })}
+                  />
+                </Field>
+                <p className="text-caption text-ink-600 sm:col-span-2">
+                  Koordinata va radius filial hududini belgilaydi. Ular kiritilmasa, xodim davomati
+                  filial chegarasi bo‘yicha avtomatik tekshirilmaydi - har biri menejer
+                  tasdiqlashiga tushadi.
+                </p>
+                <Field label="Radius (metr)" htmlFor="branch-radius">
+                  <Input
+                    id="branch-radius"
+                    type="number"
+                    min={1}
+                    value={location.radius}
+                    onChange={(e) => setLocation({ ...location, radius: e.target.value })}
+                  />
+                </Field>
+              </div>
+              <p className="text-caption text-ink-600">
+                Nuqta tanlansa, filial yaratilganda shu joy uchun geofens ham ochiladi.
+              </p>
+            </div>
             <DialogFooter className="mt-0">
               <Button variant="secondary" onClick={() => setCreateOpen(false)}>
                 Bekor qilish
@@ -262,7 +374,7 @@ export function BranchesPage() {
             <EmptyState
               title="Filial yo‘q"
               description="Sizga filial biriktirilmagan."
-              icon={<Store size={32} strokeWidth={1.75} />}
+              icon={<Store size={32} strokeWidth={1.75} aria-hidden="true" />}
             />
           }
         />
@@ -328,9 +440,59 @@ export function BranchesPage() {
                       id="geofence-name"
                       value={geofenceForm.name}
                       onChange={(e) => setGeofenceForm({ ...geofenceForm, name: e.target.value })}
-                      placeholder="Masalan: Asosiy bino"
+                      placeholder="Masalan: Asosiy bino…"
                     />
                   </Field>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-label text-ink-600">Joylashuv</p>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        type="button"
+                        onClick={async () => {
+                          const result = await geocodeAddress(detail.data?.address ?? "");
+                          if (!result) {
+                            toast.error("Manzil topilmadi. Nuqtani xaritada tanlang.");
+                            return;
+                          }
+                          setGeofenceForm((previous) => ({
+                            ...previous,
+                            latitude: result.latitude,
+                            longitude: result.longitude,
+                          }));
+                        }}
+                      >
+                        <MapPin size={16} aria-hidden="true" /> Manzildan topish
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        type="button"
+                        onClick={async () => {
+                          const point = await currentCoordinates();
+                          if (!point) {
+                            toast.error(
+                              "Joriy joylashuv aniqlanmadi. Ruxsatni tekshiring yoki nuqtani xaritada tanlang.",
+                            );
+                            return;
+                          }
+                          setGeofenceForm((previous) => ({ ...previous, ...point }));
+                          toast.success("Joriy joylashuv qo‘yildi.");
+                        }}
+                      >
+                        <LocateFixed size={16} aria-hidden="true" /> Joriy joylashuvim
+                      </Button>
+                    </div>
+                    <LocationPicker
+                      latitude={geofenceForm.latitude}
+                      longitude={geofenceForm.longitude}
+                      radius={Number(geofenceForm.radius) || 0}
+                      onChange={(latitude, longitude) =>
+                        setGeofenceForm((previous) => ({ ...previous, latitude, longitude }))
+                      }
+                    />
+                  </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Field label="Kenglik (latitude)" htmlFor="geofence-lat" required>
                       <Input
@@ -464,7 +626,7 @@ export function BranchesPage() {
                     <Field
                       label="Maksimal GPS xatolik (m)"
                       htmlFor="policy-accuracy"
-                      hint="Qurilma aniqligi shu chegaradan oshsa, davomat rad etiladi."
+                      hint="Qurilma aniqligi shu chegaradan oshsa, davomat avtomatik tasdiqlanmay, menejer tekshiruviga tushadi. Telefon uchun 100–200 m odatiy; qat’iy 100 m ko‘p qurilmalarda yetmaydi."
                     >
                       <Input
                         id="policy-accuracy"

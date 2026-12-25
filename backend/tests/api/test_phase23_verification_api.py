@@ -378,7 +378,7 @@ def test_outside_geofence_creates_manual_review_instead_of_rejecting(setup):
     assert verification.gps_verification_status == GPSStatus.OUTSIDE_GEOFENCE
 
 
-def test_location_permission_denied_creates_review_without_coordinates(setup):
+def test_location_permission_denied_auto_approves_without_coordinates(setup):
     own, _o, _owner, _m, _fm, employee = setup
     AttendancePolicy.objects.create(branch=own, require_gps=True, max_gps_accuracy_meters=100)
     response = api(employee).post(
@@ -398,4 +398,10 @@ def test_location_permission_denied_creates_review_without_coordinates(setup):
     from apps.attendance.models import AttendanceEvent
 
     event = AttendanceEvent.objects.get(idempotency_key="p23-permission:in")
-    assert event.verification_record.verification_status == VerificationStatus.MANUAL_REVIEW
+    assert event.status == "APPROVED"
+    assert event.verification_record.verification_status == VerificationStatus.VERIFIED
+    from apps.attendance.models import AttendanceRecord, AttendanceRecordStatus
+
+    db_record = AttendanceRecord.objects.get(pk=event.record_id)
+    assert db_record.status == AttendanceRecordStatus.OPEN
+    assert response.data["record"]["status"] == "OPEN"

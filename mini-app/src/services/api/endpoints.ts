@@ -3,12 +3,14 @@
 export const endpoints = {
   auth: {
     telegram: "/auth/telegram/",
+    telegramLinkToken: "/auth/telegram/link-token/",
     passwordLogin: "/auth/password/login/",
     firstLoginChange: "/auth/password/first-login-change/",
     passwordReset: (id: string) => `/auth/password/reset/${id}/`,
     devLogin: "/auth/dev-login/",
     refresh: "/auth/refresh/",
     logout: "/auth/logout/",
+    changePassword: "/auth/password/change/",
     me: "/auth/me/",
   },
   face: {
@@ -16,7 +18,6 @@ export const endpoints = {
     consentWithdraw: "/face/consent/withdraw/",
     enrollment: "/face/enrollment/",
     verify: "/face/verify/",
-    status: "/face/status/",
     livenessSession: "/face/liveness/session/",
     livenessCredentials: "/face/liveness/credentials/",
     livenessResult: "/face/liveness/result/",
@@ -39,6 +40,9 @@ export const endpoints = {
     breakEnd: (id: string) => `/attendance/${id}/breaks/end/`,
     calculations: (id: string) => `/attendance/${id}/calculations/`,
     location: (id: string) => `/attendance/${id}/location/`,
+    excuseRequests: "/attendance/excuse-requests/",
+    excuseCancel: (id: string) => `/attendance/excuse-requests/${id}/cancel/`,
+    excuseReview: (id: string) => `/attendance/excuse-requests/${id}/review/`,
   },
   shifts: {
     list: "/shifts/",
@@ -63,8 +67,10 @@ export const endpoints = {
     activity: (id: string) => `/employees/${id}/activity/`,
     update: (id: string) => `/employees/${id}/update/`,
     status: (id: string) => `/employees/${id}/status/`,
+    deactivate: (id: string) => `/employees/${id}/deactivate/`,
     role: (id: string) => `/employees/${id}/role/`,
     invitation: (id: string) => `/employees/${id}/invitation/`,
+    avatar: (id: string) => `/employees/${id}/avatar/`,
   },
   branches: {
     list: "/branches/",
@@ -119,6 +125,8 @@ export const endpoints = {
   },
   compensation: {
     policy: "/compensation/policy/",
+    penaltyRules: "/compensation/penalty-rules/",
+    penaltyRule: (id: string) => `/compensation/penalty-rules/${id}/`,
     salaries: "/compensation/salaries/",
     salaryActivate: (id: string) => `/compensation/salaries/${id}/activate/`,
     adjustments: "/compensation/adjustments/",
@@ -139,6 +147,7 @@ export const endpoints = {
   notifications: {
     list: "/notifications/",
     unreadCount: "/notifications/unread-count/",
+    sendFile: "/notifications/send-file/",
     readAll: "/notifications/read-all/",
     read: (id: string) => `/notifications/${id}/read/`,
     preferences: "/notifications/preferences/",

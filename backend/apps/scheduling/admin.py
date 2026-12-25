@@ -3,16 +3,17 @@
 from django.contrib import admin
 
 from apps.scheduling import models as scheduling_models
+from common.admin import BranchScopedAdmin
 
 
 @admin.register(scheduling_models.ShiftTemplate)
-class ShiftTemplateAdmin(admin.ModelAdmin):
+class ShiftTemplateAdmin(BranchScopedAdmin):
     list_display = ("branch", "name", "start_time", "end_time", "crosses_midnight", "is_active")
     search_fields = ("branch__name", "name")
 
 
 @admin.register(scheduling_models.MonthlySchedule)
-class MonthlyScheduleAdmin(admin.ModelAdmin):
+class MonthlyScheduleAdmin(BranchScopedAdmin):
     list_display = (
         "branch",
         "month",
@@ -27,7 +28,8 @@ class MonthlyScheduleAdmin(admin.ModelAdmin):
 
 
 @admin.register(scheduling_models.Shift)
-class ShiftAdmin(admin.ModelAdmin):
+class ShiftAdmin(BranchScopedAdmin):
+    branch_lookup = "schedule__branch"
     list_display = (
         "employee",
         "schedule",

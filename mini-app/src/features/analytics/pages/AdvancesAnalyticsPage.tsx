@@ -77,7 +77,7 @@ export function AdvancesAnalyticsPage() {
               icon={<Coins size={16} aria-hidden="true" />}
             />
             <StatCard
-              label="Payroll chegirmasi"
+              label="Oylikdan chegirma"
               value={`${data.payroll_deduction_total}`}
               tone="present"
               icon={<Landmark size={16} aria-hidden="true" />}
@@ -93,7 +93,7 @@ export function AdvancesAnalyticsPage() {
           <p className="flex max-w-[80ch] items-start gap-2 rounded-card border border-fog bg-mist px-4 py-3 text-base text-ink-600">
             <Info size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>
-              Payroll chegirmasi sifatida faqat payroll davri bilan bog‘langan va to‘langan avanslar
+              Oylik chegirmasi sifatida faqat oylik davri bilan bog‘langan va to‘langan avanslar
               ko‘rsatiladi ({data.payroll_linked_count} ta). Naqd to‘langan ({data.cash_paid_count}{" "}
               ta) va tasdiqlanmagan avanslar maosh hisobiga kiritilmaydi.
             </span>
@@ -102,7 +102,7 @@ export function AdvancesAnalyticsPage() {
           {!data.total_advances ? (
             <EmptyState
               bare
-              title="Ma‘lumot yo‘q"
+              title="Ma’lumot yo‘q"
               description="Tanlangan davrda avans topilmadi."
             />
           ) : (
@@ -170,7 +170,7 @@ export function AdvancesAnalyticsPage() {
                   empty={
                     <EmptyState
                       bare
-                      title="Ma‘lumot yo‘q"
+                      title="Ma’lumot yo‘q"
                       description="Tanlangan davrda avans topilmadi."
                     />
                   }
@@ -179,14 +179,14 @@ export function AdvancesAnalyticsPage() {
 
               {data.period_rows.length > 0 && (
                 <AnalyticsChartCard
-                  title="Payroll davrlari bo‘yicha chegirmalar"
+                  title="Oylik davrlari bo‘yicha chegirmalar"
                   description="Avanslar qaysi oylik davrga bog‘langan."
                 >
                   <DataTable
                     bare
                     columns={periodColumns}
                     rows={data.period_rows}
-                    caption="Payroll davrlari bo‘yicha avans chegirmalari"
+                    caption="Oylik davrlari bo‘yicha avans chegirmalari"
                   />
                 </AnalyticsChartCard>
               )}

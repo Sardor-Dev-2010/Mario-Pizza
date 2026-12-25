@@ -139,6 +139,20 @@ export function useCreateEmployee() {
   });
 }
 
+export function useUploadAvatar(id: string) {
+  const client = useQueryClient();
+  const invalidate = useEmployeeMutation();
+  return useMutation({
+    mutationFn: (image: string) => employeeApi.uploadAvatar(id, image),
+    onSuccess: () => {
+      toast.success("Xodim rasmi saqlandi");
+      invalidate();
+      void client.invalidateQueries({ queryKey: ["employees", "profile", id] });
+    },
+    onError: (error: unknown) => toast.error(errorMessage(error)),
+  });
+}
+
 export function useChangeRole(id?: string) {
   const invalidate = useEmployeeMutation();
   return useMutation({

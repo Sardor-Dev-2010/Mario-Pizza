@@ -14,14 +14,7 @@ import { formatAmount, formatDate, formatMinutes, formatRange } from "@/utils/fo
 import { Money } from "../components/CompensationComponents";
 import { useMyCompensationHistory, useMyCompensationSummary } from "../hooks/compensation.queries";
 import type { PayrollRecordRow } from "../types";
-
-const PAYROLL_STATUS_LABELS: Record<string, string> = {
-  DRAFT: "Qoralama",
-  CALCULATED: "Hisoblangan",
-  APPROVED: "Tasdiqlangan",
-  CLOSED: "Yopilgan",
-  PAID: "To‘langan",
-};
+import { statusLabel } from "@/utils/labels";
 
 export function MyCompensationPage() {
   const user = useAuthStore((s) => s.user);
@@ -45,7 +38,7 @@ export function MyCompensationPage() {
         <EmptyState
           title="Hali hisob-kitob qilinmagan"
           description="Maosh davri hisoblanib tasdiqlanganda ma’lumot shu yerda paydo bo‘ladi."
-          icon={<Wallet size={32} strokeWidth={1.75} />}
+          icon={<Wallet size={32} strokeWidth={1.75} aria-hidden="true" />}
         />
       )}
       {summary.data && hasCalculations && (
@@ -94,7 +87,7 @@ export function MyCompensationPage() {
                 <EmptyState
                   title="Maosh yozuvi yo‘q"
                   description="Hisoblash tugallanganda yozuv paydo bo‘ladi."
-                  icon={<Wallet size={32} strokeWidth={1.75} />}
+                  icon={<Wallet size={32} strokeWidth={1.75} aria-hidden="true" />}
                 />
               )}
               {rows.length > 0 && (
@@ -110,7 +103,7 @@ export function MyCompensationPage() {
                       subtitle={`${formatMinutes(row.worked_minutes)} ishlangan`}
                       trailing={
                         <StatusBadge tone={row.status === "PAID" ? "present" : "info"}>
-                          {PAYROLL_STATUS_LABELS[row.status] ?? row.status}
+                          {statusLabel(row.status)}
                         </StatusBadge>
                       }
                       action={

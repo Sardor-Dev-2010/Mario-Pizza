@@ -12,11 +12,14 @@ import os
 from aiogram import Bot, Dispatcher
 from django.conf import settings
 
+from bot.handlers.approvals import router as approvals_router
+from bot.handlers.attendance import router as attendance_router
 from bot.handlers.help import router as help_router
 from bot.handlers.notifications import router as notifications_router
 from bot.handlers.onboarding import router as onboarding_router
 from bot.handlers.profile import router as profile_router
 from bot.handlers.start import router as start_router
+from bot.middlewares.access import RegisteredStaffMiddleware
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +37,13 @@ def create_bot() -> Bot:
 def create_dispatcher() -> Dispatcher:
     """Create and configure an aiogram Dispatcher with all routers."""
     dp = Dispatcher()
+    # Registered staff only: unknown Telegram identities get no menu and no account.
+    access = RegisteredStaffMiddleware()
+    dp.message.outer_middleware(access)
+    dp.callback_query.outer_middleware(access)
     dp.include_router(start_router)
+    dp.include_router(approvals_router)
+    dp.include_router(attendance_router)
     dp.include_router(help_router)
     dp.include_router(notifications_router)
     dp.include_router(profile_router)

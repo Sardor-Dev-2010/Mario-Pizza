@@ -4,6 +4,8 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+from celery.schedules import crontab
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
@@ -52,6 +54,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "common.middleware.RequestIdMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -124,6 +127,10 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Biometric frames arrive as base64 JSON; Django's 2.5 MB default rejects a
+# normal phone photo. The client downscales, and this is the hard server cap.
+DATA_UPLOAD_MAX_MEMORY_SIZE = int(os.environ.get("DATA_UPLOAD_MAX_MEMORY_SIZE", 8 * 1024 * 1024))
+
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "common.api.domain_exception_handler",
@@ -159,6 +166,41 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SECURITY_SCHEMA": {
         "JWTAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+    },
+    "ENUM_NAME_OVERRIDES": {
+        "AttendanceRecordStatusEnum": "apps.attendance.models.AttendanceRecordStatus",
+        "AttendanceEventStatusEnum": "apps.attendance.models.AttendanceEventStatus",
+        "AttendanceEventTypeEnum": "apps.attendance.models.AttendanceEventType",
+        "AttendanceGPSStatusEnum": "apps.attendance.models.GPSStatus",
+        "AttendanceVerificationStatusEnum": "apps.attendance.models.VerificationStatus",
+        "AttendanceApprovalDecisionEnum": "apps.attendance.models.ApprovalDecision",
+        "TaskStatusEnum": "apps.tasks.models.TaskStatus",
+        "TaskAssignmentStatusEnum": "apps.tasks.models.AssignmentStatus",
+        "TaskPriorityEnum": "apps.tasks.models.TaskPriority",
+        "TaskCategoryEnum": "apps.tasks.models.TaskCategory",
+        "PayrollStatusEnum": "apps.compensation.models.PayrollStatus",
+        "AdjustmentStatusEnum": "apps.compensation.models.AdjustmentStatus",
+        "AdjustmentTypeEnum": "apps.compensation.models.AdjustmentType",
+        "SalaryStatusEnum": "apps.compensation.models.SalaryStatus",
+        "SalaryTypeEnum": "apps.compensation.models.SalaryType",
+        "DayOffStatusEnum": "apps.dayoffs.models.DayOffStatus",
+        "DayOffTypeEnum": "apps.dayoffs.models.DayOffType",
+        "AdvanceStatusEnum": "apps.advances.models.AdvanceStatus",
+        "NotificationStatusEnum": "apps.notifications.models.NotificationStatus",
+        "NotificationTypeEnum": "apps.notifications.models.NotificationType",
+        "NotificationChannelEnum": "apps.notifications.models.NotificationChannel",
+        "CandidateStatusEnum": "apps.recruitment.models.CandidateStatus",
+        "ShiftStatusEnum": "apps.scheduling.models.ShiftStatus",
+        "MonthlyScheduleStatusEnum": "apps.scheduling.models.MonthlyScheduleStatus",
+        "FaceEnrollmentStatusEnum": "apps.faceverification.models.EnrollmentStatus",
+        "FaceVerificationStatusEnum": "apps.faceverification.models.VerificationStatus",
+        "FaceLivenessStatusEnum": "apps.faceverification.models.LivenessStatus",
+        "BiometricConsentStatusEnum": "apps.faceverification.models.ConsentStatus",
+        "BiometricConsentMethodEnum": "apps.faceverification.models.ConsentMethod",
+        "UserRoleEnum": "apps.accounts.models.Role",
+        "BranchRoleEnum": "apps.accounts.models.BranchRole",
+        "EmploymentStatusEnum": "apps.accounts.models.EmploymentStatus",
+        "InvitationStatusEnum": "apps.accounts.models.InvitationStatus",
     },
 }
 
@@ -197,6 +239,12 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.notifications.tasks.send_attendance_status_notifications",
         "schedule": timedelta(minutes=5),
     },
+    # 04:15 UTC = 09:15 Asia/Tashkent: automatic daily "keldi / kelmadi" digest
+    # for owners and managers, without opening the Mini App or pressing refresh.
+    "send-daily-attendance-digest": {
+        "task": "apps.notifications.tasks.send_daily_attendance_digest",
+        "schedule": crontab(hour=4, minute=15),
+    },
 }
 
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
@@ -217,15 +265,28 @@ FACE_REKOGNITION_REGION = os.environ.get("FACE_REKOGNITION_REGION", "")
 FACE_REKOGNITION_THRESHOLD = float(os.environ.get("FACE_REKOGNITION_THRESHOLD", "90"))
 # STS role assumed by the client to stream the liveness video to Rekognition.
 FACE_LIVENESS_ROLE_ARN = os.environ.get("FACE_LIVENESS_ROLE_ARN", "")
+# Optional STS ExternalId to bind the role trust to this backend only.
+FACE_LIVENESS_EXTERNAL_ID = os.environ.get("FACE_LIVENESS_EXTERNAL_ID", "")
+# Open-source adapter (InsightFace ONNX on CPU): free matching without a cloud provider.
+FACE_OSS_MODEL_ROOT = os.environ.get("FACE_OSS_MODEL_ROOT", "") or str(BASE_DIR / "face_models")
+FACE_OSS_MATCH_THRESHOLD = float(os.environ.get("FACE_OSS_MATCH_THRESHOLD", "0.55"))
 
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {
+        "redact": {"()": "common.logging.RedactionFilter"},
+        "request_context": {"()": "common.logging.RequestContextFilter"},
+    },
     "formatters": {
-        "default": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+        "json": {"()": "common.logging.JsonFormatter"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "default"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "json",
+            "filters": ["request_context", "redact"],
+        },
     },
     "root": {"handlers": ["console"], "level": "INFO"},
 }

@@ -43,7 +43,7 @@ export function TaskManagementPage() {
     <Page>
       <PageHeader
         title="Vazifalar boshqaruvi"
-        description="Vazifalar, tayinlashlar va tekshirish navbati."
+        description="Kimga vazifa berilgani va kim tekshirishi kerakligi."
         actions={
           canManage ? (
             <Button onClick={() => setCreating(true)}>
@@ -52,7 +52,7 @@ export function TaskManagementPage() {
           ) : undefined
         }
       />
-      <PageSection title="Ko‘rsatkichlar" description="Barcha vazifalar bo‘yicha jamlanma.">
+      <PageSection title="Ko‘rsatkichlar" description="Barcha vazifalar bir joyda.">
         {dashboard.isLoading && <LoadingState label="Vazifa ko‘rsatkichlari yuklanmoqda…" />}
         {dashboard.isError && (
           <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />
@@ -84,7 +84,7 @@ export function TaskManagementPage() {
               loading={tasks.isLoading}
               onOpen={(id) => navigate(`/${panel}/tasks/${id}`)}
               showActions={canManage}
-              onAction={(id, name) => void action.mutateAsync({ id, action: name })}
+              onAction={(id, name) => action.mutate({ id, action: name })}
               emptyAction={
                 canManage ? (
                   <Button onClick={() => setCreating(true)}>

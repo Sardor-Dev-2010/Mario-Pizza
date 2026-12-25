@@ -85,6 +85,23 @@ describe("authentication", () => {
     expect(passwordLoginMock).not.toHaveBeenCalled();
   });
 
+  it("shows a validation error instead of throwing for an invalid phone length", () => {
+    renderWithProviders(<LoginPage />);
+    const form = screen.getByLabelText("Telefon raqami").closest("form")!;
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), { target: { value: "123" } });
+    fireEvent.change(screen.getByLabelText("Parol"), { target: { value: "StrongPass123!" } });
+    fireEvent.submit(form);
+    expect(screen.getByRole("alert")).toHaveTextContent(/9 xonali raqam kiriting/i);
+    expect(passwordLoginMock).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Telefon raqami"), {
+      target: { value: "9000000012" },
+    });
+    fireEvent.submit(form);
+    expect(screen.getByRole("alert")).toHaveTextContent(/9 xonali raqam kiriting/i);
+    expect(passwordLoginMock).not.toHaveBeenCalled();
+  });
+
   it("logs in with phone and password and stores the user", async () => {
     passwordLoginMock.mockResolvedValue({
       access: "access-token",

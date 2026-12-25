@@ -7,13 +7,17 @@ export function Switch({
   checked,
   onChange,
   label,
+  ariaLabel,
   disabled = false,
   className,
 }: {
   id: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  /**Visible text beside the toggle.*/
   label: string;
+  /**Accessible name when the visible text alone is ambiguous (e.g. "Yoqilgan").*/
+  ariaLabel?: string;
   disabled?: boolean;
   className?: string;
 }) {
@@ -26,6 +30,7 @@ export function Switch({
         id={id}
         type="checkbox"
         role="switch"
+        aria-label={ariaLabel}
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}

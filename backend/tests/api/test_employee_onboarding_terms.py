@@ -75,7 +75,7 @@ def payload(branch: Branch, **overrides) -> dict:
 
 def test_owner_creates_employee_with_terms(owner, branch, policy) -> None:
     response = api(owner).post("/api/v1/employees/", payload(branch), format="json")
-    assert response.status_code == 201
+    assert response.status_code == 201, response.data
 
     employee = User.objects.get(username="new_emp")
     profile = employee.employee_profile
@@ -88,6 +88,29 @@ def test_owner_creates_employee_with_terms(owner, branch, policy) -> None:
     assert CompensationAdjustment.objects.filter(
         employee=employee, adjustment_type="BONUS", amount=Decimal("300000")
     ).exists()
+
+
+def test_owner_creates_employee_with_hourly_rate(owner, branch, policy) -> None:
+    data = payload(branch, username="hourly_emp")
+    data["salary"] = {"base_salary": "5500000", "salary_type": "HOURLY"}
+    response = api(owner).post("/api/v1/employees/", data, format="json")
+    assert response.status_code == 201, response.data
+
+    employee = User.objects.get(username="hourly_emp")
+    salary = SalaryProfile.objects.get(employee=employee)
+    assert salary.salary_type == "HOURLY"
+    assert salary.hourly_rate == Decimal("5500000")
+    assert salary.base_salary is None
+
+    # The explicit `hourly_rate` alias must work as well.
+    data["username"] = "hourly_emp_alias"
+    data["phone"] = "+998900000124"
+    data["salary"] = {"hourly_rate": "4500000", "salary_type": "HOURLY"}
+    response = api(owner).post("/api/v1/employees/", data, format="json")
+    assert response.status_code == 201, response.data
+    assert SalaryProfile.objects.get(employee__username="hourly_emp_alias").hourly_rate == Decimal(
+        "4500000"
+    )
 
 
 def test_employee_without_terms_still_works(owner, branch) -> None:
@@ -127,3 +150,37 @@ def test_manager_creates_in_own_branch(manager, branch, policy) -> None:
     response = api(manager).post("/api/v1/employees/", payload(branch), format="json")
     assert response.status_code == 201
     assert SalaryProfile.objects.filter(employee__username="new_emp").exists()
+
+
+def test_reference_onboarding_fields_are_persisted(owner, branch, policy):
+    """All reference employee-creation fields are stored and exposed on the profile."""
+    response = api(owner).post(
+        "/api/v1/employees/",
+        payload(
+            branch,
+            avatar_preset="ERKAKLAR",
+            employee_id_number="ID-1024",
+            workplace="Kassa",
+            work_schedule_type="SHIFT",
+            lunch_break="1_HOUR",
+            penalty_bonus_template="ASSISTY SHABLON",
+            rest_day_pay_enabled=True,
+        ),
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+
+    employee = User.objects.get(username="new_emp")
+    profile = employee.employee_profile
+    assert profile.avatar_preset == "ERKAKLAR"
+    assert profile.employee_id_number == "ID-1024"
+    assert profile.workplace == "Kassa"
+    assert profile.work_schedule_type == "SHIFT"
+    assert profile.lunch_break == "1_HOUR"
+    assert profile.penalty_bonus_template == "ASSISTY SHABLON"
+    assert profile.rest_day_pay_enabled is True
+
+    detail = api(owner).get(f"/api/v1/employees/{employee.pk}/")
+    assert detail.status_code == 200
+    assert detail.data["profile"]["work_schedule_type"] == "SHIFT"
+    assert detail.data["profile"]["employee_id_number"] == "ID-1024"

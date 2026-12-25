@@ -120,7 +120,7 @@ describe("phase 22 module analytics", () => {
     expect(await screen.findAllByText("750.00")).not.toHaveLength(0);
     expect(screen.getAllByText("1250.00").length).toBeGreaterThan(0);
     expect(
-      screen.getByText(/Payroll chegirmasi sifatida faqat payroll davri bilan bog‘langan/),
+      screen.getByText(/Oylik chegirmasi sifatida faqat oylik davri bilan bog‘langan/),
     ).toBeInTheDocument();
     expect(analyticsApi.advances).toHaveBeenCalled();
   });
@@ -131,7 +131,7 @@ describe("phase 22 module analytics", () => {
       total_requests: 0,
     } as never);
     renderWithProviders(<DayOffsAnalyticsPage />, { route: "/manager/analytics/day-offs" });
-    expect(await screen.findByText("Ma‘lumot yo‘q")).toBeInTheDocument();
+    expect(await screen.findByText("Ma’lumot yo‘q")).toBeInTheDocument();
   });
 
   it("surfaces API errors with retry", async () => {

@@ -29,9 +29,22 @@ const UZ_MONTHS = [
 
 /**Uzbek long date, e.g. `11-dekabr, 2026-yil`. Uses fixed month names, not ICU. */
 export function formatLongDate(value: string | Date = new Date()): string {
-  const date = value instanceof Date ? value : new Date(value);
+  const date =
+    value instanceof Date ? value : new Date(value.length === 10 ? `${value}T00:00:00` : value);
   if (Number.isNaN(date.getTime())) return EMPTY_TEXT;
   return `${date.getDate()}-${UZ_MONTHS[date.getMonth()]}, ${date.getFullYear()}-yil`;
+}
+
+/**Compact axis label `dd.mm`, matching the dd.mm.yyyy used everywhere else.*/
+export function formatDayMonth(value: string | null | undefined): string {
+  if (!value) return EMPTY_TEXT;
+  const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
+  if (Number.isNaN(date.getTime())) return EMPTY_TEXT;
+  return `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function formatMonthYear(date: Date): string {
+  return `${UZ_MONTHS[date.getMonth()]}, ${date.getFullYear()}`;
 }
 
 export function formatRange(from: string, to: string): string {
@@ -59,11 +72,10 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return EMPTY_TEXT;
   const date = new Date(value.length === 10 ? `${value}T00:00:00` : value);
   if (Number.isNaN(date.getTime())) return EMPTY_TEXT;
-  return new Intl.DateTimeFormat("uz-UZ", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
+  // Manual dd.mm.yyyy: Chrome's uz-UZ locale renders dates year-first (2026-12-19).
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${day}.${month}.${date.getFullYear()}`;
 }
 
 export function formatDateTime(value: string | null | undefined): string {

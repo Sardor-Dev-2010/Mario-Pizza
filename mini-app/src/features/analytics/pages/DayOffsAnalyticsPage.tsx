@@ -81,7 +81,7 @@ export function DayOffsAnalyticsPage() {
           {!data.total_requests ? (
             <EmptyState
               bare
-              title="Ma‘lumot yo‘q"
+              title="Ma’lumot yo‘q"
               description="Tanlangan davrda dam olish so‘rovi topilmadi."
             />
           ) : (
@@ -142,7 +142,7 @@ export function DayOffsAnalyticsPage() {
                   empty={
                     <EmptyState
                       bare
-                      title="Ma‘lumot yo‘q"
+                      title="Ma’lumot yo‘q"
                       description="Tanlangan davrda dam olish so‘rovi topilmadi."
                     />
                   }

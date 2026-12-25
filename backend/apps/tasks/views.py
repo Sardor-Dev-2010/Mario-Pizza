@@ -177,6 +177,7 @@ class TaskActionView(APIView):
     @extend_schema(
         request=ReasonSerializer,
         responses={200: TaskDetailSerializer, 400: None, 403: None, 409: None},
+        operation_id="tasks_action_create",
         description="Workflow transitions: publish, start, submit, verify, reject, cancel.",
     )
     def post(self, request, task_id, action):
@@ -286,6 +287,7 @@ class ChecklistItemView(APIView):
     @extend_schema(
         responses={200: None, 403: None, 404: None},
         description="Mark a checklist item complete for the caller's assignment.",
+        operation_id="tasks_checklist_item_action",
     )
     def post(self, request, task_id, item_id, action):
         task = _task_or_404(request.user, task_id)

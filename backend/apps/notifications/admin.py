@@ -3,10 +3,11 @@
 from django.contrib import admin
 
 from apps.notifications import models as notifications_models
+from common.admin import BranchScopedAdmin
 
 
 @admin.register(notifications_models.Notification)
-class NotificationAdmin(admin.ModelAdmin):
+class NotificationAdmin(BranchScopedAdmin):
     list_display = (
         "recipient",
         "branch",
@@ -23,6 +24,7 @@ class NotificationAdmin(admin.ModelAdmin):
 
 
 @admin.register(notifications_models.NotificationPreference)
-class NotificationPreferenceAdmin(admin.ModelAdmin):
+class NotificationPreferenceAdmin(BranchScopedAdmin):
+    branch_lookup = "user__branch_memberships__branch"
     list_display = ("user", "channel", "is_enabled")
     list_filter = ("channel", "is_enabled")

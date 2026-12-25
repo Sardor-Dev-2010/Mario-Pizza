@@ -57,9 +57,10 @@ const CONFIRM_DESCRIPTIONS: Record<ReviewAction, string> = {
   reject: "Avans so‘rovini rad etasizmi?",
   cancel: "Avans so‘rovini bekor qilasizmi?",
   "mark-paid":
-    "Avansni to‘langan deb belgilaysizmi? Payroll davr tanlangan bo‘lsa, bitta chegirma yozuvi yaratiladi.",
+    "Avansni to‘langan deb belgilaysizmi? Oylik davri tanlangan bo‘lsa, bitta chegirma yozuvi yaratiladi.",
 };
 
+import { formatDate, formatMoney } from "@/utils/format";
 import { humanizedCopy } from "@/utils/copy";
 
 export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) {
@@ -76,6 +77,15 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
   const [editing, setEditing] = useState<Advance | null>(null);
   const [form, setForm] = useState<AdvanceForm>(EMPTY_FORM);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<string | null>(null);
+
+  /**Focus the invalid control and tie the message to it through <Field error>.*/
+  function fail(id: string, message: string): void {
+    setErrorField(id);
+    setFormError(message);
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
   const [acting, setActing] = useState<{ row: Advance; action: ReviewAction } | null>(null);
   const [payrollPeriodId, setPayrollPeriodId] = useState("");
 
@@ -163,7 +173,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
             : variables.action === "cancel"
               ? "Avans bekor qilindi"
               : payrollPeriodId
-                ? "Avans to‘landi va payroll chegirmasi yaratildi"
+                ? "Avans to‘landi va oylik chegirmasi yaratildi"
                 : "Avans to‘langan deb belgilandi",
       );
       invalidate();
@@ -178,12 +188,14 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
     setEditing(null);
     setForm(EMPTY_FORM);
     setFormError(null);
+    setErrorField(null);
   }
 
   function openCreate(): void {
     setEditing(null);
     setForm({ ...EMPTY_FORM, branch: params.branch_id ?? "" });
     setFormError(null);
+    setErrorField(null);
     setCreateOpen(true);
   }
 
@@ -202,27 +214,28 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
 
   function submit(): void {
     if (!form.employee) {
-      setFormError("Xodimni tanlang.");
+      fail("advance-employee", "Xodimni tanlang.");
       return;
     }
     if (form.branch && !form.branch.trim()) {
-      setFormError("Filialni tanlang.");
+      fail("advance-form-branch", "Filialni tanlang.");
       return;
     }
     if (isManager && !form.branch) {
-      setFormError("Filial majburiy.");
+      fail("advance-form-branch", "Filial majburiy.");
       return;
     }
     const amount = Number(form.amount);
     if (!form.amount.trim() || !Number.isFinite(amount) || amount <= 0) {
-      setFormError("Summa noldan katta bo‘lishi kerak.");
+      fail("advance-amount", "Summa noldan katta bo‘lishi kerak.");
       return;
     }
     if (!form.advance_date) {
-      setFormError("Avans sanasi majburiy.");
+      fail("advance-form-date", "Avans sanasi majburiy.");
       return;
     }
     setFormError(null);
+    setErrorField(null);
     saveAdvance.mutate();
   }
 
@@ -248,7 +261,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
     {
       key: "date",
       header: "Sana",
-      cell: (row) => <span className="tabular-nums">{row.advance_date}</span>,
+      cell: (row) => <span className="tabular-nums">{formatDate(row.advance_date)}</span>,
     },
     {
       key: "amount",
@@ -256,19 +269,19 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
       numeric: true,
       cell: (row) => (
         <span className="whitespace-nowrap font-mono font-semibold tabular-nums">
-          {Number(row.amount).toLocaleString("uz-UZ")} {row.currency}
+          {formatMoney(row.amount, row.currency)}
         </span>
       ),
     },
     { key: "status", header: "Holat", cell: (row) => <AdvanceStatusBadge status={row.status} /> },
     {
       key: "payroll",
-      header: "Payroll",
+      header: "Oylik",
       hideOnMobile: true,
       cell: (row) =>
         row.has_payroll_deduction ? (
           <span className="text-caption text-ink-600">
-            {row.payroll_period_label ?? "Payroll chegirmasi"}
+            {row.payroll_period_label ?? "Oylikdan chegirma"}
           </span>
         ) : (
           <span className="text-caption text-off">yo‘q</span>
@@ -276,7 +289,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
     },
     {
       key: "actions",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <div className="flex flex-wrap justify-end gap-1">
           {row.status === "PENDING" && (
@@ -343,8 +356,8 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
           <div>
             <h2 className="text-sub text-ink">Avanslar</h2>
             <p className="text-caption text-ink-600">
-              Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan
-              bitta chegirma sifatida hisoblanadi.
+              Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Chegirma faqat tanlangan davr
+              bilan bitta chegirma sifatida hisoblanadi.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -357,7 +370,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
       ) : (
         <PageHeader
           title="Avanslar"
-          description="Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Payroll faqat tanlangan davr bilan bitta chegirma sifatida hisoblanadi."
+          description="Xodimlar avans so‘rovlari, tasdiqlash va to‘lanish. Oylik faqat tanlangan davr uchun bitta chegirma sifatida hisoblanadi."
           actions={
             <>
               <Button onClick={openCreate} type="button">
@@ -386,7 +399,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                   onChange={(event) =>
                     setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
                   }
-                  placeholder="Xodim, sabab yoki izoh"
+                  placeholder="Xodim, sabab yoki izoh…"
                   aria-label="Avanslarni qidirish"
                   className="pl-9"
                 />
@@ -493,7 +506,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
               <EmptyState
                 title="Avans topilmadi"
                 description="Filtrlarni o‘zgartirib ko‘ring yoki yangi avans yarating."
-                icon={<Wallet size={32} strokeWidth={1.75} />}
+                icon={<Wallet size={32} strokeWidth={1.75} aria-hidden="true" />}
                 action={
                   <Button onClick={() => setCreateOpen(true)}>
                     <Plus size={18} aria-hidden="true" /> Yangi avans
@@ -520,7 +533,11 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
         <div className="space-y-3">
           {!editing && (
             <>
-              <Field label="Xodim" htmlFor="advance-employee">
+              <Field
+                label="Xodim"
+                htmlFor="advance-employee"
+                error={errorField === "advance-employee" ? (formError ?? undefined) : undefined}
+              >
                 <Select
                   value={form.employee}
                   onChange={(event) => setForm({ ...form, employee: event.target.value })}
@@ -533,7 +550,11 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                   ))}
                 </Select>
               </Field>
-              <Field label="Filial" htmlFor="advance-form-branch">
+              <Field
+                label="Filial"
+                htmlFor="advance-form-branch"
+                error={errorField === "advance-form-branch" ? (formError ?? undefined) : undefined}
+              >
                 <Select
                   value={form.branch}
                   onChange={(event) => setForm({ ...form, branch: event.target.value })}
@@ -549,7 +570,11 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
             </>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Summa" htmlFor="advance-amount">
+            <Field
+              label="Summa"
+              htmlFor="advance-amount"
+              error={errorField === "advance-amount" ? (formError ?? undefined) : undefined}
+            >
               <Input
                 type="number"
                 min={0.01}
@@ -559,7 +584,11 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                 onChange={(event) => setForm({ ...form, amount: event.target.value })}
               />
             </Field>
-            <Field label="Sana" htmlFor="advance-form-date">
+            <Field
+              label="Sana"
+              htmlFor="advance-form-date"
+              error={errorField === "advance-form-date" ? (formError ?? undefined) : undefined}
+            >
               <Input
                 type="date"
                 value={form.advance_date}
@@ -571,10 +600,10 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
             <Input
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
-              placeholder="Avans sababi"
+              placeholder="Avans sababi…"
             />
           </Field>
-          {formError && (
+          {formError && !errorField && (
             <p
               role="alert"
               className="flex items-start gap-1.5 border-l-2 border-absent pl-2 text-label text-absent"
@@ -601,7 +630,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
         title={acting ? `${ACTION_LABELS[acting.action]}, ${acting.row.employee_name}` : ""}
         description={
           acting
-            ? `${acting.row.advance_date} · ${Number(acting.row.amount).toLocaleString("uz-UZ")} ${acting.row.currency}. ${CONFIRM_DESCRIPTIONS[acting.action]}`
+            ? `${formatDate(acting.row.advance_date)} · ${formatMoney(acting.row.amount, acting.row.currency)}. ${CONFIRM_DESCRIPTIONS[acting.action]}`
             : ""
         }
         confirmLabel={acting ? ACTION_LABELS[acting.action] : ""}
@@ -609,7 +638,7 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
       >
         {acting?.action === "mark-paid" && (
           <div className="space-y-1.5">
-            <Field label="Payroll davr (ixtiyoriy)" htmlFor="advance-payroll-period">
+            <Field label="Oylik davri (ixtiyoriy)" htmlFor="advance-payroll-period">
               <Select
                 value={payrollPeriodId}
                 onChange={(event) => setPayrollPeriodId(event.target.value)}
@@ -623,7 +652,9 @@ export function AdvancesPage({ embedded = false }: { embedded?: boolean } = {}) 
                 ))}
               </Select>
             </Field>
-            {periods.isPending && <p className="text-caption text-ink-600">Payroll davrlar…</p>}
+            {periods.isPending && (
+              <p className="text-caption text-ink-600">Oylik davrlari yuklanmoqda…</p>
+            )}
             {!periods.isPending && markPaidPeriods.length === 0 && (
               <p className="text-caption text-ink-600">
                 Shu filial, sana va valyutaga mos ochiq payroll davr topilmadi.

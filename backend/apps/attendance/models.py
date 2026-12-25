@@ -79,6 +79,20 @@ class AttendanceRecord(BaseModel):
         default=AttendanceRecordStatus.PENDING,
     )
     idempotency_key = models.CharField(max_length=64, unique=True)
+    # Manager-granted excuse for this day: these minutes are removed from the
+    # lateness that fines are calculated on (grace period still applies first).
+    excused_minutes = models.PositiveIntegerField(default=0)
+    # When the granted excuse window ends. Minutes worked after it are fined.
+    excused_until = models.DateTimeField(null=True, blank=True)
+    excuse_reason = models.TextField(blank=True)
+    excused_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="attendance_excuses",
+    )
+    excused_at = models.DateTimeField(null=True, blank=True)
     # Live location sharing while the employee is checked in. The employee turns
     # it on from the mini app; managers only see fresh pings on the online page.
     location_sharing = models.BooleanField(default=False)
@@ -109,6 +123,10 @@ class AttendanceRecord(BaseModel):
             models.CheckConstraint(
                 condition=Q(status__in=AttendanceRecordStatus.values),
                 name="attendance_record_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=Q(excused_minutes__lte=240),
+                name="attendance_excused_minutes_max",
             ),
         ]
         indexes = [
@@ -270,6 +288,73 @@ class AttendanceVerification(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.employee.full_name} {self.verification_status}"
+
+
+class ExcuseRequestStatus(models.TextChoices):
+    PENDING = "PENDING", "Kutilmoqda"
+    APPROVED = "APPROVED", "Tasdiqlangan"
+    REJECTED = "REJECTED", "Rad etilgan"
+    CANCELLED = "CANCELLED", "Bekor qilingan"
+
+
+class ExcuseRequest(BaseModel):
+    """Employee-initiated permission request for one work day.
+
+    An approved request removes its minutes from the lateness that fines are
+    calculated on; the manager never has to edit the attendance record by hand.
+    """
+
+    employee = models.ForeignKey(
+        "accounts.User", on_delete=models.PROTECT, related_name="excuse_requests"
+    )
+    branch = models.ForeignKey(
+        "branches.Branch", on_delete=models.PROTECT, related_name="excuse_requests"
+    )
+    work_date = models.DateField()
+    minutes = models.PositiveIntegerField()
+    reason = models.TextField()
+    status = models.CharField(
+        max_length=16, choices=ExcuseRequestStatus.choices, default=ExcuseRequestStatus.PENDING
+    )
+    reviewed_by = models.ForeignKey(
+        "accounts.User",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="reviewed_excuse_requests",
+    )
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    review_note = models.TextField(blank=True)
+
+    class Meta:
+        db_table = "attendance_excuse_request"
+        ordering = ["-work_date", "-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(minutes__gt=0) & Q(minutes__lte=240),
+                name="attendance_excuse_minutes_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(status__in=ExcuseRequestStatus.values),
+                name="attendance_excuse_status_valid",
+            ),
+            models.CheckConstraint(
+                condition=~Q(reason=""), name="attendance_excuse_reason_required"
+            ),
+            # At most one live request per employee and day (pending or approved).
+            models.UniqueConstraint(
+                fields=["employee", "work_date"],
+                condition=Q(status__in=["PENDING", "APPROVED"]),
+                name="attendance_one_active_excuse_per_day",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["branch", "status"], name="attendance_excuse_branch_idx"),
+            models.Index(fields=["employee", "work_date"], name="attendance_excuse_emp_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.employee_id} {self.work_date}: {self.minutes} min [{self.status}]"
 
 
 class BreakRecord(BaseModel):

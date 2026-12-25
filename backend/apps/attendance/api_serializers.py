@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.attendance.models import (
     AttendanceApproval,
+    ExcuseRequest,
 )
 from apps.attendance.serializers import (
     AttendanceEventSerializer,
@@ -78,6 +79,45 @@ class AttendanceRecordDetailSerializer(AttendanceRecordSerializer):
         )
 
 
+class ExcuseRequestSerializer(serializers.ModelSerializer):
+    """Read representation of an employee permission request."""
+
+    employee_name = serializers.CharField(source="employee.full_name", read_only=True)
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+    reviewed_by_name = serializers.CharField(source="reviewed_by.full_name", read_only=True)
+
+    class Meta:
+        model = ExcuseRequest
+        fields = (
+            "id",
+            "employee",
+            "employee_name",
+            "branch",
+            "branch_name",
+            "work_date",
+            "minutes",
+            "reason",
+            "status",
+            "reviewed_by_name",
+            "reviewed_at",
+            "review_note",
+            "created_at",
+        )
+        read_only_fields = fields
+
+
+class ExcuseRequestCreateSerializer(serializers.Serializer):
+    branch_id = serializers.UUIDField()
+    work_date = serializers.DateField()
+    minutes = serializers.IntegerField(min_value=1, max_value=240)
+    reason = serializers.CharField(max_length=2000)
+
+
+class ExcuseReviewSerializer(serializers.Serializer):
+    decision = serializers.ChoiceField(choices=["APPROVED", "REJECTED"])
+    note = serializers.CharField(required=False, allow_blank=True, default="")
+
+
 class AttendanceSummarySerializer(serializers.Serializer):
     has_record = serializers.BooleanField()
     record_id = serializers.UUIDField(allow_null=True)
@@ -92,6 +132,9 @@ class AttendanceSummarySerializer(serializers.Serializer):
     check_out_pending = serializers.BooleanField()
     worked_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     late_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
+    excused_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
+    excused_until = serializers.DateTimeField(allow_null=True)
+    fined_late_minutes = serializers.DecimalField(max_digits=10, decimal_places=2)
     active_break = BreakRecordSerializer(allow_null=True)
     branch_id = serializers.UUIDField(allow_null=True)
     branch_name = serializers.CharField(allow_null=True)

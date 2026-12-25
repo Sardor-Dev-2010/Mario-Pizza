@@ -1,4 +1,6 @@
-"""Notification API views: list, read state and preferences."""
+"""Notification API views: list, read state, preferences and file delivery."""
+
+import base64
 
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -13,6 +15,7 @@ from apps.notifications.api_serializers import (
     NotificationSerializer,
     UnreadCountSerializer,
 )
+from apps.notifications.documents import MAX_DOCUMENT_BYTES, send_document_to_chat
 from apps.notifications.models import (
     Notification,
     NotificationChannel,
@@ -116,3 +119,54 @@ class PreferenceUpdateView(APIView):
         )
         pref = NotificationPreference.objects.get(user=request.user, channel=channel)
         return Response(NotificationPreferenceSerializer(pref).data)
+
+
+class TelegramFileInputSerializer(serializers.Serializer):
+    """A generated workbook, base64 encoded, for the user's own chat."""
+
+    filename = serializers.CharField(max_length=120)
+    content_base64 = serializers.CharField(max_length=8_000_000)
+
+    def validate_filename(self, value: str) -> str:
+        if not value.endswith(".xlsx"):
+            raise serializers.ValidationError("Faqat .xlsx fayl yuboriladi.")
+        return value
+
+
+class SendFileToTelegramView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(
+        request=TelegramFileInputSerializer,
+        responses={200: None},
+        description=(
+            "Send a generated Excel report to the authenticated user's own Telegram chat. "
+            "Used when a WebView blocks file downloads."
+        ),
+    )
+    def post(self, request):
+        serializer = TelegramFileInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not request.user.telegram_id:
+            return Response(
+                {"detail": "Telegram hisobi ulanmagan. Profil bo‘limida bog‘lang."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        try:
+            content = base64.b64decode(serializer.validated_data["content_base64"], validate=True)
+        except Exception as exc:  # noqa: BLE001 - malformed client payload
+            raise serializers.ValidationError({"content_base64": "Fayl buzuq."}) from exc
+        if len(content) > MAX_DOCUMENT_BYTES:
+            raise serializers.ValidationError({"content_base64": "Fayl juda katta."})
+        try:
+            message_id = send_document_to_chat(
+                chat_id=request.user.telegram_id,
+                filename=serializer.validated_data["filename"],
+                content=content,
+            )
+        except Exception:  # noqa: BLE001 - never leak the Telegram payload
+            return Response(
+                {"detail": "Telegramga yuborilmadi. Botni bloklamaganingizni tekshiring."},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+        return Response({"sent": True, "message_id": message_id}, status=status.HTTP_200_OK)

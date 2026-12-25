@@ -26,23 +26,23 @@ export function LegalText({ text }: { text: string }) {
         if (!value) return null;
         if (value.startsWith("### ")) {
           return (
-            <h5 key={index} className="pt-2 text-label font-semibold text-ink">
+            <h4 key={index} className="pt-2 text-label font-semibold text-ink">
               {value.slice(4)}
-            </h5>
+            </h4>
           );
         }
         if (value.startsWith("## ")) {
           return (
-            <h4 key={index} className="pt-2 text-label font-semibold text-ink">
+            <h3 key={index} className="pt-2 text-label font-semibold text-ink">
               {value.slice(3)}
-            </h4>
+            </h3>
           );
         }
         if (value.startsWith("# ")) {
           return (
-            <h3 key={index} className="text-sub text-ink">
+            <h2 key={index} className="text-sub text-ink">
               {value.slice(2)}
-            </h3>
+            </h2>
           );
         }
         if (/^[-*] /.test(value)) {

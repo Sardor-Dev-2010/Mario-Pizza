@@ -57,13 +57,19 @@ function Section({
   );
 }
 
+export type HistorySectionKey = "attendance" | "shifts" | "breaks" | "productivity" | "activity";
+
 export function EmployeeHistorySections({
   employeeId,
   params,
+  only,
 }: {
   employeeId: string;
   params: EmployeeHistoryParams;
+  /**Render a single section (detail tabs) or all of them (legacy view).*/
+  only?: HistorySectionKey[];
 }) {
+  const show = (key: HistorySectionKey) => !only || only.includes(key);
   const attendance = useEmployeeAttendance(employeeId, params);
   const shifts = useEmployeeShifts(employeeId, params);
   const breaks = useEmployeeBreaks(employeeId, params);
@@ -129,7 +135,7 @@ export function EmployeeHistorySections({
       header: "Holat",
       cell: (row) => (
         <StatusBadge
-          tone={row.status === "SCHEDULED" ? "info" : row.status === "CANCELLED" ? "off" : "off"}
+          tone={row.status === "SCHEDULED" ? "info" : "off"}
           icon={
             row.status === "SCHEDULED" ? (
               <CalendarClock size={14} aria-hidden="true" />
@@ -206,120 +212,134 @@ export function EmployeeHistorySections({
 
   return (
     <div className="space-y-4">
-      <Section
-        title="Davomat tarixi"
-        icon={<History size={18} />}
-        count={attendance.data?.results.length}
-      >
-        {attendance.isError && (
-          <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />
-        )}
-        {!attendance.isError && (
-          <DataTable
-            bare
-            loading={attendance.isLoading}
-            columns={attendanceColumns}
-            rows={attendance.data?.results ?? []}
-            caption="Davomat tarixi"
-            empty={
-              <EmptyState title="Davomat yo‘q" description="Tanlangan davrda yozuv topilmadi." />
-            }
-          />
-        )}
-      </Section>
+      {show("attendance") && (
+        <Section
+          title="Davomat tarixi"
+          icon={<History size={18} aria-hidden="true" />}
+          count={attendance.data?.results.length}
+        >
+          {attendance.isError && (
+            <ErrorState error={attendance.error} onRetry={() => void attendance.refetch()} />
+          )}
+          {!attendance.isError && (
+            <DataTable
+              bare
+              loading={attendance.isLoading}
+              columns={attendanceColumns}
+              rows={attendance.data?.results ?? []}
+              caption="Davomat tarixi"
+              empty={
+                <EmptyState title="Davomat yo‘q" description="Tanlangan davrda yozuv topilmadi." />
+              }
+            />
+          )}
+        </Section>
+      )}
 
-      <Section
-        title="Smenalar tarixi"
-        icon={<Timer size={18} />}
-        count={shifts.data?.results.length}
-      >
-        {shifts.isError && (
-          <ErrorState error={shifts.error} onRetry={() => void shifts.refetch()} />
-        )}
-        {!shifts.isError && (
-          <DataTable
-            bare
-            loading={shifts.isLoading}
-            columns={shiftColumns}
-            rows={shifts.data?.results ?? []}
-            caption="Smenalar tarixi"
-            empty={
-              <EmptyState title="Smena yo‘q" description="Tanlangan davrda smena topilmadi." />
-            }
-          />
-        )}
-      </Section>
+      {show("shifts") && (
+        <Section
+          title="Smenalar tarixi"
+          icon={<Timer size={18} aria-hidden="true" />}
+          count={shifts.data?.results.length}
+        >
+          {shifts.isError && (
+            <ErrorState error={shifts.error} onRetry={() => void shifts.refetch()} />
+          )}
+          {!shifts.isError && (
+            <DataTable
+              bare
+              loading={shifts.isLoading}
+              columns={shiftColumns}
+              rows={shifts.data?.results ?? []}
+              caption="Smenalar tarixi"
+              empty={
+                <EmptyState title="Smena yo‘q" description="Tanlangan davrda smena topilmadi." />
+              }
+            />
+          )}
+        </Section>
+      )}
 
-      <Section
-        title="Tanaffuslar tarixi"
-        icon={<Coffee size={18} />}
-        count={breaks.data?.results.length}
-      >
-        {breaks.isError && (
-          <ErrorState error={breaks.error} onRetry={() => void breaks.refetch()} />
-        )}
-        {!breaks.isError && (
-          <DataTable
-            bare
-            loading={breaks.isLoading}
-            columns={breakColumns}
-            rows={breaks.data?.results ?? []}
-            caption="Tanaffuslar tarixi"
-            empty={
-              <EmptyState
-                title="Tanaffus yo‘q"
-                description="Tanlangan davrda tanaffus yozilmagan."
-              />
-            }
-          />
-        )}
-      </Section>
+      {show("breaks") && (
+        <Section
+          title="Tanaffuslar tarixi"
+          icon={<Coffee size={18} aria-hidden="true" />}
+          count={breaks.data?.results.length}
+        >
+          {breaks.isError && (
+            <ErrorState error={breaks.error} onRetry={() => void breaks.refetch()} />
+          )}
+          {!breaks.isError && (
+            <DataTable
+              bare
+              loading={breaks.isLoading}
+              columns={breakColumns}
+              rows={breaks.data?.results ?? []}
+              caption="Tanaffuslar tarixi"
+              empty={
+                <EmptyState
+                  title="Tanaffus yo‘q"
+                  description="Tanlangan davrda tanaffus yozilmagan."
+                />
+              }
+            />
+          )}
+        </Section>
+      )}
 
-      <Section
-        title="Unumdorlik"
-        icon={<Gauge size={18} />}
-        count={productivity.data?.results.length}
-      >
-        {productivity.isError && (
-          <ErrorState error={productivity.error} onRetry={() => void productivity.refetch()} />
-        )}
-        {!productivity.isError && (
-          <DataTable
-            bare
-            loading={productivity.isLoading}
-            columns={productivityColumns}
-            rows={productivity.data?.results ?? []}
-            caption="Unumdorlik ko‘rsatkichlari"
-            empty={
-              <EmptyState
-                title="Ko‘rsatkich yo‘q"
-                description="Bu davrda hisoblangan natija mavjud emas."
-              />
-            }
-          />
-        )}
-      </Section>
+      {show("productivity") && (
+        <Section
+          title="Unumdorlik"
+          icon={<Gauge size={18} aria-hidden="true" />}
+          count={productivity.data?.results.length}
+        >
+          {productivity.isError && (
+            <ErrorState error={productivity.error} onRetry={() => void productivity.refetch()} />
+          )}
+          {!productivity.isError && (
+            <DataTable
+              bare
+              loading={productivity.isLoading}
+              columns={productivityColumns}
+              rows={productivity.data?.results ?? []}
+              caption="Unumdorlik ko‘rsatkichlari"
+              empty={
+                <EmptyState
+                  title="Ko‘rsatkich yo‘q"
+                  description="Bu davrda hisoblangan natija mavjud emas."
+                />
+              }
+            />
+          )}
+        </Section>
+      )}
 
-      <Section title="Faoliyat vaqti" icon={<Activity size={18} />} count={activity.data?.length}>
-        {activity.isError && (
-          <ErrorState error={activity.error} onRetry={() => void activity.refetch()} />
-        )}
-        {!activity.isError && (
-          <DataTable
-            bare
-            loading={activity.isLoading}
-            columns={activityColumns}
-            rows={(activity.data ?? []).map((item, index) => ({
-              id: `${item.type}-${index}`,
-              ...item,
-            }))}
-            caption="Faoliyat vaqti"
-            empty={
-              <EmptyState title="Hodisa yo‘q" description="Hali kuzatiladigan faoliyat yo‘q." />
-            }
-          />
-        )}
-      </Section>
+      {show("activity") && (
+        <Section
+          title="Faoliyat vaqti"
+          icon={<Activity size={18} aria-hidden="true" />}
+          count={activity.data?.length}
+        >
+          {activity.isError && (
+            <ErrorState error={activity.error} onRetry={() => void activity.refetch()} />
+          )}
+          {!activity.isError && (
+            <DataTable
+              bare
+              loading={activity.isLoading}
+              columns={activityColumns}
+              rows={(activity.data ?? []).map((item, index) => ({
+                id: `${item.type}-${index}`,
+                ...item,
+              }))}
+              caption="Faoliyat vaqti"
+              empty={
+                <EmptyState title="Hodisa yo‘q" description="Hali kuzatiladigan faoliyat yo‘q." />
+              }
+            />
+          )}
+        </Section>
+      )}
     </div>
   );
 }

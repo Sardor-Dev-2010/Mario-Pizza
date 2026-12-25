@@ -83,7 +83,7 @@ export function EmployeeEditDialog({
         </Field>
         <p className="flex items-start gap-2 rounded-input bg-mist p-3 text-caption text-ink-600">
           <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-          Rol va ruxsatlar faqat administrator tomonidan boshqariladi.
+          Rol va ruxsatlar faqat biznes egasi tomonidan boshqariladi.
         </p>
         <DialogFooter className="mt-0">
           <Button type="button" variant="secondary" onClick={onClose}>
@@ -146,7 +146,7 @@ export function EmployeeStatusDialog({
           <Input
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Masalan: ta’til yoki ichki o‘tkazish"
+            placeholder="Masalan: ta’til yoki ichki o‘tkazish…"
           />
         </Field>
       </div>

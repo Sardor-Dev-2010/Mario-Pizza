@@ -159,7 +159,7 @@ export function DepartmentsPage() {
             aria-hidden="true"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-input bg-mist text-brand-600"
           >
-            <Building2 size={16} />
+            <Building2 size={16} aria-hidden="true" />
           </span>
           <div className="min-w-0">
             <span className="block truncate font-semibold text-ink">{row.name}</span>
@@ -196,7 +196,7 @@ export function DepartmentsPage() {
     },
     {
       key: "actions",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <div className="flex justify-end gap-1">
           <Button variant="ghost" size="sm" onClick={() => openEdit(row)}>
@@ -233,23 +233,25 @@ export function DepartmentsPage() {
       />
 
       <div className="space-y-3 rounded-card border border-fog bg-white p-4 shadow-1">
-        <div className="relative">
+        <div>
           <Label htmlFor="department-search">Qidirish</Label>
-          <Search
-            size={16}
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-[36px] text-ink-500"
-          />
-          <Input
-            id="department-search"
-            value={params.search ?? ""}
-            onChange={(event) =>
-              setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
-            }
-            placeholder="Bo‘lim nomi yoki tavsifi"
-            className="pl-9"
-            aria-label="Bo‘lim qidirish"
-          />
+          <div className="relative">
+            <Search
+              size={16}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
+            />
+            <Input
+              id="department-search"
+              value={params.search ?? ""}
+              onChange={(event) =>
+                setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
+              }
+              placeholder="Bo‘lim nomi yoki tavsifi…"
+              className="pl-9"
+              aria-label="Bo‘lim qidirish"
+            />
+          </div>
         </div>
         <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_auto_auto]">
           <Field label="Filial bo‘yicha" htmlFor="department-branch">
@@ -320,7 +322,7 @@ export function DepartmentsPage() {
               <EmptyState
                 title="Bo‘lim topilmadi"
                 description="Qidiruv yoki filtrlarni o‘zgartirib ko‘ring yoki yangi bo‘lim yarating."
-                icon={<Building2 size={32} strokeWidth={1.75} />}
+                icon={<Building2 size={32} strokeWidth={1.75} aria-hidden="true" />}
               />
             }
           />
@@ -352,14 +354,14 @@ export function DepartmentsPage() {
             <Input
               value={form.name}
               onChange={(event) => setForm({ ...form, name: event.target.value })}
-              placeholder="Masalan: Kechki smena"
+              placeholder="Masalan: Kechki smena…"
             />
           </Field>
           <Field label="Tavsif" htmlFor="department-description" hint="Ixtiyoriy.">
             <Input
               value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })}
-              placeholder="Ixtiyoriy tavsif"
+              placeholder="Ixtiyoriy tavsif…"
             />
           </Field>
           <Field

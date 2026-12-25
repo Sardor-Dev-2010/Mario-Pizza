@@ -109,3 +109,28 @@ def complete_first_login(*, user: User, new_password: str, confirm_password: str
         ]
     )
     return user
+
+
+@transaction.atomic
+def change_password(
+    *, user: User, current_password: str, new_password: str, confirm_password: str
+) -> User:
+    """Self-service password change for an authenticated user."""
+    if not user.check_password(current_password):
+        raise ValidationError("Joriy parol noto‘g‘ri.")
+    if new_password == current_password:
+        raise ValidationError("Yangi parol joriy paroldan farq qilishi kerak.")
+    validate_new_password(new_password, confirm_password)
+    user.set_password(new_password)
+    user.must_change_password = False
+    user.temporary_password_expires_at = None
+    user.password_version = (user.password_version or 0) + 1
+    user.save(
+        update_fields=[
+            "password",
+            "must_change_password",
+            "temporary_password_expires_at",
+            "password_version",
+        ]
+    )
+    return user

@@ -209,3 +209,64 @@ export function useUpdatePolicy() {
     onError: (error) => toast.error(errorMessage(error)),
   });
 }
+
+export const penaltyRuleKeys = {
+  all: ["compensation", "penalty-rules"] as const,
+  list: (branchId?: string) => ["compensation", "penalty-rules", branchId] as const,
+};
+
+export function usePenaltyRules(branchId?: string) {
+  return useQuery({
+    queryKey: penaltyRuleKeys.list(branchId),
+    queryFn: () => compensationApi.penaltyRules(branchId),
+    enabled: Boolean(branchId),
+  });
+}
+
+export function useCreatePenaltyRule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      branchId,
+      payload,
+    }: {
+      branchId: string;
+      payload: Parameters<typeof compensationApi.createPenaltyRule>[1];
+    }) => compensationApi.createPenaltyRule(branchId, payload),
+    onSuccess: () => {
+      toast.success("Jarima shabloni qo‘shildi");
+      void client.invalidateQueries({ queryKey: penaltyRuleKeys.all });
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useUpdatePenaltyRule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: Parameters<typeof compensationApi.updatePenaltyRule>[1];
+    }) => compensationApi.updatePenaltyRule(id, payload),
+    onSuccess: () => {
+      toast.success("Jarima shabloni yangilandi");
+      void client.invalidateQueries({ queryKey: penaltyRuleKeys.all });
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useDeletePenaltyRule() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => compensationApi.deletePenaltyRule(id),
+    onSuccess: () => {
+      toast.success("Jarima shabloni o‘chirildi");
+      void client.invalidateQueries({ queryKey: penaltyRuleKeys.all });
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}

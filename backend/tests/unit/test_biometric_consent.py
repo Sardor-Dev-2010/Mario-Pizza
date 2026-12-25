@@ -22,6 +22,12 @@ pytestmark = pytest.mark.django_db
 CONSENT_PATH = Path(__file__).resolve().parents[3] / "docs/legal/BIOMETRIC_CONSENT_UZ.md"
 
 
+@pytest.fixture(autouse=True)
+def mock_face_adapter(settings):
+    settings.FACE_VERIFICATION_ADAPTER = "mock"
+    settings.FACE_VERIFICATION_ALLOW_MOCK = True
+
+
 @pytest.fixture
 def employee() -> User:
     return User.objects.create_user(

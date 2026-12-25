@@ -48,10 +48,7 @@ export function AnalyticsOverviewPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Analitika"
-        description="Real operatsion ma’lumotlardan hisoblangan ko‘rsatkichlar."
-      />
+      <PageHeader title="Analitika" description="Hisoblar ishdagi yozuvlardan chiqadi." />
       <AnalyticsFilters params={filters} onChange={setFilters} />
 
       {overview.isLoading && <AnalyticsLoading cards={4} charts={1} />}
@@ -60,7 +57,7 @@ export function AnalyticsOverviewPage() {
       )}
       {overview.data && (
         <>
-          <PageSection title="Xodimlar" description="Jamoa hajmi va faolligi.">
+          <PageSection title="Xodimlar" description="Necha kishi ishlaydi va kim faol.">
             <div className="grid grid-cols-2 gap-3">
               <StatCard
                 label="Jami xodimlar"

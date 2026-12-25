@@ -9,10 +9,10 @@ import { DAY_OFF_STATUS_LABELS } from "./dayOffLabels";
 
 export function DayOffStatusBadge({ status }: { status: DayOffStatus }) {
   const config = {
-    PENDING: { tone: "off" as const, icon: <Clock3 size={14} /> },
-    APPROVED: { tone: "present" as const, icon: <CheckCircle2 size={14} /> },
-    REJECTED: { tone: "absent" as const, icon: <XCircle size={14} /> },
-    CANCELLED: { tone: "info" as const, icon: <AlertCircle size={14} /> },
+    PENDING: { tone: "off" as const, icon: <Clock3 size={14} aria-hidden="true" /> },
+    APPROVED: { tone: "present" as const, icon: <CheckCircle2 size={14} aria-hidden="true" /> },
+    REJECTED: { tone: "absent" as const, icon: <XCircle size={14} aria-hidden="true" /> },
+    CANCELLED: { tone: "info" as const, icon: <AlertCircle size={14} aria-hidden="true" /> },
   }[status];
   return (
     <StatusBadge tone={config.tone} icon={config.icon}>

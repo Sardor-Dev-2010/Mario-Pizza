@@ -22,6 +22,42 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 3
 
+APPROVAL_ACTION_TYPES = {"ATTENDANCE_EVENT", "EXCUSE_REQUEST", "DAY_OFF"}
+
+
+def action_keyboard(notification: Notification) -> InlineKeyboardMarkup | None:
+    """Inline buttons for a delivered notification: approval decision + read state."""
+    rows: list[list[InlineKeyboardButton]] = []
+    if notification.action_type in APPROVAL_ACTION_TYPES and notification.action_object_id:
+        kind = {
+            "ATTENDANCE_EVENT": "event",
+            "EXCUSE_REQUEST": "excuse",
+            "DAY_OFF": "dayoff",
+        }[notification.action_type]
+        object_id = notification.action_object_id
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text="✅ Tasdiqlash",
+                    callback_data=f"appr:{kind}:{object_id}:APPROVED",
+                ),
+                InlineKeyboardButton(
+                    text="❌ Rad etish",
+                    callback_data=f"appr:{kind}:{object_id}:REJECTED",
+                ),
+            ]
+        )
+    if not notification.read_at:
+        rows.append(
+            [
+                InlineKeyboardButton(
+                    text="✅ O‘qilgan deb belgilash",
+                    callback_data=f"notifread:{notification.pk}",
+                )
+            ]
+        )
+    return InlineKeyboardMarkup(inline_keyboard=rows) if rows else None
+
 
 def _category(exc: Exception) -> str:
     if isinstance(exc, TelegramForbiddenError):
@@ -66,20 +102,7 @@ def deliver_notification(self, notification_id: str):
     text = f"{notification.title}\n{notification.body}".strip()
     if notification.read_at:
         text = f"{text}\n\n✅ O‘qilgan"
-    markup = (
-        InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text="✅ O‘qilgan deb belgilash",
-                        callback_data=f"notifread:{notification.pk}",
-                    )
-                ]
-            ]
-        )
-        if not notification.read_at
-        else None
-    )
+    markup = action_keyboard(notification)
 
     async def _send() -> int:
         bot = Bot(token=token)

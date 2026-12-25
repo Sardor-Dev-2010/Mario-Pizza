@@ -77,6 +77,16 @@ class EmploymentStatus(models.TextChoices):
     TERMINATED = "TERMINATED", "Ishdan chiqarilgan"
 
 
+class WorkScheduleType(models.TextChoices):
+    """Onboarding shift pattern (reference: Ish vaqti turlari)."""
+
+    STANDARD = "STANDARD", "Oddatiy ish vaqti"
+    SPECIAL = "SPECIAL", "Maxsus ish vaqti"
+    FLEXIBLE = "FLEXIBLE", "Erkin ish vaqti"
+    SHIFT = "SHIFT", "Smena asosida"
+    CYCLE = "CYCLE", "Sikl asosida"
+
+
 class EmployeeProfile(BaseModel):
     user = models.OneToOneField(
         "accounts.User",
@@ -89,6 +99,26 @@ class EmployeeProfile(BaseModel):
     phone = models.CharField(max_length=32, blank=True)
     additional_phone = models.CharField(max_length=32, blank=True)
     birth_date = models.DateField(null=True, blank=True)
+    # Onboarding details from the reference employee-creation form.
+    avatar_preset = models.CharField(max_length=24, blank=True)
+    # 256px JPEG data URL (~15 KB): small enough to travel with the profile JSON,
+    # so no media volume or nginx route is needed on any deployment.
+    avatar_data = models.TextField(blank=True)
+    employee_id_number = models.CharField(max_length=64, blank=True)
+    workplace = models.CharField(max_length=255, blank=True)
+    work_schedule_type = models.CharField(
+        max_length=16, choices=WorkScheduleType.choices, default=WorkScheduleType.STANDARD
+    )
+    lunch_break = models.CharField(max_length=16, blank=True)
+    penalty_bonus_template = models.CharField(max_length=32, blank=True)
+    rest_day_pay_enabled = models.BooleanField(default=False)
+    # Commission-based staff (e.g. waiters earning a share of branch revenue).
+    # When set, no salary deductions/fines are applied for rest days or leaving
+    # the premises. The percentage is recorded for payroll revenue-share output.
+    commission_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    # Couriers work on the road all day: their check-in/out is auto-approved
+    # even when GPS is outside the branch geofence.
+    is_courier = models.BooleanField(default=False)
     # Default working pattern captured at onboarding; scheduling builds shifts from it.
     work_start = models.TimeField(null=True, blank=True)
     work_end = models.TimeField(null=True, blank=True)

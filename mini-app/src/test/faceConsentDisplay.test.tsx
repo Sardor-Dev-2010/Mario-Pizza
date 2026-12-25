@@ -58,7 +58,7 @@ describe("face consent document", () => {
 
   it("shows a human-readable status instead of NOT_RUN", async () => {
     renderWithProviders(<FaceEnrollmentPage />, { route: "/employee/face" });
-    expect(await screen.findByText("Holat: Tekshirilmagan")).toBeInTheDocument();
+    expect(await screen.findByText("Holat: O‘tkazilmagan")).toBeInTheDocument();
     expect(screen.queryByText(/NOT_RUN/)).not.toBeInTheDocument();
   });
 

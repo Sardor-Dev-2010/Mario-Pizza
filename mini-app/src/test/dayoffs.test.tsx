@@ -69,7 +69,7 @@ describe("day-offs management page", () => {
   it("renders scoped requests with employee, dates, type and status", async () => {
     renderWithProviders(<DayOffsPage />, { route: "/owner/day-offs" });
     expect(await screen.findAllByText("Aziz Karimov")).not.toHaveLength(0);
-    expect(screen.getAllByText("2026-12-20 dan 2026-12-22 gacha").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("20.12.2026 dan 22.12.2026 gacha").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Pullik ta‘til").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Kutilmoqda").length).toBeGreaterThan(0);
     expect(dayOffsApi.list).toHaveBeenCalled();
@@ -214,7 +214,7 @@ describe("my day-offs page", () => {
   it("lists the employee‘s own requests with status", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    expect(await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha")).not.toHaveLength(0);
+    expect(await screen.findAllByText("20.12.2026 dan 22.12.2026 gacha")).not.toHaveLength(0);
     expect(screen.getAllByText("Kutilmoqda").length).toBeGreaterThan(0);
     // Employee view never offers review controls.
     expect(screen.queryByRole("button", { name: "Tasdiqlash" })).toBeNull();
@@ -224,7 +224,7 @@ describe("my day-offs page", () => {
   it("validates dates before submitting a self request", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
+    await screen.findAllByText("20.12.2026 dan 22.12.2026 gacha");
     fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.click(screen.getByRole("button", { name: "Yuborish" }));
     expect(await screen.findByText("Boshlanish va tugash sanalari majburiy.")).toBeInTheDocument();
@@ -235,7 +235,7 @@ describe("my day-offs page", () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     vi.mocked(dayOffsApi.create).mockResolvedValue(REQUEST as never);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
+    await screen.findAllByText("20.12.2026 dan 22.12.2026 gacha");
     fireEvent.click(screen.getByRole("button", { name: /Yangi so‘rov/ }));
     fireEvent.change(screen.getByLabelText("Boshlanish"), { target: { value: "2026-12-28" } });
     fireEvent.change(screen.getByLabelText("Tugash"), { target: { value: "2026-12-29" } });
@@ -251,7 +251,7 @@ describe("my day-offs page", () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     vi.mocked(dayOffsApi.act).mockResolvedValue({ ...REQUEST, status: "CANCELLED" } as never);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
+    await screen.findAllByText("20.12.2026 dan 22.12.2026 gacha");
     fireEvent.click(screen.getAllByRole("button", { name: "Bekor qilish" })[0]);
     expect(await screen.findByText("So‘rovni bekor qilish")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ha, bekor qilish" }));
@@ -269,7 +269,7 @@ describe("my day-offs page", () => {
   it("filters own requests by status", async () => {
     authenticate({ role: "EMPLOYEE" }, ["b-1"]);
     renderWithProviders(<MyDayOffsPage />, { route: "/employee/day-offs" });
-    await screen.findAllByText("2026-12-20 dan 2026-12-22 gacha");
+    await screen.findAllByText("20.12.2026 dan 22.12.2026 gacha");
     fireEvent.change(screen.getByLabelText("Holat"), { target: { value: "APPROVED" } });
     await waitFor(() =>
       expect(dayOffsApi.list).toHaveBeenCalledWith(expect.objectContaining({ status: "APPROVED" })),

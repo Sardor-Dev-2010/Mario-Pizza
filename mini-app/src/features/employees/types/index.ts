@@ -43,6 +43,8 @@ export interface EmployeeProfileData {
   telegram_connected: boolean;
   email: string | null;
   role: UserRole;
+  branch_id?: string | null;
+  branch_name?: string;
   is_active: boolean;
   date_joined: string;
   profile: {
@@ -53,6 +55,9 @@ export interface EmployeeProfileData {
     additional_phone: string;
     birth_date: string | null;
     employment_status: EmploymentStatus;
+    avatar_data?: string;
+    commission_percent?: string | null;
+    is_courier?: boolean;
   };
   memberships: {
     id: string;

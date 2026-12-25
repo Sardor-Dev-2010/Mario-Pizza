@@ -19,7 +19,7 @@ export function TodayAttendance({ rows }: { rows: TeamDay[] }) {
           </span>
           <div className="min-w-0">
             <h2 className="text-sub text-ink">Bugungi davomat</h2>
-            <p className="text-caption text-ink-600">Filial bo‘yicha real vaqtdagi holat.</p>
+            <p className="text-caption text-ink-600">Kim ishda, kim kelmadi: hozirgi holat.</p>
           </div>
         </div>
         <span className="inline-flex min-h-8 items-center gap-1.5 rounded-pill bg-mist px-3 text-label text-ink-600">

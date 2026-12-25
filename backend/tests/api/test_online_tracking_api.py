@@ -101,3 +101,31 @@ def test_online_tracking_hides_other_days(api_client, owner, employee, branch):
     response = api_client.get("/api/v1/attendance/online/")
     assert response.status_code == 200
     assert response.json()["rows"] == []
+
+
+def test_scheduled_employee_without_record_appears(api_client, owner, employee, branch):
+    """A scheduled shift today shows up even before any attendance record exists."""
+    from datetime import date
+
+    from apps.scheduling.models import MonthlySchedule, Shift, ShiftStatus
+
+    schedule = MonthlySchedule.objects.create(
+        branch=branch,
+        month=date(timezone.now().year, timezone.now().month, 1),
+        created_by=owner,
+    )
+    Shift.objects.create(
+        schedule=schedule,
+        employee=employee,
+        start=timezone.now().replace(hour=9, minute=0, second=0, microsecond=0),
+        end=timezone.now().replace(hour=18, minute=0, second=0, microsecond=0),
+        status=ShiftStatus.SCHEDULED,
+    )
+    api_client.force_authenticate(owner)
+
+    response = api_client.get("/api/v1/attendance/online/")
+
+    assert response.status_code == 200
+    row = next(r for r in response.data["rows"] if r["employee_id"] == str(employee.pk))
+    assert row["session_status"] == "NO_RECORD"
+    assert row["latest_event"] is None

@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttendanceHistory } from "@/features/attendance/components/AttendanceHistory";
 import { CheckInPanel } from "@/features/attendance/components/CheckInPanel";
+import { faceApi } from "@/services/api/faceverification";
 import {
   useAttendanceRecords,
   useCheckIn,
@@ -51,7 +52,8 @@ vi.mock("@/features/attendance/hooks/useAttendance", () => ({
 
 vi.mock("@/services/api/faceverification", () => ({
   faceApi: {
-    getConsent: vi.fn().mockResolvedValue({ consent_status: "GRANTED", consent_active: true }),
+    getConsent: vi.fn().mockResolvedValue({ consent_status: "NOT_GIVEN", consent_active: false }),
+    getEnrollment: vi.fn().mockResolvedValue({ status: "NOT_ENROLLED", has_template: false }),
     verify: vi.fn().mockResolvedValue({ status: "VERIFIED", reason: "" }),
   },
 }));
@@ -79,7 +81,7 @@ beforeEach(() => {
 });
 
 describe("check-in panel", () => {
-  it("requires explicit confirmation and an employee face scan before check-in", async () => {
+  it("submits check-in immediately with GPS so work starts without manager approval", async () => {
     const mutateAsync = vi.fn().mockResolvedValue({ event: { id: "event-1" } });
     vi.mocked(useCheckIn).mockReturnValue({
       mutateAsync,
@@ -89,15 +91,8 @@ describe("check-in panel", () => {
       <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Keldim/i }));
-    await waitFor(() => expect(locate).toHaveBeenCalled());
-    expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(mutateAsync).not.toHaveBeenCalled();
-
-    // `Yuborish` is intentionally absent for check-in: explicit GPS confirmation alone
-    // cannot submit; the employee must scan their own face.
-    expect(screen.queryByRole("button", { name: /^Yuborish$/i })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Yuzni skanerlash" }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(mutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         branch_id: "b-1",
@@ -106,6 +101,7 @@ describe("check-in panel", () => {
         gps_accuracy_meters: 25,
       }),
     );
+    expect(await screen.findByText(/Ish boshlandi/i)).toBeInTheDocument();
   });
 
   it("rounds raw GPS precision to the backend's six decimals", async () => {
@@ -123,8 +119,6 @@ describe("check-in panel", () => {
       <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Keldim/i }));
-    await waitFor(() => expect(locate).toHaveBeenCalled());
-    fireEvent.click(await screen.findByRole("button", { name: "Yuzni skanerlash" }));
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
     expect(mutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -133,6 +127,37 @@ describe("check-in panel", () => {
         gps_accuracy_meters: 13,
       }),
     );
+  });
+
+  it("offers face verification alongside GPS when the employee is enrolled", async () => {
+    vi.mocked(faceApi.getConsent).mockResolvedValue({
+      consent_status: "GRANTED",
+      consent_active: true,
+    } as never);
+    vi.mocked(faceApi.getEnrollment).mockResolvedValue({
+      status: "VERIFIED",
+      has_template: true,
+    } as never);
+    const mutateAsync = vi.fn().mockResolvedValue({ event: { id: "event-9" } });
+    vi.mocked(useCheckIn).mockReturnValue({
+      mutateAsync,
+      isPending: false,
+    } as unknown as ReturnType<typeof useCheckIn>);
+    vi.mocked(faceApi.verify).mockResolvedValue({
+      status: "INCONCLUSIVE",
+      reason: "Yuz mos kelmadi.",
+    } as never);
+
+    renderWithProviders(
+      <CheckInPanel mode="in" branchId="b-1" attendanceId={null} branchName="Toshkent" />,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    fireEvent.click(screen.getByRole("button", { name: /Keldim/i }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1));
+    const scan = await screen.findByRole("button", { name: "Yuzni skanerlash" });
+    fireEvent.click(scan);
+    await waitFor(() => expect(faceApi.verify).toHaveBeenCalledWith("event-9", "employee-frame"));
+    expect(await screen.findByText("Yuz mos kelmadi.")).toBeInTheDocument();
   });
 
   it("disables submission while a mutation is pending", () => {
@@ -152,15 +177,15 @@ describe("check-in panel", () => {
     } as unknown as ReturnType<typeof useCheckIn>);
     renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Qo‘lda tekshiruvni so‘rash" }));
+    fireEvent.click(screen.getByRole("button", { name: /Keldim/i }));
 
     expect(await screen.findByText(/Kelish yozuvi yuborilmadi/i)).toBeInTheDocument();
   });
 
-  it("shows a pending-approval state and does not allow resubmission", () => {
+  it("shows a location-review state for out-of-geofence checks and blocks resubmission", () => {
     renderWithProviders(<CheckInPanel mode="in" branchId="b-1" attendanceId={null} pending />);
-    expect(screen.getAllByText(/Tasdiqlash kutilmoqda/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("button", { name: /Tasdiqlash kutilmoqda/i })).toBeDisabled();
+    expect(screen.getAllByText(/Joylashuv tekshirilmoqda/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: /Joylashuv tekshirilmoqda/i })).toBeDisabled();
   });
 
   it("paginates attendance history without a period filter", async () => {

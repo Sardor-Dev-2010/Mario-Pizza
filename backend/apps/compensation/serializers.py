@@ -8,6 +8,7 @@ from apps.compensation.models import (
     CompensationPolicy,
     PayrollPeriod,
     PayrollRecord,
+    PenaltyRule,
     SalaryProfile,
 )
 
@@ -295,3 +296,48 @@ class CompensationLedgerSerializer(serializers.ModelSerializer):
             "updated_at",
         )
         read_only_fields = fields
+
+
+class PenaltyRuleSerializer(serializers.ModelSerializer):
+    branch_name = serializers.CharField(source="branch.name", read_only=True)
+
+    class Meta:
+        model = PenaltyRule
+        fields = (
+            "id",
+            "branch",
+            "branch_name",
+            "reason_code",
+            "name",
+            "per_minute_amount",
+            "fixed_amount",
+            "is_active",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
+class PenaltyRuleWriteSerializer(serializers.Serializer):
+    """Explicit fine template. At least one amount is required."""
+
+    reason_code = serializers.ChoiceField(
+        choices=("LATE", "EARLY_LEAVE", "ABSENCE", "OUTSIDE", "OTHER")
+    )
+    name = serializers.CharField(max_length=120)
+    per_minute_amount = serializers.DecimalField(
+        max_digits=14, decimal_places=2, min_value=0, required=False, allow_null=True
+    )
+    fixed_amount = serializers.DecimalField(
+        max_digits=14, decimal_places=2, min_value=0, required=False, allow_null=True
+    )
+    is_active = serializers.BooleanField(required=False, default=True)
+
+    def validate(self, attrs):
+        if attrs.get("per_minute_amount") is None and attrs.get("fixed_amount") is None:
+            raise serializers.ValidationError(
+                "Kamida bitta summa kiriting: daqiqa uchun yoki qat'iy summa."
+            )
+        if not attrs["name"].strip():
+            raise serializers.ValidationError({"name": "Nomi bo‘sh bo‘lishi mumkin emas."})
+        return attrs

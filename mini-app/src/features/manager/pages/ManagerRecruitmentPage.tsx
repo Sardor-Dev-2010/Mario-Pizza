@@ -101,7 +101,7 @@ export function ManagerRecruitmentPage() {
         description="Faqat o‘z filialingizdagi nomzodlar."
         actions={
           <Button onClick={() => setOpen(true)} disabled={!activeBranch}>
-            <Plus size={18} /> Nomzod qo‘shish
+            <Plus size={18} aria-hidden="true" /> Nomzod qo‘shish
           </Button>
         }
       />

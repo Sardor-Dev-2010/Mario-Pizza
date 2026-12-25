@@ -11,6 +11,8 @@ import type {
   Paginated,
   PayrollPeriodRow,
   PayrollRecordRow,
+  PenaltyRuleData,
+  PenaltyRulePayload,
   SalaryRow,
 } from "../types";
 
@@ -51,14 +53,29 @@ export interface PolicyPayload {
 type Params = Record<string, string | number | boolean | undefined>;
 
 export const compensationApi = {
+  // A branch without a policy answers 200 with an empty body; TanStack Query
+  // rejects `undefined` query data, so normalize the absence to null here.
   policy: (branchId?: string) =>
-    api.get<CompensationPolicyData | null>(endpoints.compensation.policy, {
-      params: branchId ? { branch_id: branchId } : undefined,
-    }),
+    api
+      .get<CompensationPolicyData | null>(endpoints.compensation.policy, {
+        params: branchId ? { branch_id: branchId } : undefined,
+      })
+      .then((data) => data ?? null),
   updatePolicy: (branchId: string, payload: PolicyPayload) =>
     api.put<CompensationPolicyData>(endpoints.compensation.policy, payload, {
       params: { branch_id: branchId },
     }),
+  penaltyRules: (branchId?: string) =>
+    api.get<PenaltyRuleData[]>(endpoints.compensation.penaltyRules, {
+      params: branchId ? { branch_id: branchId } : undefined,
+    }),
+  createPenaltyRule: (branchId: string, payload: PenaltyRulePayload) =>
+    api.post<PenaltyRuleData>(endpoints.compensation.penaltyRules, payload, {
+      params: { branch_id: branchId },
+    }),
+  updatePenaltyRule: (id: string, payload: PenaltyRulePayload) =>
+    api.patch<PenaltyRuleData>(endpoints.compensation.penaltyRule(id), payload),
+  deletePenaltyRule: (id: string) => api.delete<void>(endpoints.compensation.penaltyRule(id)),
   salaries: (params?: Params) =>
     api.get<Paginated<SalaryRow>>(endpoints.compensation.salaries, { params }),
   createSalary: (payload: SalaryPayload) =>

@@ -49,6 +49,11 @@ const ACTION_LABELS: Record<"approve" | "reject" | "cancel", string> = {
   reject: "Rad etish",
   cancel: "Bekor qilish",
 };
+const ACTION_CONFIRM: Record<"approve" | "reject" | "cancel", string> = {
+  approve: "tasdiqlaysizmi",
+  reject: "rad etasizmi",
+  cancel: "bekor qilasizmi",
+};
 
 import { humanizedCopy } from "@/utils/copy";
 
@@ -66,6 +71,15 @@ export function DayOffsPage() {
   const [editing, setEditing] = useState<DayOff | null>(null);
   const [form, setForm] = useState<DayOffForm>(EMPTY_FORM);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorField, setErrorField] = useState<string | null>(null);
+
+  /**Focus the invalid control and tie the message to it through <Field error>.*/
+  function fail(id: string, message: string): void {
+    setErrorField(id);
+    setFormError(message);
+    requestAnimationFrame(() => document.getElementById(id)?.focus());
+  }
+
   const [acting, setActing] = useState<{
     row: DayOff;
     action: "approve" | "reject" | "cancel";
@@ -139,6 +153,7 @@ export function DayOffsPage() {
     setEditing(null);
     setForm(EMPTY_FORM);
     setFormError(null);
+    setErrorField(null);
   }
 
   function openCreate(): void {
@@ -168,19 +183,19 @@ export function DayOffsPage() {
 
   function submit(): void {
     if (!form.start_date || !form.end_date) {
-      setFormError("Boshlanish va tugash sanalari majburiy.");
+      fail("dayoff-start", "Boshlanish va tugash sanalari majburiy.");
       return;
     }
     if (form.end_date < form.start_date) {
-      setFormError("Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.");
+      fail("dayoff-end", "Tugash sanasi boshlanish sanasidan oldin bo‘lishi mumkin emas.");
       return;
     }
     if (!isManager && !form.employee) {
-      setFormError("Xodimni tanlang.");
+      fail("dayoff-employee", "Xodimni tanlang.");
       return;
     }
     if (isManager && !form.branch) {
-      setFormError("Filial majburiy.");
+      fail("dayoff-form-branch", "Filial majburiy.");
       return;
     }
     setFormError(null);
@@ -228,7 +243,7 @@ export function DayOffsPage() {
     },
     {
       key: "actions",
-      header: "",
+      header: <span className="sr-only">Harakatlar</span>,
       cell: (row) => (
         <div className="flex flex-wrap justify-end gap-1">
           {row.status === "PENDING" && (
@@ -272,7 +287,7 @@ export function DayOffsPage() {
     <Page>
       <PageHeader
         title="Dam olish so‘rovlari"
-        description="Xodimlarining dam olish va ta‘til so‘rovlari, tasdiqlash va rad etish."
+        description="Xodimlarning dam olish va ta‘til so‘rovlari, tasdiqlash va rad etish."
         actions={
           <>
             <Button onClick={openCreate} type="button">
@@ -300,7 +315,7 @@ export function DayOffsPage() {
                   onChange={(event) =>
                     setParams((previous) => ({ ...previous, search: event.target.value, page: 1 }))
                   }
-                  placeholder="Xodim ismi yoki sabab"
+                  placeholder="Xodim ismi yoki sabab…"
                   aria-label="Dam olish so‘rovlarini qidirish"
                   className="pl-9"
                 />
@@ -426,7 +441,7 @@ export function DayOffsPage() {
               <EmptyState
                 title="Dam olish so‘rovi topilmadi"
                 description="Filtrlarni o‘zgartirib ko‘ring yoki yangi so‘rov yarating."
-                icon={<CalendarDays size={32} strokeWidth={1.75} />}
+                icon={<CalendarDays size={32} strokeWidth={1.75} aria-hidden="true" />}
               />
             }
           />
@@ -446,7 +461,11 @@ export function DayOffsPage() {
       >
         <div className="space-y-3">
           {!isManager && (
-            <Field label="Xodim" htmlFor="dayoff-employee">
+            <Field
+              label="Xodim"
+              htmlFor="dayoff-employee"
+              error={errorField === "dayoff-employee" ? (formError ?? undefined) : undefined}
+            >
               <Select
                 value={form.employee}
                 onChange={(event) => setForm({ ...form, employee: event.target.value })}
@@ -461,7 +480,11 @@ export function DayOffsPage() {
               </Select>
             </Field>
           )}
-          <Field label="Filial" htmlFor="dayoff-form-branch">
+          <Field
+            label="Filial"
+            htmlFor="dayoff-form-branch"
+            error={errorField === "dayoff-form-branch" ? (formError ?? undefined) : undefined}
+          >
             <Select
               value={form.branch}
               onChange={(event) => setForm({ ...form, branch: event.target.value })}
@@ -476,14 +499,22 @@ export function DayOffsPage() {
             </Select>
           </Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Boshlanish" htmlFor="dayoff-start">
+            <Field
+              label="Boshlanish"
+              htmlFor="dayoff-start"
+              error={errorField === "dayoff-start" ? (formError ?? undefined) : undefined}
+            >
               <Input
                 type="date"
                 value={form.start_date}
                 onChange={(event) => setForm({ ...form, start_date: event.target.value })}
               />
             </Field>
-            <Field label="Tugash" htmlFor="dayoff-end">
+            <Field
+              label="Tugash"
+              htmlFor="dayoff-end"
+              error={errorField === "dayoff-end" ? (formError ?? undefined) : undefined}
+            >
               <Input
                 type="date"
                 value={form.end_date}
@@ -507,10 +538,10 @@ export function DayOffsPage() {
             <Input
               value={form.reason}
               onChange={(event) => setForm({ ...form, reason: event.target.value })}
-              placeholder="Ixtiyoriy sabab"
+              placeholder="Ixtiyoriy sabab…"
             />
           </Field>
-          {formError && (
+          {formError && !errorField && (
             <p
               role="alert"
               className="flex items-start gap-1.5 border-l-2 border-absent pl-2 text-label text-absent"
@@ -533,7 +564,7 @@ export function DayOffsPage() {
         title={acting ? `${ACTION_LABELS[acting.action]}, ${acting.row.employee_name}` : ""}
         description={
           acting
-            ? `${humanizedCopy.range(acting.row.start_date, acting.row.end_date)} sanalari uchun so‘rovni ${ACTION_LABELS[acting.action].toLowerCase()}ni tasdiqlaysizmi?`
+            ? `${humanizedCopy.range(acting.row.start_date, acting.row.end_date)} sanalari uchun so‘rovni ${ACTION_CONFIRM[acting.action]}?`
             : ""
         }
         confirmLabel={acting ? ACTION_LABELS[acting.action] : ""}

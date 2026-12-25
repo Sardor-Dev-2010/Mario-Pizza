@@ -9,8 +9,10 @@ from django.utils import timezone
 from apps.attendance.models import (
     AttendanceEvent,
     AttendanceEventStatus,
+    AttendanceEventType,
     AttendanceRecord,
     AttendanceRecordStatus,
+    GPSStatus,
 )
 from apps.notifications.models import Notification, NotificationType
 from apps.notifications.services import create_notification
@@ -127,7 +129,14 @@ def send_pending_approval_notifications(self):
             reviewers.pop(employee.pk, None)
 
             title = "Tasdiqlash kutilmoqda"
-            body = f"{employee.full_name} - {event.event_type} event tasdiqlash kerak."
+            event_label = "Kelish" if event.event_type == AttendanceEventType.CHECK_IN else "Ketish"
+            gps_label = (
+                GPSStatus(event.gps_status).label
+                if event.gps_status in GPSStatus.values
+                else event.gps_status
+            )
+            when = timezone.localtime(event.occurred_at).strftime("%d.%m.%Y %H:%M")
+            body = f"{employee.full_name} · {when} · {event_label}: {gps_label}."
 
             for reviewer in reviewers.values():
                 if not reviewer.is_active:
@@ -154,6 +163,8 @@ def send_pending_approval_notifications(self):
                     body=body,
                     channel="PUSH",
                     send_telegram=True,
+                    action_type="ATTENDANCE_EVENT",
+                    action_object_id=str(event.pk),
                 )
 
         return {"notifications_sent": len(pending_events)}
@@ -183,14 +194,15 @@ def send_attendance_status_notifications(self):
             if not _user_wants_notification(user, "PUSH"):
                 continue
 
+            work_date = record.work_date.strftime("%d.%m.%Y")
             if record.status == AttendanceRecordStatus.CLOSED:
                 notification_type = NotificationType.ATTENDANCE_APPROVED
                 title = "Davomat tasdiqlandi"
-                body = f"{record.work_date} uchun ish tasdiqlandi."
+                body = f"{work_date} kunidagi davomatingiz tasdiqlandi."
             else:
                 notification_type = NotificationType.ATTENDANCE_REJECTED
                 title = "Davomat rad etildi"
-                body = f"{record.work_date} uchun ish rad etildi."
+                body = f"{work_date} kunidagi davomatingiz rad etildi. Menejerga murojaat qiling."
 
             if _notification_exists(
                 user,
@@ -215,6 +227,97 @@ def send_attendance_status_notifications(self):
         return {"notifications_sent": len(recent)}
     except Exception as exc:
         logger.exception("send_attendance_status_notifications failed")
+        raise self.retry(exc=exc) from exc
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=60)
+def send_daily_attendance_digest(self):
+    """Send an automatic 'keldi / kelmadi / kech qoldi' digest to admins.
+
+    Runs once after the morning shift starts so owners and managers see the
+    daily picture in Telegram without opening the Mini App or pressing refresh.
+    Idempotent per branch and calendar day.
+    """
+    try:
+        from apps.accounts.models import BranchMembership, BranchRole, Role, User
+        from apps.attendance.models import AttendanceRecord
+        from apps.attendance.services import calculate_late_minutes
+        from apps.branches.models import Branch
+        from apps.dayoffs.models import DayOff
+
+        today = timezone.localdate()
+        title = f"Bugungi davomat · {today:%d.%m.%Y}"
+        branches = Branch.objects.filter(is_active=True)
+        sent = 0
+        for branch in branches:
+            memberships = list(
+                BranchMembership.objects.filter(branch=branch, is_active=True).select_related(
+                    "user"
+                )
+            )
+            staff = [
+                m.user for m in memberships if m.user.is_active and m.user.role == Role.EMPLOYEE
+            ]
+            if not staff:
+                continue
+            records = {
+                r.employee_id: r
+                for r in AttendanceRecord.objects.filter(
+                    branch=branch, work_date=today
+                ).select_related("shift")
+            }
+            on_leave = set(
+                DayOff.objects.filter(
+                    branch=branch,
+                    start_date__lte=today,
+                    end_date__gte=today,
+                    status="APPROVED",
+                ).values_list("employee_id", flat=True)
+            )
+            lines = [f"📋 {branch.name}", ""]
+            for employee in staff:
+                if employee.pk in on_leave:
+                    lines.append(f"• {employee.full_name}: dam olishda")
+                    continue
+                record = records.get(employee.pk)
+                if record is None:
+                    lines.append(f"• {employee.full_name}: kelmadi")
+                    continue
+                late = int(calculate_late_minutes(record))
+                if late > 0:
+                    lines.append(f"• {employee.full_name}: keldi ({late} daqiqa kech)")
+                else:
+                    lines.append(f"• {employee.full_name}: keldi")
+            body = "\n".join(lines)
+            reviewers = {u.pk: u for u in User.objects.filter(role=Role.OWNER, is_active=True)}
+            for m in memberships:
+                if m.role == BranchRole.MANAGER and m.user.is_active:
+                    reviewers.setdefault(m.user.pk, m.user)
+            for reviewer in reviewers.values():
+                if not _user_wants_notification(reviewer, "PUSH"):
+                    continue
+                if _notification_exists(
+                    reviewer,
+                    branch,
+                    NotificationType.SYSTEM,
+                    title,
+                    body,
+                    created_since=timezone.now() - timedelta(hours=20),
+                ):
+                    continue
+                create_notification(
+                    recipient=reviewer,
+                    branch=branch,
+                    type=NotificationType.SYSTEM,
+                    title=title,
+                    body=body,
+                    channel="PUSH",
+                    send_telegram=True,
+                )
+                sent += 1
+        return {"digests_sent": sent}
+    except Exception as exc:
+        logger.exception("send_daily_attendance_digest failed")
         raise self.retry(exc=exc) from exc
 
 

@@ -67,3 +67,12 @@ it("ignores delayed callbacks after stopping and requires consent for another se
   view.rerender(<LocationSharingCard attendanceId="b" />);
   expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "false");
 });
+
+it("stops server-side sharing when the page unmounts", async () => {
+  const { share, ping, view } = setup();
+  await ping(41);
+  share.mockClear();
+  view.unmount();
+  await act(async () => {});
+  expect(share).toHaveBeenCalledWith("a", { sharing: false });
+});

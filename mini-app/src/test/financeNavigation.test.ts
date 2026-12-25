@@ -2,36 +2,46 @@ import { describe, expect, it } from "vitest";
 
 import { itemsForRole } from "@/app/navigation";
 
-describe("unified finance navigation", () => {
-  it("exposes every payroll page to manager and owner as sidebar entries", () => {
-    for (const role of ["MANAGER", "OWNER"] as const) {
-      const labels = itemsForRole(role).map((item) => item.label);
-      const paths = itemsForRole(role).map((item) => item.path);
-      const panel = role === "OWNER" ? "owner" : "manager";
-      for (const label of [
-        "Oylik",
-        "Oylik hisoblash",
-        "Maoshlar",
-        "Bonuslar",
-        "Jarimalar",
-        "Moliya",
-      ]) {
-        expect(labels).toContain(label);
-      }
-      for (const path of [
-        "/compensation",
-        "/payroll",
-        "/compensation/salaries",
-        "/bonuses",
-        "/penalties",
-        "/finance",
-        "/analytics/advances",
-      ]) {
-        expect(paths).toContain(`/${panel}${path}`);
-      }
-      // Compensation analytics is owner-only, matching its route guard.
-      expect(paths.includes(`/${panel}/analytics/compensation`)).toBe(role === "OWNER");
-    }
+/**Reference screenshots define the panel navigation; finance modules remain
+ * reachable by URL but are intentionally not sidebar entries.*/
+describe("reference panel navigation", () => {
+  it("uses exactly the OWNER entries from image 1", () => {
+    const labels = itemsForRole("OWNER").map((item) => item.label);
+    expect(labels).toEqual([
+      "Asosiy",
+      "Xodimlar ro'yxati",
+      "Menejerlar ro'yxati",
+      "Ruxsatlar",
+      "Arxiv",
+      "Smenalar",
+      "Tasdiqlashlar",
+      "Bo'limlar",
+      "Monitoring",
+      "Jonli kuzatuv",
+      "Filiallar",
+      "Qo'shimcha sozlamalar",
+    ]);
+    expect(labels).not.toContain("Moliya");
+  });
+
+  it("uses exactly the MANAGER entries from image 2", () => {
+    const labels = itemsForRole("MANAGER").map((item) => item.label);
+    expect(labels).toEqual([
+      "Asosiy",
+      "Xodimlar ro'yxati",
+      "Hisobotlar",
+      "Menejerlar",
+      "Ish smenalari",
+      "Ruxsat so'rovlari",
+      "Lavozimlar",
+      "Xodimlar davomati",
+      "Tasdiqlashlar",
+      "Arxiv",
+      "Monitoring",
+      "Filiallar",
+      "Rekruting",
+      "Sozlamalar",
+    ]);
   });
 
   it("keeps employee salary and advance pages", () => {
@@ -40,10 +50,9 @@ describe("unified finance navigation", () => {
     expect(labels).toContain("Avanslarim");
   });
 
-  it("exposes the owner-only manager directory and creation route", () => {
-    const ownerLabels = itemsForRole("OWNER").map((item) => item.label);
-    expect(ownerLabels).toContain("Menejerlar");
+  it("exposes the owner-only manager directory and the manager admin list", () => {
     expect(itemsForRole("OWNER").map((item) => item.path)).toContain("/owner/managers");
+    expect(itemsForRole("MANAGER").map((item) => item.path)).toContain("/manager/admins");
     expect(itemsForRole("MANAGER").map((item) => item.path)).not.toContain("/manager/managers");
   });
 });

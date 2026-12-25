@@ -59,6 +59,9 @@ import {
 } from "./lazy";
 import { Suspended } from "./Suspended";
 import { ScheduleAlias } from "./ScheduleAlias";
+import { RouteError } from "./RouteError";
+import { NotFoundPage } from "./NotFoundPage";
+import { ExcusesPage } from "@/features/attendance/pages/ExcusesPage";
 import { OwnerAuditLogsPage } from "@/features/owner/pages/OwnerAuditLogsPage";
 import { OwnerRecruitmentPage } from "@/features/owner/pages/OwnerRecruitmentPage";
 import { ManagerRecruitmentPage } from "@/features/manager/pages/ManagerRecruitmentPage";
@@ -141,7 +144,6 @@ const ownerRoutes = [
   { path: "notifications", element: guarded(<NotificationsPage />, ["OWNER"]) },
   { path: "audit-logs", element: guarded(<OwnerAuditLogsPage />, ["OWNER"]) },
   { path: "recruitment", element: guarded(<OwnerRecruitmentPage />, ["OWNER"]) },
-  { path: "face", element: guarded(<FaceEnrollmentPage />, ["OWNER"]) },
   { path: "settings", element: guarded(<SettingsPage />, ["OWNER"]) },
 ];
 
@@ -153,6 +155,10 @@ const managerRoutes = [
   { path: "shifts", element: guarded(<ShiftsPage />, ["MANAGER"]) },
   { path: "schedules", element: guarded(<ScheduleAlias panel="manager" />, ["MANAGER"]) },
   { path: "employees", element: guarded(<EmployeesPage />, ["MANAGER"]) },
+  {
+    path: "admins",
+    element: guarded(<EmployeesPage initialRole="MANAGER" createRole="MANAGER" />, ["MANAGER"]),
+  },
   { path: "employees/:employeeId", element: guarded(<EmployeeDetailPage />, ["MANAGER"]) },
   { path: "branches", element: guarded(<BranchesPage />, ["MANAGER"]) },
   { path: "departments", element: guarded(<DepartmentsPage />, ["MANAGER"]) },
@@ -190,6 +196,7 @@ const employeeRoutes = [
   { path: "shifts", element: guarded(<ShiftsPage />, ["EMPLOYEE"]) },
   { path: "tasks", element: guarded(<Navigate to="/employee/tasks/my" replace />, ["EMPLOYEE"]) },
   { path: "day-offs", element: guarded(<MyDayOffsPage />, ["EMPLOYEE"]) },
+  { path: "excuses", element: guarded(<ExcusesPage />, ["EMPLOYEE"]) },
   { path: "advances", element: guarded(<MyAdvancesPage />, ["EMPLOYEE"]) },
   { path: "face", element: guarded(<FaceEnrollmentPage />, ["EMPLOYEE"]) },
   { path: "tasks/my", element: guarded(<MyTasksPage />, ["EMPLOYEE"]) },
@@ -269,19 +276,23 @@ function LegacyRedirect() {
   return <RoleRedirect />;
 }
 
-export const router = createBrowserRouter([
-  {
-    path: "/login",
-    element: (
-      <Suspended>
-        <LoginPage />
-      </Suspended>
-    ),
-  },
-  { path: "/", element: <RoleRedirect /> },
-  panelRoutes("owner", ownerRoutes),
-  panelRoutes("manager", managerRoutes),
-  panelRoutes("employee", employeeRoutes),
-  ...legacyRedirects,
-  { path: "*", element: <RoleRedirect /> },
-]);
+// Every top-level branch gets the app's own error screen: without it React
+// Router renders its technical "Unexpected Application Error" page.
+export const router = createBrowserRouter(
+  [
+    {
+      path: "/login",
+      element: (
+        <Suspended>
+          <LoginPage />
+        </Suspended>
+      ),
+    },
+    { path: "/", element: <RoleRedirect /> },
+    panelRoutes("owner", ownerRoutes),
+    panelRoutes("manager", managerRoutes),
+    panelRoutes("employee", employeeRoutes),
+    ...legacyRedirects,
+    { path: "*", element: <NotFoundPage /> },
+  ].map((route) => ({ errorElement: <RouteError />, ...route })),
+);

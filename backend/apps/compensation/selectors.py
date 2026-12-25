@@ -11,6 +11,7 @@ from apps.compensation.models import (
     CompensationPolicy,
     PayrollPeriod,
     PayrollRecord,
+    PenaltyRule,
     SalaryProfile,
     SalaryStatus,
 )
@@ -33,6 +34,13 @@ def assert_compensation_access(actor: User, branch, *, level: str = "view") -> N
     if level == "view" and branch.pk in get_active_branch_ids(actor):
         return
     raise PermissionDeniedError("No compensation access to this branch.")
+
+
+def penalty_rule_for(branch, reason_code: str) -> PenaltyRule | None:
+    """The branch's active fine template for a reason, if configured."""
+    return PenaltyRule.objects.filter(
+        branch=branch, reason_code=reason_code, is_active=True
+    ).first()
 
 
 def visible_salaries(user: User) -> QuerySet[SalaryProfile]:

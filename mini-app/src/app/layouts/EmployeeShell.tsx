@@ -1,54 +1,20 @@
 /**Employee panel shell: full-width desktop layout with sidebar, mobile app bar
- * and thumb-reachable bottom navigation on phones. Routes, RBAC and data are
- * unchanged — only the presentation shell belongs here. */
+ * and a hamburger drawer on phones. No bottom tab bar: the drawer is the single
+ * mobile navigation, same as the owner and manager panels.
+ * Routes, RBAC and data are unchanged - only the presentation shell belongs here. */
 
-import {
-  Bell,
-  ClipboardList,
-  House,
-  ListTodo,
-  UserRound,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Bell } from "lucide-react";
+import { Link, Outlet } from "react-router-dom";
 
 import { useAttendanceSummary } from "@/features/attendance/hooks/useAttendance";
 import { useAuthStore } from "@/stores/auth";
-import { cn } from "@/utils/cn";
 import { formatDate, initials } from "@/utils/format";
 
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { PanelSidebar } from "./PanelSidebar";
 
-interface Tab {
-  label: string;
-  to: string;
-  match: string;
-  icon: LucideIcon;
-}
-
-const TABS: Tab[] = [
-  { label: "Bosh", to: "/employee/dashboard", match: "/employee/dashboard", icon: House },
-  {
-    label: "Davomat",
-    to: "/employee/attendance",
-    match: "/employee/attendance",
-    icon: ClipboardList,
-  },
-  { label: "Vazifalar", to: "/employee/tasks/my", match: "/employee/tasks", icon: ListTodo },
-  {
-    label: "Maosh",
-    to: "/employee/compensation/me",
-    match: "/employee/compensation",
-    icon: Wallet,
-  },
-  { label: "Profil", to: "/employee/profile", match: "/employee/profile", icon: UserRound },
-];
-
 export function EmployeeShell() {
   const user = useAuthStore((s) => s.user);
-  const { pathname } = useLocation();
   const { data: summary } = useAttendanceSummary();
   const unread = summary?.unread_notifications ?? 0;
   const firstName = user?.full_name?.split(" ")[0] ?? "Xodim";
@@ -62,7 +28,7 @@ export function EmployeeShell() {
         Asosiy mazmunga o‘tish
       </a>
 
-      <PanelSidebar role="EMPLOYEE" label="employee" />
+      <PanelSidebar role="EMPLOYEE" label="xodim" />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-fog bg-white px-4 py-3 md:px-6">
@@ -109,39 +75,11 @@ export function EmployeeShell() {
 
         <main
           id="main"
-          className="mx-auto w-full max-w-page flex-1 px-4 pb-[calc(104px+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-8"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-page flex-1 px-4 pb-[calc(24px+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-8"
         >
           <Outlet />
         </main>
-
-        <nav
-          aria-label="Asosiy menyu"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-fog bg-white px-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 md:hidden"
-        >
-          {TABS.map((tab) => {
-            const active = pathname === tab.match || pathname.startsWith(`${tab.match}/`);
-            return (
-              <Link
-                key={tab.to}
-                to={tab.to}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-input px-1 text-caption transition-colors duration-150 active:bg-mist",
-                  active ? "font-bold text-brand-600" : "text-ink-600",
-                )}
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-4 top-0 h-0.5 rounded-pill bg-indigo"
-                  />
-                )}
-                <tab.icon size={22} strokeWidth={active ? 2.25 : 1.75} aria-hidden="true" />
-                <span>{tab.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
       </div>
     </div>
   );

@@ -62,7 +62,7 @@ export function MyTasksPage() {
               <EmptyState
                 title="Vazifa yo‘q"
                 description="Tanlangan filtr bo‘yicha vazifa topilmadi."
-                icon={<ListTodo size={32} strokeWidth={1.75} />}
+                icon={<ListTodo size={32} strokeWidth={1.75} aria-hidden="true" />}
               />
             )}
             {rows.length > 0 && (
@@ -78,7 +78,7 @@ export function MyTasksPage() {
                         aria-hidden="true"
                         className="grid size-10 shrink-0 place-items-center rounded-input bg-mist text-brand-600"
                       >
-                        <ListTodo size={19} strokeWidth={1.75} />
+                        <ListTodo size={19} strokeWidth={1.75} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block break-words text-base font-bold text-ink">

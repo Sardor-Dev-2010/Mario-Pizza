@@ -23,9 +23,12 @@ export function BranchSelect({
   }
   if (branches.length === 1) {
     return (
-      <div className="flex items-center gap-1 text-label font-semibold text-ink">
-        <span className="h-2 w-2 rounded-pill bg-ok" />
-        {branches[0].name}
+      <div
+        className="flex min-w-0 items-center gap-1 whitespace-nowrap text-label font-semibold text-ink"
+        title={branches[0].name}
+      >
+        <span className="h-2 w-2 shrink-0 rounded-pill bg-ok" />
+        <span className="truncate">{branches[0].name}</span>
       </div>
     );
   }
@@ -38,7 +41,7 @@ export function BranchSelect({
           onChange(event.target.value || null);
           toast.info("Faol filial o‘zgartirildi");
         }}
-        className="min-h-11 appearance-none rounded-input border border-fog bg-white pl-3 pr-8 text-label font-semibold text-ink"
+        className="min-h-11 max-w-[46vw] appearance-none truncate rounded-input border border-input bg-white pl-3 pr-8 text-label font-semibold text-ink sm:max-w-none"
       >
         {branches.map((branch) => (
           <option key={branch.id} value={branch.id}>
@@ -46,7 +49,11 @@ export function BranchSelect({
           </option>
         ))}
       </select>
-      <ChevronDown size={16} className="pointer-events-none absolute right-2 text-ink-600" />
+      <ChevronDown
+        size={16}
+        className="pointer-events-none absolute right-2 text-ink-600"
+        aria-hidden="true"
+      />
     </label>
   );
 }

@@ -13,17 +13,21 @@ import {
   Phone,
   ShieldCheck,
   Timer,
+  Upload,
   UserRound,
   UserRoundX,
   XCircle,
 } from "lucide-react";
+import { useRef } from "react";
 
 import { Card, CardContent, StatCard } from "@/components/ui/card";
 import { RoleBadge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatMinutes, formatRange, initials, EMPTY_TEXT } from "@/utils/format";
+import { fileToBase64 } from "@/utils/image";
 import { statusLabel } from "@/utils/labels";
 
+import { useUploadAvatar } from "../hooks/employee.queries";
 import type { EmployeeOverview, EmployeeProfileData, EmploymentStatus } from "../types";
 
 const STATUS_TONE: Record<EmploymentStatus, "present" | "late" | "off" | "absent"> = {
@@ -54,17 +58,27 @@ export function EmployeeProfileHeader({
   onResetPassword: () => void;
 }) {
   const employment = employee.profile.employment_status;
+  const upload = useUploadAvatar(employee.employee_id);
+  const fileRef = useRef<HTMLInputElement>(null);
   return (
     <Card>
       <CardContent className="space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-pill bg-powder text-sub font-bold text-brand-700"
-            >
-              {initials(employee.full_name)}
-            </span>
+            {employee.profile.avatar_data ? (
+              <img
+                src={employee.profile.avatar_data}
+                alt={`${employee.full_name} rasmi`}
+                className="h-16 w-16 shrink-0 rounded-pill object-cover"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="flex h-16 w-16 shrink-0 items-center justify-center rounded-pill bg-powder text-sub font-bold text-brand-700"
+              >
+                {initials(employee.full_name)}
+              </span>
+            )}
             <div className="min-w-0">
               <h2 className="truncate text-sub text-ink md:text-title">{employee.full_name}</h2>
               <p className="mt-1 font-mono text-label text-ink-600">
@@ -73,6 +87,14 @@ export function EmployeeProfileHeader({
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <RoleBadge role={employee.role} />
+                {employee.profile.commission_percent && (
+                  <StatusBadge tone="present">
+                    Foizli xodim · {employee.profile.commission_percent}%
+                  </StatusBadge>
+                )}
+                {employee.profile.is_courier && (
+                  <StatusBadge tone="present">Yetkazuvchi</StatusBadge>
+                )}
                 <StatusBadge tone={STATUS_TONE[employment]} icon={STATUS_ICON[employment]}>
                   {statusLabel(employment)}
                 </StatusBadge>
@@ -81,6 +103,33 @@ export function EmployeeProfileHeader({
           </div>
           {canEdit && (
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="sr-only"
+                aria-label="Xodim rasmini yuklash"
+                onChange={async (event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    upload.mutate(await fileToBase64(file));
+                  } catch {
+                    // fileToBase64 rejected: nothing was sent.
+                  } finally {
+                    event.target.value = "";
+                  }
+                }}
+              />
+              <Button
+                type="button"
+                variant="secondary"
+                loading={upload.isPending}
+                onClick={() => fileRef.current?.click()}
+                className="flex-1 sm:flex-none"
+              >
+                <Upload size={18} aria-hidden="true" /> Rasm
+              </Button>
               <Button type="button" onClick={onEdit} className="flex-1 sm:flex-none">
                 <Pencil size={18} aria-hidden="true" /> Tahrirlash
               </Button>
@@ -108,7 +157,7 @@ export function EmployeeProfileHeader({
           <Info
             label="Lavozim"
             value={employee.profile.position || EMPTY_TEXT}
-            icon={<UserRound size={14} />}
+            icon={<UserRound size={14} aria-hidden="true" />}
           />
           <Info
             label="Filial"
@@ -122,7 +171,7 @@ export function EmployeeProfileHeader({
           <Info
             label="Qo‘shilgan sana"
             value={formatDate(employee.profile.hire_date ?? employee.date_joined)}
-            icon={<CalendarDays size={14} />}
+            icon={<CalendarDays size={14} aria-hidden="true" />}
           />
           <Info
             label="Telegram"
@@ -131,27 +180,35 @@ export function EmployeeProfileHeader({
                 ? `@${employee.telegram_username || "ulangan"}`
                 : "Ulanganmagan"
             }
-            icon={<ShieldCheck size={14} />}
+            icon={<ShieldCheck size={14} aria-hidden="true" />}
           />
           {employee.profile.phone && (
-            <Info label="Telefon" value={employee.profile.phone} icon={<Phone size={14} />} />
+            <Info
+              label="Telefon"
+              value={employee.profile.phone}
+              icon={<Phone size={14} aria-hidden="true" />}
+            />
           )}
           {employee.profile.additional_phone && (
             <Info
               label="Qo‘shimcha raqam"
               value={employee.profile.additional_phone}
-              icon={<Phone size={14} />}
+              icon={<Phone size={14} aria-hidden="true" />}
             />
           )}
           {employee.profile.birth_date && (
             <Info
               label="Tug‘ilgan sana"
               value={formatDate(employee.profile.birth_date)}
-              icon={<CalendarDays size={14} />}
+              icon={<CalendarDays size={14} aria-hidden="true" />}
             />
           )}
           {employee.email && (
-            <Info label="Email" value={employee.email} icon={<Mail size={14} />} />
+            <Info
+              label="Email"
+              value={employee.email}
+              icon={<Mail size={14} aria-hidden="true" />}
+            />
           )}
         </dl>
       </CardContent>
@@ -195,45 +252,45 @@ export function EmployeeOverviewCards({ overview }: { overview: EmployeeOverview
           <StatCard
             label="Ishlangan vaqt"
             value={formatMinutes(overview.worked_minutes)}
-            icon={<Clock3 size={16} />}
+            icon={<Clock3 size={16} aria-hidden="true" />}
           />
           <StatCard
             label="Davomat kunlari"
             value={overview.attendance_days}
-            icon={<CalendarDays size={16} />}
+            icon={<CalendarDays size={16} aria-hidden="true" />}
           />
           <StatCard
             label="Kechikishlar"
             value={overview.late_arrivals}
             tone={overview.late_arrivals ? "late" : "neutral"}
-            icon={<Timer size={16} />}
+            icon={<Timer size={16} aria-hidden="true" />}
           />
           <StatCard
             label="Kelmagan kunlar"
             value={overview.absence_count}
             tone={overview.absence_count ? "absent" : "neutral"}
-            icon={<UserRoundX size={16} />}
+            icon={<UserRoundX size={16} aria-hidden="true" />}
           />
           <StatCard
             label="Tugatilgan smenalar"
             value={overview.completed_shifts}
-            icon={<CheckCircle2 size={16} />}
+            icon={<CheckCircle2 size={16} aria-hidden="true" />}
           />
           <StatCard
             label="O‘rtacha ish vaqti"
             value={formatMinutes(overview.average_worked_minutes)}
-            icon={<Gauge size={16} />}
+            icon={<Gauge size={16} aria-hidden="true" />}
           />
           <StatCard
             label="Tanaffuslar"
             value={formatMinutes(overview.break_minutes)}
-            icon={<Coffee size={16} />}
+            icon={<Coffee size={16} aria-hidden="true" />}
           />
           <StatCard
             label="Jami kechikish"
             value={formatMinutes(overview.late_minutes)}
             tone={overview.late_minutes !== "0.00" ? "late" : "neutral"}
-            icon={<Timer size={16} />}
+            icon={<Timer size={16} aria-hidden="true" />}
           />
         </div>
       )}

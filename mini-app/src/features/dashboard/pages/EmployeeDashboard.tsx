@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { monthBounds } from "@/utils/format";
+import { formatMonthYear, monthBounds } from "@/utils/format";
 
 import { Page, PageSection } from "@/components/layout/page";
 import { PageHeader } from "@/components/data-display";
@@ -141,7 +141,7 @@ export function EmployeeDashboard() {
                 <ChevronLeft size={18} aria-hidden="true" />
               </button>
               <span aria-live="polite" className="text-label font-bold capitalize">
-                {month.toLocaleDateString("uz-UZ", { month: "long", year: "numeric" })}
+                {formatMonthYear(month)}
               </span>
               <button
                 aria-label="Keyingi oy"

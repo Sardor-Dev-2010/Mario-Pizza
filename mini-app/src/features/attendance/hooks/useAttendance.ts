@@ -1,6 +1,7 @@
 /**Attendance queries and mutations with targeted invalidation.*/
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 
 import {
   attendanceApi,
@@ -37,11 +38,25 @@ export function resolveAttendanceBranch(
 }
 
 export function useAttendanceSummary() {
-  return useQuery({
+  const query = useQuery({
     queryKey: attendanceKeys.summary,
     queryFn: attendanceApi.summary,
-    refetchInterval: 60_000,
+    refetchInterval: 15_000,
+    // Telegram WebView pauses timers in the background. Refresh as soon as the
+    // employee returns to the app or the tab becomes visible again, so a
+    // manager's approval never looks stuck on "Tasdiqlash kutilmoqda".
+    refetchOnWindowFocus: true,
+    refetchIntervalInBackground: false,
   });
+  const refetch = query.refetch;
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refetch();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [refetch]);
+  return query;
 }
 
 export function useAttendanceRecords(params?: ApiListParams) {
@@ -108,11 +123,15 @@ export function useDecision() {
       id,
       decision,
       note,
+      excusedMinutes,
+      excuseReason,
     }: {
       id: string;
       decision: "APPROVED" | "REJECTED" | "REVIEW";
       note: string;
-    }) => attendanceApi.approve(id, decision, note),
+      excusedMinutes?: number | null;
+      excuseReason?: string;
+    }) => attendanceApi.approve(id, decision, note, excusedMinutes, excuseReason),
     onSuccess: (_data, variables) => {
       toast.success(
         variables.decision === "APPROVED"
@@ -122,6 +141,64 @@ export function useDecision() {
             : "Tekshiruvga yuborildi",
       );
       invalidate();
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export const excuseKeys = {
+  all: ["attendance", "excuse-requests"] as const,
+  list: (params?: ApiListParams) => ["attendance", "excuse-requests", params] as const,
+};
+
+export function useExcuseRequests(params?: ApiListParams) {
+  return useQuery({
+    queryKey: excuseKeys.list(params),
+    queryFn: () => attendanceApi.excuseRequests(params),
+    refetchInterval: 60_000,
+  });
+}
+
+export function useCreateExcuse() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: attendanceApi.createExcuseRequest,
+    onSuccess: () => {
+      toast.success("Ruxsat so‘rovi yuborildi. Menejer ko‘rib chiqadi.");
+      void client.invalidateQueries({ queryKey: excuseKeys.all });
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useCancelExcuse() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => attendanceApi.cancelExcuseRequest(id),
+    onSuccess: () => {
+      toast.success("So‘rov bekor qilindi");
+      void client.invalidateQueries({ queryKey: excuseKeys.all });
+    },
+    onError: (error) => toast.error(errorMessage(error)),
+  });
+}
+
+export function useReviewExcuse() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      decision,
+      note,
+    }: {
+      id: string;
+      decision: "APPROVED" | "REJECTED";
+      note: string;
+    }) => attendanceApi.reviewExcuseRequest(id, decision, note),
+    onSuccess: (_data, variables) => {
+      toast.success(variables.decision === "APPROVED" ? "Ruxsat tasdiqlandi" : "So‘rov rad etildi");
+      void client.invalidateQueries({ queryKey: excuseKeys.all });
+      void client.invalidateQueries({ queryKey: ["attendance"] });
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
