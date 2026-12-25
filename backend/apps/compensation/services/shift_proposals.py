@@ -101,10 +101,30 @@ def propose_late_fine(record, actor) -> None:
         )
 
 
+def _scheduled_end_for(record):
+    """Return scheduled end datetime from Shift, or EmployeeProfile.work_end."""
+    if getattr(record, "shift_id", None) and record.shift is not None:
+        return record.shift.end
+    profile = getattr(record.employee, "employee_profile", None)
+    if profile is not None and profile.work_end is not None:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+
+        tz_name = getattr(record.branch, "timezone", None) or "Asia/Tashkent"
+        tz = ZoneInfo(tz_name)
+        end_date = record.work_date
+        if profile.work_start is not None and profile.work_end <= profile.work_start:
+            end_date = end_date + timedelta(days=1)
+        return datetime.combine(end_date, profile.work_end, tzinfo=tz)
+    return None
+
+
 def propose_for_shift(record, actor):
     start = get_approved_check_in(record)
     end = get_approved_check_out(record)
-    if not start or not end or end <= start or record.shift.employee_id != record.employee_id:
+    if not start or not end or end <= start:
+        return
+    if record.shift_id and record.shift.employee_id != record.employee_id:
         return
     policy = policy_for(record.branch)
     salary = active_salary(record.employee, record.branch, record.work_date)
@@ -137,7 +157,11 @@ def propose_for_shift(record, actor):
         approve_adjustment(
             actor=actor,
             adjustment=item,
-            note="Kechikish jarimasi avtomatik qo‘llandi",
+            note=(
+                "Dvoynoy ish haqi avtomatik qo‘llandi"
+                if kind == AdjustmentType.BONUS
+                else "Kechikish jarimasi avtomatik qo‘llandi"
+            ),
             auto=True,
         )
 
@@ -156,8 +180,9 @@ def propose_for_shift(record, actor):
             + ")",
         )
 
-    after = max(record.shift.end, start)
-    if end > after:
+    scheduled_end = _scheduled_end_for(record)
+    after = max(scheduled_end, start) if scheduled_end else None
+    if after is not None and end > after:
         unpaid = sum(
             (
                 min(pause.end_at or end, end) - max(after, pause.start_at)
@@ -167,12 +192,27 @@ def propose_for_shift(record, actor):
             timedelta(),
         )
         extra = (end - after - unpaid) // MINUTE
-        propose(
-            AdjustmentType.BONUS,
-            "EXTRA_WORK",
-            extra * EXTRA_RATE,
-            f"Qo‘shimcha ish · {extra} daqiqa × 1 000 so‘m",
-        )
+        if extra > 0:
+            hourly = hourly_rate_for(record)
+            multiplier = (
+                policy.overtime_multiplier
+                if policy and policy.overtime_enabled and policy.overtime_multiplier
+                else Decimal("2")
+            )
+            if hourly is not None and hourly > 0:
+                overtime_amount = (hourly * multiplier * Decimal(extra) / Decimal(60)).quantize(
+                    Decimal(1), rounding=ROUND_HALF_UP
+                )
+                overtime_reason = f"Dvoynoy ish ({multiplier:g}x) · {extra} daqiqa"
+            else:
+                overtime_amount = extra * EXTRA_RATE
+                overtime_reason = f"Qo‘shimcha ish · {extra} daqiqa × 1 000 so‘m"
+            propose(
+                AdjustmentType.BONUS,
+                "EXTRA_WORK",
+                overtime_amount,
+                overtime_reason,
+            )
 
 
 def refresh_late_proposal(*, record, actor) -> None:
