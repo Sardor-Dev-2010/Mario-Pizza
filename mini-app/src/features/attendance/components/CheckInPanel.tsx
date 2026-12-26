@@ -118,6 +118,7 @@ export function CheckInPanel({
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [faceReady, setFaceReady] = useState(false);
   const [verifyEventId, setVerifyEventId] = useState<string | null>(null);
+  const [outsideGeofence, setOutsideGeofence] = useState(false);
   const [faceReason, setFaceReason] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
@@ -192,13 +193,24 @@ export function CheckInPanel({
         ...checkInLocation(coordinates),
         ...(shiftId ? { shift_id: shiftId } : {}),
       });
+      const isOutside =
+        result?.event?.gps_status === "OUTSIDE_GEOFENCE" && result?.event?.status !== "APPROVED";
+      setOutsideGeofence(isOutside);
       setFaceReason(null);
       setVerifyEventId(faceReady ? (result?.event?.id ?? null) : null);
-      setActionMessage(
-        faceReady
-          ? "Ish boshlandi. Endi yuzingizni skanerlang yoki rasm yuklang — joylashuv bilan birga tekshiriladi."
-          : "Ish boshlandi. Kelish vaqti va joylashuv avtomatik tasdiqlandi.",
-      );
+      if (isOutside) {
+        setActionMessage(
+          faceReady
+            ? "Siz filial hududidan tashqaridasiz. Endi yuzingizni skanerlang — so‘rov rahbar tasdig‘iga yuboriladi."
+            : "Siz filial hududidan tashqaridasiz. Kelish so‘rovi rahbar tasdig‘iga yuborildi.",
+        );
+      } else {
+        setActionMessage(
+          faceReady
+            ? "Ish boshlandi. Endi yuzingizni skanerlang yoki rasm yuklang — joylashuv bilan birga tekshiriladi."
+            : "Ish boshlandi. Kelish vaqti va joylashuv avtomatik tasdiqlandi.",
+        );
+      }
       idempotency.release();
     } catch {
       setActionMessage("Kelish yozuvi yuborilmadi. Qaytadan urinib ko‘ring.");
@@ -213,7 +225,11 @@ export function CheckInPanel({
       if (result.status === "VERIFIED") {
         setVerifyEventId(null);
         setFaceReason(null);
-        setActionMessage("Yuz va joylashuv tasdiqlandi — ish boshlandi.");
+        setActionMessage(
+          outsideGeofence
+            ? "Yuz tasdiqlandi, lekin joylashuv filial tashqarisida bo‘lgani uchun rahbar tasdig‘i kutilmoqda."
+            : "Yuz va joylashuv tasdiqlandi — ish boshlandi.",
+        );
         refetchSummary();
       } else {
         setFaceReason(result.reason || "Yuz mos kelmadi. Qayta rasm yuklang.");

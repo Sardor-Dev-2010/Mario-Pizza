@@ -311,9 +311,9 @@ def submit_attendance_event(
     )
     profile = getattr(record.employee, "employee_profile", None)
     is_courier = bool(profile is not None and profile.is_courier)
-    # Check-in, check-out, and location are approved automatically so work starts
-    # and ends immediately without blocking in a manager approval queue.
-    auto_approved = True
+    # Check-in and check-out are approved automatically unless a non-courier
+    # employee is physically outside the branch geofence (requires manager review).
+    auto_approved = is_courier or gps_status != GPSStatus.OUTSIDE_GEOFENCE
     try:
         event.full_clean()
         event.save()
@@ -1013,6 +1013,10 @@ def get_session_calculations(record: AttendanceRecord) -> dict:
 @transaction.atomic
 def auto_approve_face_verified_event(*, event: AttendanceEvent) -> bool:
     """Approve a pending event after a verified face and an unblocked location."""
+    profile = getattr(event.record.employee, "employee_profile", None)
+    is_courier = bool(profile is not None and profile.is_courier)
+    if not is_courier and event.gps_status == GPSStatus.OUTSIDE_GEOFENCE:
+        return False
     return auto_approve_attendance_event(
         event=event, reason="face_verified_and_gps_inside_or_unavailable"
     )

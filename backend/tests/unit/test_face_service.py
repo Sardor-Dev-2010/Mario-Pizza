@@ -252,7 +252,7 @@ def test_verified_face_with_low_accuracy_gps_auto_approves(settings, tmp_path, a
     assert attendance_event.record.status == AttendanceRecordStatus.OPEN
 
 
-def test_verified_face_outside_gps_auto_approves(settings, tmp_path, attendance_event):
+def test_verified_face_outside_gps_does_not_auto_approve(settings, tmp_path, attendance_event):
     from apps.attendance.models import AttendanceRecordStatus, GPSStatus
 
     _verified_face_setup(settings, tmp_path, attendance_event)
@@ -264,8 +264,8 @@ def test_verified_face_outside_gps_auto_approves(settings, tmp_path, attendance_
     attendance_event.refresh_from_db()
     attendance_event.record.refresh_from_db()
     assert result.status == "VERIFIED"
-    assert attendance_event.status == "APPROVED"
-    assert attendance_event.record.status == AttendanceRecordStatus.OPEN
+    assert attendance_event.status == "PENDING"
+    assert attendance_event.record.status == AttendanceRecordStatus.PENDING
 
 
 def test_repeated_verification_is_idempotent(settings, tmp_path, attendance_event):
