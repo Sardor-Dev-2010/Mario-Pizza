@@ -1,10 +1,11 @@
 """Generate pending UZS adjustments inside the locked attendance decision."""
 
+import re
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from apps.attendance.selectors import get_approved_check_in, get_approved_check_out
-from apps.attendance.services import calculate_fined_late_minutes
+from apps.attendance.services import calculate_fined_late_minutes, calculate_worked_minutes
 from apps.branches.selectors import get_active_policy
 from apps.compensation.models import AdjustmentType, SalaryType
 from apps.compensation.selectors import active_salary, penalty_rule_for, policy_for
@@ -182,6 +183,7 @@ def propose_for_shift(record, actor):
 
     scheduled_end = _scheduled_end_for(record)
     after = max(scheduled_end, start) if scheduled_end else None
+    extra = 0
     if after is not None and end > after:
         unpaid = sum(
             (
@@ -191,28 +193,46 @@ def propose_for_shift(record, actor):
             ),
             timedelta(),
         )
-        extra = (end - after - unpaid) // MINUTE
-        if extra > 0:
-            hourly = hourly_rate_for(record)
-            multiplier = (
-                policy.overtime_multiplier
-                if policy and policy.overtime_enabled and policy.overtime_multiplier
-                else Decimal("2")
+        extra = int((end - after - unpaid) // MINUTE)
+    elif scheduled_end is None:
+        scheduled_mins = _scheduled_hours_for(record, policy) * Decimal(60)
+        worked_mins = calculate_worked_minutes(record)
+        if worked_mins > scheduled_mins:
+            extra = int(worked_mins - scheduled_mins)
+
+    if extra > 0:
+        hourly = hourly_rate_for(record)
+        multiplier = (
+            policy.overtime_multiplier
+            if policy and policy.overtime_enabled and policy.overtime_multiplier
+            else Decimal("2")
+        )
+        if hourly is not None and hourly > 0:
+            overtime_amount = (hourly * multiplier * Decimal(extra) / Decimal(60)).quantize(
+                Decimal(1), rounding=ROUND_HALF_UP
             )
-            if hourly is not None and hourly > 0:
-                overtime_amount = (hourly * multiplier * Decimal(extra) / Decimal(60)).quantize(
-                    Decimal(1), rounding=ROUND_HALF_UP
-                )
-                overtime_reason = f"Dvoynoy ish ({multiplier:g}x) · {extra} daqiqa"
-            else:
-                overtime_amount = extra * EXTRA_RATE
-                overtime_reason = f"Qo‘shimcha ish · {extra} daqiqa × 1 000 so‘m"
-            propose(
-                AdjustmentType.BONUS,
-                "EXTRA_WORK",
-                overtime_amount,
-                overtime_reason,
-            )
+            overtime_reason = f"Dvoynoy ish ({multiplier:g}x) · {extra} daqiqa"
+        else:
+            overtime_amount = extra * EXTRA_RATE
+            overtime_reason = f"Qo‘shimcha ish · {extra} daqiqa × 1 000 so‘m"
+        propose(
+            AdjustmentType.BONUS,
+            "EXTRA_WORK",
+            overtime_amount,
+            overtime_reason,
+        )
+
+
+def extract_extra_work_minutes(adjustments) -> Decimal:
+    """Recover overtime minutes from EXTRA_WORK adjustments without assuming a flat rate."""
+    total = Decimal(0)
+    for amount, reason in adjustments:
+        match = re.search(r"(\d+)\s*daqiqa", reason or "")
+        if match:
+            total += Decimal(match.group(1))
+        elif amount:
+            total += Decimal(amount) / EXTRA_RATE
+    return total
 
 
 def refresh_late_proposal(*, record, actor) -> None:

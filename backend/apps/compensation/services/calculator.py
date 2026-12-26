@@ -50,20 +50,23 @@ def calculate_payroll_amounts(
         # Minutes covered by a pending or approved shift bonus are paid through that
         # bonus, not through automatic overtime; base hourly pay still applies.
         overtime_minutes = max(Decimal("0"), worked_minutes - scheduled_minutes - proposal_minutes)
-        if overtime_minutes and salary.salary_type != SalaryType.HOURLY:
-            raise ConfigurationRequiredError(
-                "Monthly overtime formula is not configured; only hourly overtime is supported."
-            )
-        overtime_pay = (
-            _quantize(
+        if overtime_minutes:
+            if salary.salary_type == SalaryType.HOURLY:
+                overtime_hourly_rate = salary.hourly_rate
+            else:
+                days_per_month = Decimal(policy.working_days_per_month or 27)
+                hours_per_day = (
+                    scheduled_minutes / Decimal(scheduled_days) / minutes_per_hour
+                    if scheduled_days > 0 and scheduled_minutes > 0
+                    else Decimal(policy.hours_per_day or 8)
+                )
+                overtime_hourly_rate = salary.base_salary / (days_per_month * hours_per_day)
+            overtime_pay = _quantize(
                 (overtime_minutes / minutes_per_hour)
-                * salary.hourly_rate
+                * overtime_hourly_rate
                 * policy.overtime_multiplier,
                 places,
             )
-            if overtime_minutes
-            else Decimal("0")
-        )
 
     if salary.salary_type == SalaryType.HOURLY:
         payable_minutes = worked_minutes - overtime_minutes

@@ -28,7 +28,7 @@ from apps.compensation.services.calculator import (
     calculate_payroll_amounts,
     calendar_days_in_period,
 )
-from apps.compensation.services.shift_proposals import EXTRA_RATE
+from apps.compensation.services.shift_proposals import extract_extra_work_minutes
 from apps.notifications.integrations import safe_create_notification
 from apps.notifications.models import NotificationType
 from apps.scheduling.models import Shift
@@ -203,7 +203,7 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
         deduction_total = sum((item.amount for item in deduction_items), Decimal("0"))
         # A pending or approved shift bonus replaces automatic overtime so the same
         # minutes are never paid twice. A rejected proposal pays overtime as usual.
-        extra_amounts = CompensationAdjustment.objects.filter(
+        extra_rows = CompensationAdjustment.objects.filter(
             source_attendance__status=AttendanceRecordStatus.CLOSED,
             employee=employee,
             branch=locked.branch,
@@ -211,8 +211,8 @@ def calculate_period(*, actor: User, period: PayrollPeriod, force: bool = False)
             status__in=(AdjustmentStatus.APPROVED, AdjustmentStatus.PENDING),
             effective_date__range=(locked.period_start, locked.period_end),
             currency=policy.currency,
-        ).values_list("amount", flat=True)
-        extra_minutes = sum(extra_amounts, Decimal(0)) / EXTRA_RATE
+        ).values_list("amount", "reason")
+        extra_minutes = extract_extra_work_minutes(extra_rows)
         figures = calculate_payroll_amounts(
             proposal_minutes=extra_minutes,
             salary=salary,
