@@ -168,8 +168,6 @@ html {
   font-family: var(--font-sans), system-ui, sans-serif;
   background: var(--background);
   color: var(--foreground);
-  height: auto;
-  overflow-y: auto;
 }
 
 body {
@@ -177,12 +175,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
-  height: auto;
   min-height: 100%;
-}
-
-#root {
-  overflow-x: clip;
 }
 
 /* Telegram Mini App / iOS: keep content and controls clear of the home indicator. */
