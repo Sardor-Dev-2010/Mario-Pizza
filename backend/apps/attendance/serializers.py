@@ -92,7 +92,14 @@ def _verify_location(attrs, policy, branch) -> dict:
             "_gps_status": requested_status,
         }
 
-    if policy and policy.require_gps:
+    require_gps = (
+        policy.require_gps
+        if policy is not None
+        else branch.geofences.filter(is_active=True).exists()
+    )
+    max_accuracy = policy.max_gps_accuracy_meters if policy is not None else 150
+
+    if require_gps:
         if not has_coordinates:
             return {
                 "_gps_verified": False,
@@ -106,7 +113,7 @@ def _verify_location(attrs, policy, branch) -> dict:
         )
         if verified:
             status = GPSStatus.VERIFIED_INSIDE
-        elif accuracy > policy.max_gps_accuracy_meters:
+        elif accuracy > max_accuracy:
             status = GPSStatus.LOW_ACCURACY
         else:
             status = GPSStatus.OUTSIDE_GEOFENCE

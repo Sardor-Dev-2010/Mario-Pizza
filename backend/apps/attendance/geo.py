@@ -63,13 +63,20 @@ def verify_gps_against_policy(
     check-in cannot be judged by a different policy version than the rest of
     the session. Returns (gps_verified, distance_to_nearest_geofence).
     """
-    if policy is None or not policy.require_gps:
+    has_geofence = Geofence.objects.filter(branch=branch, is_active=True).exists()
+    if policy is None:
+        if not has_geofence:
+            return True, None
+        max_accuracy = 150
+    elif not policy.require_gps:
         return True, None
+    else:
+        max_accuracy = policy.max_gps_accuracy_meters
 
-    if accuracy_meters > policy.max_gps_accuracy_meters:
+    if accuracy_meters > max_accuracy:
         return False, None
 
     _, distance, inside = find_matching_geofence(
-        branch, latitude, longitude, policy.max_gps_accuracy_meters
+        branch, latitude, longitude, max_accuracy
     )
     return inside, distance
