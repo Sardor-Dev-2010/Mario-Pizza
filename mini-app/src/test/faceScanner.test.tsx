@@ -40,7 +40,10 @@ describe("FaceScanner", () => {
     const video = await screen.findByLabelText("Yuz kamera ko‘rinishi");
     fireEvent.loadedData(video);
     expect(await screen.findByRole("button", { name: "Kadrni olish" })).toBeTruthy();
-    expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: "user" }, audio: false });
+    expect(getUserMedia).toHaveBeenCalledWith({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Kadrni olish" }));
 

@@ -98,7 +98,7 @@ export function FaceScanner({ label, onFrame }: Props) {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
+        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false,
       });
       streamRef.current = stream;
@@ -147,7 +147,7 @@ export function FaceScanner({ label, onFrame }: Props) {
     }
     const rawWidth = video.videoWidth || 640;
     const rawHeight = video.videoHeight || 480;
-    const scale = Math.min(1, 640 / Math.max(rawWidth, rawHeight));
+    const scale = Math.min(1, 960 / Math.max(rawWidth, rawHeight));
     canvas.width = Math.max(1, Math.round(rawWidth * scale));
     canvas.height = Math.max(1, Math.round(rawHeight * scale));
     try {

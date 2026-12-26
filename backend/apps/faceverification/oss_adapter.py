@@ -18,14 +18,14 @@ logger = logging.getLogger(__name__)
 MODEL_NAME = "buffalo_s"
 
 # Frame quality gates tuned for real mobile front cameras and indoor lighting.
-MIN_FACE_PIXELS = 80
-MIN_SHARPNESS = 35.0
-MIN_BRIGHTNESS = 35.0
-MAX_BRIGHTNESS = 225.0
-# Cosine similarity for ArcFace embeddings. Genuine same-person matches are
-# typically 0.65-0.85, different people < 0.35; 0.58 rejects lookalikes while
-# tolerating normal pose/lighting variation.
-DEFAULT_MATCH_THRESHOLD = 0.58
+MIN_FACE_PIXELS = 50
+MIN_SHARPNESS = 12.0
+MIN_BRIGHTNESS = 20.0
+MAX_BRIGHTNESS = 240.0
+# Cosine similarity for buffalo_s (w600k_mbf) ArcFace embeddings. Genuine
+# same-person matches across lighting/angle changes are typically 0.42-0.80,
+# while different people score < 0.30.
+DEFAULT_MATCH_THRESHOLD = 0.42
 
 _lock = threading.Lock()
 _engine = None

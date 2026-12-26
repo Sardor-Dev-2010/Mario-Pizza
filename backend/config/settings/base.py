@@ -269,7 +269,7 @@ FACE_LIVENESS_ROLE_ARN = os.environ.get("FACE_LIVENESS_ROLE_ARN", "")
 FACE_LIVENESS_EXTERNAL_ID = os.environ.get("FACE_LIVENESS_EXTERNAL_ID", "")
 # Open-source adapter (InsightFace ONNX on CPU): free matching without a cloud provider.
 FACE_OSS_MODEL_ROOT = os.environ.get("FACE_OSS_MODEL_ROOT", "") or str(BASE_DIR / "face_models")
-FACE_OSS_MATCH_THRESHOLD = float(os.environ.get("FACE_OSS_MATCH_THRESHOLD", "0.55"))
+FACE_OSS_MATCH_THRESHOLD = float(os.environ.get("FACE_OSS_MATCH_THRESHOLD", "0.42"))
 
 LOGGING = {
     "version": 1,
